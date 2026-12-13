@@ -115,6 +115,7 @@ pub fn spawn(
     spawn_perimeter(&mut kit);
     spawn_tents_and_lights(&mut kit);
     spawn_range_dressing(&mut kit);
+    spawn_parkour_dressing(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -357,6 +358,53 @@ fn spawn_range_dressing(kit: &mut CampKit) {
     }
     let accent = kit.palette.accent;
     kit.lamp(Vec3::new(-16.0, 3.6, -9.5), accent, 30_000.0, 14.0);
+}
+/// Wallrun chevrons, ledge glow, hazard edges and a zipline cable between the grapple towers.
+fn spawn_parkour_dressing(kit: &mut CampKit) {
+    let glow = kit.glow(1.2);
+    let hazard = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.85, 0.62, 0.08),
+        perceptual_roughness: 0.5,
+        ..default()
+    });
+    // Wallrun chevrons on the inner faces of the practice walls.
+    for x in [14.57_f32, 18.18] {
+        for k in 0..6 {
+            let z = -4.5 + k as f32 * 3.0;
+            for s in [-1.0_f32, 1.0] {
+                let y = 2.6 + s * 0.22;
+                let e = kit.cube(Vec3::new(x, y, z), Vec3::new(0.02, 0.08, 0.7), &glow);
+                kit.commands.entity(e).insert(
+                    Transform::from_xyz(x, y, z).with_rotation(Quat::from_rotation_x(s * 0.6)),
+                );
+            }
+        }
+    }
+    // Hazard edges on the vault (top 0.82) and mantle (top 1.72) blocks.
+    for (z0, z1, top) in [(-1.0_f32, 1.2_f32, 0.82_f32), (3.4, 5.4, 1.72)] {
+        for z in [z0, z1] {
+            kit.cube(
+                Vec3::new(9.0, top + 0.005, z),
+                Vec3::new(2.8, 0.01, 0.12),
+                &hazard,
+            );
+        }
+    }
+    // Zipline cable from the tall grapple tower to the short one.
+    let a = Vec3::new(-8.1, 7.3, -0.1);
+    let b = Vec3::new(-8.1, 6.1, -12.9);
+    let cable = kit.surfaces.steel.clone();
+    let mid = (a + b) * 0.5;
+    let d = b - a;
+    let e = kit.cube(mid, Vec3::new(0.04, d.length(), 0.04), &cable);
+    kit.commands.entity(e).insert(
+        Transform::from_translation(mid)
+            .with_rotation(Quat::from_rotation_arc(Vec3::Y, d.normalize())),
+    );
+    // Ledge lips glow along the tops of the practice walls.
+    for x in [14.275_f32, 18.475] {
+        kit.cube(Vec3::new(x, 5.21, 3.0), Vec3::new(0.58, 0.02, 18.0), &glow);
+    }
 }
 #[cfg(test)]
 mod tests {
