@@ -1,18 +1,18 @@
 id: T016
 title: Validation tests for the training facility map
 worker: pc
-status: in-progress-pc
+status: open
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/map.rs
 branch: worker/pc/T016
 claimed_by: pc
 started_at: 2026-12-13T18:30:46-05:00
-finished_at: 
-duration_s: 
-attempts: 2
+finished_at: 2026-12-13T18:31:29-05:00
+duration_s: 43
+attempts: 1
 commit:
-failure: codex made no changes (exit 0), log C:\Users\ethan\kinetic-refs\worker-logs\T016-20261213-182949.log
-result: retrying after attempt 1: codex made no changes (exit 0), log C:\Users\ethan\kinetic-refs\worker-logs\T016-20261213-182949.log
+failure: ABORT:paused during tests at 20261213-183046
+result: ABORT:paused during tests at 20261213-183046
 ---
 Append a new test module named facility_tests to the END of crates/kinetic-protocol/src/map.rs with ONE kedit @@APPEND block. The file already has a module named tests, so use the new name. Do not change any existing code.
 
