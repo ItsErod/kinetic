@@ -1,18 +1,18 @@
 id: T001
 title: Unit tests for GhostRun::sample and time_at_z
 worker: mac
-status: in-progress-mac
+status: failed
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/run.rs
 branch: worker/mac/T001
 claimed_by: mac
 started_at: 2026-12-13T15:49:10-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T15:57:32-05:00
+duration_s: 502
 attempts: 2
 commit:
-failure: cargo test failed (101): model guessed GhostRun field names
-result: retrying after attempt 1
+failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T001-20261213-154910.log
+result: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T001-20261213-154910.log
 ---
 Append a new test module named ghost_run_tests to the END of crates/kinetic-protocol/src/run.rs (use kedit @@APPEND). Do not change any existing code.
 
