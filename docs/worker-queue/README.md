@@ -14,6 +14,7 @@ tasks in file-name order. A file is header lines (`key: value`), a line with thr
     status: open
     crate: kinetic-protocol
     files: crates/kinetic-protocol/src/map.rs
+    base:
     branch:
     claimed_by:
     started_at:
@@ -67,3 +68,5 @@ Path: `docs/worker-queue/status/<machine>.json` (`pc.json`, `mac.json`).
 Written at task start, task end, every 5 minutes while working, and on state change or every 15 minutes
 otherwise. offline-check means Ollama is not answering. The Mac pushes directly. The PC has no GitHub login
 yet, so its commits reach GitHub only when a session exports them (lag can be hours); `can_push: false` marks that.
+
+Optional header base: a git ref the task branches from instead of main, for example origin/anim-pass or worker/pc/T101 (a local branch from an earlier task). A task whose base does not exist yet is skipped until it does, so chunks can stack.
