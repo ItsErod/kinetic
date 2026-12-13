@@ -112,6 +112,7 @@ pub fn spawn(
         palette: CampPalette::for_corp(ACTIVE_CORP),
     };
     spawn_ground(&mut kit);
+    spawn_perimeter(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -145,6 +146,80 @@ fn spawn_ground(kit: &mut CampKit) {
     kit.lamp(Vec3::new(31.0, 6.0, 20.0), accent, 60_000.0, 22.0);
 }
 
+/// Shipping containers, concrete barriers and sandbag walls ringing the hangar.
+fn spawn_perimeter(kit: &mut CampKit) {
+    let colors = [
+        Color::srgb(0.16, 0.18, 0.13),
+        Color::srgb(0.28, 0.12, 0.07),
+        Color::srgb(0.20, 0.21, 0.22),
+        kit.palette.primary,
+    ];
+    let mut paints: Vec<Handle<StandardMaterial>> = Vec::new();
+    for c in colors {
+        paints.push(kit.materials.add(StandardMaterial {
+            base_color: c,
+            perceptual_roughness: 0.55,
+            metallic: 0.6,
+            ..default()
+        }));
+    }
+    let concrete = kit.surfaces.concrete.clone();
+    let mut i = 0;
+    for side in [-1.0_f32, 1.0] {
+        for z in [-22.0_f32, -14.0, -6.0, 2.0, 10.0, 18.0] {
+            let x = side * 36.0;
+            let paint = paints[i % paints.len()].clone();
+            kit.cube(Vec3::new(x, 1.3, z), Vec3::new(2.44, 2.6, 6.06), &paint);
+            // Corrugation ribs facing the hangar.
+            for k in 0..9 {
+                let rz = z - 2.7 + k as f32 * 0.675;
+                kit.cube(
+                    Vec3::new(x - side * 1.24, 1.3, rz),
+                    Vec3::new(0.05, 2.4, 0.12),
+                    &paint,
+                );
+            }
+            if i % 3 == 0 {
+                let top = paints[(i + 1) % paints.len()].clone();
+                kit.cube(Vec3::new(x, 3.9, z + 0.4), Vec3::new(2.44, 2.6, 6.06), &top);
+            }
+            i += 1;
+        }
+    }
+    // Jersey barriers along the hangar back edge.
+    for k in 0..14 {
+        let x = -26.0 + k as f32 * 4.0;
+        kit.cube(
+            Vec3::new(x, 0.45, -30.5),
+            Vec3::new(3.6, 0.9, 0.7),
+            &concrete,
+        );
+        kit.cube(
+            Vec3::new(x, 1.0, -30.5),
+            Vec3::new(3.6, 0.3, 0.35),
+            &concrete,
+        );
+    }
+    // Sandbag walls beside the hangar edges.
+    let sand = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.30, 0.27, 0.20),
+        perceptual_roughness: 0.95,
+        ..default()
+    });
+    for side in [-1.0_f32, 1.0] {
+        for row in 0..3 {
+            for k in 0..12 {
+                let offset = if row % 2 == 0 { 0.0 } else { 0.3 };
+                let z = -26.0 + k as f32 * 0.62 + offset;
+                kit.cube(
+                    Vec3::new(side * 32.5, 0.14 + row as f32 * 0.26, z),
+                    Vec3::new(0.55, 0.26, 0.58),
+                    &sand,
+                );
+            }
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
