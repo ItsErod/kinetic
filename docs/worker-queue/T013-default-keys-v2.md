@@ -1,18 +1,18 @@
 id: T013
 title: Add v2 default key constants with tests
 worker: mac
-status: in-progress-mac
+status: done-awaiting-review
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/mac/T013
 claimed_by: mac
 started_at: 2026-12-13T17:52:20-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T18:31:37-05:00
+duration_s: 2357
 attempts: 2
-commit:
-failure: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T013-20261213-174934.log
-result: retrying after attempt 1: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T013-20261213-174934.log
+commit: ccd0ca4
+failure: 
+result: commit ccd0ca4 on worker/mac/T013 (pushed), tests pass, clippy: 1 pre-existing errors, none new, log /Users/erod/kinetic-worker-logs/T013-20261213-175220.log
 ---
 The new control scheme is: slide/crouch C, sprint hold Shift, gadget Q, grenade G, inspect T, reload R, restart Backspace. Append these as constants (the Keybinds struct is changed later by a bigger task) to the END of crates/kinetic-protocol/src/settings.rs with ONE kedit @@APPEND block. Do not change any existing code.
 
