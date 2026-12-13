@@ -113,6 +113,7 @@ pub fn spawn(
     };
     spawn_ground(&mut kit);
     spawn_perimeter(&mut kit);
+    spawn_tents_and_lights(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -217,6 +218,110 @@ fn spawn_perimeter(kit: &mut CampKit) {
                     &sand,
                 );
             }
+        }
+    }
+}
+/// Command tents, floodlight masts with sodium lamps, and parked armored trucks.
+fn spawn_tents_and_lights(kit: &mut CampKit) {
+    let canvas = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.20, 0.21, 0.17),
+        perceptual_roughness: 0.9,
+        ..default()
+    });
+    let warm = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(6.0, 3.0, 1.2),
+        ..default()
+    });
+    let steel = kit.surfaces.steel.clone();
+    for (x, z) in [(-44.0_f32, -8.0_f32), (-44.0, 8.0), (44.0, -4.0)] {
+        // Tent body and a pitched roof made of two tilted slabs.
+        kit.cube(Vec3::new(x, 1.1, z), Vec3::new(6.0, 2.2, 9.0), &canvas);
+        for side in [-1.0_f32, 1.0] {
+            let roof = kit.cube(
+                Vec3::new(x + side * 1.55, 2.75, z),
+                Vec3::new(3.4, 0.08, 9.4),
+                &canvas,
+            );
+            kit.commands.entity(roof).insert(
+                Transform::from_xyz(x + side * 1.55, 2.75, z)
+                    .with_rotation(Quat::from_rotation_z(-side * 0.42)),
+            );
+        }
+        // Warm doorway glow facing the hangar.
+        let door_x = if x < 0.0 { x + 3.01 } else { x - 3.01 };
+        kit.cube(Vec3::new(door_x, 0.9, z), Vec3::new(0.02, 1.8, 1.4), &warm);
+        kit.lamp(
+            Vec3::new(door_x, 1.6, z),
+            Color::srgb(1.0, 0.6, 0.3),
+            25_000.0,
+            8.0,
+        );
+    }
+    // Floodlight masts: pole, lamp head, sodium point light.
+    let sodium = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(40.0, 18.0, 5.0),
+        ..default()
+    });
+    for (x, z) in [
+        (-33.0_f32, -28.0_f32),
+        (33.0, -28.0),
+        (-33.0, 22.0),
+        (33.0, 22.0),
+        (-50.0, 0.0),
+        (50.0, 12.0),
+    ] {
+        kit.cube(Vec3::new(x, 6.0, z), Vec3::new(0.25, 12.0, 0.25), &steel);
+        kit.cube(Vec3::new(x, 12.1, z), Vec3::new(1.8, 0.5, 0.6), &steel);
+        kit.cube(Vec3::new(x, 11.82, z), Vec3::new(1.5, 0.04, 0.45), &sodium);
+        kit.lamp(
+            Vec3::new(x, 11.4, z),
+            Color::srgb(1.0, 0.58, 0.25),
+            400_000.0,
+            45.0,
+        );
+    }
+    // Parked armored trucks.
+    let hull = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.13, 0.14, 0.12),
+        metallic: 0.7,
+        perceptual_roughness: 0.5,
+        ..default()
+    });
+    let tire = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.02, 0.02, 0.02),
+        perceptual_roughness: 0.8,
+        ..default()
+    });
+    let headlight = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(20.0, 18.0, 14.0),
+        ..default()
+    });
+    for (x, z) in [(-40.0_f32, 24.0_f32), (41.0, 18.0)] {
+        kit.cube(Vec3::new(x, 1.2, z), Vec3::new(2.5, 1.4, 7.0), &hull);
+        kit.cube(Vec3::new(x, 2.4, z + 2.4), Vec3::new(2.4, 1.2, 2.0), &hull);
+        kit.cube(
+            Vec3::new(x, 2.6, z - 1.2),
+            Vec3::new(2.5, 1.6, 4.2),
+            &canvas,
+        );
+        for wx in [-1.3_f32, 1.3] {
+            for wz in [-2.4_f32, 0.0, 2.4] {
+                kit.cube(
+                    Vec3::new(x + wx, 0.5, z + wz),
+                    Vec3::new(0.4, 1.0, 1.0),
+                    &tire,
+                );
+            }
+        }
+        for hx in [-0.8_f32, 0.8] {
+            kit.cube(
+                Vec3::new(x + hx, 1.5, z + 3.51),
+                Vec3::new(0.3, 0.15, 0.02),
+                &headlight,
+            );
         }
     }
 }
