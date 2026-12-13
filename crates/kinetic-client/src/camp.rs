@@ -1,7 +1,7 @@
 //! Kestrel forward camp outside Blackwater Ridge. Non-colliding dressing only.
 //! Every faction color comes from CampPalette so Bastion is a palette swap.
 use bevy::camera::visibility::RenderLayers;
-use bevy::light::NotShadowCaster;
+use bevy::light::{FogVolume, NotShadowCaster, VolumetricLight};
 use bevy::prelude::*;
 
 use crate::surface::Surfaces;
@@ -97,6 +97,25 @@ impl CampKit<'_, '_, '_> {
             RenderLayers::from_layers(&[0, VIEW_LAYER]),
         ));
     }
+
+    /// Shadow casting volumetric spotlight, used for floodlight beams in the fog.
+    pub fn flood(&mut self, position: Vec3, target: Vec3, color: Color) {
+        self.commands.spawn((
+            SpotLight {
+                color,
+                intensity: 500_000.0,
+                range: 60.0,
+                radius: 0.3,
+                shadow_maps_enabled: true,
+                inner_angle: 0.5,
+                outer_angle: 0.95,
+                ..default()
+            },
+            VolumetricLight,
+            Transform::from_translation(position).looking_at(target, Vec3::Y),
+            RenderLayers::from_layers(&[0, VIEW_LAYER]),
+        ));
+    }
 }
 
 /// Spawns the whole forward camp. Each section is its own function.
@@ -123,6 +142,7 @@ pub fn spawn(
     spawn_drones(&mut kit);
     spawn_rain(&mut kit);
     spawn_puddles(&mut kit);
+    spawn_camp_fog(&mut kit);
 }
 
 /// Dark wet concrete built from shared textures without changing the shared material.
@@ -327,7 +347,7 @@ fn spawn_tents_and_lights(kit: &mut CampKit) {
             8.0,
         );
     }
-    // Floodlight masts: pole, lamp head, sodium point light.
+    // Floodlight masts: pole, lamp head, volumetric sodium spotlight.
     let sodium = kit.materials.add(StandardMaterial {
         base_color: Color::BLACK,
         emissive: LinearRgba::rgb(40.0, 18.0, 5.0),
@@ -344,11 +364,10 @@ fn spawn_tents_and_lights(kit: &mut CampKit) {
         kit.cube(Vec3::new(x, 6.0, z), Vec3::new(0.25, 12.0, 0.25), &steel);
         kit.cube(Vec3::new(x, 12.1, z), Vec3::new(1.8, 0.5, 0.6), &steel);
         kit.cube(Vec3::new(x, 11.82, z), Vec3::new(1.5, 0.04, 0.45), &sodium);
-        kit.lamp(
+        kit.flood(
             Vec3::new(x, 11.4, z),
+            Vec3::new(x * 0.6, 0.0, z + 6.0),
             Color::srgb(1.0, 0.58, 0.25),
-            400_000.0,
-            45.0,
         );
     }
     // Parked armored trucks.
@@ -838,6 +857,19 @@ pub fn animate_rain(time: Res<Time>, mut streaks: Query<(&RainStreak, &mut Trans
             transform.translation.y += RAIN_TOP;
         }
     }
+}
+
+/// One large fog volume over the camp so the volumetric lights show visible beams.
+fn spawn_camp_fog(kit: &mut CampKit) {
+    kit.commands.spawn((
+        FogVolume {
+            fog_color: Color::srgb(0.55, 0.6, 0.7),
+            // Light haze for the beams, layered over the existing valley height fog.
+            density_factor: 0.02,
+            ..default()
+        },
+        Transform::from_xyz(0.0, 10.0, 60.0).with_scale(Vec3::new(260.0, 22.0, 420.0)),
+    ));
 }
 
 #[cfg(test)]
