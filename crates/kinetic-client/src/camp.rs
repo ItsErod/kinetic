@@ -98,6 +98,7 @@ impl CampKit<'_, '_, '_> {
     }
 }
 
+/// Spawns the whole forward camp. Each section is its own function.
 pub fn spawn(
     mut commands: Commands,
     surfaces: Res<Surfaces>,
