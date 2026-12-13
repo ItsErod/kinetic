@@ -72,6 +72,7 @@ impl Default for Keybinds {
     }
 }
 
+/// Player settings stored in the local RON settings file.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     pub mouse_sensitivity: f32,
