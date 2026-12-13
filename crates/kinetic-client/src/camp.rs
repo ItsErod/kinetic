@@ -1,8 +1,12 @@
 //! Kestrel forward camp outside Blackwater Ridge. Non-colliding dressing only.
 //! Every faction color comes from CampPalette so Bastion is a palette swap.
+use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
+use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::light::{FogVolume, NotShadowCaster, VolumetricLight};
+use bevy::math::Affine2;
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 use crate::surface::Surfaces;
 use crate::world::VIEW_LAYER;
@@ -51,6 +55,7 @@ pub struct CampKit<'a, 'w, 's> {
     pub commands: &'a mut Commands<'w, 's>,
     pub meshes: &'a mut Assets<Mesh>,
     pub materials: &'a mut Assets<StandardMaterial>,
+    pub images: &'a mut Assets<Image>,
     pub surfaces: &'a Surfaces,
     pub assets: &'a AssetServer,
     pub palette: CampPalette,
@@ -136,11 +141,13 @@ pub fn spawn(
     assets: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
 ) {
     let mut kit = CampKit {
         commands: &mut commands,
         meshes: &mut meshes,
         materials: &mut materials,
+        images: &mut images,
         surfaces: &surfaces,
         assets: &assets,
         palette: CampPalette::for_corp(ACTIVE_CORP),
@@ -259,11 +266,14 @@ fn spawn_perimeter(kit: &mut CampKit) {
         kit.palette.primary,
     ];
     let mut paints: Vec<Handle<StandardMaterial>> = Vec::new();
+    let ribs = ridge_normal(kit, true, false, 0.7, 8);
     for c in colors {
         paints.push(kit.materials.add(StandardMaterial {
             base_color: c,
             perceptual_roughness: 0.55,
             metallic: 0.6,
+            normal_map_texture: Some(ribs.clone()),
+            uv_transform: Affine2::from_scale(Vec2::new(30.0, 1.0)),
             ..default()
         }));
     }
@@ -321,9 +331,12 @@ fn spawn_perimeter(kit: &mut CampKit) {
 }
 /// Command tents, floodlight masts with sodium lamps, and parked armored trucks.
 fn spawn_tents_and_lights(kit: &mut CampKit) {
+    let weave = ridge_normal(kit, true, true, 0.35, 4);
     let canvas = kit.materials.add(StandardMaterial {
         base_color: Color::srgb(0.20, 0.21, 0.17),
         perceptual_roughness: 0.9,
+        normal_map_texture: Some(weave),
+        uv_transform: Affine2::from_scale(Vec2::splat(40.0)),
         ..default()
     });
     let warm = kit.materials.add(StandardMaterial {
@@ -942,6 +955,55 @@ fn spawn_model_props(kit: &mut CampKit) {
         std::f32::consts::FRAC_PI_2,
         1.0,
     );
+}
+
+/// Tiling RGBA normal map with sine ridges. along_x makes ridges vary along x.
+/// Use a nonzero period that divides 64 so the texture repeats seamlessly.
+fn ridge_normal(
+    kit: &mut CampKit,
+    along_x: bool,
+    cross: bool,
+    strength: f32,
+    period_px: usize,
+) -> Handle<Image> {
+    let size = 64usize;
+    let mut data = Vec::with_capacity(size * size * 4);
+    for y in 0..size {
+        for x in 0..size {
+            let tx = (x % period_px) as f32 / period_px as f32 * std::f32::consts::TAU;
+            let ty = (y % period_px) as f32 / period_px as f32 * std::f32::consts::TAU;
+            let mut nx = 0.0;
+            let mut ny = 0.0;
+            if along_x || cross {
+                nx = -tx.cos() * strength;
+            }
+            if !along_x || cross {
+                ny = -ty.cos() * strength;
+            }
+            let n = Vec3::new(nx, ny, 1.0).normalize();
+            data.push(((n.x * 0.5 + 0.5) * 255.0) as u8);
+            data.push(((n.y * 0.5 + 0.5) * 255.0) as u8);
+            data.push(((n.z * 0.5 + 0.5) * 255.0) as u8);
+            data.push(255);
+        }
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: size as u32,
+            height: size as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        ..ImageSamplerDescriptor::linear()
+    });
+    kit.images.add(image)
 }
 
 #[cfg(test)]
