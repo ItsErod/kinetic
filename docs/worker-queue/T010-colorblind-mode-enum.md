@@ -1,18 +1,18 @@
 id: T010
 title: Add ColorblindMode settings enum with tests
 worker: mac
-status: in-progress-mac
+status: done-awaiting-review
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/mac/T010
 claimed_by: mac
 started_at: 2026-12-13T17:02:01-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T17:04:46-05:00
+duration_s: 165
 attempts: 1
-commit:
-failure:
-result:
+commit: 677fd9b
+failure: 
+result: commit 677fd9b on worker/mac/T010 (pushed), tests pass, clippy: 1 pre-existing errors, none new, log /Users/erod/kinetic-worker-logs/T010-20261213-170201.log
 ---
 Append this new enum and a test module to the END of crates/kinetic-protocol/src/settings.rs with ONE kedit @@APPEND block. Do not change any existing code and do not add it to the Settings struct yet.
 
