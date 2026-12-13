@@ -1,15 +1,15 @@
 id: T016
 title: Validation tests for the training facility map
 worker: pc
-status: open
+status: in-progress-pc
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/map.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/pc/T016
+claimed_by: pc
+started_at: 2026-12-13T18:29:49-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
