@@ -1,6 +1,8 @@
 //! Fixed-exposure facility lighting. Optional costly effects are opt-in.
 
+use bevy::anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening;
 use bevy::anti_alias::smaa::Smaa;
+use bevy::anti_alias::taa::TemporalAntiAliasing;
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::{Exposure, Hdr};
 use bevy::core_pipeline::tonemapping::Tonemapping;
@@ -10,6 +12,7 @@ use bevy::pbr::{
     ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel, ScreenSpaceReflections,
 };
 use bevy::post_process::bloom::{Bloom, BloomCompositeMode, BloomPrefilter};
+use bevy::post_process::motion_blur::MotionBlur;
 use bevy::prelude::*;
 use bevy::render::render_resource::{
     Extent3d, TextureDimension, TextureFormat, TextureViewDescriptor, TextureViewDimension,
@@ -27,9 +30,8 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
         Tonemapping::AgX,
         Exposure { ev100: 9.2 },
         Msaa::Off,
-        Smaa::default(),
         Bloom {
-            intensity: 0.12,
+            intensity: 0.08,
             low_frequency_boost: 0.12,
             prefilter: BloomPrefilter {
                 threshold: 1.2,
@@ -39,6 +41,22 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
             ..Bloom::NATURAL
         },
     ));
+    if world && quality == "ultra" {
+        commands.entity(camera).insert((
+            TemporalAntiAliasing::default(),
+            ContrastAdaptiveSharpening {
+                enabled: true,
+                sharpening_strength: 0.35,
+                denoise: false,
+            },
+            MotionBlur {
+                shutter_angle: 0.25,
+                samples: 2,
+            },
+        ));
+    } else {
+        commands.entity(camera).insert(Smaa::default());
+    }
     let environment = EnvironmentMapLight::hemispherical_gradient(
         images,
         Color::srgb(0.20, 0.23, 0.30),
@@ -63,7 +81,7 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
         if quality != "low" {
             commands.entity(camera).insert((
                 ScreenSpaceAmbientOcclusion {
-                    quality_level: ScreenSpaceAmbientOcclusionQualityLevel::Medium,
+                    quality_level: ScreenSpaceAmbientOcclusionQualityLevel::High,
                     radius: 0.65,
                     ..default()
                 },
@@ -77,7 +95,7 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
         }
         if quality == "ultra" {
             commands.entity(camera).insert(ScreenSpaceReflections {
-                linear_steps: 12,
+                linear_steps: 24,
                 ..default()
             });
         }
