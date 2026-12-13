@@ -163,6 +163,20 @@ pub fn training_facility() -> MapDef {
         SurfaceMaterial::Concrete,
     ));
 
+    // Camp furniture, matching the Sato counter and ARGUS housings in camp.rs.
+    solids.push(solid(
+        (-27.05, 0.0, 16.7),
+        (-26.15, 1.0, 19.3),
+        SurfaceMaterial::Steel,
+    ));
+    for x in [-27.3_f32, 27.3] {
+        solids.push(solid(
+            (x - 0.3, 0.0, 10.55),
+            (x + 0.3, 1.5, 11.05),
+            SurfaceMaterial::Steel,
+        ));
+    }
+
     // Firing range backstop and lane walls.
     solids.push(solid(
         (-23.0, 0.0, -24.6),

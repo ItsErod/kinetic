@@ -72,10 +72,12 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
                 ..default()
             },
             DistanceFog {
-                color: Color::srgb(0.10, 0.11, 0.14),
+                color: Color::srgb(0.075, 0.085, 0.11),
                 directional_light_color: Color::srgb(0.85, 0.42, 0.22),
                 directional_light_exponent: 12.0,
-                falloff: FogFalloff::Exponential { density: 0.0065 },
+                // Retain roughly half the ridge contrast at 320 m. Local volumes
+                // keep the camp floor moody without erasing the wall silhouette.
+                falloff: FogFalloff::Exponential { density: 0.0022 },
             },
         ));
         if quality != "low" {

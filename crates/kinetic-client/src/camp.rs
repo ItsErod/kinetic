@@ -153,6 +153,7 @@ pub fn spawn(
         palette: CampPalette::for_corp(ACTIVE_CORP),
     };
     spawn_ground(&mut kit);
+    spawn_rim_lights(&mut kit);
     spawn_perimeter(&mut kit);
     spawn_tents_and_lights(&mut kit);
     spawn_range_dressing(&mut kit);
@@ -164,6 +165,26 @@ pub fn spawn(
     spawn_puddles(&mut kit);
     spawn_camp_fog(&mut kit);
     spawn_model_props(&mut kit);
+}
+
+/// Side and rear light around the spawn approach, shared with the arms layer.
+fn spawn_rim_lights(kit: &mut CampKit) {
+    for side in [-1.0_f32, 1.0] {
+        kit.commands.spawn((
+            SpotLight {
+                color: kit.palette.primary,
+                intensity: 18_000.0,
+                range: 18.0,
+                radius: 0.25,
+                inner_angle: 0.3,
+                outer_angle: 0.65,
+                shadow_maps_enabled: false,
+                ..default()
+            },
+            Transform::from_xyz(side * 7.0, 3.0, 1.0).looking_at(Vec3::new(0.0, 1.3, 8.0), Vec3::Y),
+            RenderLayers::from_layers(&[0, VIEW_LAYER]),
+        ));
+    }
 }
 
 /// Dark wet concrete built from shared textures without changing the shared material.
@@ -560,7 +581,12 @@ fn spawn_signage(kit: &mut CampKit) {
         }
         // ARGUS terminal beside the rib at z = 9.
         let tx = side * 27.3;
-        kit.cube(Vec3::new(tx, 0.75, 10.8), Vec3::new(0.6, 1.5, 0.5), &dark);
+        // A 2 mm skin covers the map solid without coplanar faces.
+        kit.cube(
+            Vec3::new(tx, 0.75, 10.8),
+            Vec3::new(0.604, 1.504, 0.504),
+            &dark,
+        );
         kit.cube(
             Vec3::new(tx - side * 0.31, 1.15, 10.8),
             Vec3::new(0.02, 0.45, 0.38),
@@ -650,7 +676,7 @@ fn spawn_signage(kit: &mut CampKit) {
     // Arms dealer stall: neutral trader counter, back wall, canopy and a work lamp.
     kit.cube(
         Vec3::new(-26.6, 0.5, 18.0),
-        Vec3::new(0.9, 1.0, 2.6),
+        Vec3::new(0.904, 1.004, 2.604),
         &frame,
     );
     kit.cube(
@@ -691,7 +717,66 @@ fn spawn_base_wall(kit: &mut CampKit) {
     let band = kit.surfaces.amber.clone();
     let red = kit.materials.add(StandardMaterial {
         base_color: Color::BLACK,
-        emissive: LinearRgba::rgb(30.0, 0.8, 0.4),
+        emissive: LinearRgba::rgb(48.0, 1.2, 0.6),
+        ..default()
+    });
+    let seam = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(120.0, 2.4, 1.2),
+        ..default()
+    });
+    // One small feathered texture and one quad mesh serve the horizon and shafts.
+    // These additive emitters retain depth testing and never cast shadows.
+    let mut pixels = Vec::with_capacity(64 * 64 * 4);
+    for y in 0..64 {
+        for x in 0..64 {
+            let u = x as f32 / 63.0 * 2.0 - 1.0;
+            let v = y as f32 / 63.0 * 2.0 - 1.0;
+            let glow = ((1.0 - u * u) * (1.0 - v * v)).powi(3);
+            let value = (glow * 255.0) as u8;
+            pixels.extend([value, value, value, 255]);
+        }
+    }
+    let mut image = Image::new(
+        Extent3d {
+            width: 64,
+            height: 64,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        pixels,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::RENDER_WORLD,
+    );
+    image.sampler = ImageSampler::linear();
+    let glow_texture = kit.images.add(image);
+    let glow_mesh = kit.meshes.add(Rectangle::new(1.0, 1.0));
+    let horizon = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(1.8, 0.7, 0.3),
+        emissive_texture: Some(glow_texture.clone()),
+        alpha_mode: AlphaMode::Add,
+        cull_mode: None,
+        reflectance: 0.0,
+        // Distant sky glow is behind the wall, outside the local haze.
+        fog_enabled: false,
+        ..default()
+    });
+    kit.commands.spawn((
+        Mesh3d(glow_mesh.clone()),
+        MeshMaterial3d(horizon),
+        Transform::from_xyz(0.0, 65.0, z + 120.0).with_scale(Vec3::new(760.0, 240.0, 1.0)),
+        NotShadowCaster,
+    ));
+    let shaft = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(6.0, 0.15, 0.075),
+        emissive_texture: Some(glow_texture),
+        alpha_mode: AlphaMode::Add,
+        cull_mode: None,
+        reflectance: 0.0,
+        // Fog tint on the black feathered edges would reveal the whole quad.
+        fog_enabled: false,
         ..default()
     });
     for side in [-1.0_f32, 1.0] {
@@ -746,13 +831,40 @@ fn spawn_base_wall(kit: &mut CampKit) {
     // Red light spilling through the gate seam.
     kit.cube(
         Vec3::new(0.1, 22.0, z - 0.6),
-        Vec3::new(0.3, 44.0, 0.1),
-        &red,
+        Vec3::new(0.55, 44.0, 0.1),
+        &seam,
     );
-    // Wall-top warning lights.
-    for k in 0..16 {
-        let x = -150.0 + k as f32 * 20.0;
-        kit.cube(Vec3::new(x, 60.4, z - 4.2), Vec3::new(0.8, 0.8, 0.8), &red);
+    // Tall markers and upward shafts read above the lane walls from the hub.
+    // Ten cheap mesh beams avoid adding distant shadow maps or volumetric lights.
+    for (x, top) in [
+        (-164.0, 60.0),
+        (-124.0, 60.0),
+        (-84.0, 60.0),
+        (-44.0, 60.0),
+        (-19.0, 76.0),
+        (19.0, 76.0),
+        (44.0, 60.0),
+        (84.0, 60.0),
+        (124.0, 60.0),
+        (164.0, 60.0),
+    ] {
+        kit.cube(
+            Vec3::new(x, top + 3.0, z - 4.0),
+            Vec3::new(0.6, 6.0, 0.6),
+            &steel,
+        );
+        let marker = kit.cube(
+            Vec3::new(x, top + 5.0, z - 4.0),
+            Vec3::new(0.9, 2.0, 0.9),
+            &red,
+        );
+        kit.commands.entity(marker).insert(NotShadowCaster);
+        kit.commands.spawn((
+            Mesh3d(glow_mesh.clone()),
+            MeshMaterial3d(shaft.clone()),
+            Transform::from_xyz(x, top + 20.0, z - 4.0).with_scale(Vec3::new(3.0, 32.0, 1.0)),
+            NotShadowCaster,
+        ));
     }
 }
 /// Surveillance drone circling the camp.

@@ -519,6 +519,39 @@ fn low_mantle_is_automatic_and_high_mantle_waits_for_jump() {
 }
 
 #[test]
+fn camp_furniture_blocks_walking_in_builtin_and_shipped_maps() {
+    let shipped = kinetic_protocol::load_map_ron(include_str!(
+        "../../../assets/data/maps/training_facility.ron"
+    ))
+    .expect("shipped facility");
+    for map in [kinetic_protocol::training_facility(), shipped] {
+        for (start, direction, face) in [
+            (Vec3::new(-24.0, 0.05, 18.0), -1.0, -26.15),
+            (Vec3::new(-24.0, 0.05, 10.8), -1.0, -27.0),
+            (Vec3::new(24.0, 0.05, 10.8), 1.0, 27.0),
+        ] {
+            let mut sim = Simulation::new(map.clone(), builtin_weapons(), MantleMode::TapJumpOnly);
+            sim.player.pos = start;
+            let input = PlayerInput {
+                wish_dir: Vec3::X * direction,
+                yaw: direction * std::f32::consts::FRAC_PI_2,
+                ..PlayerInput::default()
+            };
+            for _ in 0..ticks(2.0) {
+                sim.tick(&input);
+            }
+            let clearance = (face - sim.player.pos.x) * direction;
+            assert!(
+                (crate::PLAYER_RADIUS - 0.01..crate::PLAYER_RADIUS + 0.05).contains(&clearance),
+                "furniture should stop the player: {}",
+                sim.player.pos
+            );
+            assert!(sim.player.grounded);
+        }
+    }
+}
+
+#[test]
 fn facility_spawn_reaches_the_launch_gate() {
     let mut sim = Simulation::new(
         kinetic_protocol::training_facility(),
