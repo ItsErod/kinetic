@@ -44,6 +44,13 @@ pub struct Keybinds {
     pub toggle_telemetry: String,
     pub toggle_speedometer: String,
     pub cycle_mantle: String,
+    /// Weapon inspect flourish. Firing, aiming or moving cancels it.
+    #[serde(default = "default_inspect")]
+    pub inspect: String,
+}
+
+fn default_inspect() -> String {
+    "KeyT".into()
 }
 
 impl Default for Keybinds {
@@ -68,6 +75,7 @@ impl Default for Keybinds {
             toggle_telemetry: "F3".into(),
             toggle_speedometer: "KeyV".into(),
             cycle_mantle: "F6".into(),
+            inspect: default_inspect(),
         }
     }
 }

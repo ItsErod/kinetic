@@ -22,6 +22,7 @@ pub struct Latch {
     pub restart: bool,
     pub weapon_slot: Option<u8>,
     pub strafe: f32,
+    pub inspect_pressed: bool,
 }
 
 pub fn look_and_buttons(
@@ -59,6 +60,9 @@ pub fn look_and_buttons(
     }
     if released(&keys, &mouse_buttons, &binds.grapple) {
         latch.grapple_released = true;
+    }
+    if just(&keys, &mouse_buttons, &binds.inspect) {
+        latch.inspect_pressed = true;
     }
     if just(&keys, &mouse_buttons, &binds.restart) {
         latch.restart = true;
@@ -221,11 +225,17 @@ fn keycode(name: &str) -> Option<KeyCode> {
         "KeyE" => KeyCode::KeyE,
         "KeyF" => KeyCode::KeyF,
         "KeyG" => KeyCode::KeyG,
+        "KeyH" => KeyCode::KeyH,
+        "KeyI" => KeyCode::KeyI,
         "KeyQ" => KeyCode::KeyQ,
         "KeyR" => KeyCode::KeyR,
         "KeyS" => KeyCode::KeyS,
+        "KeyT" => KeyCode::KeyT,
         "KeyV" => KeyCode::KeyV,
         "KeyW" => KeyCode::KeyW,
+        "KeyX" => KeyCode::KeyX,
+        "KeyY" => KeyCode::KeyY,
+        "KeyZ" => KeyCode::KeyZ,
         "Space" => KeyCode::Space,
         "ControlLeft" => KeyCode::ControlLeft,
         "ShiftLeft" => KeyCode::ShiftLeft,

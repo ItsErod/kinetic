@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::viewmodel::WeaponHands;
+
 /// How a weapon applies damage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -62,6 +64,9 @@ pub struct WeaponDef {
     pub underbarrel_offset: [f32; 3],
     #[serde(default)]
     pub magazine_offset: [f32; 3],
+    /// Where the first-person hands hold this weapon.
+    #[serde(default)]
+    pub hands: WeaponHands,
 }
 
 fn default_range() -> f32 {

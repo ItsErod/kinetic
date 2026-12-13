@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use kinetic_protocol::{WeaponDef, WeaponKind};
 
 use crate::surface::{MeshCache, Surfaces};
-use crate::viewmodel::Socket;
+use crate::viewmodel::{MagMount, Socket};
 use crate::world::VIEW_LAYER;
 
 pub fn build(
@@ -15,6 +15,7 @@ pub fn build(
     body: Handle<StandardMaterial>,
     root: Entity,
     weapon: &WeaponDef,
+    index: usize,
 ) {
     let mut cache = MeshCache::default();
     let mut tube_mesh = Cylinder::new(1.0, 1.0).mesh().resolution(16).build();
@@ -310,6 +311,12 @@ pub fn build(
                 Visibility::default(),
             ))
             .id();
+        if matches!(socket, Socket::Magazine) {
+            kit.commands.entity(mount).insert(MagMount {
+                index,
+                base: Vec3::from_array(offset),
+            });
+        }
         kit.commands.entity(root).add_child(mount);
         kit.parent = mount;
         if grenade {

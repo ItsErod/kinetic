@@ -156,7 +156,7 @@ pub fn spawn(mut commands: Commands) {
     ));
     commands.spawn((
         HintText,
-        Text::new("WASD move   SPACE jump   CTRL slide   F grapple   LMB fire   RMB aim   Q reload   R restart   V speed   F3 telemetry"),
+        Text::new("WASD move   SPACE jump   CTRL slide   F grapple   LMB fire   RMB aim   Q reload   T inspect   R restart   V speed   F3 telemetry"),
         TextFont::from_font_size(FontSize::Px(14.0)),
         TextColor(Color::srgba(0.9, 0.95, 1.0, 0.8)),
         Node {
@@ -362,7 +362,7 @@ pub(crate) fn draw(
         } else if let Some(label) = near {
             *text = Text::new(label);
         } else {
-            *text = Text::new("WASD move   SPACE jump   CTRL slide   F grapple   LMB fire   RMB aim   Q reload   R restart   V speed   F3 telemetry");
+            *text = Text::new("WASD move   SPACE jump   CTRL slide   F grapple   LMB fire   RMB aim   Q reload   T inspect   R restart   V speed   F3 telemetry");
         }
     }
     if let Ok(mut text) = dps_text.single_mut() {

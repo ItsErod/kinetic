@@ -2,6 +2,7 @@
 
 #![deny(warnings)]
 
+mod anim;
 mod atmosphere;
 mod audio;
 mod facility;
@@ -52,7 +53,7 @@ fn main() {
         .add_plugins(
             DefaultPlugins
                 .set(AssetPlugin {
-                    file_path: persist::asset_root().to_string_lossy().into_owned(),
+                    file_path: absolute_asset_root(),
                     ..default()
                 })
                 .set(WindowPlugin {
@@ -101,7 +102,12 @@ fn main() {
                 input::look_and_buttons.run_if(visual_review::interactive),
                 visual_review::capture.run_if(visual_review::enabled),
                 viewmodel::capture_mouse,
+                viewmodel::reload_feel,
                 viewmodel::animate,
+                viewmodel::arms_setup,
+                viewmodel::arms_materials,
+                viewmodel::arms_ik,
+                viewmodel::arms_debug,
                 audio::service,
                 hud::draw,
                 vfx::draw,
@@ -110,6 +116,20 @@ fn main() {
                 .chain(),
         )
         .run();
+}
+
+/// Bevy resolves relative asset paths against the executable folder, so hand
+/// it the absolute folder that persist::asset_root found from the working dir.
+fn absolute_asset_root() -> String {
+    let root = persist::asset_root();
+    let root = if root.is_absolute() {
+        root
+    } else {
+        std::env::current_dir()
+            .map(|dir| dir.join(&root))
+            .unwrap_or(root)
+    };
+    root.to_string_lossy().into_owned()
 }
 
 fn boot(mut commands: Commands) {

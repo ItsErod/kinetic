@@ -36,3 +36,13 @@ Downloaded through the public API (api.polyhaven.com), glTF at 2K textures. Comm
 | Modular Warehouse Kit Free Sample v0.2 (8 pieces: floor, wall, corner wall, column, rack bay, EUR pallet, carton box, loaded pallet) | AsetDigital | https://asetdigital.itch.io/modular-warehouse-kit-free-sample | AsetDigital custom license (source/itch/kit/WarehouseKit_FreeSample_v0.2/LICENSE-SAMPLE.txt). Textures derived from CC0 ambientCG sources (THIRD_PARTY_NOTICES.txt). | Renamed to wh_*.glb, repacked with glTF-Transform (dedup, prune of a few unused accessors). Only LOD0 is in the vendor GLBs; LOD1 and UCX collision exist only in the FBX and .blend files. |
 
 License warning for the warehouse kit: free for commercial use and no credit required, but it forbids redistributing the files on their own or uploading them to file-sharing sites, and only allows shipping them inside a game build where they are not easy to extract. Committing these GLBs to the public GitHub repo (ItsErod/kinetic) or putting them loose in a release zip would likely break that. Keep them out of the public repo (for example a git-ignored local folder, or pack them into a Bevy asset bundle) unless AsetDigital agrees otherwise. All Poly Haven and OpenGameArt files are CC0 and safe to commit.
+
+## Sketchfab
+
+| Asset | Author | Source | License | Changes |
+|---|---|---|---|---|
+| FREE [FPS Arms] GameReady - RIGGED (arms/fps_arms_bamen.glb) | BAMEN (https://sketchfab.com/bamenwo05) | https://sketchfab.com/3d-models/free-fps-arms-gameready-rigged-296d30fc705b4dff85c2c8a2d2724e7f | CC BY 4.0 | converted to GLB, textures kept at 2K max; rig and skin unchanged. Posed in game by procedural two bone IK. |
+
+Attribution line for the credits screen and release notes:
+
+- "FREE [FPS Arms] GameReady - RIGGED" by BAMEN (https://sketchfab.com/3d-models/free-fps-arms-gameready-rigged-296d30fc705b4dff85c2c8a2d2724e7f), licensed under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Converted to GLB.
