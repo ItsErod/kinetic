@@ -3,11 +3,11 @@
 //! Guns are built from primitives with optic, muzzle, underbarrel, and magazine
 //! sockets so the v0.2.0 gunsmith has somewhere to hang parts.
 
+use crate::surface::Surfaces;
 use bevy::camera::visibility::RenderLayers;
 use bevy::light::NotShadowCaster;
-use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
-use kinetic_protocol::{WeaponDef, WeaponKind};
+use kinetic_protocol::WeaponDef;
 
 use crate::input::Latch;
 use crate::world::VIEW_LAYER;
@@ -46,7 +46,7 @@ pub(crate) struct AmmoSeg {
     bit: u8,
 }
 
-#[derive(Component)]
+#[derive(Component, Clone, Copy)]
 pub enum Socket {
     Muzzle,
     Optic,
@@ -108,29 +108,23 @@ pub fn spawn(
     game: Res<Game>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    surfaces: Res<Surfaces>,
 ) {
+    let surfaces = surfaces.forward_copy(&mut materials);
     let world_camera = commands
         .spawn((
             WorldCamera,
             Camera3d::default(),
             Camera {
                 order: 0,
-                clear_color: ClearColorConfig::Custom(Color::srgb(0.58, 0.72, 0.84)),
+                clear_color: ClearColorConfig::Custom(Color::srgb(0.22, 0.20, 0.17)),
                 ..default()
             },
             Projection::from(PerspectiveProjection {
                 fov: game.settings.fov_degrees.to_radians(),
                 ..default()
             }),
-            DistanceFog {
-                color: Color::srgb(0.62, 0.75, 0.86),
-                falloff: FogFalloff::Linear {
-                    start: 80.0,
-                    end: 260.0,
-                },
-                ..default()
-            },
-            Bloom::NATURAL,
             Transform::default(),
         ))
         .id();
@@ -151,6 +145,8 @@ pub fn spawn(
             Transform::default(),
         ))
         .id();
+    crate::atmosphere::camera(&mut commands, world_camera, &mut images, true);
+    crate::atmosphere::camera(&mut commands, view_camera, &mut images, false);
     let view_root = commands
         .spawn((
             ViewmodelRoot,
@@ -176,12 +172,19 @@ pub fn spawn(
     let display = materials.add(StandardMaterial {
         base_color: Color::srgb(0.05, 0.2, 0.22),
         emissive: LinearRgba::rgb(0.0, 3.5, 4.0),
-        unlit: true,
+        opaque_render_method: bevy::material::OpaqueRendererMethod::Forward,
         ..default()
     });
 
     for (index, weapon) in game.sim.weapons.iter().enumerate() {
-        let gun = spawn_weapon(&mut commands, &mut meshes, &mut materials, weapon, index);
+        let gun = spawn_weapon(
+            &mut commands,
+            &mut meshes,
+            &mut materials,
+            &surfaces,
+            weapon,
+            index,
+        );
         commands.entity(view_root).add_child(gun);
         for digit in 0..2 {
             for bit in 0..7 {
@@ -215,29 +218,16 @@ fn spawn_weapon(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    surfaces: &Surfaces,
     weapon: &WeaponDef,
     index: usize,
 ) -> Entity {
-    let tint = camo(weapon.camo.as_str());
-    let body_mat = materials.add(StandardMaterial {
-        base_color: tint,
-        metallic: 0.72,
-        perceptual_roughness: 0.34,
-        emissive: LinearRgba::rgb(0.08, 0.09, 0.1),
-        ..default()
-    });
-    let dark = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.08, 0.09, 0.1),
-        metallic: 0.5,
-        perceptual_roughness: 0.45,
-        ..default()
-    });
-    let accent = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.15, 0.75, 0.85),
-        emissive: LinearRgba::rgb(0.0, 2.0, 2.6),
-        unlit: true,
-        ..default()
-    });
+    let mut body = materials
+        .get(&surfaces.gunmetal)
+        .expect("weapon material")
+        .clone();
+    body.base_color = camo(&weapon.camo);
+    let body = materials.add(body);
     let root = commands
         .spawn((
             WeaponView { index },
@@ -246,139 +236,12 @@ fn spawn_weapon(
             RenderLayers::layer(VIEW_LAYER),
         ))
         .id();
-
-    let parts: Vec<(Vec3, Vec3, bool)> = if weapon.kind == WeaponKind::Projectile {
-        vec![
-            (Vec3::new(0.09, 0.09, 0.09), Vec3::ZERO, false),
-            (
-                Vec3::new(0.012, 0.04, 0.02),
-                Vec3::new(0.04, 0.03, 0.0),
-                true,
-            ),
-        ]
-    } else if weapon.id.contains("pistol") {
-        vec![
-            (
-                Vec3::new(0.045, 0.07, 0.16),
-                Vec3::new(0.0, 0.0, -0.02),
-                false,
-            ),
-            (
-                Vec3::new(0.02, 0.02, 0.12),
-                Vec3::new(0.0, 0.02, -0.14),
-                false,
-            ),
-            (
-                Vec3::new(0.03, 0.08, 0.035),
-                Vec3::new(0.0, -0.06, 0.02),
-                true,
-            ),
-        ]
-    } else if weapon.id.contains("carbine") {
-        vec![
-            (
-                Vec3::new(0.055, 0.07, 0.42),
-                Vec3::new(0.0, 0.0, -0.04),
-                false,
-            ),
-            (
-                Vec3::new(0.022, 0.022, 0.28),
-                Vec3::new(0.0, 0.012, -0.34),
-                false,
-            ),
-            (
-                Vec3::new(0.04, 0.055, 0.16),
-                Vec3::new(0.0, 0.0, 0.22),
-                false,
-            ),
-            (
-                Vec3::new(0.028, 0.11, 0.05),
-                Vec3::new(
-                    weapon.magazine_offset[0],
-                    weapon.magazine_offset[1],
-                    weapon.magazine_offset[2],
-                ),
-                true,
-            ),
-        ]
-    } else {
-        vec![
-            (
-                Vec3::new(0.05, 0.065, 0.26),
-                Vec3::new(0.0, 0.0, -0.02),
-                false,
-            ),
-            (
-                Vec3::new(0.02, 0.02, 0.16),
-                Vec3::new(0.0, 0.01, -0.2),
-                false,
-            ),
-            (
-                Vec3::new(0.038, 0.05, 0.1),
-                Vec3::new(0.0, 0.0, 0.16),
-                false,
-            ),
-            (
-                Vec3::new(0.026, 0.1, 0.045),
-                Vec3::new(
-                    weapon.magazine_offset[0],
-                    weapon.magazine_offset[1],
-                    weapon.magazine_offset[2],
-                ),
-                true,
-            ),
-        ]
-    };
-
-    let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
-    let ball = meshes.add(Sphere::new(0.5).mesh().uv(12, 8));
-    for (scale, offset, accented) in parts {
-        let mesh = if weapon.kind == WeaponKind::Projectile {
-            ball.clone()
-        } else {
-            cube.clone()
-        };
-        let material = if accented {
-            accent.clone()
-        } else {
-            body_mat.clone()
-        };
-        let part = commands
-            .spawn((
-                Mesh3d(mesh),
-                MeshMaterial3d(material),
-                Transform::from_translation(offset).with_scale(scale),
-                RenderLayers::layer(VIEW_LAYER),
-                NotShadowCaster,
-            ))
-            .id();
-        commands.entity(root).add_child(part);
-    }
-
-    let nub = meshes.add(Cuboid::new(0.012, 0.012, 0.012));
-    for (socket, offset) in [
-        (Socket::Muzzle, weapon.muzzle_offset),
-        (Socket::Optic, weapon.optic_offset),
-        (Socket::Underbarrel, weapon.underbarrel_offset),
-        (Socket::Magazine, weapon.magazine_offset),
-    ] {
-        let mount = commands
-            .spawn((
-                socket,
-                Mesh3d(nub.clone()),
-                MeshMaterial3d(dark.clone()),
-                Transform::from_xyz(offset[0], offset[1], offset[2]),
-                RenderLayers::layer(VIEW_LAYER),
-                NotShadowCaster,
-            ))
-            .id();
-        commands.entity(root).add_child(mount);
-    }
+    crate::weapon_model::build(commands, meshes, surfaces, body, root, weapon);
     root
 }
 
 fn segment_transform(digit: u8, bit: u8) -> Transform {
-    let x = -0.052 + digit as f32 * 0.026;
+    let x = -0.09 + digit as f32 * 0.026;
     let (y, z) = match bit {
         0 => (0.014, -0.02),
         1 => (0.007, -0.02),
@@ -393,7 +256,7 @@ fn segment_transform(digit: u8, bit: u8) -> Transform {
         2 | 5 => x + 0.006,
         _ => x,
     };
-    Transform::from_xyz(x, y, z)
+    Transform::from_xyz(x, y + 0.08, z + 0.19)
 }
 
 fn aim_rotation(yaw: f32, pitch: f32, roll: f32) -> Quat {
@@ -403,16 +266,17 @@ fn aim_rotation(yaw: f32, pitch: f32, roll: f32) -> Quat {
     if look.length_squared() < 0.5 {
         return Quat::IDENTITY;
     }
-    let aimed = Quat::from_rotation_arc(Vec3::NEG_Z, look);
+    // A shortest-arc rotation becomes unstable near +Z and can invert camera up.
+    let aimed = Transform::IDENTITY.looking_to(look, Vec3::Y).rotation;
     Quat::from_axis_angle(look, roll) * aimed
 }
 
 fn camo(name: &str) -> Color {
     match name {
-        "night_ops" => Color::srgb(0.16, 0.18, 0.2),
-        "sand" => Color::srgb(0.62, 0.52, 0.36),
-        "amber_hex" => Color::srgb(0.55, 0.32, 0.1),
-        _ => Color::srgb(0.3, 0.32, 0.34),
+        "night_ops" => Color::srgb(0.55, 0.61, 0.68),
+        "sand" => Color::srgb(0.98, 0.82, 0.57),
+        "amber_hex" => Color::srgb(0.98, 0.64, 0.23),
+        _ => Color::srgb(0.78, 0.81, 0.84),
     }
 }
 
@@ -509,8 +373,8 @@ pub(crate) fn animate(
     let eye_target = sim.eye_height();
     feel.eye += (eye_target - feel.eye) * (1.0 - (-dt * 16.0).exp());
     let forward = Vec3::new(latch.yaw.sin(), 0.0, latch.yaw.cos());
-    let right = Vec3::Y.cross(forward).normalize_or_zero();
-    let roll_target = -sim.player.wall_normal.dot(right) * 0.52;
+    let right = forward.cross(Vec3::Y).normalize_or_zero();
+    let roll_target = sim.player.wall_normal.dot(right) * 0.52;
     feel.roll += (roll_target - feel.roll) * (1.0 - (-dt * 8.0).exp());
     let slide_roll = if sim.is_sliding() {
         latch.strafe * 0.1
@@ -564,5 +428,26 @@ pub fn capture_mouse(
 ) {
     if let Some(feel) = feel.as_mut() {
         feel.mouse += mouse.delta;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn camera_keeps_world_up_when_looking_along_course() {
+        for yaw in [0.0, 0.001, 1.0, std::f32::consts::PI, 5.9] {
+            for pitch in [-1.4_f32, -0.1, 0.0, 0.1, 1.4] {
+                let rotation = aim_rotation(yaw, pitch, 0.0);
+                let look = Vec3::new(
+                    yaw.sin() * pitch.cos(),
+                    pitch.sin(),
+                    yaw.cos() * pitch.cos(),
+                );
+                assert!((rotation * Vec3::NEG_Z - look).length() < 0.0001);
+                assert!((rotation * Vec3::Y).dot(Vec3::Y) > 0.0);
+            }
+        }
     }
 }

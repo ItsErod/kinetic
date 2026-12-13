@@ -35,3 +35,25 @@ Art direction: **Blade Runner 2049 meets Titanfall** in a **battle-tested milita
 ## 6. Performance Targets (RTX 5080 + Competitive)
 - **Frame Budget:** Lock high-refresh competitive frame rates (240+ FPS target on RTX 5080 at 1440p/4K Ultra, clean scaling down to Competitive Low).
 - **Rendering Hygiene:** Frustum culling, GPU instancing for modular concrete/steel panels and brass casings, draw call batching, and built-in FPS / frame-time (ms) / speedrun telemetry overlay (F3) to spot regressions immediately.
+
+## Implemented vertical slice
+
+The client now uses five bundled procedural PBR sets in `assets/textures/`, shared chamfered
+architecture, armored red threat targets and blue range holograms, and four multipart weapon
+viewmodels with the original attachment sockets and live ammo readout. Simulation collision
+and movement tuning are unchanged. Regenerate textures with `python tools/generate_materials.py`.
+
+Rendering uses HDR, AgX, fixed EV100 9.8 exposure, SMAA, thresholded bloom, 3,500 lux cool daylight,
+warm 80,000 lumen fixtures, a hemispherical amber/overcast environment, four 2048 px shadow
+cascades, exponential distance fog and a bounded height-density volume. Skylight gaps admit
+directional shadows and volumetric light. Default quality uses medium SSAO and 24 fog steps.
+Set `KINETIC_RENDER_QUALITY=low` before launch to skip SSAO and volumetrics (distance fog,
+textures, HDR and SMAA remain). `ultra` uses 48 fog steps and enables SSR. SSR requires the
+deferred material path and is limited to visible surfaces. No forced motion blur or camera jitter.
+These are starting budgets, the 240 FPS target still requires release-build hardware profiling.
+
+For a reproducible GPU review, run `cargo run -p kinetic-client -- --visual-review`.
+The client pauses simulation, captures eight facility/weapon views to `target/visual-review/`,
+and exits. `KINETIC_CAPTURE_DIR` overrides the output directory. Set `KINETIC_SAVE_DIR`
+to a temporary directory when reviewing to keep normal saves separate. Captures exercise
+real materials, cameras and post-processing, including the selected quality preset.

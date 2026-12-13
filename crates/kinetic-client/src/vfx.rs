@@ -51,7 +51,6 @@ pub fn boot(
         base_color: Color::srgba(0.35, 0.9, 1.0, 0.28),
         emissive: LinearRgba::rgb(0.0, 3.0, 5.0),
         alpha_mode: AlphaMode::Blend,
-        unlit: true,
         cull_mode: None,
         ..default()
     });
@@ -100,7 +99,6 @@ pub fn boot(
             base_color: Color::srgba(0.8, 0.95, 1.0, 0.35),
             emissive: LinearRgba::rgb(0.4, 1.2, 1.6),
             alpha_mode: AlphaMode::Blend,
-            unlit: true,
             ..default()
         }),
     });
@@ -110,7 +108,6 @@ fn glow(color: Color, emissive: LinearRgba) -> StandardMaterial {
     StandardMaterial {
         base_color: color,
         emissive,
-        unlit: true,
         ..default()
     }
 }

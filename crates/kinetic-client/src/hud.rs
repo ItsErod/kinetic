@@ -45,11 +45,9 @@ pub fn spawn(mut commands: Commands) {
         Node {
             position_type: PositionType::Absolute,
             top: px(18.0),
-            left: Val::Percent(50.0),
-            margin: UiRect {
-                left: px(-52.0),
-                ..default()
-            },
+            left: px(0.0),
+            right: px(0.0),
+            justify_content: JustifyContent::Center,
             ..default()
         },
     ));
@@ -289,7 +287,7 @@ pub(crate) fn draw(
         if sim.gauntlet.active || sim.gauntlet.finished {
             *text = Text::new(format_time(shown));
         } else {
-            *text = Text::new("HUB");
+            *text = Text::new(zone_banner(sim.player.pos));
         }
     }
     if let Ok((mut text, mut color)) = delta.single_mut() {
@@ -402,6 +400,28 @@ fn format_time(seconds: f32) -> String {
     format!("{mins:02}:{rest:05.2}")
 }
 
+/// Top banner zone name, driven by the player position.
+fn zone_banner(pos: Vec3) -> &'static str {
+    if pos.z >= 300.0 {
+        "FINISH"
+    } else if pos.z >= 265.0 {
+        "VAULT"
+    } else if pos.z >= 215.0 {
+        "GRAPPLE"
+    } else if pos.z >= 145.0 {
+        "SLIDE"
+    } else if pos.z >= 60.0 {
+        "CANYON / WALL RUN"
+    } else if pos.z >= 28.0 {
+        "GAUNTLET"
+    } else if pos.x < -8.0 && pos.z < -6.0 {
+        "FIRING RANGE"
+    } else if pos.x > 12.0 && pos.z < 14.0 && pos.z > -8.0 {
+        "PARKOUR BAY"
+    } else {
+        "HUB"
+    }
+}
 fn station_hint(pos: Vec3) -> Option<&'static str> {
     if pos.x > 4.0 && pos.x < 8.5 && pos.z > 6.0 && pos.z < 11.0 {
         Some("GUNSMITH WORKBENCH  //  nanobot assembly lands in v0.2.0")

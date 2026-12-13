@@ -2,12 +2,17 @@
 
 #![deny(warnings)]
 
+mod atmosphere;
 mod audio;
+mod facility;
 mod hud;
 mod input;
 mod persist;
+mod surface;
 mod vfx;
 mod viewmodel;
+mod visual_review;
+mod weapon_model;
 mod world;
 
 use std::time::SystemTime;
@@ -43,38 +48,58 @@ pub struct FxBus {
 
 fn main() {
     App::new()
-        .insert_resource(ClearColor(Color::srgb(0.58, 0.72, 0.84)))
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: "KINETIC 0.1.0".into(),
-                ..default()
-            }),
-            ..default()
-        }))
+        .insert_resource(ClearColor(Color::srgb(0.22, 0.20, 0.17)))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: persist::asset_root().to_string_lossy().into_owned(),
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "KINETIC 0.1.0".into(),
+                        ..default()
+                    }),
+                    ..default()
+                }),
+        )
+        .insert_resource(
+            if std::env::var("KINETIC_RENDER_QUALITY").as_deref() == Ok("ultra") {
+                bevy::pbr::DefaultOpaqueRendererMethod::deferred()
+            } else {
+                bevy::pbr::DefaultOpaqueRendererMethod::forward()
+            },
+        )
         .insert_resource(Time::<Fixed>::from_hz(128.0))
         .insert_resource(GlobalAmbientLight {
-            color: Color::srgb(0.72, 0.8, 0.88),
-            brightness: 480.0,
+            color: Color::srgb(0.64, 0.70, 0.75),
+            brightness: 100.0,
             ..default()
         })
         .add_systems(
             Startup,
             (
                 boot,
+                surface::boot,
                 audio_boot,
                 world::spawn,
+                facility::spawn,
                 viewmodel::spawn,
                 vfx::boot,
                 hud::spawn,
-                lock_cursor,
+                lock_cursor.run_if(visual_review::interactive),
             )
                 .chain(),
         )
-        .add_systems(FixedUpdate, input::simulate)
+        .add_systems(
+            FixedUpdate,
+            input::simulate.run_if(visual_review::interactive),
+        )
         .add_systems(
             Update,
             (
-                input::look_and_buttons,
+                input::look_and_buttons.run_if(visual_review::interactive),
+                visual_review::capture.run_if(visual_review::enabled),
                 viewmodel::capture_mouse,
                 viewmodel::animate,
                 audio::service,

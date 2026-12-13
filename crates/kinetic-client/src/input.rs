@@ -38,7 +38,7 @@ pub fn look_and_buttons(
         .iter()
         .any(|cursor| cursor.grab_mode == CursorGrabMode::Locked)
     {
-        latch.yaw += mouse.delta.x * sens;
+        latch.yaw -= mouse.delta.x * sens;
         latch.pitch = (latch.pitch - mouse.delta.y * sens).clamp(-1.52, 1.52);
     }
 
@@ -120,7 +120,7 @@ pub fn simulate(
     let binds = game.settings.keybinds.clone();
     let yaw = latch.yaw;
     let forward = Vec3::new(yaw.sin(), 0.0, yaw.cos());
-    let right = Vec3::Y.cross(forward);
+    let right = forward.cross(Vec3::Y);
     let mut wish = Vec3::ZERO;
     if held(&keys, &mouse_buttons, &binds.forward) {
         wish += forward;
@@ -238,4 +238,18 @@ fn keycode(name: &str) -> Option<KeyCode> {
         "F6" => KeyCode::F6,
         _ => return None,
     })
+}
+#[cfg(test)]
+mod look_tests {
+    use bevy::prelude::*;
+
+    #[test]
+    fn strafe_right_matches_camera_right() {
+        for yaw in [0.0_f32, 0.7, 2.0, -1.3] {
+            let forward = Vec3::new(yaw.sin(), 0.0, yaw.cos());
+            let right = forward.cross(Vec3::Y);
+            let camera = Transform::IDENTITY.looking_to(forward, Vec3::Y);
+            assert!(right.dot(*camera.right()) > 0.99);
+        }
+    }
 }

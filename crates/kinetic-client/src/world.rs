@@ -2,12 +2,15 @@
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::RenderLayers;
-use bevy::light::{CascadeShadowConfigBuilder, NotShadowCaster};
+use bevy::light::{
+    CascadeShadowConfigBuilder, DirectionalLightShadowMap, NotShadowCaster, VolumetricLight,
+};
 use bevy::mesh::{Indices, Mesh};
 use bevy::prelude::*;
 use bevy::render::render_resource::PrimitiveTopology;
-use kinetic_protocol::{PropKind, SlopeDef, SurfaceMaterial, TargetKind, Vec3 as PVec};
+use kinetic_protocol::{PropKind, SlopeDef, SurfaceMaterial, Vec3 as PVec};
 
+use crate::surface::{tiled_box, Surfaces};
 use crate::Game;
 
 pub const VIEW_LAYER: usize = 1;
@@ -16,57 +19,16 @@ pub fn spawn(
     mut commands: Commands,
     game: Res<Game>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    surfaces: Res<Surfaces>,
+    mut images: ResMut<Assets<Image>>,
 ) {
-    let concrete = mat(
-        &mut materials,
-        Color::srgb(0.55, 0.56, 0.58),
-        0.04,
-        0.88,
-        None,
-    );
-    let steel = mat(
-        &mut materials,
-        Color::srgb(0.34, 0.37, 0.4),
-        0.82,
-        0.32,
-        None,
-    );
-    let rubber = mat(
-        &mut materials,
-        Color::srgb(0.12, 0.13, 0.14),
-        0.05,
-        0.95,
-        None,
-    );
-    let hazard = mat(
-        &mut materials,
-        Color::srgb(0.85, 0.55, 0.12),
-        0.15,
-        0.45,
-        Some(LinearRgba::rgb(1.2, 0.45, 0.05)),
-    );
-    let cyan = mat(
-        &mut materials,
-        Color::srgb(0.15, 0.85, 0.95),
-        0.2,
-        0.35,
-        Some(LinearRgba::rgb(0.0, 6.0, 8.0)),
-    );
-    let amber = mat(
-        &mut materials,
-        Color::srgb(1.0, 0.62, 0.18),
-        0.25,
-        0.4,
-        Some(LinearRgba::rgb(6.0, 2.2, 0.2)),
-    );
-    let holo = mat(
-        &mut materials,
-        Color::srgba(0.35, 0.9, 1.0, 0.55),
-        0.05,
-        0.2,
-        Some(LinearRgba::rgb(0.0, 8.0, 12.0)),
-    );
+    let concrete = surfaces.concrete.clone();
+    let steel = surfaces.steel.clone();
+    let rubber = surfaces.grip.clone();
+    let hazard = surfaces.amber.clone();
+    let cyan = surfaces.cyan.clone();
+    let amber = surfaces.amber.clone();
+    let holo = surfaces.blue.clone();
 
     for solid in &game.map.solids {
         let (mesh, transform) = cuboid(solid.min, solid.max);
@@ -86,13 +48,7 @@ pub fn spawn(
         ));
     }
 
-    let slope_mat = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.42, 0.44, 0.46),
-        metallic: 0.08,
-        perceptual_roughness: 0.72,
-        cull_mode: None,
-        ..default()
-    });
+    let slope_mat = surfaces.concrete.clone();
     for slope in &game.map.slopes {
         commands.spawn((
             Mesh3d(meshes.add(slope_mesh(slope))),
@@ -100,49 +56,35 @@ pub fn spawn(
         ));
     }
 
+    let mut target_cache = crate::surface::MeshCache::default();
     for (index, target) in game.map.targets.iter().enumerate() {
-        let body_center = mid(target.body_min, target.body_max);
-        let body_size = size(target.body_min, target.body_max);
-        let head_center = mid(target.head_min, target.head_max);
-        let head_size = size(target.head_min, target.head_max);
-        let material = if target.kind == TargetKind::Popup {
-            amber.clone()
-        } else {
-            cyan.clone()
-        };
+        let center = glam_v(mid(target.body_min, target.body_max));
         let root = commands
             .spawn((
                 CourseTarget {
                     index,
-                    rest: glam_v(body_center),
+                    rest: center,
                     dead: false,
                 },
-                Transform::from_translation(glam_v(body_center)),
+                Transform::from_translation(center),
                 Visibility::default(),
             ))
             .id();
-        let body = commands
-            .spawn((
-                Mesh3d(meshes.add(Cuboid::new(body_size.x, body_size.y, body_size.z))),
-                MeshMaterial3d(material.clone()),
-                Transform::IDENTITY,
-                NotShadowCaster,
-            ))
-            .id();
-        let head_local = glam_v(head_center) - glam_v(body_center);
-        let head = commands
-            .spawn((
-                Mesh3d(meshes.add(Cuboid::new(head_size.x, head_size.y, head_size.z))),
-                MeshMaterial3d(material),
-                Transform::from_translation(head_local),
-                NotShadowCaster,
-            ))
-            .id();
-        commands.entity(root).add_child(body);
-        commands.entity(root).add_child(head);
+        crate::facility::target(
+            &mut commands,
+            &mut meshes,
+            &mut target_cache,
+            &surfaces,
+            root,
+            target,
+        );
     }
 
     for prop in &game.map.props {
+        // Mesh wayfinding replaces the old floating marker bars.
+        if prop.kind == PropKind::Marker {
+            continue;
+        }
         let material = match prop.kind {
             PropKind::Bench | PropKind::Locker => steel.clone(),
             PropKind::HoloWall | PropKind::GatePillar | PropKind::LightStrip => cyan.clone(),
@@ -155,85 +97,42 @@ pub fn spawn(
                 prop.size.z.max(0.02),
             ))),
             MeshMaterial3d(material),
-            Transform::from_translation(glam_v(prop.position)),
+            Transform::from_translation(glam_v(prop.position))
+                .with_rotation(Quat::from_rotation_y(prop.yaw)),
             NotShadowCaster,
         ));
-        if !prop.label.is_empty() {
-            commands.spawn((
-                Text2d::new(prop.label.clone()),
-                TextFont::from_font_size(FontSize::Px(72.0)),
-                TextColor(Color::srgb(0.75, 0.95, 1.0)),
-                Transform::from_translation(
-                    glam_v(prop.position) + Vec3::Y * (prop.size.y * 0.5 + 0.35),
-                )
-                .with_scale(Vec3::splat(0.012)),
-            ));
-        }
     }
 
     commands.spawn((
         DirectionalLight {
-            illuminance: 22_000.0,
+            illuminance: 3_500.0,
+            shadow_depth_bias: 0.08,
+            shadow_normal_bias: 0.7,
             shadow_maps_enabled: true,
-            color: Color::srgb(1.0, 0.97, 0.92),
+            color: Color::srgb(0.84, 0.88, 0.94),
             ..default()
         },
-        Transform::from_xyz(-30.0, 48.0, 12.0).looking_at(Vec3::new(0.0, 0.0, 40.0), Vec3::Y),
+        VolumetricLight,
+        Transform::from_xyz(-30.0, 70.0, 12.0).looking_at(Vec3::new(0.0, 0.0, 40.0), Vec3::Y),
         CascadeShadowConfigBuilder {
-            first_cascade_far_bound: 18.0,
-            maximum_distance: 120.0,
+            num_cascades: 4,
+            first_cascade_far_bound: 10.0,
+            maximum_distance: 150.0,
             ..default()
         }
         .build(),
         RenderLayers::from_layers(&[0, VIEW_LAYER]),
     ));
 
-    commands.spawn((
-        PointLight {
-            color: Color::srgb(0.45, 0.9, 1.0),
-            intensity: 18_000.0,
-            range: 16.0,
-            shadow_maps_enabled: false,
-            ..default()
-        },
-        Transform::from_xyz(-2.0, 3.2, 8.0),
-        RenderLayers::from_layers(&[0, VIEW_LAYER]),
-    ));
-    commands.spawn((
-        PointLight {
-            color: Color::srgb(1.0, 0.65, 0.25),
-            intensity: 12_000.0,
-            range: 12.0,
-            shadow_maps_enabled: false,
-            ..default()
-        },
-        Transform::from_xyz(6.0, 2.4, 8.5),
-        RenderLayers::from_layers(&[0, VIEW_LAYER]),
-    ));
+    commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
+    crate::atmosphere::height_fog(&mut commands, &mut images);
 }
 
-fn mat(
-    materials: &mut Assets<StandardMaterial>,
-    color: Color,
-    metallic: f32,
-    roughness: f32,
-    emissive: Option<LinearRgba>,
-) -> Handle<StandardMaterial> {
-    materials.add(StandardMaterial {
-        base_color: color,
-        metallic,
-        perceptual_roughness: roughness,
-        emissive: emissive.unwrap_or(LinearRgba::BLACK),
-        ..default()
-    })
-}
-
-fn cuboid(min: PVec, max: PVec) -> (Cuboid, Transform) {
-    let size = size(min, max);
-    let center = mid(min, max);
+fn cuboid(min: PVec, max: PVec) -> (Mesh, Transform) {
+    let size = glam_v(size(min, max)).max(Vec3::splat(0.02));
     (
-        Cuboid::new(size.x.max(0.02), size.y.max(0.02), size.z.max(0.02)),
-        Transform::from_translation(glam_v(center)),
+        tiled_box(size),
+        Transform::from_translation(glam_v(mid(min, max))),
     )
 }
 
@@ -275,21 +174,34 @@ fn slope_mesh(slope: &SlopeDef) -> Mesh {
     let mut indices = Vec::new();
     let faces = [
         (
-            [top[0], top[1], top[2], top[3]],
-            (top[1] - top[0]).cross(top[3] - top[0]).normalize_or_zero(),
+            [top[3], top[2], top[1], top[0]],
+            (top[3] - top[0]).cross(top[1] - top[0]).normalize_or_zero(),
         ),
-        ([bot[0], bot[3], bot[2], bot[1]], Vec3::NEG_Y),
+        ([bot[0], bot[1], bot[2], bot[3]], Vec3::NEG_Y),
         ([top[0], bot[0], bot[1], top[1]], Vec3::NEG_Z),
         ([top[3], top[2], bot[2], bot[3]], Vec3::Z),
         ([top[0], top[3], bot[3], bot[0]], Vec3::NEG_X),
         ([top[1], bot[1], bot[2], top[2]], Vec3::X),
     ];
-    for (corners, normal) in faces {
+    for (mut corners, normal) in faces {
+        if (corners[1] - corners[0])
+            .cross(corners[2] - corners[0])
+            .dot(normal)
+            < 0.0
+        {
+            corners.reverse();
+        }
         let base_index = positions.len() as u32;
-        for (i, corner) in corners.iter().enumerate() {
+        for corner in &corners {
             positions.push(corner.to_array());
             normals.push(normal.to_array());
-            uvs.push([((i % 2) as f32), ((i / 2) as f32)]);
+            uvs.push(if normal.y.abs() > 0.5 {
+                [corner.x / 2.0, corner.z / 2.0]
+            } else if normal.x.abs() > 0.5 {
+                [corner.z / 2.0, corner.y / 2.0]
+            } else {
+                [corner.x / 2.0, corner.y / 2.0]
+            });
         }
         indices.extend([
             base_index,
@@ -300,14 +212,16 @@ fn slope_mesh(slope: &SlopeDef) -> Mesh {
             base_index + 3,
         ]);
     }
-    Mesh::new(
+    let mut mesh = Mesh::new(
         PrimitiveTopology::TriangleList,
         RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
-    .with_inserted_indices(Indices::U32(indices))
+    .with_inserted_indices(Indices::U32(indices));
+    mesh.generate_tangents().expect("slope tangents");
+    mesh
 }
 
 #[derive(Component)]
@@ -315,4 +229,35 @@ pub struct CourseTarget {
     pub index: usize,
     pub rest: Vec3,
     pub dead: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::mesh::VertexAttributeValues;
+
+    #[test]
+    fn slope_faces_match_their_outward_normals() {
+        for slope in kinetic_protocol::training_facility().slopes {
+            let mesh = slope_mesh(&slope);
+            let Some(VertexAttributeValues::Float32x3(positions)) =
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+            else {
+                panic!("positions")
+            };
+            let Some(VertexAttributeValues::Float32x3(normals)) =
+                mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
+            else {
+                panic!("normals")
+            };
+            let Some(Indices::U32(indices)) = mesh.indices() else {
+                panic!("indices")
+            };
+            for t in indices.chunks_exact(3) {
+                let [a, b, c] = [t[0], t[1], t[2]].map(|i| Vec3::from_array(positions[i as usize]));
+                let n = Vec3::from_array(normals[t[0] as usize]);
+                assert!((b - a).cross(c - a).dot(n) > 0.0);
+            }
+        }
+    }
 }
