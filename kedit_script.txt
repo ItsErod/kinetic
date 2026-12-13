@@ -1,0 +1,5 @@
+@@FIND
+            color: Color::srgb(0.84, 0.88, 0.94),
+@@REPLACE
+            color: Color::srgb(1.0, 0.66, 0.45),
+@@END

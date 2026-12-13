@@ -42,8 +42,24 @@ pub fn capture(
     use std::f32::consts::PI;
     // The sim is paused only in this explicitly selected review mode.
     const HUB: [f32; 3] = [0.0, 0.05, 6.0];
-    const VIEWS: [View; 14] = [
+    const VIEWS: [View; 16] = [
         ("01-hub-smg", HUB, 0.0, 0.05, 0, Pose::Plain),
+        (
+            "15-camp-west",
+            [-22.0, 0.05, 12.0],
+            -PI / 2.0,
+            0.04,
+            0,
+            Pose::Plain,
+        ),
+        (
+            "16-camp-east",
+            [22.0, 0.05, 18.0],
+            0.7,
+            0.06,
+            2,
+            Pose::Plain,
+        ),
         (
             "02-range-carbine",
             [-16.4, 0.05, -10.0],

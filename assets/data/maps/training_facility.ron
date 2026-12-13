@@ -28,6 +28,21 @@
             material: concrete,
         ),
         (
+            min: (x: -27.05, y: 0.0, z: 16.7),
+            max: (x: -26.15, y: 1.0, z: 19.3),
+            material: steel,
+        ),
+        (
+            min: (x: -27.6, y: 0.0, z: 10.55),
+            max: (x: -27.0, y: 1.5, z: 11.05),
+            material: steel,
+        ),
+        (
+            min: (x: 27.0, y: 0.0, z: 10.55),
+            max: (x: 27.6, y: 1.5, z: 11.05),
+            material: steel,
+        ),
+        (
             min: (
                 x: -23.0,
                 y: 0.0,

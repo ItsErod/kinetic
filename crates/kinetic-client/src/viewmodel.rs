@@ -236,6 +236,7 @@ pub fn spawn(
         .id();
     crate::atmosphere::camera(&mut commands, world_camera, &mut images, true);
     crate::atmosphere::camera(&mut commands, view_camera, &mut images, false);
+    crate::atmosphere::hdri(&mut commands, world_camera, &mut images, &game.asset_root);
     let view_root = commands
         .spawn((
             ViewmodelRoot,
