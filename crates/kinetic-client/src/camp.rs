@@ -413,7 +413,12 @@ fn spawn_parkour_dressing(kit: &mut CampKit) {
 }
 /// Propaganda posters, PA speakers, ARGUS terminals, the nanobot spawn pad and the arms dealer stall.
 fn spawn_signage(kit: &mut CampKit) {
-    let poster = kit.glow(0.06);
+    let poster = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.06, 0.05, 0.05),
+        perceptual_roughness: 0.7,
+        ..default()
+    });
+    let emblem = kit.glow(0.8);
     let frame = kit.surfaces.steel.clone();
     let cyan = kit.surfaces.cyan.clone();
     let amber = kit.surfaces.amber.clone();
@@ -436,7 +441,7 @@ fn spawn_signage(kit: &mut CampKit) {
             kit.cube(
                 Vec3::new(x - side * 0.045, 2.8, z),
                 Vec3::new(0.01, 0.5, 0.5),
-                &dark,
+                &emblem,
             );
             // PA speaker: box with a horn.
             kit.cube(
@@ -469,14 +474,14 @@ fn spawn_signage(kit: &mut CampKit) {
     let g = kit.palette.glow;
     let holo = kit.materials.add(StandardMaterial {
         base_color: Color::srgba(0.0, 0.0, 0.0, 0.0),
-        emissive: LinearRgba::rgb(g.red * 0.25, g.green * 0.25, g.blue * 0.25),
+        emissive: LinearRgba::rgb(g.red * 0.9, g.green * 0.9, g.blue * 0.9),
         alpha_mode: AlphaMode::Add,
         unlit: true,
         ..default()
     });
     for k in 0..6 {
         kit.cube(
-            Vec3::new(0.0, 5.0 + k as f32 * 0.22, 15.0),
+            Vec3::new(0.0, 3.2 + k as f32 * 0.22, 13.0),
             Vec3::new(6.0, 0.08, 0.01),
             &holo,
         );
