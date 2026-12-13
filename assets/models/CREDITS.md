@@ -23,6 +23,12 @@ Downloaded through the public API (api.polyhaven.com), glTF at 2K textures. Comm
 | Modular Industrial Pipes 01 | Jorge Camacho | https://polyhaven.com/a/modular_industrial_pipes_01 | CC0 1.0 | packed to GLB |
 | Modular Airduct Rectangular 01 | James Ray Cock | https://polyhaven.com/a/modular_airduct_rectangular_01 | CC0 1.0 | packed to GLB |
 
+## Poly Haven HDRIs
+
+| Asset | Author | Source | License | Changes |
+|---|---|---|---|---|
+| Industrial Sunset 02 (Pure Sky), 2K HDR | Sergej Majboroda (original), Jarod Guest (sky edits) | https://polyhaven.com/a/industrial_sunset_02_puresky | CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ | CPU conversion from equirectangular HDR to half-float cubemaps at startup; dusk exposure, cool tint, dark ground bounce, GGX reflection mips and diffuse convolution |
+
 ## OpenGameArt
 
 | Asset | Author | Source | License | Changes |

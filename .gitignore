@@ -4,3 +4,6 @@
 saves/
 *.log
 assets/local/
+
+# CC0 ambientCG texture sets are large, kept local only (see assets/textures/cc0/MANIFEST.txt)
+assets/textures/cc0/

@@ -159,12 +159,62 @@ pub fn spawn(
     spawn_range_dressing(&mut kit);
     spawn_parkour_dressing(&mut kit);
     spawn_signage(&mut kit);
+    spawn_fill_and_practicals(&mut kit);
     spawn_base_wall(&mut kit);
     spawn_drones(&mut kit);
     spawn_rain(&mut kit);
     spawn_puddles(&mut kit);
     spawn_camp_fog(&mut kit);
     spawn_model_props(&mut kit);
+}
+
+/// Cool sky bounce and localized work lights keep the training bays readable.
+fn spawn_fill_and_practicals(kit: &mut CampKit) {
+    // Shadowless sky fill reaches the covered bays without extra shadow maps.
+    // No VolumetricLight: this lifts surfaces without brightening the haze.
+    kit.commands.spawn((
+        DirectionalLight {
+            color: Color::srgb(0.64, 0.73, 0.86),
+            illuminance: 450.0,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        Transform::from_xyz(-30.0, 60.0, 20.0).looking_at(Vec3::ZERO, Vec3::Y),
+        RenderLayers::from_layers(&[0, VIEW_LAYER]),
+    ));
+
+    let steel = kit.surfaces.steel.clone();
+    let fluorescent = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.72, 0.82, 0.9),
+        // Restrained fixture emission, the point lights supply the illumination.
+        emissive: LinearRgba::rgb(5.0, 6.5, 8.0),
+        ..default()
+    });
+    let cool = Color::srgb(0.72, 0.84, 1.0);
+    // One overhead practical per firing lane, spanning firing line to backstop.
+    for x in [-21.0_f32, -17.0, -12.2] {
+        let position = Vec3::new(x, 5.4, -17.0);
+        kit.cube(position, Vec3::new(1.8, 0.16, 0.4), &steel);
+        kit.cube(
+            position - Vec3::Y * 0.09,
+            Vec3::new(1.6, 0.04, 0.32),
+            &fluorescent,
+        );
+        kit.lamp(position - Vec3::Y * 0.3, cool, 65_000.0, 18.0);
+    }
+    // Pairs above the parkour wall tops wash both sides and the wet floor.
+    for x in [14.275_f32, 18.475] {
+        for z in [-3.0_f32, 9.0] {
+            let position = Vec3::new(x, 5.6, z);
+            kit.cube(position, Vec3::new(0.4, 0.16, 1.4), &steel);
+            kit.cube(
+                position - Vec3::Y * 0.09,
+                Vec3::new(0.32, 0.04, 1.2),
+                &fluorescent,
+            );
+            kit.lamp(position - Vec3::Y * 0.3, cool, 24_000.0, 11.0);
+        }
+    }
 }
 
 /// Side and rear light around the spawn approach, shared with the arms layer.
@@ -698,11 +748,17 @@ fn spawn_signage(kit: &mut CampKit) {
         Vec3::new(0.5, 0.18, 0.3),
         &amber,
     );
+    // Sodium work light under Sato's canopy also reaches the stock and apron.
+    kit.cube(
+        Vec3::new(-26.2, 2.65, 18.0),
+        Vec3::new(0.22, 0.08, 1.2),
+        &amber,
+    );
     kit.lamp(
         Vec3::new(-26.2, 2.5, 18.0),
-        Color::srgb(1.0, 0.7, 0.4),
-        15_000.0,
-        6.0,
+        Color::srgb(1.0, 0.76, 0.48),
+        30_000.0,
+        9.0,
     );
 }
 /// Blackwater Ridge: the old NFR base wall and blast gate looming past the gauntlet.

@@ -77,7 +77,7 @@ fn main() {
         .add_systems(Update, camp::animate_drones)
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.42, 0.48, 0.62),
-            brightness: 45.0,
+            brightness: 70.0,
             ..default()
         })
         .add_systems(
