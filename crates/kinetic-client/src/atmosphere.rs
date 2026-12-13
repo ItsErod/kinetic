@@ -25,11 +25,11 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
     commands.entity(camera).insert((
         Hdr,
         Tonemapping::AgX,
-        Exposure { ev100: 9.8 },
+        Exposure { ev100: 9.2 },
         Msaa::Off,
         Smaa::default(),
         Bloom {
-            intensity: 0.085,
+            intensity: 0.12,
             low_frequency_boost: 0.12,
             prefilter: BloomPrefilter {
                 threshold: 1.2,
@@ -41,23 +41,23 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
     ));
     let environment = EnvironmentMapLight::hemispherical_gradient(
         images,
-        Color::srgb(0.39, 0.44, 0.47),
-        Color::srgb(0.56, 0.43, 0.29),
+        Color::srgb(0.20, 0.23, 0.30),
+        Color::srgb(0.45, 0.30, 0.20),
         Color::srgb(0.09, 0.10, 0.11),
     )
-    .with_intensity(650.0);
+    .with_intensity(420.0);
     if world {
         commands.entity(camera).insert((
             Skybox {
                 image: Some(images.add(overcast_sky())),
-                brightness: 850.0,
+                brightness: 260.0,
                 ..default()
             },
             DistanceFog {
-                color: Color::srgb(0.35, 0.31, 0.25),
-                directional_light_color: Color::srgb(0.56, 0.43, 0.29),
+                color: Color::srgb(0.10, 0.11, 0.14),
+                directional_light_color: Color::srgb(0.85, 0.42, 0.22),
                 directional_light_exponent: 12.0,
-                falloff: FogFalloff::Exponential { density: 0.0045 },
+                falloff: FogFalloff::Exponential { density: 0.0065 },
             },
         ));
         if quality != "low" {
@@ -69,8 +69,8 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
                 },
                 VolumetricFog {
                     step_count: if quality == "ultra" { 48 } else { 24 },
-                    ambient_color: Color::srgb(0.56, 0.43, 0.29),
-                    ambient_intensity: 0.025,
+                    ambient_color: Color::srgb(0.30, 0.34, 0.45),
+                    ambient_intensity: 0.04,
                     ..default()
                 },
             ));

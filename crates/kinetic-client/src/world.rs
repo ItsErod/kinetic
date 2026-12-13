@@ -105,7 +105,7 @@ pub fn spawn(
 
     commands.spawn((
         DirectionalLight {
-            illuminance: 3_500.0,
+            illuminance: 1050.0,
             shadow_depth_bias: 0.08,
             shadow_normal_bias: 0.7,
             shadow_maps_enabled: true,

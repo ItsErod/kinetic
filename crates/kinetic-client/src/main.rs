@@ -74,8 +74,8 @@ fn main() {
         )
         .insert_resource(Time::<Fixed>::from_hz(128.0))
         .insert_resource(GlobalAmbientLight {
-            color: Color::srgb(0.64, 0.70, 0.75),
-            brightness: 100.0,
+            color: Color::srgb(0.42, 0.48, 0.62),
+            brightness: 45.0,
             ..default()
         })
         .add_systems(
