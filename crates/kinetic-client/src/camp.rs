@@ -1,6 +1,7 @@
 //! Kestrel forward camp outside Blackwater Ridge. Non-colliding dressing only.
 //! Every faction color comes from CampPalette so Bastion is a palette swap.
 use bevy::camera::visibility::RenderLayers;
+use bevy::light::NotShadowCaster;
 use bevy::prelude::*;
 
 use crate::surface::Surfaces;
@@ -121,16 +122,27 @@ pub fn spawn(
     spawn_base_wall(&mut kit);
     spawn_drones(&mut kit);
     spawn_rain(&mut kit);
+    spawn_puddles(&mut kit);
 }
 
-/// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
+/// Dark wet concrete built from shared textures without changing the shared material.
+fn wet_material(kit: &mut CampKit) -> Handle<StandardMaterial> {
+    let mut material = kit
+        .materials
+        .get(&kit.surfaces.concrete)
+        .expect("concrete material")
+        .clone();
+    material.base_color = Color::srgb(0.20, 0.21, 0.23);
+    material.perceptual_roughness = 0.38;
+    material.metallic = 0.0;
+    material.reflectance = 0.7;
+    material.uv_transform = bevy::math::Affine2::from_scale(Vec2::splat(30.0));
+    kit.materials.add(material)
+}
+
+/// Wet concrete apron and hangar overlay. Pieces avoid the gauntlet lane along +Z.
 fn spawn_ground(kit: &mut CampKit) {
-    let wet = kit.materials.add(StandardMaterial {
-        base_color: Color::srgb(0.035, 0.037, 0.04),
-        perceptual_roughness: 0.12,
-        reflectance: 0.6,
-        ..default()
-    });
+    let wet = wet_material(kit);
     // (center x, center z, size x, size z)
     let pieces = [
         (-115.0_f32, 60.0_f32, 170.0_f32, 360.0_f32),
@@ -140,6 +152,12 @@ fn spawn_ground(kit: &mut CampKit) {
     for (x, z, sx, sz) in pieces {
         kit.cube(Vec3::new(x, -0.06, z), Vec3::new(sx, 0.1, sz), &wet);
     }
+    // Top at 0.003 m, below the spawn pad and lane paint tops at 0.008 m or higher.
+    kit.cube(
+        Vec3::new(0.0, 0.0015, -2.0),
+        Vec3::new(56.0, 0.003, 52.0),
+        &wet,
+    );
     // Faction glow strips where the apron meets the hangar slab.
     let strip = kit.glow(0.6);
     for x in [-29.6_f32, 29.6] {
@@ -152,6 +170,50 @@ fn spawn_ground(kit: &mut CampKit) {
     let accent = kit.palette.accent;
     kit.lamp(Vec3::new(-31.0, 6.0, 20.0), accent, 60_000.0, 22.0);
     kit.lamp(Vec3::new(31.0, 6.0, 20.0), accent, 60_000.0, 22.0);
+}
+
+/// Near mirror puddles on the apron and hangar floor, sharing one mesh and material.
+fn spawn_puddles(kit: &mut CampKit) {
+    let mirror = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.01, 0.012, 0.015),
+        perceptual_roughness: 0.03,
+        metallic: 0.0,
+        reflectance: 0.9,
+        ..default()
+    });
+    let mesh = kit.meshes.add(Cylinder::new(1.0, 0.002));
+    let mut seed: u32 = 0xC0FF_EE11;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        seed as f32 / u32::MAX as f32
+    };
+    let mut placed = 0;
+    while placed < 90 {
+        let x = -90.0 + next() * 180.0;
+        let z = -27.0 + next() * 150.0;
+        let radius = 0.8 + next() * 2.6;
+        let squash = 0.6 + next() * 0.8;
+        // Bound the entire rotated ellipse, keeping water on its slab and out of the lane.
+        let extent = radius * squash.max(1.0);
+        let inside_hangar = x.abs() + extent < 28.0 && z - extent > -28.0 && z + extent < 24.0;
+        let apron = x.abs() - extent > 34.0;
+        if !(inside_hangar || apron) {
+            continue;
+        }
+        // Rest on each slab. The hangar puddle tops at 0.005 m stay below floor markings.
+        let y = if inside_hangar { 0.004 } else { -0.009 };
+        kit.commands.spawn((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(mirror.clone()),
+            Transform::from_xyz(x, y, z)
+                .with_rotation(Quat::from_rotation_y(next() * std::f32::consts::TAU))
+                .with_scale(Vec3::new(radius, 1.0, radius * squash)),
+            NotShadowCaster,
+        ));
+        placed += 1;
+    }
 }
 
 /// Shipping containers, concrete barriers and sandbag walls ringing the hangar.

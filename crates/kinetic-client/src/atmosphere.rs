@@ -96,6 +96,8 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
         if quality == "ultra" {
             commands.entity(camera).insert(ScreenSpaceReflections {
                 linear_steps: 24,
+                // Include the near mirror puddles below the default roughness cutoff.
+                min_perceptual_roughness: 0.0..0.03,
                 ..default()
             });
         }
