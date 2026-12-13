@@ -3,19 +3,29 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// One recorded sample of a ghost run, used to draw the hologram.
 pub struct GhostFrame {
+    /// Seconds since the run started.
     pub t: f32,
+
+    /// Position is world-space feet position in meters.
     pub position: [f32; 3],
+    /// Yaw is a view angle in radians.
     pub yaw: f32,
+    /// Pitch is a view angle in radians.
     pub pitch: f32,
+    /// Speed is horizontal speed in meters per second.
     pub speed: f32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+/// Time at which a checkpoint split was crossed.
 pub struct SplitRecord {
+    /// ID is the checkpoint id from the map.
     pub id: String,
+    /// Seconds since the run started.
     pub t: f32,
-}
+    }
 
 /// A finished attempt. `final_time` already includes miss penalties.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
