@@ -1,15 +1,15 @@
 id: T001
 title: Unit tests for GhostRun::sample and time_at_z
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/run.rs
-branch:
+branch: worker/mac/T001
 claimed_by: mac
-started_at: 2026-12-13T15:01:22-05:00
-finished_at: 2026-12-13T15:08:10-05:00
-duration_s: 408
-attempts: 1
+started_at: 2026-12-13T15:49:10-05:00
+finished_at: 
+duration_s: 
+attempts: 2
 commit:
 failure: cargo test failed (101): model guessed GhostRun field names
 result: retrying after attempt 1
