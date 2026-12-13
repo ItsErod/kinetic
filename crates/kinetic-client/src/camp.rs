@@ -52,10 +52,21 @@ pub struct CampKit<'a, 'w, 's> {
     pub meshes: &'a mut Assets<Mesh>,
     pub materials: &'a mut Assets<StandardMaterial>,
     pub surfaces: &'a Surfaces,
+    pub assets: &'a AssetServer,
     pub palette: CampPalette,
 }
 
 impl CampKit<'_, '_, '_> {
+    /// Spawns a non-colliding glTF scene with its authored PBR materials.
+    pub fn model(&mut self, path: &'static str, position: Vec3, yaw: f32, scale: f32) {
+        self.commands.spawn((
+            WorldAssetRoot(self.assets.load(GltfAssetLabel::Scene(0).from_asset(path))),
+            Transform::from_translation(position)
+                .with_rotation(Quat::from_rotation_y(yaw))
+                .with_scale(Vec3::splat(scale)),
+        ));
+    }
+
     /// Spawns a box mesh centered at position.
     pub fn cube(
         &mut self,
@@ -122,6 +133,7 @@ impl CampKit<'_, '_, '_> {
 pub fn spawn(
     mut commands: Commands,
     surfaces: Res<Surfaces>,
+    assets: Res<AssetServer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -130,6 +142,7 @@ pub fn spawn(
         meshes: &mut meshes,
         materials: &mut materials,
         surfaces: &surfaces,
+        assets: &assets,
         palette: CampPalette::for_corp(ACTIVE_CORP),
     };
     spawn_ground(&mut kit);
@@ -143,6 +156,7 @@ pub fn spawn(
     spawn_rain(&mut kit);
     spawn_puddles(&mut kit);
     spawn_camp_fog(&mut kit);
+    spawn_model_props(&mut kit);
 }
 
 /// Dark wet concrete built from shared textures without changing the shared material.
@@ -253,7 +267,6 @@ fn spawn_perimeter(kit: &mut CampKit) {
             ..default()
         }));
     }
-    let concrete = kit.surfaces.concrete.clone();
     let mut i = 0;
     for side in [-1.0_f32, 1.0] {
         for z in [-22.0_f32, -14.0, -6.0, 2.0, 10.0, 18.0] {
@@ -277,17 +290,13 @@ fn spawn_perimeter(kit: &mut CampKit) {
         }
     }
     // Jersey barriers along the hangar back edge.
-    for k in 0..14 {
-        let x = -26.0 + k as f32 * 4.0;
-        kit.cube(
-            Vec3::new(x, 0.45, -30.5),
-            Vec3::new(3.6, 0.9, 0.7),
-            &concrete,
-        );
-        kit.cube(
-            Vec3::new(x, 1.0, -30.5),
-            Vec3::new(3.6, 0.3, 0.35),
-            &concrete,
+    for k in 0..19 {
+        let x = -27.0 + k as f32 * 3.0;
+        kit.model(
+            "models/facility/concrete_road_barrier_02.glb",
+            Vec3::new(x, 0.0, -30.5),
+            0.0,
+            1.0,
         );
     }
     // Sandbag walls beside the hangar edges.
@@ -870,6 +879,69 @@ fn spawn_camp_fog(kit: &mut CampKit) {
         },
         Transform::from_xyz(0.0, 10.0, 60.0).with_scale(Vec3::new(260.0, 22.0, 420.0)),
     ));
+}
+
+/// Supply clusters beside the containers, tent doors and arms dealer.
+fn spawn_model_props(kit: &mut CampKit) {
+    const CRATE: &str = "models/props/old_military_crate.glb";
+    const BARREL: &str = "models/props/barrel_02.glb";
+    const AMMO: &str = "models/props/ammo_box.glb";
+    const UTILITY: &str = "models/props/utility_box_01.glb";
+    const SHELVES: &str = "models/props/steel_frame_shelves_01.glb";
+    const SIGN: &str = "models/props/wet_floor_sign_01.glb";
+    const PIPES: &str = "models/facility/modular_industrial_pipes_01.glb";
+
+    // Keep these clusters outside the hangar slab and clear of the sandbags.
+    for (i, z) in [-12.0_f32, -7.0, -1.0, 6.0, 12.0].into_iter().enumerate() {
+        let yaw = i as f32 * 0.7;
+        kit.model(CRATE, Vec3::new(-32.4, 0.0, z), yaw, 1.0);
+        kit.model(CRATE, Vec3::new(32.4, 0.0, z + 1.5), -yaw, 1.0);
+        kit.model(AMMO, Vec3::new(-31.2, 0.0, z + 1.8), yaw * 0.5, 1.0);
+        kit.model(AMMO, Vec3::new(31.2, 0.0, z - 1.0), -yaw * 0.5, 1.0);
+    }
+    for (x, z) in [
+        (-31.6_f32, 8.5_f32),
+        (-31.0, 9.3),
+        (-32.0, 9.6),
+        (31.5, -3.5),
+        (31.0, -2.7),
+        (32.0, -2.4),
+    ] {
+        kit.model(BARREL, Vec3::new(x, 0.0, z), x + z, 1.0);
+    }
+    // Supplies flank the tent entrances, leaving the glowing doorways clear.
+    for (x, z) in [(-39.4_f32, -10.5_f32), (-39.4, 10.5), (39.4, -6.5)] {
+        kit.model(CRATE, Vec3::new(x, 0.0, z), 0.15, 1.0);
+        kit.model(BARREL, Vec3::new(x, 0.0, z + 1.4), -0.3, 1.0);
+    }
+    kit.model(
+        UTILITY,
+        Vec3::new(30.6, 0.0, 14.5),
+        std::f32::consts::PI,
+        1.0,
+    );
+    kit.model(UTILITY, Vec3::new(-30.6, 0.0, -20.5), 0.0, 1.0);
+
+    // Stock at the end of the stall and on its counter, clear of the floor lanes.
+    kit.model(
+        SHELVES,
+        Vec3::new(-26.6, 0.005, 20.5),
+        std::f32::consts::FRAC_PI_2,
+        1.0,
+    );
+    kit.model(CRATE, Vec3::new(-26.5, 0.005, 21.8), 0.1, 1.0);
+    kit.model(AMMO, Vec3::new(-26.6, 1.04, 18.4), 0.0, 1.0);
+    kit.model(SIGN, Vec3::new(-25.0, 0.005, 15.5), 0.6, 1.0);
+    kit.model(SIGN, Vec3::new(30.6, 0.0, 16.0), -0.4, 1.0);
+
+    // Spare pipe sections mounted on the east container wall. The authored pivot
+    // is about one meter above the lowest section, so lift it clear of the apron.
+    kit.model(
+        PIPES,
+        Vec3::new(37.4, 1.01, -14.0),
+        std::f32::consts::FRAC_PI_2,
+        1.0,
+    );
 }
 
 #[cfg(test)]
