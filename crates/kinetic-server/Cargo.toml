@@ -1,0 +1,15 @@
+[package]
+name = "kinetic-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+description = "Headless KINETIC server scaffold."
+
+[dependencies]
+kinetic-protocol.workspace = true
+kinetic-sim.workspace = true
+
+[lints.rust]
+warnings = "deny"

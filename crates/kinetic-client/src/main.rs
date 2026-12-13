@@ -1,0 +1,159 @@
+//! KINETIC client. You spawn in the training hub. There is no menu wall.
+
+#![deny(warnings)]
+
+mod atmosphere;
+mod audio;
+mod facility;
+mod hud;
+mod input;
+mod persist;
+mod surface;
+mod vfx;
+mod viewmodel;
+mod visual_review;
+mod weapon_model;
+mod world;
+
+use std::time::SystemTime;
+
+use bevy::prelude::*;
+use bevy::window::{CursorGrabMode, CursorOptions};
+use kinetic_protocol::{MapDef, Settings};
+use kinetic_sim::{ExplosionEvent, HitEvent, ShotEvent, Simulation};
+
+use persist::weapon_stamps;
+
+#[derive(Resource)]
+pub struct Game {
+    pub sim: Simulation,
+    pub map: MapDef,
+    pub settings: Settings,
+    pub fx: FxBus,
+    pub asset_root: std::path::PathBuf,
+    pub save_dir: std::path::PathBuf,
+    pub weapon_stamps: Vec<SystemTime>,
+}
+
+#[derive(Default)]
+pub struct FxBus {
+    pub shots: Vec<ShotEvent>,
+    pub hits: Vec<HitEvent>,
+    pub explosions: Vec<ExplosionEvent>,
+    pub grapple_spark: bool,
+    pub slide_started: bool,
+    pub reload_started: bool,
+    pub reload_finished: bool,
+}
+
+fn main() {
+    App::new()
+        .insert_resource(ClearColor(Color::srgb(0.22, 0.20, 0.17)))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: persist::asset_root().to_string_lossy().into_owned(),
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "KINETIC 0.1.0".into(),
+                        ..default()
+                    }),
+                    ..default()
+                }),
+        )
+        .insert_resource(
+            if std::env::var("KINETIC_RENDER_QUALITY").as_deref() == Ok("ultra") {
+                bevy::pbr::DefaultOpaqueRendererMethod::deferred()
+            } else {
+                bevy::pbr::DefaultOpaqueRendererMethod::forward()
+            },
+        )
+        .insert_resource(Time::<Fixed>::from_hz(128.0))
+        .insert_resource(GlobalAmbientLight {
+            color: Color::srgb(0.64, 0.70, 0.75),
+            brightness: 100.0,
+            ..default()
+        })
+        .add_systems(
+            Startup,
+            (
+                boot,
+                surface::boot,
+                audio_boot,
+                world::spawn,
+                facility::spawn,
+                viewmodel::spawn,
+                vfx::boot,
+                hud::spawn,
+                lock_cursor.run_if(visual_review::interactive),
+            )
+                .chain(),
+        )
+        .add_systems(
+            FixedUpdate,
+            input::simulate.run_if(visual_review::interactive),
+        )
+        .add_systems(
+            Update,
+            (
+                input::look_and_buttons.run_if(visual_review::interactive),
+                visual_review::capture.run_if(visual_review::enabled),
+                viewmodel::capture_mouse,
+                viewmodel::animate,
+                audio::service,
+                hud::draw,
+                vfx::draw,
+                reload_weapons,
+            )
+                .chain(),
+        )
+        .run();
+}
+
+fn boot(mut commands: Commands) {
+    let (asset_root, save_dir, settings, sim, map) = persist::boot_sim();
+    let weapon_stamps = weapon_stamps(&asset_root);
+    commands.insert_resource(input::Latch {
+        yaw: sim.player.yaw,
+        ..input::Latch::default()
+    });
+    commands.insert_resource(Game {
+        sim,
+        map,
+        settings,
+        fx: FxBus::default(),
+        asset_root,
+        save_dir,
+        weapon_stamps,
+    });
+}
+
+fn audio_boot(mut commands: Commands, mut assets: ResMut<Assets<AudioSource>>) {
+    commands.insert_resource(audio::SoundBank::load(&mut assets));
+}
+
+fn lock_cursor(mut cursor: Query<&mut CursorOptions>) {
+    for mut cursor in &mut cursor {
+        cursor.visible = false;
+        cursor.grab_mode = CursorGrabMode::Locked;
+    }
+}
+
+fn reload_weapons(time: Res<Time>, mut game: ResMut<Game>, mut wait: Local<f32>) {
+    *wait += time.delta_secs();
+    if *wait < 0.5 {
+        return;
+    }
+    *wait = 0.0;
+    let stamps = weapon_stamps(&game.asset_root);
+    if stamps == game.weapon_stamps {
+        return;
+    }
+    let weapons = persist::load_weapons(&game.asset_root);
+    if weapons.len() == game.sim.weapons.len() {
+        game.sim.weapons = weapons;
+        game.weapon_stamps = stamps;
+    }
+}
