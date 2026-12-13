@@ -1,6 +1,0 @@
-@@FIND
-    use super::*;
-@@REPLACE
-#[cfg(test)]
-mod tests {
-@@END

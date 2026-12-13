@@ -1,6 +1,0 @@
-@@FIND
-    spawn_signage(&mut kit);
-@@REPLACE
-    spawn_signage(&mut kit);
-    spawn_base_wall(&mut kit);
-@@END
