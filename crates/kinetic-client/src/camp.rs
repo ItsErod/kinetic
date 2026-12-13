@@ -114,6 +114,7 @@ pub fn spawn(
     spawn_ground(&mut kit);
     spawn_perimeter(&mut kit);
     spawn_tents_and_lights(&mut kit);
+    spawn_range_dressing(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -324,6 +325,38 @@ fn spawn_tents_and_lights(kit: &mut CampKit) {
             );
         }
     }
+}
+/// Firing range lane lines, distance bars, target rails and a lane number gantry.
+fn spawn_range_dressing(kit: &mut CampKit) {
+    let glow = kit.glow(1.0);
+    let dim = kit.glow(0.25);
+    let steel = kit.surfaces.steel.clone();
+    // Lane centers between the lane walls at x = -19 and x = -15.
+    for x in [-21.0_f32, -17.0, -12.2] {
+        // Dashed floor line down each lane.
+        for k in 0..8 {
+            let z = -9.0 - k as f32 * 1.8;
+            kit.cube(Vec3::new(x, 0.006, z), Vec3::new(0.08, 0.012, 0.9), &dim);
+        }
+        // Distance bars, brightest at the firing line.
+        kit.cube(Vec3::new(x, 0.007, -8.4), Vec3::new(3.2, 0.012, 0.1), &glow);
+        for z in [-13.0_f32, -18.0] {
+            kit.cube(Vec3::new(x, 0.007, z), Vec3::new(3.2, 0.012, 0.1), &dim);
+        }
+        // Low pop-up target rail at the foot of the backstop.
+        kit.cube(Vec3::new(x, 0.12, -23.3), Vec3::new(2.4, 0.24, 0.3), &steel);
+    }
+    // Overhead lane number gantry with lit lane plates.
+    kit.cube(
+        Vec3::new(-16.0, 4.2, -8.6),
+        Vec3::new(14.0, 0.25, 0.25),
+        &steel,
+    );
+    for x in [-21.0_f32, -17.0, -12.2] {
+        kit.cube(Vec3::new(x, 3.8, -8.6), Vec3::new(1.0, 0.6, 0.06), &glow);
+    }
+    let accent = kit.palette.accent;
+    kit.lamp(Vec3::new(-16.0, 3.6, -9.5), accent, 30_000.0, 14.0);
 }
 #[cfg(test)]
 mod tests {
