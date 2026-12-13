@@ -143,3 +143,36 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod seconds_per_shot_tests {
+    use super::*;
+    #[test]
+    fn test_rounds_per_minute_600() {
+        let mut w = builtin_weapons()[0].clone();
+        w.rounds_per_minute = 600.0;
+        let secs = w.seconds_per_shot();
+        assert!((secs - 0.1).abs() < 1e-5);
+    }
+    #[test]
+    fn test_rounds_per_minute_60() {
+        let mut w = builtin_weapons()[0].clone();
+        w.rounds_per_minute = 60.0;
+        let secs = w.seconds_per_shot();
+        assert!((secs - 1.0).abs() < 1e-5);
+    }
+    #[test]
+    fn test_rounds_per_minute_0() {
+        let mut w = builtin_weapons()[0].clone();
+        w.rounds_per_minute = 0.0;
+        let secs = w.seconds_per_shot();
+        assert!((secs - 1.0).abs() < 1e-5);
+    }
+    #[test]
+    fn test_builtin_weapons_non_zero() {
+        for w in builtin_weapons() {
+            assert!(w.seconds_per_shot() > 0.0);
+            assert!(w.reload_seconds > 0.0);
+        }
+    }
+}
