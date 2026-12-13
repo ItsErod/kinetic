@@ -117,6 +117,7 @@ pub fn spawn(
     spawn_range_dressing(&mut kit);
     spawn_parkour_dressing(&mut kit);
     spawn_signage(&mut kit);
+    spawn_base_wall(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -531,10 +532,86 @@ fn spawn_signage(kit: &mut CampKit) {
         6.0,
     );
 }
+/// Blackwater Ridge: the old NFR base wall and blast gate looming past the gauntlet.
+fn spawn_base_wall(kit: &mut CampKit) {
+    let z = BASE_WALL_Z;
+    let concrete = kit.materials.add(StandardMaterial {
+        base_color: Color::srgb(0.16, 0.16, 0.17),
+        perceptual_roughness: 0.85,
+        ..default()
+    });
+    let steel = kit.surfaces.steel.clone();
+    let band = kit.surfaces.amber.clone();
+    let red = kit.materials.add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(30.0, 0.8, 0.4),
+        ..default()
+    });
+    for side in [-1.0_f32, 1.0] {
+        // Wall segment beside the 30 m gate opening.
+        kit.cube(
+            Vec3::new(side * 105.0, 30.0, z),
+            Vec3::new(180.0, 60.0, 8.0),
+            &concrete,
+        );
+        // Buttresses with red marker lights.
+        for k in 0..9 {
+            let x = side * (24.0 + k as f32 * 20.0);
+            kit.cube(
+                Vec3::new(x, 26.0, z - 6.0),
+                Vec3::new(6.0, 52.0, 6.0),
+                &concrete,
+            );
+            kit.cube(Vec3::new(x, 50.0, z - 9.05), Vec3::new(1.2, 0.6, 0.1), &red);
+        }
+        // Gate towers.
+        kit.cube(
+            Vec3::new(side * 19.0, 38.0, z - 4.0),
+            Vec3::new(8.0, 76.0, 14.0),
+            &concrete,
+        );
+        kit.cube(
+            Vec3::new(side * 19.0, 74.0, z - 11.1),
+            Vec3::new(5.0, 1.0, 0.2),
+            &red,
+        );
+        kit.lamp(
+            Vec3::new(side * 19.0, 72.0, z - 14.0),
+            Color::srgb(1.0, 0.1, 0.05),
+            2_000_000.0,
+            60.0,
+        );
+    }
+    // Blast door halves, slightly ajar.
+    kit.cube(
+        Vec3::new(-7.4, 22.0, z + 1.0),
+        Vec3::new(15.0, 44.0, 3.0),
+        &steel,
+    );
+    kit.cube(
+        Vec3::new(7.6, 22.0, z + 1.0),
+        Vec3::new(15.0, 44.0, 3.0),
+        &steel,
+    );
+    for y in [6.0_f32, 18.0, 30.0] {
+        kit.cube(Vec3::new(0.0, y, z - 0.6), Vec3::new(30.0, 0.5, 0.1), &band);
+    }
+    // Red light spilling through the gate seam.
+    kit.cube(
+        Vec3::new(0.1, 22.0, z - 0.6),
+        Vec3::new(0.3, 44.0, 0.1),
+        &red,
+    );
+    // Wall-top warning lights.
+    for k in 0..16 {
+        let x = -150.0 + k as f32 * 20.0;
+        kit.cube(Vec3::new(x, 60.4, z - 4.2), Vec3::new(0.8, 0.8, 0.8), &red);
+    }
+}
 #[cfg(test)]
 mod tests {
-    use super::*;
 
+    use super::*;
     #[test]
     fn bastion_is_a_palette_swap() {
         let k = CampPalette::for_corp(Corp::Kestrel);

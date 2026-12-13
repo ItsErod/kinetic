@@ -1,0 +1,6 @@
+@@FIND
+    #[test]
+@@REPLACE
+    use super::*;
+    #[test]
+@@END
