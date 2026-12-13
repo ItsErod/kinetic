@@ -1,15 +1,15 @@
 id: T013
 title: Add v2 default key constants with tests
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/mac/T013
 claimed_by: mac
-started_at: 2026-12-13T17:49:34-05:00
-finished_at: 2026-12-13T17:51:44-05:00
-duration_s: 130
-attempts: 1
+started_at: 2026-12-13T17:52:20-05:00
+finished_at: 
+duration_s: 
+attempts: 2
 commit:
 failure: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T013-20261213-174934.log
 result: retrying after attempt 1: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T013-20261213-174934.log
