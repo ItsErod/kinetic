@@ -4,10 +4,11 @@
 use serde::{Deserialize, Serialize};
 
 /// How ledges are climbed.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MantleMode {
     /// Low lips vault on contact. Chest-high ledges need a jump tap.
+    #[default]
     AutoVaultLowTapHigh,
     /// Every legal ledge vaults on contact.
     FullAuto,
@@ -15,11 +16,6 @@ pub enum MantleMode {
     TapJumpOnly,
 }
 
-impl Default for MantleMode {
-    fn default() -> Self {
-        Self::AutoVaultLowTapHigh
-    }
-}
 
 /// Key names are `KeyCode` idents (`KeyW`, `Space`, `F3`) or `MouseLeft`
 /// and `MouseRight`.
