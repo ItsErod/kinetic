@@ -1,10 +1,14 @@
 //! Opt-in deterministic render tour: `kinetic --visual-review`.
 //! Saves actual GPU frames without modifying authored maps or player settings.
+//! The later views freeze first-person animation states (aim, reload, inspect,
+//! slide fire, sprint) so the procedural rig can be reviewed from stills.
 
 use bevy::app::AppExit;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use kinetic_sim::Locomotion;
 
+use crate::viewmodel::Feel;
 use crate::{input::Latch, Game};
 
 pub fn enabled() -> bool {
@@ -15,29 +19,72 @@ pub fn interactive() -> bool {
     !enabled()
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Pose {
+    Plain,
+    Aim,
+    Reload(f32),
+    Inspect(f32),
+    SlideFire,
+    Sprint,
+}
+
+type View = (&'static str, [f32; 3], f32, f32, usize, Pose);
+
 pub fn capture(
     mut commands: Commands,
     mut game: ResMut<Game>,
     mut latch: ResMut<Latch>,
+    mut feel: Option<ResMut<Feel>>,
     mut frame: Local<u32>,
     mut exit: MessageWriter<AppExit>,
 ) {
+    use std::f32::consts::PI;
     // The sim is paused only in this explicitly selected review mode.
-    const VIEWS: [(&str, [f32; 3], f32, f32, usize); 8] = [
-        ("01-hub-smg", [0.0, 0.05, 6.0], 0.0, 0.05, 0),
+    const HUB: [f32; 3] = [0.0, 0.05, 6.0];
+    const VIEWS: [View; 14] = [
+        ("01-hub-smg", HUB, 0.0, 0.05, 0, Pose::Plain),
         (
             "02-range-carbine",
             [-16.4, 0.05, -10.0],
-            std::f32::consts::PI,
+            PI,
             0.02,
             1,
+            Pose::Plain,
         ),
-        ("03-parkour-pistol", [16.4, 0.05, -3.0], 0.0, 0.13, 2),
-        ("04-grenade", [0.0, 0.05, 6.0], 0.0, -0.15, 3),
-        ("05-canyon", [0.0, 0.05, 118.0], 0.0, 0.04, 0),
-        ("06-slide", [0.0, -1.8, 184.0], 0.0, -0.07, 1),
-        ("07-grapple", [0.0, 0.05, 246.0], 0.0, 0.25, 0),
-        ("08-threat", [1.35, 0.05, 39.0], 0.0, -0.08, 2),
+        (
+            "03-parkour-pistol",
+            [16.4, 0.05, -3.0],
+            0.0,
+            0.13,
+            2,
+            Pose::Plain,
+        ),
+        ("04-grenade", HUB, 0.0, -0.15, 3, Pose::Plain),
+        ("05-canyon", [0.0, 0.05, 118.0], 0.0, 0.04, 0, Pose::Plain),
+        ("06-slide", [0.0, -1.8, 184.0], 0.0, -0.07, 1, Pose::Plain),
+        ("07-grapple", [0.0, 0.05, 246.0], 0.0, 0.25, 0, Pose::Plain),
+        ("08-threat", [1.35, 0.05, 39.0], 0.0, -0.08, 2, Pose::Plain),
+        ("09-anim-aim-carbine", HUB, 0.0, 0.05, 1, Pose::Aim),
+        (
+            "10-anim-reload-carbine",
+            HUB,
+            0.0,
+            0.05,
+            1,
+            Pose::Reload(0.3),
+        ),
+        ("11-anim-inspect-smg", HUB, 0.0, 0.05, 0, Pose::Inspect(0.3)),
+        (
+            "12-anim-inspect-flip-smg",
+            HUB,
+            0.0,
+            0.05,
+            0,
+            Pose::Inspect(0.52),
+        ),
+        ("13-anim-slide-fire-smg", HUB, 0.0, 0.0, 0, Pose::SlideFire),
+        ("14-anim-sprint-pistol", HUB, 0.0, 0.05, 2, Pose::Sprint),
     ];
     // Let the first material pipelines compile before collecting evidence.
     let tour_frame = frame.saturating_sub(240);
@@ -46,9 +93,40 @@ pub fn capture(
         exit.write(AppExit::Success);
         return;
     }
-    let (name, position, yaw, pitch, weapon) = VIEWS[index];
-    game.sim.player.pos = Vec3::from_array(position);
-    game.sim.active = weapon;
+    let (name, position, yaw, pitch, weapon, pose) = VIEWS[index];
+    let sim = &mut game.sim;
+    sim.player.pos = Vec3::from_array(position);
+    sim.active = weapon;
+    sim.swap = 0.0;
+    sim.ads = if pose == Pose::Aim { 1.0 } else { 0.0 };
+    sim.reload = match pose {
+        Pose::Reload(u) => sim
+            .weapons
+            .get(weapon)
+            .map(|w| w.reload_seconds * (1.0 - u))
+            .unwrap_or(0.0),
+        _ => 0.0,
+    };
+    if pose == Pose::SlideFire {
+        sim.player.locomotion = Locomotion::Slide { time: 0.3 };
+    } else if sim.is_sliding() {
+        sim.player.locomotion = Locomotion::Ground;
+    }
+    sim.player.vel = if pose == Pose::Sprint {
+        Vec3::new(yaw.sin(), 0.0, yaw.cos()) * 9.3
+    } else {
+        Vec3::ZERO
+    };
+    sim.player.grounded = true;
+    if let Some(feel) = feel.as_mut() {
+        feel.review_inspect = match pose {
+            Pose::Inspect(u) => Some(u),
+            _ => None,
+        };
+        if pose == Pose::SlideFire {
+            feel.since_shot = 0.0;
+        }
+    }
     latch.yaw = yaw;
     latch.pitch = pitch;
     if *frame >= 240 && tour_frame % 180 == 120 {

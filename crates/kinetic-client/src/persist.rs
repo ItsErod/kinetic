@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use kinetic_protocol::{
-    builtin_weapons, load_map_ron, training_facility, GhostRun, MapDef, Settings, WeaponDef,
+    builtin_feel, builtin_weapons, load_map_ron, training_facility, GhostRun, MapDef, Settings,
+    ViewmodelFeel, WeaponDef,
 };
 use kinetic_sim::Simulation;
 
@@ -119,6 +120,31 @@ pub fn weapon_stamps(root: &Path) -> Vec<SystemTime> {
                 .ok()
         })
         .collect()
+}
+
+const FEEL_FILE: &str = "data/weapons/viewmodel_feel.ron";
+
+/// First-person animation tunables, falling back to the shipped copy.
+pub fn load_feel(root: &Path) -> ViewmodelFeel {
+    try_load_feel(root).unwrap_or_else(builtin_feel)
+}
+
+pub fn try_load_feel(root: &Path) -> Option<ViewmodelFeel> {
+    let path = root.join(FEEL_FILE);
+    let text = std::fs::read_to_string(&path).ok()?;
+    match ViewmodelFeel::from_ron(&text) {
+        Ok(feel) => Some(feel),
+        Err(err) => {
+            eprintln!("KINETIC viewmodel feel {} ignored ({err}).", path.display());
+            None
+        }
+    }
+}
+
+pub fn feel_stamp(root: &Path) -> Option<SystemTime> {
+    std::fs::metadata(root.join(FEEL_FILE))
+        .and_then(|meta| meta.modified())
+        .ok()
 }
 
 pub fn load_map(root: &Path) -> MapDef {
