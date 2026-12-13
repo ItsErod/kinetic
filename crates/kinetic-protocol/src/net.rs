@@ -8,8 +8,11 @@ use serde::{Deserialize, Serialize};
 /// One tick of intent. World-space wish is already camera-relative.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct PlayerInputFrame {
+    /// Fixed simulation tick number.
     pub tick: u64,
+    /// Camera-relative world-space movement wish X component.
     pub wish_x: f32,
+    /// Camera-relative world-space movement wish Y component.
     pub wish_y: f32,
     pub wish_z: f32,
     pub yaw: f32,
