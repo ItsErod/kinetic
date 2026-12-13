@@ -1,15 +1,15 @@
 id: T016
 title: Validation tests for the training facility map
 worker: pc
-status: open
+status: in-progress-pc
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/map.rs
 branch: worker/pc/T016
 claimed_by: pc
-started_at: 2026-12-13T18:29:49-05:00
-finished_at: 2026-12-13T18:30:13-05:00
-duration_s: 24
-attempts: 1
+started_at: 2026-12-13T18:30:46-05:00
+finished_at: 
+duration_s: 
+attempts: 2
 commit:
 failure: codex made no changes (exit 0), log C:\Users\ethan\kinetic-refs\worker-logs\T016-20261213-182949.log
 result: retrying after attempt 1: codex made no changes (exit 0), log C:\Users\ethan\kinetic-refs\worker-logs\T016-20261213-182949.log
