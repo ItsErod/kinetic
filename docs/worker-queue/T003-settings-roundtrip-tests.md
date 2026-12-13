@@ -1,15 +1,15 @@
 id: T003
 title: Unit tests for Settings RON round trip and defaults
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/mac/T003
 claimed_by: mac
-started_at: 2026-12-13T15:58:11-05:00
-finished_at: 2026-12-13T16:00:10-05:00
-duration_s: 119
-attempts: 1
+started_at: 2026-12-13T16:00:46-05:00
+finished_at: 
+duration_s: 
+attempts: 2
 commit:
 failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-155811.log
 result: retrying after attempt 1: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-155811.log
