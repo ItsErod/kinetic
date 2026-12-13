@@ -1,15 +1,15 @@
 id: T010
 title: Add ColorblindMode settings enum with tests
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T010
+claimed_by: mac
+started_at: 2026-12-13T17:02:01-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
