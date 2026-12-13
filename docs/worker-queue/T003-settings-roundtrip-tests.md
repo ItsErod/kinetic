@@ -1,18 +1,18 @@
 id: T003
 title: Unit tests for Settings RON round trip and defaults
 worker: mac
-status: in-progress-mac
+status: failed
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/mac/T003
 claimed_by: mac
 started_at: 2026-12-13T16:00:46-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T16:14:44-05:00
+duration_s: 838
 attempts: 2
 commit:
-failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-155811.log
-result: retrying after attempt 1: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-155811.log
+failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-160046.log
+result: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T003-20261213-160046.log
 ---
 Append a new test module named settings_tests to the END of crates/kinetic-protocol/src/settings.rs (use kedit @@APPEND). Do not change any existing code.
 
