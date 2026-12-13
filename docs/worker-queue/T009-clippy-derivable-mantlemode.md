@@ -1,15 +1,15 @@
 id: T009
 title: Fix clippy derivable_impls on MantleMode
 worker: pc
-status: open
+status: in-progress-pc
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/pc/T009
 claimed_by: pc
-started_at: 2026-12-13T17:28:11-05:00
-finished_at: 2026-12-13T17:30:29-05:00
-duration_s: 139
-attempts: 0
+started_at: 2026-12-13T18:03:16-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure: ABORT:paused during codex at 20261213-172811
 result: ABORT:paused during codex at 20261213-172811
