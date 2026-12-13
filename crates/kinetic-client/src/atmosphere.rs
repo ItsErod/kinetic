@@ -178,9 +178,19 @@ fn overcast_sky() -> Image {
                     ((d.x * 8.0 + (d.z * 5.0).sin()).sin() * (d.z * 7.0 + d.y * 4.0).cos() * 0.5
                         + 0.5)
                         * 0.08;
-                let horizon = Vec3::new(0.49, 0.39, 0.28);
-                let zenith = Vec3::new(0.25, 0.31, 0.35);
-                let color = horizon.lerp(zenith, high) + Vec3::splat(clouds * high);
+
+                let below = Vec3::new(0.02, 0.02, 0.03);
+
+                let gradient = [
+                    0.55 + (0.06 - 0.55) * high,
+                    0.26 + (0.08 - 0.26) * high,
+                    0.15 + (0.13 - 0.15) * high,
+                ];
+                let color = if d.y >= 0.0 {
+                    Vec3::new(gradient[0], gradient[1], gradient[2]) + Vec3::splat(clouds * high)
+                } else {
+                    below
+                };
                 pixels.extend([
                     (color.x * 255.0) as u8,
                     (color.y * 255.0) as u8,
