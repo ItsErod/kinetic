@@ -1,15 +1,15 @@
 id: T012
 title: Tests for headshot multipliers and spread data
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/weapon.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T012
+claimed_by: mac
+started_at: 2026-12-13T17:44:46-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
