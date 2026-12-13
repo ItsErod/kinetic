@@ -106,25 +106,25 @@ pub fn spawn(
     commands.spawn((
         DirectionalLight {
             illuminance: 1050.0,
-            shadow_depth_bias: 0.08,
-            shadow_normal_bias: 0.7,
+            shadow_depth_bias: 0.04,
+            shadow_normal_bias: 0.5,
             shadow_maps_enabled: true,
-            color: Color::srgb(0.84, 0.88, 0.94),
+            color: Color::srgb(1.0, 0.66, 0.45),
             ..default()
         },
         VolumetricLight,
         Transform::from_xyz(-30.0, 70.0, 12.0).looking_at(Vec3::new(0.0, 0.0, 40.0), Vec3::Y),
         CascadeShadowConfigBuilder {
             num_cascades: 4,
-            first_cascade_far_bound: 10.0,
-            maximum_distance: 150.0,
+            first_cascade_far_bound: 6.0,
+            maximum_distance: 220.0,
             ..default()
         }
         .build(),
         RenderLayers::from_layers(&[0, VIEW_LAYER]),
     ));
 
-    commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
+    commands.insert_resource(DirectionalLightShadowMap { size: 4096 });
     crate::atmosphere::height_fog(&mut commands, &mut images);
 }
 

@@ -1,0 +1,5 @@
+@@FIND
+    commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
+@@REPLACE
+    commands.insert_resource(DirectionalLightShadowMap { size: 4096 });
+@@END
