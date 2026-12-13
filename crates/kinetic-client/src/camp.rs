@@ -116,6 +116,7 @@ pub fn spawn(
     spawn_tents_and_lights(&mut kit);
     spawn_range_dressing(&mut kit);
     spawn_parkour_dressing(&mut kit);
+    spawn_signage(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -405,6 +406,130 @@ fn spawn_parkour_dressing(kit: &mut CampKit) {
     for x in [14.275_f32, 18.475] {
         kit.cube(Vec3::new(x, 5.21, 3.0), Vec3::new(0.58, 0.02, 18.0), &glow);
     }
+}
+/// Propaganda posters, PA speakers, ARGUS terminals, the nanobot spawn pad and the arms dealer stall.
+fn spawn_signage(kit: &mut CampKit) {
+    let poster = kit.glow(0.06);
+    let frame = kit.surfaces.steel.clone();
+    let cyan = kit.surfaces.cyan.clone();
+    let amber = kit.surfaces.amber.clone();
+    let dark = kit.surfaces.gunmetal.clone();
+    // Posters and PA speakers on the inner faces of the hangar ribs.
+    for side in [-1.0_f32, 1.0] {
+        let x = side * 27.97;
+        for z in [-15.0_f32, -3.0, 9.0] {
+            kit.cube(Vec3::new(x, 3.4, z), Vec3::new(0.04, 2.5, 1.7), &frame);
+            kit.cube(
+                Vec3::new(x - side * 0.03, 3.4, z),
+                Vec3::new(0.02, 2.3, 1.5),
+                &poster,
+            );
+            kit.cube(
+                Vec3::new(x - side * 0.045, 4.2, z),
+                Vec3::new(0.01, 0.12, 1.5),
+                &amber,
+            );
+            kit.cube(
+                Vec3::new(x - side * 0.045, 2.8, z),
+                Vec3::new(0.01, 0.5, 0.5),
+                &dark,
+            );
+            // PA speaker: box with a horn.
+            kit.cube(
+                Vec3::new(x - side * 0.2, 7.2, z),
+                Vec3::new(0.4, 0.5, 0.5),
+                &dark,
+            );
+            kit.cube(
+                Vec3::new(x - side * 0.5, 7.2, z),
+                Vec3::new(0.25, 0.35, 0.35),
+                &frame,
+            );
+        }
+        // ARGUS terminal beside the rib at z = 9.
+        let tx = side * 27.3;
+        kit.cube(Vec3::new(tx, 0.75, 10.8), Vec3::new(0.6, 1.5, 0.5), &dark);
+        kit.cube(
+            Vec3::new(tx - side * 0.31, 1.15, 10.8),
+            Vec3::new(0.02, 0.45, 0.38),
+            &cyan,
+        );
+        kit.lamp(
+            Vec3::new(tx - side * 0.8, 1.2, 10.8),
+            Color::srgb(0.3, 0.85, 1.0),
+            4_000.0,
+            4.0,
+        );
+    }
+    // Holographic camp banner above the spawn, additive so it reads as light.
+    let g = kit.palette.glow;
+    let holo = kit.materials.add(StandardMaterial {
+        base_color: Color::srgba(0.0, 0.0, 0.0, 0.0),
+        emissive: LinearRgba::rgb(g.red * 0.25, g.green * 0.25, g.blue * 0.25),
+        alpha_mode: AlphaMode::Add,
+        unlit: true,
+        ..default()
+    });
+    for k in 0..6 {
+        kit.cube(
+            Vec3::new(0.0, 5.0 + k as f32 * 0.22, 15.0),
+            Vec3::new(6.0, 0.08, 0.01),
+            &holo,
+        );
+    }
+    // Nanobot assembly spawn pad around the hub spawn point.
+    let ring = kit.glow(1.5);
+    let pad_mesh = kit.meshes.add(Cylinder::new(1.6, 0.01));
+    let core_mesh = kit.meshes.add(Cylinder::new(1.4, 0.012));
+    let dot_mesh = kit.meshes.add(Cylinder::new(0.35, 0.014));
+    kit.commands.spawn((
+        Mesh3d(pad_mesh),
+        MeshMaterial3d(ring.clone()),
+        Transform::from_xyz(0.0, 0.005, 6.0),
+    ));
+    kit.commands.spawn((
+        Mesh3d(core_mesh),
+        MeshMaterial3d(dark.clone()),
+        Transform::from_xyz(0.0, 0.006, 6.0),
+    ));
+    kit.commands.spawn((
+        Mesh3d(dot_mesh),
+        MeshMaterial3d(ring),
+        Transform::from_xyz(0.0, 0.007, 6.0),
+    ));
+    let accent = kit.palette.accent;
+    kit.lamp(Vec3::new(0.0, 2.5, 6.0), accent, 12_000.0, 6.0);
+    // Arms dealer stall: neutral trader counter, back wall, canopy and a work lamp.
+    kit.cube(
+        Vec3::new(-26.6, 0.5, 18.0),
+        Vec3::new(0.9, 1.0, 2.6),
+        &frame,
+    );
+    kit.cube(
+        Vec3::new(-26.6, 1.02, 18.0),
+        Vec3::new(1.0, 0.04, 2.7),
+        &dark,
+    );
+    kit.cube(Vec3::new(-27.4, 1.6, 18.0), Vec3::new(0.1, 3.2, 2.6), &dark);
+    let canopy = kit.cube(
+        Vec3::new(-26.4, 2.9, 18.0),
+        Vec3::new(1.8, 0.05, 3.0),
+        &frame,
+    );
+    kit.commands
+        .entity(canopy)
+        .insert(Transform::from_xyz(-26.4, 2.9, 18.0).with_rotation(Quat::from_rotation_z(-0.18)));
+    kit.cube(
+        Vec3::new(-26.6, 1.12, 17.4),
+        Vec3::new(0.5, 0.18, 0.3),
+        &amber,
+    );
+    kit.lamp(
+        Vec3::new(-26.2, 2.5, 18.0),
+        Color::srgb(1.0, 0.7, 0.4),
+        15_000.0,
+        6.0,
+    );
 }
 #[cfg(test)]
 mod tests {
