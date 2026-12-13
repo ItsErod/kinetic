@@ -120,3 +120,36 @@ impl Settings {
             .map_err(|err| err.to_string())
     }
 }
+
+/// Default key names for the v2 control scheme. Same naming as Keybinds.
+pub mod default_keys_v2 {
+    pub const SLIDE: &str = "KeyC";
+    pub const SPRINT_HOLD: &str = "ShiftLeft";
+    pub const GADGET: &str = "KeyQ";
+    pub const GRENADE: &str = "KeyG";
+    pub const INSPECT: &str = "KeyT";
+    pub const RELOAD: &str = "KeyR";
+    pub const RESTART: &str = "Backspace";
+    pub const ALL: [&str; 7] = [SLIDE, SPRINT_HOLD, GADGET, GRENADE, INSPECT, RELOAD, RESTART];
+}
+
+#[cfg(test)]
+mod default_keys_v2_tests {
+    use super::default_keys_v2::*;
+
+    #[test]
+    fn keys_are_unique() {
+        for (i, a) in ALL.iter().enumerate() {
+            for b in ALL.iter().skip(i + 1) {
+                assert_ne!(a, b);
+            }
+        }
+    }
+
+    #[test]
+    fn keys_do_not_clash_with_movement() {
+        for key in ALL {
+            assert!(!["KeyW", "KeyA", "KeyS", "KeyD", "Space"].contains(&key), "{}", key);
+        }
+    }
+}
