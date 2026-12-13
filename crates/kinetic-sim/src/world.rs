@@ -551,3 +551,57 @@ pub fn ray_aabb(
     }
     Some((t_enter, normal))
 }
+
+#[cfg(test)]
+mod aabb_tests {
+    use super::*;
+    use glam::Vec3;
+
+    #[test]
+    fn test_point_in_aabb_edge_cases() {
+        let min = Vec3::splat(-1.0);
+        let max = Vec3::splat(1.0);
+
+        assert!(point_in_aabb(Vec3::ZERO, min, max));
+        assert!(point_in_aabb(Vec3::splat(1.0), min, max));
+        assert!(!point_in_aabb(Vec3::new(1.5, 0.0, 0.0), min, max));
+    }
+
+    #[test]
+    fn test_ray_aabb_intersection() {
+        let min = Vec3::splat(-1.0);
+        let max = Vec3::splat(1.0);
+        let origin = Vec3::new(0.0, 0.0, -5.0);
+        let dir = Vec3::Z;
+        let max_t = 100.0;
+
+        if let Some((t, normal)) = ray_aabb(origin, dir, max_t, min, max) {
+            assert!((t - 4.0).abs() < 1e-4);
+        assert!(normal.abs_diff_eq(Vec3::new(0.0, 0.0, -1.0), 1e-4));
+        } else {
+            panic!();
+        }
+    }
+
+    #[test]
+    fn test_ray_aabb_miss() {
+        let min = Vec3::splat(-1.0);
+        let max = Vec3::splat(1.0);
+        let origin = Vec3::new(5.0, 0.0, -5.0);
+        let dir = Vec3::Z;
+        let max_t = 3.0;
+
+        assert!(ray_aabb(origin, dir, max_t, min, max).is_none());
+    }
+
+    #[test]
+    fn test_ray_aabb_backwards() {
+        let min = Vec3::splat(-1.0);
+        let max = Vec3::splat(1.0);
+        let origin = Vec3::new(0.0, 0.0, -5.0);
+        let dir = -Vec3::Z;
+        let max_t = 100.0;
+
+        assert!(ray_aabb(origin, dir, max_t, min, max).is_none());
+    }
+}
