@@ -5,6 +5,7 @@
 mod anim;
 mod atmosphere;
 mod audio;
+mod camp;
 mod facility;
 mod hud;
 mod input;
@@ -85,6 +86,7 @@ fn main() {
                 audio_boot,
                 world::spawn,
                 facility::spawn,
+                camp::spawn,
                 viewmodel::spawn,
                 vfx::boot,
                 hud::spawn,
