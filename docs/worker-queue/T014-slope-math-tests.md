@@ -1,15 +1,15 @@
 id: T014
 title: Unit tests for Slope height, normal and downhill
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-sim
 files: crates/kinetic-sim/src/world.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T014
+claimed_by: mac
+started_at: 2026-12-13T18:32:15-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
