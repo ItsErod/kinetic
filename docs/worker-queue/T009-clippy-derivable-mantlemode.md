@@ -1,18 +1,18 @@
 id: T009
 title: Fix clippy derivable_impls on MantleMode
 worker: pc
-status: in-progress-pc
+status: open
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/pc/T009
 claimed_by: pc
 started_at: 2026-12-13T18:03:16-05:00
-finished_at: 
-duration_s: 
-attempts: 1
+finished_at: 2026-12-13T18:06:25-05:00
+duration_s: 189
+attempts: 0
 commit:
-failure: ABORT:paused during codex at 20261213-172811
-result: ABORT:paused during codex at 20261213-172811
+failure: ABORT:paused during tests at 20261213-180316
+result: ABORT:paused during tests at 20261213-180316
 ---
 cargo clippy reports "this impl can be derived" (clippy::derivable_impls) for MantleMode in crates/kinetic-protocol/src/settings.rs, and the crate denies warnings, so clippy fails.
 
