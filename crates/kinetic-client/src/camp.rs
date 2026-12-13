@@ -118,6 +118,7 @@ pub fn spawn(
     spawn_parkour_dressing(&mut kit);
     spawn_signage(&mut kit);
     spawn_base_wall(&mut kit);
+    spawn_drones(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -606,6 +607,76 @@ fn spawn_base_wall(kit: &mut CampKit) {
     for k in 0..16 {
         let x = -150.0 + k as f32 * 20.0;
         kit.cube(Vec3::new(x, 60.4, z - 4.2), Vec3::new(0.8, 0.8, 0.8), &red);
+    }
+}
+/// Surveillance drone circling the camp.
+#[derive(Component)]
+pub struct Drone {
+    pub center: Vec3,
+    pub radius: f32,
+    pub speed: f32,
+    pub phase: f32,
+}
+
+fn spawn_drones(kit: &mut CampKit) {
+    let body = kit.surfaces.gunmetal.clone();
+    let light = kit.glow(2.0);
+    let paths = [
+        (0.0_f32, 0.0_f32, 34.0_f32, 22.0_f32),
+        (-40.0, 10.0, 14.0, 16.0),
+        (30.0, 60.0, 20.0, 26.0),
+    ];
+    for (i, (cx, cz, radius, height)) in paths.into_iter().enumerate() {
+        let hull = kit
+            .commands
+            .spawn((
+                Mesh3d(kit.meshes.add(Cuboid::new(0.9, 0.25, 0.6))),
+                MeshMaterial3d(body.clone()),
+                Transform::IDENTITY,
+            ))
+            .id();
+        let arms = kit
+            .commands
+            .spawn((
+                Mesh3d(kit.meshes.add(Cuboid::new(1.6, 0.06, 0.06))),
+                MeshMaterial3d(body.clone()),
+                Transform::IDENTITY,
+            ))
+            .id();
+        let lamp = kit
+            .commands
+            .spawn((
+                Mesh3d(kit.meshes.add(Cuboid::new(0.12, 0.06, 0.12))),
+                MeshMaterial3d(light.clone()),
+                Transform::from_xyz(0.0, -0.15, 0.0),
+            ))
+            .id();
+        kit.commands
+            .spawn((
+                Transform::from_xyz(cx + radius, height, cz),
+                Visibility::default(),
+                Drone {
+                    center: Vec3::new(cx, height, cz),
+                    radius,
+                    speed: 0.12 + i as f32 * 0.05,
+                    phase: i as f32 * 2.1,
+                },
+            ))
+            .add_children(&[hull, arms, lamp]);
+    }
+}
+
+/// Moves drones around their circles.
+pub fn animate_drones(time: Res<Time>, mut drones: Query<(&Drone, &mut Transform)>) {
+    for (drone, mut transform) in &mut drones {
+        let a = drone.phase + time.elapsed_secs() * drone.speed;
+        transform.translation = drone.center
+            + Vec3::new(
+                a.cos() * drone.radius,
+                (a * 3.0).sin() * 0.4,
+                a.sin() * drone.radius,
+            );
+        transform.rotation = Quat::from_rotation_y(-a);
     }
 }
 #[cfg(test)]
