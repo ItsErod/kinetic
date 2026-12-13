@@ -1,9 +1,9 @@
 {
   "machine": "pc",
-  "state": "working",
-  "current_task": "T009",
-  "task_started_at": "2026-12-13T17:28:11-05:00",
-  "last_heartbeat": "2026-12-13T17:28:11-05:00",
+  "state": "idle",
+  "current_task": null,
+  "task_started_at": null,
+  "last_heartbeat": "2026-12-13T17:30:29-05:00",
   "model": "gpt-oss:20b (Ollama, 64k ctx)",
   "tasks_done_today": 4,
   "can_push": true
