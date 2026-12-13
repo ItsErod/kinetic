@@ -120,3 +120,41 @@ impl Settings {
             .map_err(|err| err.to_string())
     }
 }
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ColorblindMode {
+    /// Default red versus blue.
+    #[default]
+    Off,
+    /// Red-blind friendly palette.
+    Protanopia,
+    /// Green-blind friendly palette.
+    Deuteranopia,
+    /// Blue-blind friendly palette.
+    Tritanopia,
+}
+
+#[cfg(test)]
+mod colorblind_tests {
+    use super::*;
+
+    #[test]
+    fn default_is_off() {
+        assert_eq!(ColorblindMode::default(), ColorblindMode::Off);
+    }
+
+    #[test]
+    fn modes_roundtrip_through_ron() {
+        for mode in [
+            ColorblindMode::Off,
+            ColorblindMode::Protanopia,
+            ColorblindMode::Deuteranopia,
+            ColorblindMode::Tritanopia,
+        ] {
+            let text = ron::to_string(&mode).expect("serialize");
+            let back: ColorblindMode = ron::from_str(&text).expect("parse");
+            assert_eq!(back, mode);
+        }
+    }
+}
