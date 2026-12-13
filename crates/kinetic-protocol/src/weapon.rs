@@ -6,7 +6,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum WeaponKind {
+    /// Instant ray hit.
     Hitscan,
+    /// Simulated projectile with travel time, like the impulse grenade.
     Projectile,
 }
 
@@ -14,7 +16,9 @@ pub enum WeaponKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FireMode {
+    /// Fires while the trigger is held.
     Automatic,
+    /// One shot per trigger press.
     Semi,
 }
 
@@ -26,11 +30,16 @@ pub struct WeaponDef {
     pub display_name: String,
     pub kind: WeaponKind,
     pub fire_mode: FireMode,
+    /// Rate of fire in rounds per minute.
     pub rounds_per_minute: f32,
+    /// Damage per hit.
     pub damage: f32,
     pub headshot_multiplier: f32,
+    /// Rounds per magazine.
     pub magazine: u32,
+    /// Spare rounds carried.
     pub reserve: u32,
+    /// Reload time in seconds.
     pub reload_seconds: f32,
     pub swap_seconds: f32,
     /// Hipfire cone, degrees. Forced to zero while wall-running or sliding.
@@ -85,10 +94,12 @@ fn default_underbarrel() -> [f32; 3] {
 }
 
 impl WeaponDef {
+    /// Parse a weapon definition from RON text.
     pub fn from_ron(text: &str) -> Result<Self, String> {
         ron::from_str(text).map_err(|err| err.to_string())
     }
 
+    /// Seconds between shots at the configured rate of fire. Returns 1.0 when the rate is zero.
     pub fn seconds_per_shot(&self) -> f32 {
         if self.rounds_per_minute <= f32::EPSILON {
             1.0
