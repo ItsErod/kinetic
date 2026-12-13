@@ -470,7 +470,7 @@ fn spawn_signage(kit: &mut CampKit) {
             4.0,
         );
     }
-    // Holographic camp banner above the spawn, additive so it reads as light.
+    // Additive banner stays at z = 13, well ahead of the spawn camera at z = 6.
     let g = kit.palette.glow;
     let holo = kit.materials.add(StandardMaterial {
         base_color: Color::srgba(0.0, 0.0, 0.0, 1.0),
@@ -526,23 +526,24 @@ fn spawn_signage(kit: &mut CampKit) {
     ));
     let accent = kit.palette.accent;
     kit.lamp(Vec3::new(0.0, 2.5, 6.0), accent, 12_000.0, 6.0);
-    let column = kit.materials.add(StandardMaterial {
-        base_color: Color::srgba(0.0, 0.0, 0.0, 1.0),
-        emissive: LinearRgba::rgb(
-            kit.palette.glow.red * 0.03,
-            kit.palette.glow.green * 0.03,
-            kit.palette.glow.blue * 0.03,
-        ),
-        alpha_mode: AlphaMode::Add,
-        cull_mode: None,
-        ..default()
-    });
-    let column_mesh = kit.meshes.add(Cylinder::new(1.4, 4.0));
-    kit.commands.spawn((
-        Mesh3d(column_mesh),
-        MeshMaterial3d(column),
-        Transform::from_xyz(0.0, 2.0, 6.0),
-    ));
+    // Low nanobot motes mark the forward rim in the spawn view without a light volume.
+    // Entire meshes stay below 1.2 m and outside the camera's 0.8 m horizontal radius.
+    let mote = kit.glow(2.0);
+    let mote_mesh = kit.meshes.add(Cuboid::new(0.045, 0.07, 0.045));
+    for (x, y, z) in [
+        (-0.85, 0.85, 7.1),
+        (-0.55, 1.05, 7.3),
+        (-0.25, 0.95, 7.45),
+        (0.25, 1.05, 7.45),
+        (0.55, 0.85, 7.3),
+        (0.85, 0.95, 7.1),
+    ] {
+        kit.commands.spawn((
+            Mesh3d(mote_mesh.clone()),
+            MeshMaterial3d(mote.clone()),
+            Transform::from_xyz(x, y, z),
+        ));
+    }
     // Arms dealer stall: neutral trader counter, back wall, canopy and a work lamp.
     kit.cube(
         Vec3::new(-26.6, 0.5, 18.0),
