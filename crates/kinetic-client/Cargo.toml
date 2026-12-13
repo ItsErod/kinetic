@@ -1,0 +1,22 @@
+[package]
+name = "kinetic-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+description = "Bevy client for KINETIC."
+
+[[bin]]
+name = "kinetic"
+path = "src/main.rs"
+
+[dependencies]
+bevy.workspace = true
+glam.workspace = true
+kinetic-protocol.workspace = true
+kinetic-sim.workspace = true
+ron.workspace = true
+
+[lints.rust]
+warnings = "deny"
