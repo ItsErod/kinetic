@@ -473,10 +473,9 @@ fn spawn_signage(kit: &mut CampKit) {
     // Holographic camp banner above the spawn, additive so it reads as light.
     let g = kit.palette.glow;
     let holo = kit.materials.add(StandardMaterial {
-        base_color: Color::srgba(0.0, 0.0, 0.0, 0.0),
+        base_color: Color::srgba(0.0, 0.0, 0.0, 1.0),
         emissive: LinearRgba::rgb(g.red * 0.9, g.green * 0.9, g.blue * 0.9),
         alpha_mode: AlphaMode::Add,
-        unlit: true,
         ..default()
     });
     for k in 0..6 {
@@ -487,7 +486,26 @@ fn spawn_signage(kit: &mut CampKit) {
         );
     }
     // Nanobot assembly spawn pad around the hub spawn point.
-    let ring = kit.glow(1.5);
+    let ring = kit.glow(4.0);
+    let ring_mesh = kit.meshes.add(Annulus::new(1.25, 1.6));
+    let inner_mesh = kit.meshes.add(Annulus::new(0.55, 0.65));
+    let core_mesh = kit.meshes.add(Circle::new(1.2));
+    let flat = Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
+    kit.commands.spawn((
+        Mesh3d(ring_mesh),
+        MeshMaterial3d(ring.clone()),
+        Transform::from_xyz(0.0, 0.012, 6.0).with_rotation(flat),
+    ));
+    kit.commands.spawn((
+        Mesh3d(inner_mesh),
+        MeshMaterial3d(ring.clone()),
+        Transform::from_xyz(0.0, 0.012, 6.0).with_rotation(flat),
+    ));
+    kit.commands.spawn((
+        Mesh3d(core_mesh),
+        MeshMaterial3d(dark.clone()),
+        Transform::from_xyz(0.0, 0.008, 6.0).with_rotation(flat),
+    ));
     let pad_mesh = kit.meshes.add(Cylinder::new(1.6, 0.01));
     let core_mesh = kit.meshes.add(Cylinder::new(1.4, 0.012));
     let dot_mesh = kit.meshes.add(Cylinder::new(0.35, 0.014));
@@ -508,6 +526,23 @@ fn spawn_signage(kit: &mut CampKit) {
     ));
     let accent = kit.palette.accent;
     kit.lamp(Vec3::new(0.0, 2.5, 6.0), accent, 12_000.0, 6.0);
+    let column = kit.materials.add(StandardMaterial {
+        base_color: Color::srgba(0.0, 0.0, 0.0, 1.0),
+        emissive: LinearRgba::rgb(
+            kit.palette.glow.red * 0.03,
+            kit.palette.glow.green * 0.03,
+            kit.palette.glow.blue * 0.03,
+        ),
+        alpha_mode: AlphaMode::Add,
+        cull_mode: None,
+        ..default()
+    });
+    let column_mesh = kit.meshes.add(Cylinder::new(1.4, 4.0));
+    kit.commands.spawn((
+        Mesh3d(column_mesh),
+        MeshMaterial3d(column),
+        Transform::from_xyz(0.0, 2.0, 6.0),
+    ));
     // Arms dealer stall: neutral trader counter, back wall, canopy and a work lamp.
     kit.cube(
         Vec3::new(-26.6, 0.5, 18.0),
