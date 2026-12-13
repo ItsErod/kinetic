@@ -1,18 +1,18 @@
 id: T012
 title: Tests for headshot multipliers and spread data
 worker: mac
-status: in-progress-mac
+status: open
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/weapon.rs
 branch: worker/mac/T012
 claimed_by: mac
 started_at: 2026-12-13T17:44:46-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T17:46:47-05:00
+duration_s: 121
 attempts: 1
 commit:
-failure:
-result:
+failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T012-20261213-174446.log
+result: retrying after attempt 1: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T012-20261213-174446.log
 ---
 Append a new test module named weapon_balance_tests to the END of crates/kinetic-protocol/src/weapon.rs with ONE kedit @@APPEND block. The file already has a module named tests, so use the new name. Do not change any existing code.
 
