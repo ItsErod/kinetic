@@ -1,18 +1,18 @@
 id: T004
 title: Doc comments for PlayerInputFrame fields
 worker: mac
-status: in-progress-mac
+status: open
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/net.rs
 branch: worker/mac/T004
 claimed_by: mac
 started_at: 2026-12-13T16:15:20-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T16:24:23-05:00
+duration_s: 543
 attempts: 1
 commit:
-failure:
-result:
+failure: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T004-20261213-161520.log
+result: retrying after attempt 1: codex made no changes (exit 0), log /Users/erod/kinetic-worker-logs/T004-20261213-161520.log
 ---
 Add a one-line /// doc comment above each field of the PlayerInputFrame struct in crates/kinetic-protocol/src/net.rs. Do not change any code, only add comment lines.
 
