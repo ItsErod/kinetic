@@ -1,15 +1,15 @@
 id: T011
 title: Add match rule constants module (TDM, respawn, duel)
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/lib.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T011
+claimed_by: mac
+started_at: 2026-12-13T17:05:22-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
