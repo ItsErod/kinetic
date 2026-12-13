@@ -1,0 +1,24 @@
+id: T012
+title: Tests for headshot multipliers and spread data
+worker: mac
+status: open
+crate: kinetic-protocol
+files: crates/kinetic-protocol/src/weapon.rs
+branch:
+claimed_by:
+started_at:
+finished_at:
+duration_s:
+attempts:
+commit:
+failure:
+result:
+---
+Append a new test module named weapon_balance_tests to the END of crates/kinetic-protocol/src/weapon.rs with ONE kedit @@APPEND block. The file already has a module named tests, so use the new name. Do not change any existing code.
+
+Design rule: headshots use a small multiplier. Tests to write (use super::*; and builtin_weapons()):
+1. Every weapon with kind == WeaponKind::Hitscan has headshot_multiplier > 1.0 and <= 2.5.
+2. Every weapon with kind == WeaponKind::Projectile has headshot_multiplier == 1.0 (compare with (a - 1.0).abs() < 1e-6).
+3. Every weapon has ads_spread_degrees <= hip_spread_degrees.
+4. Every weapon has magazine > 0 and damage > 0.0.
+Loop over builtin_weapons() and include the weapon id in each assert message, for example assert!(cond, "{}", w.id).

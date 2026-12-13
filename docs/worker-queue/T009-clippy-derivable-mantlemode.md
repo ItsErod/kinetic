@@ -1,0 +1,23 @@
+id: T009
+title: Fix clippy derivable_impls on MantleMode
+worker: pc
+status: open
+crate: kinetic-protocol
+files: crates/kinetic-protocol/src/settings.rs
+branch:
+claimed_by:
+started_at:
+finished_at:
+duration_s:
+attempts:
+commit:
+failure:
+result:
+---
+cargo clippy reports "this impl can be derived" (clippy::derivable_impls) for MantleMode in crates/kinetic-protocol/src/settings.rs, and the crate denies warnings, so clippy fails.
+
+Fix it exactly like this, in one kedit call with two blocks:
+1. Replace the derive line directly above "pub enum MantleMode {" so it also derives Default: the line "#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]" that is followed by "#[serde(rename_all = "snake_case")]" and "pub enum MantleMode {" becomes "#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]". Include the "pub enum MantleMode {" line in FIND so it matches once.
+2. Add a line "#[default]" directly above the variant "AutoVaultLowTapHigh," (keep its doc comment above #[default] or above the variant, either is fine).
+3. Delete the whole block "impl Default for MantleMode { fn default() -> Self { Self::AutoVaultLowTapHigh } }" (5 lines) by replacing it with nothing.
+The default value must stay AutoVaultLowTapHigh. Then run cargo clippy -p kinetic-protocol --all-targets and make sure that error is gone.
