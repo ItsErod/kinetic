@@ -47,7 +47,7 @@ status stays `failed`. Set status back to `open` (and clear attempts) to retry b
 
 Rules: `files` lists every path the task may change (space separated). Mac tasks stay in kinetic-protocol or
 kinetic-sim. The Mac tests with `cargo test -p <crate>` and `cargo clippy -p <crate>`, the PC runs the whole
-workspace. No gameplay or visual changes, no em dashes, never reference the NoAI-tagged SMG asset.
+workspace. Visual and gameplay tasks (hub, tablet, loading screen) are allowed. No em dashes, never reference the NoAI-tagged SMG asset.
 
 ## Machine status
 
