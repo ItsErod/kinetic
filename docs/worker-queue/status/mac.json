@@ -1,9 +1,9 @@
 {
   "machine": "mac",
-  "state": "idle",
-  "current_task": null,
-  "task_started_at": null,
-  "last_heartbeat": "2026-12-13T16:14:45-05:00",
+  "state": "working",
+  "current_task": "T004",
+  "task_started_at": "2026-12-13T16:15:20-05:00",
+  "last_heartbeat": "2026-12-13T16:15:21-05:00",
   "model": "kinetic-coder (qwen3:8b, 32k ctx)",
   "tasks_done_today": 1,
   "can_push": true

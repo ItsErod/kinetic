@@ -1,15 +1,15 @@
 id: T004
 title: Doc comments for PlayerInputFrame fields
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/net.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T004
+claimed_by: mac
+started_at: 2026-12-13T16:15:20-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
