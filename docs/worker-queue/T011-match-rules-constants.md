@@ -1,18 +1,18 @@
 id: T011
 title: Add match rule constants module (TDM, respawn, duel)
 worker: mac
-status: in-progress-mac
+status: done-awaiting-review
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/lib.rs
 branch: worker/mac/T011
 claimed_by: mac
 started_at: 2026-12-13T17:05:22-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T17:44:10-05:00
+duration_s: 2327
 attempts: 1
-commit:
-failure:
-result:
+commit: 9c6481c
+failure: 
+result: commit 9c6481c on worker/mac/T011 (pushed), tests pass, clippy: 1 pre-existing errors, none new, log /Users/erod/kinetic-worker-logs/T011-20261213-170522.log
 ---
 Append a small rules module to the END of crates/kinetic-protocol/src/lib.rs with ONE kedit @@APPEND block. Do not change any existing line.
 
