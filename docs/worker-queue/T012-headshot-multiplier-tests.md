@@ -1,15 +1,15 @@
 id: T012
 title: Tests for headshot multipliers and spread data
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/weapon.rs
 branch: worker/mac/T012
 claimed_by: mac
-started_at: 2026-12-13T17:44:46-05:00
-finished_at: 2026-12-13T17:46:47-05:00
-duration_s: 121
-attempts: 1
+started_at: 2026-12-13T17:47:24-05:00
+finished_at: 
+duration_s: 
+attempts: 2
 commit:
 failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T012-20261213-174446.log
 result: retrying after attempt 1: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T012-20261213-174446.log
