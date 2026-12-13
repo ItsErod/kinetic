@@ -119,6 +119,7 @@ pub fn spawn(
     spawn_signage(&mut kit);
     spawn_base_wall(&mut kit);
     spawn_drones(&mut kit);
+    spawn_rain(&mut kit);
 }
 
 /// Wet asphalt apron around the hangar slab. Pieces avoid the gauntlet lane along +Z.
@@ -679,6 +680,62 @@ pub fn animate_drones(time: Res<Time>, mut drones: Query<(&Drone, &mut Transform
         transform.rotation = Quat::from_rotation_y(-a);
     }
 }
+/// One falling rain streak. Wraps back to the top when it reaches the ground.
+#[derive(Component)]
+pub struct RainStreak {
+    pub speed: f32,
+}
+
+const RAIN_TOP: f32 = 28.0;
+
+fn spawn_rain(kit: &mut CampKit) {
+    let mesh = kit.meshes.add(Cuboid::new(0.012, 0.55, 0.012));
+    let mat = kit.materials.add(StandardMaterial {
+        base_color: Color::srgba(0.7, 0.75, 0.85, 0.22),
+        emissive: LinearRgba::rgb(0.25, 0.27, 0.32),
+        alpha_mode: AlphaMode::Blend,
+        unlit: true,
+        ..default()
+    });
+    let mut seed: u32 = 0x9E37_79B9;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        seed as f32 / u32::MAX as f32
+    };
+    let mut placed = 0;
+    while placed < 1800 {
+        let x = -70.0 + next() * 140.0;
+        let z = -60.0 + next() * 140.0;
+        // Keep rain out of the covered hangar.
+        if x.abs() < 29.0 && z < 24.0 && z > -29.0 {
+            continue;
+        }
+        let y = next() * RAIN_TOP;
+        kit.commands.spawn((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(mat.clone()),
+            Transform::from_xyz(x, y, z),
+            RainStreak {
+                speed: 16.0 + next() * 6.0,
+            },
+        ));
+        placed += 1;
+    }
+}
+
+/// Drops rain streaks and wraps them back to the top.
+pub fn animate_rain(time: Res<Time>, mut streaks: Query<(&RainStreak, &mut Transform)>) {
+    let dt = time.delta_secs();
+    for (streak, mut transform) in &mut streaks {
+        transform.translation.y -= streak.speed * dt;
+        if transform.translation.y < 0.0 {
+            transform.translation.y += RAIN_TOP;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
 

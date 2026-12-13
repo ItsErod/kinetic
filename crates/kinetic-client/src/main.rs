@@ -73,6 +73,7 @@ fn main() {
             },
         )
         .insert_resource(Time::<Fixed>::from_hz(128.0))
+        .add_systems(Update, camp::animate_rain)
         .add_systems(Update, camp::animate_drones)
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.42, 0.48, 0.62),
