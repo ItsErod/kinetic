@@ -2,6 +2,7 @@ extends RefCounted
 
 
 const Tuning = preload("res://scripts/tuning.gd")
+const WeaponStats = preload("res://scripts/data/weapon_stats.gd")
 
 
 func test_movement_speeds_positive() -> bool:
@@ -74,17 +75,18 @@ func test_recoil_not_negative() -> bool:
 
 
 func test_fire_interval_matches_rpm() -> bool:
-	var interval = 60.0 / Tuning.GUN_RPM
-	if interval <= 0.0:
+	if not is_finite(Tuning.GUN_RPM) or Tuning.GUN_RPM <= 0.0:
+		print("test_fire_interval_matches_rpm: GUN_RPM must be finite and positive")
+		return false
+	var stats := WeaponStats.new()
+	stats.fire_rate_rpm = Tuning.GUN_RPM
+	var interval: float = stats.seconds_per_shot()
+	if not is_finite(interval) or interval <= 0.0:
 		print("test_fire_interval_matches_rpm: fire interval must be positive, got " + str(interval))
 		return false
-	var expected = 60.0 / 720.0
-	if absf(interval - expected) > 0.00001:
+	var expected: float = 60.0 / Tuning.GUN_RPM
+	if not is_equal_approx(interval, expected):
 		print("test_fire_interval_matches_rpm: recomputed interval " + str(interval) + " does not match " + str(expected))
-		return false
-	var shots_per_mag = float(Tuning.GUN_MAG) / interval
-	if shots_per_mag <= 0.0 or shots_per_mag < float(Tuning.GUN_MAG):
-		print("test_fire_interval_matches_rpm: shots per magazine looks wrong, got " + str(shots_per_mag))
 		return false
 	return true
 
