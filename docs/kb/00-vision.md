@@ -10,7 +10,7 @@ into one place. When two sources disagree, the newest decision wins, and the old
   [05-decisions.md](05-decisions.md). If anything here is unclear, open a file in [questions/](questions/README.md),
   pick a sensible default, note it, and keep working.
 - Visual target: [concept/](concept/README.md) holds Ethan's approved concept images (arena, soldiers, tablet menu, weapons:
-  LOCKED TARGET, approved Dec 13 2026, 10:31 PM ET) plus candidate concepts. Every visual job matches the locked images.
+  approved Dec 13 2026, 10:31 PM ET, for mood and colour; realism bar raised at 10:41 PM ET) plus candidate concepts.
 - Hard rules still live in [01-rules.md](01-rules.md) (no em dashes, no third-party asset files in the repo, no force-push,
   no secrets, SM-237 and DissonantVoid assets never near AI tools).
 
