@@ -351,3 +351,11 @@ with its own Camera3D at 55 degrees in a SubViewport that shares the world, so t
 sun, sky ambient and probes. The overlay camera uses a copy of the world Environment with a clear background and no
 fog, volumetric fog, glow or screen space effects. It sits on canvas layer -1: above the 3D world, below the HUD. The
 player camera stops drawing layer 18 while the overlay is active, and gets it back when the node is disabled or freed.
+
+## Tablet device (c50)
+
+scripts/tablet/tablet_device.gd is the physical tablet: a code built rugged frame (or tablet.glb with a ScreenAnchor
+marker when it exists), a screen QuadMesh facing +Z with shaders/tablet_screen.gdshader, and a 1280 x 800 SubViewport
+whose Control root "UIRoot" holds the pages. forward_mouse(camera, event) intersects the camera ray with the screen
+quad (tablet_math.ray_hit_quad, no physics) and pushes a copy of the event into the viewport at the hit pixel, with a
+cyan cursor ring. set_active(true) forwards keys and joypad input too. Tuning in scripts/tablet/tablet_tuning.gd.
