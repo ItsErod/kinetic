@@ -1,5 +1,7 @@
 # Claude Duet briefs D21 to D36
 
+Inbox: before every job and about every 5 minutes during long jobs, run `git fetch origin` and read `git show origin/kb:docs/kb/inbox/duet.md`. Act on new messages and ack them in docs/kb/inbox/duet-ack.md on godot-duet (protocol: docs/kb/inbox/README.md).
+
 Run order: D13 (finish), D21 to D28, D14 to D20, D29 to D36. New files go under godot/scripts/game/, tuning in godot/scripts/game/anim_tuning.gd, tests in godot/tests/duet/. Contracts to follow are in ../05-decisions.md (2026-12-13, anim state, soldier_factory, body layers).
 
 # Ethan's jobs, D21 to D28 (priority P1, nobody else is assigned these)

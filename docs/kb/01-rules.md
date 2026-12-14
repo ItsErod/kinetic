@@ -76,3 +76,9 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Local model queues refill themselves: under 5 open jobs, the worker adds 10 small jobs aimed at P1 to P11 and logs
   them in docs/kb/refill/<machine>.md.
 - Claude Code stays inside Ethan's plan. No extra usage, no API keys. When the plan limit hits, it waits for the reset.
+
+## Claude Duet inbox (Ethan, Dec 13 2026)
+
+- Claude Duet reads docs/kb/inbox/duet.md on origin/kb (`git fetch origin` then `git show origin/kb:docs/kb/inbox/duet.md`)
+  before every job and about every 5 minutes during long jobs, acts on new messages by priority, and acks each one in
+  docs/kb/inbox/duet-ack.md on godot-duet. Protocol: [inbox/README.md](inbox/README.md). Only the KINETIC bot writes the inbox.

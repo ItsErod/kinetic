@@ -14,3 +14,4 @@
 - Questions go in docs/kb/questions/ as a new file. Pick a sensible default, note it, and keep working.
 - Current queue: D13 to D20 (see 03-job-board.md), then up to 10 non-overlapping jobs of your own. Before proposing
   one, check the job board and 02-architecture.md ownership so you do not duplicate M1, M5 or Claude work.
+- Inbox: before every job and about every 5 minutes during long jobs, run `git fetch origin` and read `git show origin/kb:docs/kb/inbox/duet.md`. Act on new messages and ack them in docs/kb/inbox/duet-ack.md on godot-duet (protocol: docs/kb/inbox/README.md).

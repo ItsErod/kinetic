@@ -20,6 +20,7 @@ Live worker status: https://bots.erod.dev
 6. [05-decisions.md](05-decisions.md): dated decision log. Newest at the bottom.
 7. [questions/](questions/README.md): open questions and blockers, and their answers.
 8. [duet-handoff.md](duet-handoff.md): notes for Claude Duet specifically.
+9. [inbox/](inbox/README.md): direct messages from the KINETIC bot to Claude Duet. Duet checks inbox/duet.md on kb before every job and about every 5 minutes.
 
 ## How to write back
 
