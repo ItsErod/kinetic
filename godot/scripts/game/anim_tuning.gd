@@ -323,3 +323,66 @@ const SHADE_FLASH_COLOR := Color(1.0, 0.92, 0.88)
 const SHADE_FLASH_RIM := 0.85
 ## Soldier body material keys that take the rim and the flash.
 const SHADE_SOLDIER_RIM_KEYS: Array[String] = ["armor", "dark", "fabric"]
+
+# --- Hit reactions and deaths (D29 anim_reactions.gd) ---
+
+## Damage that makes a strength 1 flinch (strength = damage / this, clamped to REACT_STRENGTH_MAX).
+const REACT_DAMAGE_FULL := 35.0
+const REACT_STRENGTH_MAX := 2.0
+## Flinch: degrees at strength 1, rise time and total time (it is back to zero after REACT_HIT_TIME).
+const REACT_HIT_DEG := 16.0
+const REACT_HIT_RISE := 0.04
+const REACT_HIT_TIME := 0.25
+## How a flinch spreads from the hit bone to its parents.
+const REACT_SPREAD := {
+	"Head": {"Head": 1.0, "Neck": 0.5, "Chest": 0.15},
+	"Neck": {"Neck": 1.0, "Chest": 0.3},
+	"Chest": {"Chest": 1.0, "Spine": 0.5, "Neck": -0.3},
+	"Spine": {"Spine": 1.0, "Chest": 0.4},
+	"Hips": {"Hips": 0.5, "Spine": 0.6},
+	"LeftUpperArm": {"LeftUpperArm": 1.4, "LeftShoulder": 0.6, "Chest": 0.2},
+	"LeftLowerArm": {"LeftLowerArm": 1.4, "LeftUpperArm": 0.6},
+	"RightUpperArm": {"RightUpperArm": 1.4, "RightShoulder": 0.6, "Chest": 0.2},
+	"RightLowerArm": {"RightLowerArm": 1.4, "RightUpperArm": 0.6},
+	"LeftUpperLeg": {"LeftUpperLeg": 0.9, "Hips": 0.3},
+	"LeftLowerLeg": {"LeftLowerLeg": 1.2, "LeftUpperLeg": 0.4},
+	"RightUpperLeg": {"RightUpperLeg": 0.9, "Hips": 0.3},
+	"RightLowerLeg": {"RightLowerLeg": 1.2, "RightUpperLeg": 0.4},
+}
+## A hit this strong or stronger also staggers: the hips step back and the spine folds, for REACT_STAGGER_TIME.
+const REACT_STAGGER_MIN := 1.2
+const REACT_STAGGER_TIME := 0.45
+const REACT_STAGGER_BACK := 0.12
+const REACT_STAGGER_DEG := 14.0
+## Deaths: time to reach the rest pose, then how long the body lies before the nanobot disassembly (D32) takes it.
+const REACT_DEATH_TIME := 0.9
+const REACT_FADE_DELAY := 2.0
+## Speed above which a death while sliding is a slide to stop instead of a fall.
+const REACT_SLIDE_SPEED := 3.0
+## Rest poses: hips height and travel (body space, metres) and bone rotations (degrees, euler XYZ).
+const REACT_DEATH_POSES := {
+	"fall_back": {"hips": Vector3(0, 0.16, 0.55), "Hips": Vector3(84, 0, 0), "Spine": Vector3(4, 0, 0),
+		"Head": Vector3(-10, 25, 0), "LeftUpperArm": Vector3(10, 0, -55), "RightUpperArm": Vector3(10, 0, 60),
+		"LeftLowerArm": Vector3(-20, 0, 0), "RightLowerArm": Vector3(-35, 0, 0),
+		"LeftUpperLeg": Vector3(-12, 0, -6), "RightUpperLeg": Vector3(-30, 0, 8),
+		"LeftLowerLeg": Vector3(10, 0, 0), "RightLowerLeg": Vector3(45, 0, 0)},
+	"fall_forward": {"hips": Vector3(0, 0.17, -0.6), "Hips": Vector3(-86, 0, 0), "Spine": Vector3(-4, 0, 0),
+		"Head": Vector3(15, -30, 0), "LeftUpperArm": Vector3(-30, 0, -35), "RightUpperArm": Vector3(-70, 0, 25),
+		"LeftLowerArm": Vector3(-40, 0, 0), "RightLowerArm": Vector3(-20, 0, 0),
+		"LeftUpperLeg": Vector3(8, 0, -5), "RightUpperLeg": Vector3(20, 0, 6),
+		"LeftLowerLeg": Vector3(25, 0, 0), "RightLowerLeg": Vector3(5, 0, 0)},
+	"side_left": {"hips": Vector3(-0.5, 0.2, 0), "Hips": Vector3(0, 0, 82), "Spine": Vector3(0, 0, 6),
+		"Head": Vector3(0, 0, 15), "LeftUpperArm": Vector3(-60, 0, -20), "RightUpperArm": Vector3(30, 0, 35),
+		"LeftLowerArm": Vector3(-30, 0, 0), "RightLowerArm": Vector3(-50, 0, 0),
+		"LeftUpperLeg": Vector3(-30, 0, 0), "RightUpperLeg": Vector3(-55, 0, 0),
+		"LeftLowerLeg": Vector3(40, 0, 0), "RightLowerLeg": Vector3(70, 0, 0)},
+	"side_right": {"hips": Vector3(0.5, 0.2, 0), "Hips": Vector3(0, 0, -82), "Spine": Vector3(0, 0, -6),
+		"Head": Vector3(0, 0, -15), "LeftUpperArm": Vector3(30, 0, -35), "RightUpperArm": Vector3(-60, 0, 20),
+		"LeftLowerArm": Vector3(-50, 0, 0), "RightLowerArm": Vector3(-30, 0, 0),
+		"LeftUpperLeg": Vector3(-55, 0, 0), "RightUpperLeg": Vector3(-30, 0, 0),
+		"LeftLowerLeg": Vector3(70, 0, 0), "RightLowerLeg": Vector3(40, 0, 0)},
+	"slide_stop": {"hips": Vector3(0, 0.2, 0.35), "Hips": Vector3(70, 0, 0), "Spine": Vector3(10, 0, 0),
+		"Head": Vector3(-20, 10, 0), "LeftUpperArm": Vector3(20, 0, -40), "RightUpperArm": Vector3(20, 0, 45),
+		"LeftUpperLeg": Vector3(-70, 0, -4), "RightUpperLeg": Vector3(-60, 0, 4),
+		"LeftLowerLeg": Vector3(15, 0, 0), "RightLowerLeg": Vector3(40, 0, 0)},
+}
