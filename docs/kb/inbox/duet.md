@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M150 2026-12-14T07:58:06-05:00 Rerouted job fx03_bloom_lights
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/fx03_bloom_lights.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/fx03_bloom_lights.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M149 2026-12-14T07:58:03-05:00 Rerouted job fx02_reflections
 
 Priority: next job
