@@ -1,5 +1,6 @@
 extends Control
 ## KINETIC wrist tablet page: pick a primary, a sidearm, a blade and a tactical, saved through profile_store.
+## Wiring: page_registry.gd registers it with the tablet UI (tablet_ui.gd register_page); no PARTS line.
 ## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors and
 ## containers, fills_viewport is true, page_title, refresh(), handle_action("up" | "down" | "left" | "right" | "accept" |
 ## "back"), on_shown(args), on_hidden(). Mouse: hovering a slot row or an item selects it, a left click activates it
