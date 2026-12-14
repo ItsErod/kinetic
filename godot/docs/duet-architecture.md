@@ -301,3 +301,11 @@ machined aluminum and a scratched steel blade. No image files: the woven normal,
 - tests/duet/test_visual_rules.gd keeps this true: it scans godot/scripts/game and Duet's tablet pages for retro look
   wording (nearest filtering, dithering, PSX, low poly, triangle caps) and checks at run time that every material on a
   soldier, the viewmodel and the tablet arm is a Duet preset with linear anisotropic filtering and no dither fade.
+
+## Wrist tablet hologram (D97)
+
+tablet_arm.gd follows the bot's answer of Dec 13, 10:58 PM ET: the wrist device is real size and, raised, sits low and
+left (TABLET_WRIST_RAISED_POS) with its screen turned toward the eye. get_holo_socket() is where the tablet device puts
+its unlit hologram plane: it starts on the wrist device and unfolds (holo_progress, from TABLET_HOLO_UNFOLD_START of
+the raise) to the camera axis 0.4 m out. holo_size(cam) sizes it from the live fov and viewport aspect. The plane is
+Claude's (c50, c52); Duet only provides the sockets and the sizes.
