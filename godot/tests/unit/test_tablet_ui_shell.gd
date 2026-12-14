@@ -55,19 +55,30 @@ func test_unknown_id_fallback() -> bool:
 	ui.call("push_page", "ghost")
 	var ok: bool = ui.call("is_placeholder", "ghost")
 	ok = ok and ui.call("current_page_id") == "ghost"
+	var missing: Control = ui.call("current_page")
+	ok = ok and missing != null and missing.is_inside_tree()
+	ok = ok and ui.call("page_for", "ghost") == missing
 	ui.call("push_page", "never_registered")
 	ok = ok and ui.call("is_placeholder", "never_registered")
 	var p: Control = ui.call("current_page")
 	ok = ok and p != null and p.is_inside_tree()
 	ok = ok and ui.call("current_page_id") == "never_registered"
 	ok = ok and ui.call("page_for", "never_registered") == p
-	# The optional placeholder script need not expose the built in page's title property.
-	if p != null and "page_title" in p:
+	# Only the built in fallback owns this exact title format. Optional pages can
+	# update their title when shown, so check their shell identity and cache above.
+	if p is TabletUI.FallbackPage:
 		ok = ok and str(p.get("page_title")) == "NEVER REGISTERED"
+	ui.call("pop_page")
+	ok = ok and ui.call("current_page") == missing and missing.is_inside_tree()
+	ui.call("push_page", "never_registered")
+	ok = ok and ui.call("current_page") == p and p.is_inside_tree()
 	# Use a fixture so this assertion does not depend on an optional game page.
 	ok = ok and not ui.call("is_placeholder", "known_page")
 	var known: Control = ui.call("page_for", "known_page")
 	ok = ok and known != null and known.get_script() == load("res://tests/tablet_page_fixture.gd")
+	ui.call("push_page", "known_page")
+	ok = ok and ui.call("current_page") == known and known.is_inside_tree()
+	ok = ok and ui.call("page_for", "known_page") == known
 	if not ok:
 		print("test_unknown_id_fallback: missing and unknown pages must be cached placeholders; registered pages must load")
 	_done(ui)
