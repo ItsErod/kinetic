@@ -350,9 +350,15 @@ func _counter() -> void:
 		_box(c, Vector3(0, 1, z), Vector3(3.05, 0.24, 0.025), "glass_dirty")
 		_box(c, Vector3(0, 1.12, z), Vector3(3.2, 0.035, 0.04), "edge")
 	_box(c, Vector3(0, 1.12, 0), Vector3(3.12, 0.025, 1.06), "glass_dirty")
-	_mount(c, _build_pistol(), Vector3(-1, 0.934, -0.05), -90)
-	_mount(c, _build_smg(), Vector3(0, 0.955, -0.1), -90)
-	_mount(c, _build_knife(), Vector3(1, 0.934, 0), -90)
+	var pistol := _build_pistol()
+	var smg := _build_smg()
+	var knife := _build_knife()
+	_mount(c, pistol, Vector3(-1, 0.934, -0.05), -90)
+	_mount(c, smg, Vector3(0, 0.955, -0.1), -90)
+	_mount(c, knife, Vector3(1, 0.934, 0), -90)
+	HunyuanHero.swap(pistol, "pistol", 0.100, Vector3.ZERO)
+	HunyuanHero.swap(smg, "smg_hunyuan", 0.330, Vector3.ZERO)
+	HunyuanHero.swap(knife, "knife", 0.150, Vector3.ZERO, "gunmetal", Color(0.24, 0.24, 0.25))
 	_label(c, Vector3(0, 0.55, 0.565), "02   /   ISSUE", 0.006)
 
 
