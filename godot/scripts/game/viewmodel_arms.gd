@@ -24,6 +24,7 @@ signal bolt_released
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 const FpBody = preload("res://scripts/game/fp_body.gd")
 const MeshKit = preload("res://scripts/game/mesh_kit.gd")
+const FpArmsModel = preload("res://scripts/game/fp_arms_model.gd")
 
 ## Hide the gun's own viewmodel while these arms run.
 @export var replace_gun_viewmodel := true
@@ -37,6 +38,8 @@ var rig: Node3D            ## the carbine root, camera space
 var mag: Node3D            ## magazine, child of rig
 var arms: Node3D           ## arm segment meshes, camera space
 var muzzle_light: OmniLight3D
+## pm06: the generated arms (res://assets/local/models/player/fp_arms.glb) posed on the solve, or null.
+var fp_model: Node3D = null
 var markers: Dictionary = {}   ## "grip", "handguard", "magwell", "sight", "muzzle" -> Vector3 in rig space
 var segments: Dictionary = {}  ## "r_upper", "r_fore", "r_hand", "l_upper", "l_fore", "l_hand" -> MeshInstance3D
 
@@ -78,6 +81,7 @@ func _init() -> void:
 	_build_materials()
 	_build_rig()
 	_build_arms()
+	fp_model = FpArmsModel.attach_to(self)
 
 
 func _ready() -> void:

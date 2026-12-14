@@ -71,7 +71,7 @@ func _ready() -> void:
 	_start_ms = Time.get_ticks_msec()
 	QuietMode.force(true)
 	QuietMode.apply_window()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = -100
 	process_priority = -100
