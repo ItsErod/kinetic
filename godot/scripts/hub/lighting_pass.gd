@@ -55,7 +55,7 @@ func _tune_environment(root: Node) -> void:
 	env.ssr_enabled = true
 	env.ssr_max_steps = Tuning.LIGHT_SSR_MAX_STEPS
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.35
+	env.tonemap_exposure = 1.5
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.0
 	env.adjustment_contrast = 1.18
