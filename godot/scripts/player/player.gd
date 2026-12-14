@@ -34,6 +34,7 @@ var capsule: CapsuleShape3D
 var head := Node3D.new()
 var camera: Camera3D
 var abilities: Array = []
+var zipline_ride: Node = null
 
 # Body attachment (code-made soldier / first person body live under BodyRoot).
 var body_root: Node3D
@@ -136,6 +137,9 @@ func _ready() -> void:
 			if ability is Node:
 				add_child(ability)
 			abilities.append(ability)
+	if ResourceLoader.exists("res://scripts/player/abilities/zipline_ride.gd"):
+		zipline_ride = load("res://scripts/player/abilities/zipline_ride.gd").new()
+		add_child(zipline_ride)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -321,8 +325,10 @@ func _physics_process(delta: float) -> void:
 	wish_dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.ZERO
 	wish_input = Vector2(input_x, input_z)
 
-	var handled := false
+	var handled: bool = zipline_ride != null and zipline_ride.physics(self, delta)
 	for a in abilities:
+		if handled:
+			break
 		if a != null and a.has_method("physics") and a.physics(self, delta):
 			handled = true
 			break

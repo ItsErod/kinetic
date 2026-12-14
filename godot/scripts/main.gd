@@ -11,6 +11,7 @@ const PARTS := [
 	"res://scripts/hub/skyline_backdrop.gd",
 	"res://scripts/hub/hub_dressing.gd",
 	"res://scripts/hub/parkour_course.gd",
+	"res://scripts/hub/hub_ziplines.gd",
 	"res://scripts/weapons/range_targets.gd",
 	"res://scripts/player/player.gd",
 	"res://scripts/audio/hit_feedback_sfx.gd",

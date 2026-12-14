@@ -140,13 +140,12 @@ static func self_test() -> bool:
 	return true
 
 
-static func _wav(data: PackedByteArray, length: int) -> AudioStreamWAV:
+static func _wav(data: PackedByteArray, _length: int) -> AudioStreamWAV:
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
 	w.mix_rate = RATE
 	w.stereo = false
 	w.data = data
-	w.length = length
 	return w
 
 

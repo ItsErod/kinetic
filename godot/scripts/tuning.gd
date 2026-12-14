@@ -409,3 +409,23 @@ const SKYLINE_HAZE_RADIUS := 100.0               # m, between the hub walls and 
 const SKYLINE_HAZE_SIZE := Vector2(140.0, 45.0)
 const SKYLINE_HAZE_Y := 14.0
 const SKYLINE_HAZE_COLOR := Color(0.45, 0.24, 0.42, 0.22)
+
+# --- Zipline ---
+const ZIP_ATTACH_RADIUS := 1.1        # m from the hands to the cable to grab it
+const ZIP_MIN_ATTACH_SPEED := 3.0     # m/s needed for a jump grab (interact grabs at any speed)
+const ZIP_REATTACH_COOLDOWN := 0.5    # s after a dismount before any cable can be grabbed again
+const ZIP_HANG_OFFSET := 1.65         # m from the cable down to the player origin (feet)
+const ZIP_BASE_SPEED := 9.0           # m/s minimum ride speed on attach
+const ZIP_ACCEL := 6.0                # m/s per second gained downhill, lost uphill
+const ZIP_MAX_SPEED := 22.0
+const ZIP_SAG_PER_M := 0.03           # cable sag in metres per metre of span
+const ZIP_JUMP_UP := 5.5
+const ZIP_JUMP_FORWARD_BOOST := 3.0
+const ZIP_END_POP := 3.0
+const ZIP_SPREAD_MULT := 1.6
+const ZIP_FOV_KICK := 6.0
+const ZIP_WHINE_PITCH_MIN := 0.8
+const ZIP_WHINE_PITCH_MAX := 1.6
+const ZIP_MIN_RIDE_SPEED := 4.5       # uphill never slows below this, so every line rides both ways
+const ZIP_SLOPE_FULL := 0.08          # cable grade (rise over run) that gives the full ZIP_ACCEL
+const ZIP_SNAP_TIME := 0.12           # s to ease from the grab point onto the hang point
