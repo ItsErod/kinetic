@@ -130,12 +130,17 @@ func rebuild() -> void:
 func _build_machine() -> void:
 	_machine = AnimationNodeStateMachine.new()
 	var list := states()
+	var clib := get_animation_library("")
+	_loco_blend = "walk" in external_loaded and clib.has_animation("run") and clib.has_animation("sprint")
 	var i := 0
 	for s in list:
 		var bt := AnimationNodeBlendTree.new()
-		var an := AnimationNodeAnimation.new()
-		an.animation = StringName(s)
-		bt.add_node("anim", an, Vector2(0, 0))
+		if s == "walk" and _loco_blend:
+			bt.add_node("anim", _loco_space(), Vector2(0, 0))
+		else:
+			var an := AnimationNodeAnimation.new()
+			an.animation = StringName(s)
+			bt.add_node("anim", an, Vector2(0, 0))
 		bt.add_node("seek", AnimationNodeTimeSeek.new(), Vector2(200, 0))
 		bt.add_node("scale", AnimationNodeTimeScale.new(), Vector2(400, 0))
 		bt.connect_node("seek", 0, "anim")
@@ -159,6 +164,24 @@ func _build_machine() -> void:
 	tree_root = _machine
 	if not list.has(state):
 		state = "idle"
+
+
+## k01: the walk state's speed driven mix of the walk, run and sprint clips (sync on, one TimeScale per point).
+func _loco_space() -> AnimationNodeBlendSpace1D:
+	var bs := AnimationNodeBlendSpace1D.new()
+	bs.sync = true
+	bs.min_space = float(AnimTuning.CLIP_SPEED["walk"])
+	bs.max_space = float(AnimTuning.CLIP_SPEED["sprint"])
+	for c in ["walk", "run", "sprint"]:
+		var pt := AnimationNodeBlendTree.new()
+		var a := AnimationNodeAnimation.new()
+		a.animation = StringName(c)
+		pt.add_node("anim", a, Vector2(0, 0))
+		pt.add_node("ts", AnimationNodeTimeScale.new(), Vector2(200, 0))
+		pt.connect_node("ts", 0, "anim")
+		pt.connect_node("output", 0, "ts")
+		bs.add_blend_point(pt, float(AnimTuning.CLIP_SPEED[c]))
+	return bs
 
 
 ## Picks a state from movement inputs (pure, no landing timers). Inputs follow the player anim state contract in
@@ -415,6 +438,14 @@ func _apply_rates() -> void:
 			elif s != "walk" and s != "sprint":
 				r *= k
 		set("parameters/%s/scale/scale" % s, r)
+		if _loco_blend:
+			var lo := float(AnimTuning.CLIP_SPEED["walk"])
+			var hi := float(AnimTuning.CLIP_SPEED["sprint"])
+			set("parameters/walk/anim/blend_position", clampf(_loco_speed, lo, hi))
+			var i := 0
+			for c in ["walk", "run", "sprint"]:
+				set("parameters/walk/anim/%d/ts/scale" % i, loco_rate(c, _loco_speed) * debug_speed)
+				i += 1
 
 
 # --- Optional real clips ---
