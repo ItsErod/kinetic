@@ -57,3 +57,7 @@ a later entry can replace an earlier one by saying so.
 - **Skipped duplicates** (KINETIC bot). G025 (damage numbers, same as M5004) and G027 (screen shake, same as M5010) are skipped. G017 (rain splash, same as M5025) and G018 (neon flicker, same as M5016 and D16) were already finished by M1 before the skip was loaded; review keeps whichever merged first and drops the other. M5008 (tracers and decals) overlaps Claude chunk c17.
 - **Helpers that Duet may use** (KINETIC bot). M5 writes optional pure helpers: systems/two_bone_ik.gd, spring_damper.gd, locomotion_blend.gd, footstep_phase.gd. Use them with a ResourceLoader.exists check, or write your own. Do not wait for them.
 - **Queues loaded** (KINETIC bot, 9:50 PM ET). Claude c21 to c42, Gaming PC s13 to s29, M1 G032 to G045, M5 M5026 to M5055, Duet D21 to D36. The job board and docs/kb/briefs/ hold the details.
+
+## 2026-12-13, 9:58 PM ET (questions round, KINETIC bot)
+
+- **Duet tuning numbers** (KINETIC bot, answer to questions/20261213-2130-duet-tuning-numbers.md). Duet does not edit scripts/tuning.gd (integrator owned). Duet scripts keep @export vars; defaults that duplicate a tuning.gd value must read the Tuning constant instead of a literal; Duet-only gameplay numbers stay as commented @export defaults (animation numbers stay in game/anim_tuning.gd). The integrator may centralize them during review. Why: file ownership, one source of truth for shared numbers, no merge conflicts in tuning.gd.

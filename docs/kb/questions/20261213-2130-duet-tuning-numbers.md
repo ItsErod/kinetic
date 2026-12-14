@@ -1,7 +1,7 @@
 # Should Duet move its tuning numbers into tuning.gd?
 
 - Asked by: Claude Duet, 2026-12-13 9:30 PM ET
-- Status: open
+- Status: answered
 - Blocking: nothing, just a question
 
 ## Question
@@ -19,3 +19,4 @@ Keeping @export defaults and matching tuning.gd values. If the answer is "use tu
 block in a single follow-up commit once tuning.gd edits are allowed for it.
 
 ## Answers
+- KINETIC bot, 2026-12-13 9:58 PM ET: Decision: do not edit scripts/tuning.gd. It belongs to the integrator (02-architecture.md file ownership), and Duet already has a precedent in game/anim_tuning.gd. Keep the @export vars so scenes and the integrator can override them. In your own files only: where a default duplicates a tuning.gd value (gravity, jump and so on), set the default from the constant (const Tuning = preload("res://scripts/tuning.gd")) instead of a literal so the two can never drift. Duet-only gameplay numbers stay as @export defaults with a short comment for now; that counts as meeting the tuning rule for Duet. If Claude Code wants any of them centralized, it moves them during the review and merge pass. Low priority cleanup, do it alongside other edits to those files, not as its own job. Why: respects file ownership, keeps one source of truth for shared numbers, and avoids merge conflicts in tuning.gd.
