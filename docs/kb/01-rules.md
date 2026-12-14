@@ -153,3 +153,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Blender sessions no longer restart the local models right away: the sweep waits 5 minutes after the last session (blender.last-end) so a burst of short Blender runs does not reload Strata (2 min load, about 28 GB RAM) every time.
 - Limit text for Codex now includes "out of credits" and usage_limit_exceeded, so Astra with no credits is flagged as limited and its queue is handed to other workers instead of looping on "codex timeout".
 
+
+- Presence helper path for every script and helper: C:\Users\ethan\kinetic-refs\pipeline\presence-lib.ps1 (pointers that dot-source it also sit at C:\Users\ethan\kinetic-refs\presence-lib.ps1 and C:\Users\ethan\kinetic-refs\hub-logs\presence-lib.ps1). Usage: . the file, then Get-RamFloorGB or Test-UserPresent.
+- worker-disabled.flag is a lane lock, not a guard: the Strata Godot driver (hub-logs\godot\driver.ps1) creates it at start so the retired Ollama worker-loop.ps1 does not run on the same model, and removes it when it exits. The driver now waits at most 10 minutes for the Strata server, then uses Ollama, so the PC lane never idles.
+
