@@ -22,3 +22,7 @@ common/physics_ticks_per_second=120
 
 renderer/rendering_method="forward_plus"
 textures/canvas_textures/default_texture_filter=0
+
+[debug]
+
+file_logging/enable_file_logs=false
