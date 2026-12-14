@@ -16,6 +16,7 @@ var _elapsed := 0.0
 var _started := Time.get_datetime_dict_from_system()
 var _last_save := 0.0
 var _enabled := true
+var _saved_final := false
 
 
 func _ready() -> void:
@@ -83,7 +84,7 @@ func get_report() -> Dictionary:
 		"hitches_100": hitches_100,
 		"fps_avg": 1000.0 / avg if avg > 0.0 else 0.0,
 		"duration_s": _elapsed,
-		"scene": get_tree().current_scene.name if get_tree().current_scene else "",
+		"scene": _scene_name(),
 		"gpu": RenderingServer.get_video_adapter_name(),
 		"os": OS.get_name(),
 		"started_at": _iso(_started),
@@ -115,7 +116,17 @@ static func percentile(sorted: PackedFloat32Array, p: float) -> float:
 	return sorted[clampi(idx, 0, sorted.size() - 1)]
 
 
+func _scene_name() -> String:
+	if not is_inside_tree() or get_tree().current_scene == null:
+		return ""
+	return str(get_tree().current_scene.name)
+
+
 func _save() -> void:
+	if not _enabled or _saved_final:
+		return
+	if not is_inside_tree():
+		_saved_final = true
 	var dir := "user://perf"
 	DirAccess.make_dir_recursive_absolute(dir)
 	var stamp := _stamp(_started)

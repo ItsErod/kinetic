@@ -46,6 +46,12 @@ const PARTS := [
 	"res://scripts/ui/test_checklist.gd",
 	"res://scripts/ui/controls_overlay.gd",
 	"res://scripts/debug/perf_overlay.gd",
+	"res://scripts/debug/feedback_capture.gd",
+	"res://scripts/debug/frame_stats.gd",
+	"res://scripts/debug/recording_hotkeys.gd",
+	"res://scripts/debug/movement_trail.gd",
+	"res://scripts/ui/feedback_toast.gd",
+	"res://scripts/ui/frame_graph.gd",
 ]
 
 

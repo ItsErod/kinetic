@@ -33,6 +33,7 @@ var failed := false
 func _initialize() -> void:
 	for dir in DIRS:
 		_check_dir(dir)
+	_check_routes()
 	var packed = load("res://scenes/main.tscn")
 	if packed == null:
 		print("SMOKE FAIL: main.tscn did not load")
@@ -53,6 +54,27 @@ func _check_dir(dir: String) -> void:
 				failed = true
 	for sub in d.get_directories():
 		_check_dir(dir + "/" + sub)
+
+
+## Playtest routes must be a JSON list of steps, each with a numeric time "t".
+func _check_routes() -> void:
+	var dir := "res://tests/routes"
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		if not f.ends_with(".json"):
+			continue
+		var data = JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + f))
+		if typeof(data) != TYPE_ARRAY or data.is_empty():
+			print("SMOKE FAIL: route is not a JSON list: " + f)
+			failed = true
+			continue
+		for step in data:
+			if typeof(step) != TYPE_DICTIONARY or not step.has("t"):
+				print("SMOKE FAIL: route step without t in " + f)
+				failed = true
+				break
 
 
 func _process(_delta: float) -> bool:

@@ -56,14 +56,14 @@ func sample_player_position() -> void:
 
 func rebuild_mesh() -> void:
 	immediate_mesh.clear_surfaces()
-	immediate_mesh.begin(Mesh.PRIMITIVE_LINE_STRIP, material)
-	
+	if trail_points.size() < 2 or player == null:
+		return
+	immediate_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, material)
+	var color := get_speed_color(player.velocity.length())
 	for i in range(trail_points.size()):
-		var color = get_speed_color(player.velocity.length())
-		immediate_mesh.add_vertex(trail_points[i])
-		immediate_mesh.add_color(color)
-	
-	immediate_mesh.end()
+		immediate_mesh.surface_set_color(color)
+		immediate_mesh.surface_add_vertex(trail_points[i])
+	immediate_mesh.surface_end()
 
 func get_speed_color(speed: float) -> Color:
 	if speed < 4.0:
