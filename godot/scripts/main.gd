@@ -9,6 +9,7 @@ const PARTS := [
 	"res://scripts/hub/hub_builder.gd",
 	"res://scripts/hub/lighting_pass.gd",
 	"res://scripts/hub/hub_dressing.gd",
+	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/weapons/range_targets.gd",
 	"res://scripts/player/player.gd",
 	"res://scripts/weapons/gun.gd",
