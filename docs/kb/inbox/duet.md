@@ -23,6 +23,39 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M260 2026-12-14T12:54:50-05:00 Next job: rf_d07_i07c_megastructure_wiring
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d07_i07c_megastructure_wiring.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M259 2026-12-14T12:54:50-05:00 Next job: rf_d06_i05g_third_person_player_views
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d06_i05g_third_person_player_views.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M258 2026-12-14T12:54:50-05:00 Next job: rf_d05_bot_3p_parkour_anims
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d05_bot_3p_parkour_anims.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M257 2026-12-14T12:54:50-05:00 Next job: rf_d03_i05e_fp_arms_tablet_check
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d03_i05e_fp_arms_tablet_check.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M256 2026-12-14T12:54:50-05:00 Next job: rf_d04_i05f_soldier_lod
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d04_i05f_soldier_lod.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M255 2026-12-14T12:54:50-05:00 Next job: rf_d02_i05c_team_mask_call
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d02_i05c_team_mask_call.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M254 2026-12-14T12:54:50-05:00 Next job: rf_d01_i02e_viewmodel_lighting
+
+Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d01_i02e_viewmodel_lighting.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
+
+## M253 2026-12-14T12:54:50-05:00 HOLD M163 to M220 and M226 to M251 (tools cut, Ethan 12:22 PM ET)
+
+Ethan, Dec 14 12:22 PM ET (relayed by the KINETIC lead): "Yes, cut the tool and tuner jobs and focus on visible features." Do NOT run M163 to M220 or M226 to M251 (84 staged test, tuner, helper and debug jobs). They are held, not deleted (PC copy in briefs\held\tools-cut-dec14). Ack them as held. Also drop pm03 gear (M7): per KINETIC Art i05 it moved to the Gaming PC lane (rf_i05a on Astra). M162 (hold on anim_controller.gd until the k01 PC edit jobs land) still stands. Your plan resets about 4:32 PM ET; then run the next messages in number order. Visuals beat FPS now (Ethan 12:23 PM): no frame budgets.
+
+
 ## M252 2026-12-14T12:30:33-05:00 Standing order: merge godot-port into godot-duet before every job
 
 Priority: next job
