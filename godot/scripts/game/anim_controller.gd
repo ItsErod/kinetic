@@ -19,6 +19,9 @@ const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 const AnimClipsParkour = preload("res://scripts/game/anim_clips_parkour.gd")
 const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
+## k01: extra Kimodo clips loaded from external_dir into the library (not states; read them with has_clip and get_clip).
+const EXTRA_CLIPS: Array[String] = ["run", "run_start", "run_stop", "walk_strafe_left", "walk_strafe_right", "walk_backpedal", "wall_climb", "tablet_raise", "slide_low_full", "wallrun_left_full", "wallrun_right_full"]
+const EXTRA_LOOPING: Array[String] = ["run", "walk_strafe_left", "walk_strafe_right", "walk_backpedal"]
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
