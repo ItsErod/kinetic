@@ -144,3 +144,23 @@ the KINETIC bot drops the duplicates from the queues.
 4. The auto-builder on the PC exports a Windows EXE on every godot-port commit to Ethan's desktop:
    `KINETIC Builds\KINETIC v0.2.0-dev.N\KINETIC.exe`, with a `KINETIC Latest` shortcut.
 5. Releases: tagged on GitHub with a Windows zip.
+
+## Additions, Dec 13, 2026 9:55 PM ET (KINETIC bot)
+
+Function keys: F1 what to test, F2 whats new, F3 perf overlay, F4 frame graph, F5 debug menu, F6 controls overlay, F7 PSX look,
+F8 movement trail, F9 feedback, F10 record input, F11 replay input, F12 anim debug viewer. Gameplay: T inspect (new), planned Shift sprint, Q gadget, G grenade.
+
+New ownership rows:
+
+| Owner (branch) | Files |
+| --- | --- |
+| Claude Code (godot-claude) | bots/*.gd (waypoint_builder, waypoint_graph, bot_agent, bot_brain, bot_parkour, bot_manager), hub/parkour_course.gd, hub/skyline_backdrop.gd, player/abilities/vault.gd, game/range_challenge.gd, tests/routes/*.json, tools/gate.ps1 |
+| Claude Duet (godot-duet) | game/ animation files (soldier model, anim controller, first person body, viewmodel arms, third person factory, anim_tuning.gd, anim_events.gd, anim_reactions.gd, weapon_models.gd, body_assembly.gd, anim_ledge.gd, anim_lod.gd, soldier_team_fx.gd, spectator_cam.gd), tests/duet/test_anim_*.gd |
+| M1 Pro (godot-mac) | ui/version_tag.gd, whats_new_popup.gd, test_checklist.gd, feedback_toast.gd, frame_graph.gd, speedometer.gd, range_timer_hud.gd, wallrun_arc.gd, reload_ring.gd, damage_indicator.gd, compass.gd, controls_overlay.gd, audio/ui_sounds.gd, debug/playtest_overlay.gd |
+| M5 Pro (godot-m5) | systems/ (two_bone_ik, spring_damper, locomotion_blend, footstep_phase, flow_meter, range_scoring, bot_callsigns, bot_aim_model, cover_scoring, bot_parkour_planner, perf_budget, feedback_schema), data/ (range_challenges, weapon_profiles), fx/ (muzzle_flash_fx, shell_eject), match/killstreak_tracker.gd, audio/ (movement_sfx, sfx_recipes, hit_feedback_sfx, reverb_zones), world/ (wallrun_strip_marker, storm_lightning, fog_mood_controller, steam_vent_fx, searchlight_sweep), debug/ (feedback_capture, frame_stats, playtest_runner, recording_hotkeys) |
+| Gaming PC (godot-strata) | debug/input_recorder.gd, debug/perf_overlay.gd, debug/movement_trail.gd, tests/unit/*.gd, tools/*.ps1 |
+
+New groups: `bot`, `bot_manager`, `bot_waypoint`, `waypoint_graph`, `soldier_factory`, `flow_meter`, `killstreaks`, `feedback_capture`, `frame_stats`,
+`playtest_runner`, `movement_sfx`, `hit_feedback_sfx`, `ui_sounds`, `reverb_zone` (Area3D with meta zone), `version_tag`, `whats_new`, `test_checklist`, `toast`, `spectator_cam`, `anim_lod`.
+
+Anim state contract and the extra game_events signals are in 05-decisions.md (2026-12-13, 9:55 PM ET entry).
