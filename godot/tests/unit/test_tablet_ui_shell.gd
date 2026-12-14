@@ -1,0 +1,143 @@
+extends RefCounted
+## Unit test for rerouted job c51: scripts/tablet/tablet_ui.gd (run by tests/run_tests.gd where it exists, and by
+## tests/duet/test_duet_units.gd on godot-duet). Synchronous: every test builds its own shell in the scene root.
+
+const TabletUI = preload("res://scripts/tablet/tablet_ui.gd")
+
+
+func _make(ui_mode: String = "main") -> Control:
+	var tree := Engine.get_main_loop() as SceneTree
+	var ui: Control = TabletUI.new()
+	tree.root.add_child(ui)
+	ui.set("mode", ui_mode)
+	ui.call("register_page", "loadout", "res://scripts/tablet/page_loadout.gd")
+	ui.call("register_page", "stats", "res://scripts/tablet/page_stats.gd")
+	ui.call("register_page", "map", "res://scripts/tablet/page_map.gd")
+	ui.call("register_page", "status", "res://scripts/tablet/page_status.gd")
+	ui.call("register_page", "ghost", "res://scripts/tablet/page_does_not_exist.gd")
+	return ui
+
+
+func _done(ui: Control) -> void:
+	ui.get_parent().remove_child(ui)
+	ui.free()
+
+
+func test_push_pop() -> bool:
+	var ui := _make()
+	ui.call("reset_to", "status")
+	ui.call("push_page", "stats")
+	var ok: bool = ui.call("stack_depth") == 2 and ui.call("current_page_id") == "stats"
+	ok = ok and (ui.call("breadcrumb_text") as String) == "STATUS > STATS"
+	ok = ok and ui.call("pop_page") and ui.call("current_page_id") == "status"
+	ok = ok and not ui.call("pop_page") and ui.call("stack_depth") == 1
+	_done(ui)
+	return ok
+
+
+func test_replace_and_reset() -> bool:
+	var ui := _make()
+	ui.call("reset_to", "status")
+	ui.call("push_page", "stats")
+	ui.call("replace_page", "loadout")
+	var ok: bool = ui.call("stack_depth") == 2 and ui.call("current_page_id") == "loadout"
+	ui.call("reset_to", "map")
+	ok = ok and ui.call("stack_depth") == 1 and ui.call("current_page_id") == "map"
+	var content: Control = ui.get("content")
+	ok = ok and content.get_child_count() == 1
+	_done(ui)
+	return ok
+
+
+func test_unknown_id_fallback() -> bool:
+	var ui := _make()
+	ui.call("push_page", "ghost")
+	var ok: bool = ui.call("is_placeholder", "ghost")
+	ui.call("push_page", "never_registered")
+	ok = ok and ui.call("is_placeholder", "never_registered")
+	var p: Control = ui.call("current_page")
+	ok = ok and str(p.get("page_title")) == "NEVER REGISTERED"
+	ok = ok and not ui.call("is_placeholder", "status")
+	_done(ui)
+	return ok
+
+
+func test_ingame_tabs() -> bool:
+	var ui := _make("ingame")
+	var tabs: HBoxContainer = ui.get("tab_bar")
+	var ok: bool = tabs.visible
+	ui.call("select_tab", 0)
+	ok = ok and ui.call("current_page_id") == "map" and ui.call("current_tab") == 0
+	ui.call("next_tab")
+	ok = ok and ui.call("current_page_id") == "objectives"
+	ui.call("push_page", "stats")
+	ui.call("next_tab")
+	ok = ok and ui.call("current_page_id") == "scoreboard" and ui.call("stack_depth") == 1
+	ui.call("prev_tab")
+	ui.call("prev_tab")
+	ui.call("prev_tab")
+	ok = ok and ui.call("current_page_id") == "logs"
+	ui.call("open_menu")
+	ok = ok and ui.call("current_page_id") == "main_menu" and ui.call("stack_depth") == 2
+	_done(ui)
+	return ok
+
+
+func test_back_at_root() -> bool:
+	var ui := _make()
+	ui.call("reset_to", "status")
+	var closes := [0]
+	ui.connect("close_requested", func() -> void: closes[0] += 1)
+	ui.call("handle", "back")
+	var ok: bool = ui.call("stack_depth") == 1 and closes[0] == 0
+	ui.set("mode", "ingame")
+	ui.call("handle", "back")
+	ok = ok and ui.call("stack_depth") == 1 and closes[0] == 1
+	ui.call("push_page", "stats")
+	ui.call("handle", "back")
+	ok = ok and ui.call("stack_depth") == 1 and closes[0] == 1
+	_done(ui)
+	return ok
+
+
+func test_legacy_wrapper() -> bool:
+	var ui := _make()
+	ui.call("reset_to", "loadout")
+	# Duet's loadout page reports fills_viewport, so it is not wrapped.
+	var ok: bool = not ui.call("is_legacy_wrapped", "loadout")
+	_done(ui)
+	return ok
+
+
+func test_action_reemit_and_inputs() -> bool:
+	var ui := _make()
+	var got := []
+	ui.connect("action_requested", func(a: String, args: Dictionary) -> void: got.append([a, args]))
+	var page: Control = ui.call("page_for", "status")
+	page.add_user_signal("probe")
+	ui.call("_on_page_action", "play", {"x": 1})
+	var ok: bool = got.size() == 1 and got[0][0] == "play"
+	ok = ok and InputMap.has_action("tablet_prev") and InputMap.has_action("tablet_next")
+	var pads := 0
+	for e in InputMap.action_get_events("tablet"):
+		if e is InputEventJoypadButton:
+			pads += 1
+	ok = ok and pads >= 2
+	ok = ok and (ui.call("hint_text") as String).contains("SELECT")
+	_done(ui)
+	return ok
+
+
+func test_in_device_viewport() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var dev: Node3D = (load("res://scripts/tablet/tablet_device.gd") as Script).new()
+	tree.root.add_child(dev)
+	var ui: Control = TabletUI.new()
+	(dev.get("ui_root") as Control).add_child(ui)
+	ui.call("register_page", "main_menu", "res://scripts/tablet/page_main_menu.gd")
+	ui.call("reset_to", "main_menu")
+	var ok: bool = ui.call("current_page_id") == "main_menu" and ui.get_viewport() == dev.get("viewport")
+	ok = ok and (ui.call("current_page") as Control).is_inside_tree()
+	dev.get_parent().remove_child(dev)
+	dev.free()
+	return ok
