@@ -8,14 +8,13 @@ Every agent follows these. Review rejects work that breaks them.
    Use commas, colons, periods or plain hyphens.
 2. No third-party asset files in the repo. Third-party assets are CC0 only (Ethan, Dec 14 2026). Packs live in `godot/assets/thirdparty/`, which is git-ignored.
    They are only packed into exported builds. Code that loads them checks `ResourceLoader.exists()` first so a
-   fresh clone still runs on graybox geometry. Never create .glb, .gltf, .fbx or .blend files.
+   fresh clone still runs on graybox geometry. Never commit .glb, .gltf, .fbx or .blend files.
 3. The SM-237 model and the DissonantVoid assets must never go near AI tools: do not open, list, describe,
    upload or reference them. Do not list or open anything under godot/assets/thirdparty unless a task names the path.
 4. The training dummy model file (a Sketchfab GLB) stays git-ignored and out of marketing art.
 5. No force-push, ever. No history rewrites on shared branches.
 6. No secrets in files: no passwords, tokens, API keys or credentials in code, docs, logs or commits.
-7. Every version is tagged (v0.1.0, v0.2.0, ...) and released on GitHub with a Windows zip build and, from v0.2.x on, a macOS zip (see pipeline-macos-builds.md). Every version gets Windows and Mac zips. Until v0.2.0 there is one v0.2.0-preview.N
-   release a week (Ethan, Dec 14 2026).
+7. Every tagged version ships a Windows zip and a macOS zip (see pipeline-macos-builds.md). There is one v0.2.0-preview.N release a week (Ethan, Dec 14 2026).
 8. Do not copy credentials between machines. Do not touch other agents' worktrees.
 9. No files over 5 MB.
 10. No neon (Ethan, Dec 14 2026, 7:31 AM ET). No neon skyline, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Overcast daytime, grounded concrete and steel, practical industrial lighting, and the red and blue team light as the only saturated color. Full list and numbers: docs/kb/specs/render-photoreal-4k.md section 0.
@@ -171,7 +170,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - While Ethan uses the M5 (input in the last 5 minutes) the worker and LM Studio run at background QoS (taskpolicy -b), full speed when idle. No windows, no focus.
 - caffeinate now runs with -s only (prevents sleep on AC, lets the laptop sleep on battery and keeps the display free to sleep).
 - Model: qwen/qwen2.5-coder-14b (MLX 4bit, about 8.3 GB) in ~/kinetic-m5-worker/model, context 8192. The 16 GB qwen3.8-27b hit Metal out of memory on the 24 GB Mac. The qwen3-coder-30b download and fetch30b.sh were stopped (coder30b.failed written).
-- While the M5 is away: ~/m5-away.flag on the M1 makes M1 escalations skip the M5 and go to the PC chain (m1-to-strata, ingested into the Astra lane). Do not load board jobs into the M5 queue while it is away.
+- While the M5 is away: ~/m5-away.flag on the M1 makes M1 escalations skip the M5 and go to the PC chain (m1-to-astra, ingested into the Astra lane; Blender model jobs go to Strata; give-ups on the PC become a question for Duet). Do not load board jobs into the M5 queue while it is away.
 - Dec 14 8:20 AM: all 80 open M5 jobs moved. Scripts to M1 (G901 to G919), 60 tests, the shader and two escalated scripts to Duet or Claude after the 11:30 reset (docs/kb/briefs/m5-moved-dec14.md). M5829 dropped as a duplicate of G509.
 - Next plug-in checklist: (1) let LM Studio finish the qwen2.5-coder-14b download (lms get qwen/qwen2.5-coder-14b --mlx -y), (2) on the M1 run rm ~/m5-away.flag, (3) check ~/kinetic-m5-worker/logs/worker.log shows "on AC power, working" and one job DONE with no Metal out of memory. Qwen3-14B MLX 4bit also downloaded nearly fully as a fallback.
 
