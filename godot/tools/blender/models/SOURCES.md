@@ -1,10 +1,10 @@
 # Player base body, pm01
 
-Prepared: 2026-12-13. Asset acquisition and visual validation are pending.
+Prepared: 2026-12-13. Built, reviewed and imported: 2026-12-14 (see Build record).
 
 | Source | URL | License | Acquisition date |
 | --- | --- | --- | --- |
-| Blender Human Base Meshes asset bundle, realistic male | https://www.blender.org/download/demo-files/ (Asset Bundles) | CC0 1.0 | Pending |
+| Blender Human Base Meshes asset bundle, realistic male | https://www.blender.org/download/demo-files/ (Asset Bundles) | CC0 1.0 | 2026-12-14 (v1.4.1, receipt bundle_source.json) |
 | MakeHuman local human export, fallback only | https://static.makehumancommunity.org/about/license.html | CC0 1.0 for exported human meshes | Pending |
 
 License: https://creativecommons.org/publicdomain/zero/1.0/
@@ -59,7 +59,7 @@ folders and access Blender's download server.
      -ScriptArgs @('--source-blend', '<absolute bundle blend path>',
        '--body-object', '<realistic male object name>',
        '--source-forward=<measured axis>',
-       '--source-arm-down', '<0 for T pose or measured angle up to 45>')
+       '--source-arm-down', '<0 for T pose or measured angle up to 80>')
    ```
 
 Forward choices are `+Y`, `-Y`, `+X` and `-X`, with Blender Z up. Use the
@@ -72,8 +72,10 @@ results. Inspect shoulder deformation, hands, proportions and both arms in
 the preview. A source with bent elbows or a non-neutral pose needs preparation
 before this rest-mesh build. Rigging and gear are separate jobs.
 
-The script makes a restrained torso adjustment, rotates the arms toward
-45 degrees below horizontal, preserves the head and hands, and enforces
+The script makes a restrained torso adjustment, fits each arm axis in the
+frontal plane, rotates each whole arm rigidly about its fitted shoulder
+joint to 45 degrees below horizontal (legs and feet are guarded and must not
+move), checks that both arms match and that the toes point to Blender +Y, preserves the head and hands, and enforces
 6,000 to 9,000 triangles on the final base surface. It creates one UV tile
 with padded islands and one packed 2048 texture set: neutral matte albedo,
 baked tangent-space normals and AO/roughness/metallic. Blender +Y forward
@@ -94,17 +96,44 @@ All assets stay under `C:\Users\ethan\kinetic-refs\assets\models\player\`:
 
 The generator checks the GLB header, embedded textures, UV presence and
 exported triangle count. These checks do not replace the headless Godot
-import or visual review. The manifest explicitly records Godot import as
-`not_run` and visual pose review as `required`. Soldier LODs are produced
+import or visual review. The manifest records Godot import as `not_run`
+and visual pose review as `required`; update both after review and import. Soldier LODs are produced
 after gear is added, not by this body-only job.
 
 Required preview path for the eventual commit message body:
 
 `C:\Users\ethan\kinetic-refs\assets\models\player\base_body_preview.png`
 
-Current session: the external asset folder and Git metadata are outside the
-writable sandbox, and the Blender website connection failed. No download,
-Blender build, model import, merge or inbox handoff has been completed.
-No source mesh or generated binary was added to the repository. Only after
-the actual build, review, headless Godot import and merge to
-`blender-pipeline` should the kb inbox announce that pm01 is ready for pm03.
+## Build record (pm01b, 2026-12-14)
+
+Source: Human Base Meshes bundle v1.4.1,
+`C:\Users\ethan\kinetic-refs\assets\source\human_base_meshes\human-base-meshes-bundle-v1.4.1\human_base_meshes_bundle.blend`,
+from https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip
+(archive SHA-256 811f43accbb31a88266d932f8f5563b2d13586fca0ba2693aad1f5fe582b3515).
+
+Measured source object `GEO-body_male_realistic`: MULTIRES modifier (removed,
+base level used), 10582 verts, 21160 tris, 1.69 m tall, faces Blender -Y
+(toes and nose point to -Y; an earlier build with `+Y` came out backwards in
+Godot), straight arm about 67 to 70 degrees below horizontal (line fit 66.95
+on both sides, natural elbow bend about 17 degrees).
+
+Working command (Blender 5.3.1, background, one session):
+
+```powershell
+& C:\Users\ethan\kinetic-refs\pipeline\blender\run-blender.ps1 `
+  -Script C:\Users\ethan\kinetic-refs\pipeline\blender\player-stage\make_player_body.py `
+  -Tool pm01 -TimeoutMinutes 25 `
+  -ScriptArgs @('--source-blend', 'C:\Users\ethan\kinetic-refs\assets\source\human_base_meshes\human-base-meshes-bundle-v1.4.1\human_base_meshes_bundle.blend',
+    '--body-object', 'GEO-body_male_realistic', '--source-forward=-Y', '--source-arm-down', '70')
+```
+
+The staging folder holds copies of `kinetic_lib.py` and `kinetic_mats.py`
+beside the script (PYTHONPATH is not honoured). The glTF exporter in Blender
+5.3 accepts `export_image_format` AUTO, JPEG, WEBP or NONE; PNG fails.
+
+Result: 7800 tris, 2048 albedo, normal and ORM maps, 1.80 m, soles at 0,
+width 1.41 m, arms 43.2 degrees below horizontal on both sides, faces Godot -Z.
+Headless Godot 4.8 import: no errors, no warnings
+(`C:\Users\ethan\kinetic-refs\hub-logs\player-model\pm01b-godot-import.log`).
+
+Preview: `C:\Users\ethan\kinetic-refs\assets\models\player\base_body_preview.png`
