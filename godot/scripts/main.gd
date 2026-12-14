@@ -15,6 +15,7 @@ const PARTS := [
 	"res://scripts/hub/hub_jump_pads.gd",
 	"res://scripts/hub/hub_updraft_fans.gd",
 	"res://scripts/hub/hub_crumble_platforms.gd",
+	"res://scripts/hub/hub_boost_rings.gd",
 	"res://scripts/weapons/range_targets.gd",
 	"res://scripts/player/player.gd",
 	"res://scripts/audio/hit_feedback_sfx.gd",
