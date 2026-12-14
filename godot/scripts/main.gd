@@ -37,6 +37,7 @@ const PARTS := [
 	"res://scripts/tablet/tablet_messages_feed.gd",
 	"res://scripts/bots/waypoint_builder.gd",
 	"res://scripts/bots/bot_manager.gd",
+	"res://scripts/match/tdm_match_flow.gd",
 ]
 
 
