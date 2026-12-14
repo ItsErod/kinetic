@@ -2,11 +2,11 @@
   "schema_version": 1,
   "profile": "SkeletonProfileHumanoid",
   "humanoid_bone_count": 56,
-  "total_bone_count": 60,
+  "total_bone_count": 64,
   "rest_pose": "A",
   "units": "metres",
   "axes": "Blender +Z up, +Y forward, anatomical left -X; glTF/Godot +Y up, -Z forward",
-  "landmark_status": "pm01 anatomical defaults, source fitting and visual review required",
+  "landmark_status": "fitted to base_body.glb by make_player_rig.py --fit on 2026-12-14",
   "facial_note": "Eye and jaw landmarks are mapped but non-deforming for the neutral pm01 body. Separate facial geometry requires an explicit facial skin pass.",
   "bone_map": {
     "Root": "Root",
@@ -79,19 +79,29 @@
         0,
         0.1
       ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
       "deform": false
     },
     "Hips": {
       "parent": "Root",
       "head": [
         0,
-        0,
-        0.94
+        -0.0061,
+        0.95
       ],
       "tail": [
         0,
-        0,
-        1.07
+        0.0192,
+        1.06
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -99,13 +109,18 @@
       "parent": "Hips",
       "head": [
         0,
-        0,
-        1.07
+        0.0192,
+        1.06
       ],
       "tail": [
         0,
-        0,
-        1.25
+        0.0153,
+        1.19
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -113,13 +128,18 @@
       "parent": "Spine",
       "head": [
         0,
-        0,
-        1.25
+        0.0153,
+        1.19
       ],
       "tail": [
         0,
-        0,
-        1.4
+        0.0037,
+        1.33
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -127,13 +147,18 @@
       "parent": "Chest",
       "head": [
         0,
-        0,
-        1.4
+        0.0037,
+        1.33
       ],
       "tail": [
         0,
-        0,
-        1.51
+        -0.0069,
+        1.49
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -141,13 +166,18 @@
       "parent": "UpperChest",
       "head": [
         0,
-        0,
-        1.51
+        -0.0069,
+        1.49
       ],
       "tail": [
         0,
-        0,
-        1.59
+        0.0051,
+        1.61
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -155,13 +185,18 @@
       "parent": "Neck",
       "head": [
         0,
-        0,
-        1.59
+        0.0051,
+        1.61
       ],
       "tail": [
         0,
-        0,
-        1.77
+        0.0311,
+        1.8
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -169,13 +204,18 @@
       "parent": "Head",
       "head": [
         -0.032,
-        0.085,
-        1.69
+        0.1118,
+        1.6748
       ],
       "tail": [
         -0.032,
-        0.11,
-        1.69
+        0.1368,
+        1.6748
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
       ],
       "deform": false
     },
@@ -183,13 +223,18 @@
       "parent": "Head",
       "head": [
         0.032,
-        0.085,
-        1.69
+        0.1118,
+        1.6748
       ],
       "tail": [
         0.032,
-        0.11,
-        1.69
+        0.1368,
+        1.6748
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
       ],
       "deform": false
     },
@@ -197,27 +242,113 @@
       "parent": "Head",
       "head": [
         0,
-        0.015,
-        1.625
+        0.0111,
+        1.6248
       ],
       "tail": [
         0,
-        0.085,
-        1.61
+        0.1215,
+        1.5616
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
       ],
       "deform": false
+    },
+    "LeftUpperLeg": {
+      "parent": "Hips",
+      "head": [
+        -0.1098,
+        -0.0088,
+        0.915
+      ],
+      "tail": [
+        -0.1422,
+        -0.0301,
+        0.5
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "deform": true
+    },
+    "LeftLowerLeg": {
+      "parent": "LeftUpperLeg",
+      "head": [
+        -0.1422,
+        -0.0301,
+        0.5
+      ],
+      "tail": [
+        -0.1878,
+        -0.0594,
+        0.09
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "deform": true
+    },
+    "LeftFoot": {
+      "parent": "LeftLowerLeg",
+      "head": [
+        -0.1878,
+        -0.0594,
+        0.09
+      ],
+      "tail": [
+        -0.2419,
+        0.0545,
+        0.03
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "deform": true
+    },
+    "LeftToes": {
+      "parent": "LeftFoot",
+      "head": [
+        -0.2419,
+        0.0545,
+        0.03
+      ],
+      "tail": [
+        -0.2445,
+        0.1215,
+        0.025
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "deform": true
     },
     "LeftShoulder": {
       "parent": "UpperChest",
       "head": [
-        -0.06,
-        0,
-        1.48
+        -0.03,
+        -0.0125,
+        1.455
       ],
       "tail": [
         -0.18,
-        0,
+        -0.0125,
         1.47
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -225,321 +356,151 @@
       "parent": "LeftShoulder",
       "head": [
         -0.18,
-        0,
+        -0.0125,
         1.47
       ],
       "tail": [
-        -0.385,
-        0,
-        1.265
+        -0.4003,
+        -0.0228,
+        1.2485
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
     "LeftLowerArm": {
       "parent": "LeftUpperArm",
       "head": [
-        -0.385,
-        0,
-        1.265
+        -0.4003,
+        -0.0228,
+        1.2485
       ],
       "tail": [
-        -0.58,
-        0,
-        1.07
+        -0.5704,
+        0.0411,
+        1.0717
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
     "LeftHand": {
       "parent": "LeftLowerArm",
       "head": [
-        -0.58,
-        0,
-        1.07
+        -0.5704,
+        0.0411,
+        1.0717
       ],
       "tail": [
-        -0.640104,
-        0.0,
-        1.009896
+        -0.6432,
+        0.0869,
+        1.0075
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
       ],
       "deform": true
     },
-    "LeftIndexProximal": {
-      "parent": "LeftHand",
-      "head": [
-        -0.657075,
-        0.0,
-        1.026866
-      ],
-      "tail": [
-        -0.681116,
-        0.0,
-        1.002825
-      ],
-      "deform": true
-    },
-    "LeftIndexIntermediate": {
-      "parent": "LeftIndexProximal",
-      "head": [
-        -0.681116,
-        0.0,
-        1.002825
-      ],
-      "tail": [
-        -0.69738,
-        0.0,
-        0.986561
-      ],
-      "deform": true
-    },
-    "LeftIndexDistal": {
-      "parent": "LeftIndexIntermediate",
-      "head": [
-        -0.69738,
-        0.0,
-        0.986561
-      ],
-      "tail": [
-        -0.710108,
-        0.0,
-        0.973833
-      ],
-      "deform": true
-    },
-    "LeftMiddleProximal": {
-      "parent": "LeftHand",
-      "head": [
-        -0.645761,
-        0.0,
-        1.015553
-      ],
-      "tail": [
-        -0.673338,
-        0.0,
-        0.987976
-      ],
-      "deform": true
-    },
-    "LeftMiddleIntermediate": {
-      "parent": "LeftMiddleProximal",
-      "head": [
-        -0.673338,
-        0.0,
-        0.987976
-      ],
-      "tail": [
-        -0.691723,
-        0.0,
-        0.969591
-      ],
-      "deform": true
-    },
-    "LeftMiddleDistal": {
-      "parent": "LeftMiddleIntermediate",
-      "head": [
-        -0.691723,
-        0.0,
-        0.969591
-      ],
-      "tail": [
-        -0.705158,
-        0.0,
-        0.956156
-      ],
-      "deform": true
-    },
-    "LeftRingProximal": {
-      "parent": "LeftHand",
-      "head": [
-        -0.633033,
-        0.0,
-        1.002825
-      ],
-      "tail": [
-        -0.657782,
-        0.0,
-        0.978076
-      ],
-      "deform": true
-    },
-    "LeftRingIntermediate": {
-      "parent": "LeftRingProximal",
-      "head": [
-        -0.657782,
-        0.0,
-        0.978076
-      ],
-      "tail": [
-        -0.674045,
-        0.0,
-        0.961813
-      ],
-      "deform": true
-    },
-    "LeftRingDistal": {
-      "parent": "LeftRingIntermediate",
-      "head": [
-        -0.674045,
-        0.0,
-        0.961813
-      ],
-      "tail": [
-        -0.686773,
-        0.0,
-        0.949085
-      ],
-      "deform": true
-    },
-    "LeftLittleProximal": {
-      "parent": "LeftHand",
-      "head": [
-        -0.61677,
-        0.0,
-        0.995047
-      ],
-      "tail": [
-        -0.635861,
-        0.0,
-        0.975955
-      ],
-      "deform": true
-    },
-    "LeftLittleIntermediate": {
-      "parent": "LeftLittleProximal",
-      "head": [
-        -0.635861,
-        0.0,
-        0.975955
-      ],
-      "tail": [
-        -0.648589,
-        0.0,
-        0.963227
-      ],
-      "deform": true
-    },
-    "LeftLittleDistal": {
-      "parent": "LeftLittleIntermediate",
-      "head": [
-        -0.648589,
-        0.0,
-        0.963227
-      ],
-      "tail": [
-        -0.659903,
-        0.0,
-        0.951913
-      ],
-      "deform": true
-    },
-    "LeftThumbMetacarpal": {
-      "parent": "LeftHand",
-      "head": [
-        -0.609698,
-        0.0,
-        1.071414
-      ],
-      "tail": [
-        -0.635861,
-        0.0,
-        1.07495
-      ],
-      "deform": true
-    },
-    "LeftThumbProximal": {
-      "parent": "LeftThumbMetacarpal",
-      "head": [
-        -0.635861,
-        0.0,
-        1.07495
-      ],
-      "tail": [
-        -0.661317,
-        0.0,
-        1.07495
-      ],
-      "deform": true
-    },
-    "LeftThumbDistal": {
-      "parent": "LeftThumbProximal",
-      "head": [
-        -0.661317,
-        0.0,
-        1.07495
-      ],
-      "tail": [
-        -0.683945,
-        0.0,
-        1.070707
-      ],
-      "deform": true
-    },
-    "LeftUpperLeg": {
+    "RightUpperLeg": {
       "parent": "Hips",
       "head": [
-        -0.095,
-        0,
-        0.94
+        0.1093,
+        -0.0076,
+        0.915
       ],
       "tail": [
-        -0.105,
-        0.025,
-        0.52
+        0.1402,
+        -0.0212,
+        0.5
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
-    "LeftLowerLeg": {
-      "parent": "LeftUpperLeg",
+    "RightLowerLeg": {
+      "parent": "RightUpperLeg",
       "head": [
-        -0.105,
-        0.025,
-        0.52
+        0.1402,
+        -0.0212,
+        0.5
       ],
       "tail": [
-        -0.105,
-        0,
-        0.1
+        0.1853,
+        -0.0608,
+        0.09
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
-    "LeftFoot": {
-      "parent": "LeftLowerLeg",
+    "RightFoot": {
+      "parent": "RightLowerLeg",
       "head": [
-        -0.105,
-        0,
-        0.1
+        0.1853,
+        -0.0608,
+        0.09
       ],
       "tail": [
-        -0.105,
-        0.13,
-        0.045
+        0.2417,
+        0.0545,
+        0.03
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
       ],
       "deform": true
     },
-    "LeftToes": {
-      "parent": "LeftFoot",
+    "RightToes": {
+      "parent": "RightFoot",
       "head": [
-        -0.105,
-        0.13,
-        0.045
+        0.2417,
+        0.0545,
+        0.03
       ],
       "tail": [
-        -0.105,
-        0.225,
-        0.04
+        0.2451,
+        0.1215,
+        0.025
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
       ],
       "deform": true
     },
     "RightShoulder": {
       "parent": "UpperChest",
       "head": [
-        0.06,
-        0,
-        1.48
+        0.03,
+        -0.0113,
+        1.455
       ],
       "tail": [
         0.18,
-        0,
+        -0.0113,
         1.47
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
@@ -547,307 +508,626 @@
       "parent": "RightShoulder",
       "head": [
         0.18,
-        0,
+        -0.0113,
         1.47
       ],
       "tail": [
-        0.385,
-        0,
-        1.265
+        0.3999,
+        -0.0229,
+        1.2482
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
     "RightLowerArm": {
       "parent": "RightUpperArm",
       "head": [
-        0.385,
-        0,
-        1.265
+        0.3999,
+        -0.0229,
+        1.2482
       ],
       "tail": [
-        0.58,
-        0,
-        1.07
+        0.5725,
+        0.0406,
+        1.074
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
       ],
       "deform": true
     },
     "RightHand": {
       "parent": "RightLowerArm",
       "head": [
-        0.58,
-        0,
-        1.07
+        0.5725,
+        0.0406,
+        1.074
       ],
       "tail": [
-        0.640104,
-        0.0,
-        1.009896
+        0.6431,
+        0.0861,
+        1.0072
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
+      ],
+      "deform": true
+    },
+    "LeftIndexProximal": {
+      "parent": "LeftHand",
+      "head": [
+        -0.6313,
+        0.1033,
+        1.014
+      ],
+      "tail": [
+        -0.6603,
+        0.1313,
+        0.989
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftIndexIntermediate": {
+      "parent": "LeftIndexProximal",
+      "head": [
+        -0.6603,
+        0.1313,
+        0.989
+      ],
+      "tail": [
+        -0.6707,
+        0.1474,
+        0.9662
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftIndexDistal": {
+      "parent": "LeftIndexIntermediate",
+      "head": [
+        -0.6707,
+        0.1474,
+        0.9662
+      ],
+      "tail": [
+        -0.6775,
+        0.1604,
+        0.9455
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftMiddleProximal": {
+      "parent": "LeftHand",
+      "head": [
+        -0.6432,
+        0.0869,
+        1.0075
+      ],
+      "tail": [
+        -0.6835,
+        0.1128,
+        0.9841
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftMiddleIntermediate": {
+      "parent": "LeftMiddleProximal",
+      "head": [
+        -0.6835,
+        0.1128,
+        0.9841
+      ],
+      "tail": [
+        -0.6924,
+        0.1264,
+        0.954
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftMiddleDistal": {
+      "parent": "LeftMiddleIntermediate",
+      "head": [
+        -0.6924,
+        0.1264,
+        0.954
+      ],
+      "tail": [
+        -0.7006,
+        0.1377,
+        0.9299
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftRingProximal": {
+      "parent": "LeftHand",
+      "head": [
+        -0.6402,
+        0.0653,
+        1.0017
+      ],
+      "tail": [
+        -0.6775,
+        0.0852,
+        0.9741
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftRingIntermediate": {
+      "parent": "LeftRingProximal",
+      "head": [
+        -0.6775,
+        0.0852,
+        0.9741
+      ],
+      "tail": [
+        -0.6884,
+        0.0956,
+        0.9452
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftRingDistal": {
+      "parent": "LeftRingIntermediate",
+      "head": [
+        -0.6884,
+        0.0956,
+        0.9452
+      ],
+      "tail": [
+        -0.6981,
+        0.1044,
+        0.922
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftLittleProximal": {
+      "parent": "LeftHand",
+      "head": [
+        -0.6358,
+        0.0435,
+        1.0007
+      ],
+      "tail": [
+        -0.667,
+        0.0486,
+        0.9726
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftLittleIntermediate": {
+      "parent": "LeftLittleProximal",
+      "head": [
+        -0.667,
+        0.0486,
+        0.9726
+      ],
+      "tail": [
+        -0.683,
+        0.0513,
+        0.952
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftLittleDistal": {
+      "parent": "LeftLittleIntermediate",
+      "head": [
+        -0.683,
+        0.0513,
+        0.952
+      ],
+      "tail": [
+        -0.6925,
+        0.0529,
+        0.9313
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftThumbMetacarpal": {
+      "parent": "LeftHand",
+      "head": [
+        -0.5699,
+        0.0677,
+        1.0508
+      ],
+      "tail": [
+        -0.5848,
+        0.1068,
+        1.0317
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftThumbProximal": {
+      "parent": "LeftThumbMetacarpal",
+      "head": [
+        -0.5848,
+        0.1068,
+        1.0317
+      ],
+      "tail": [
+        -0.5933,
+        0.1344,
+        1.0159
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "deform": true
+    },
+    "LeftThumbDistal": {
+      "parent": "LeftThumbProximal",
+      "head": [
+        -0.5933,
+        0.1344,
+        1.0159
+      ],
+      "tail": [
+        -0.5989,
+        0.1598,
+        0.9988
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
       ],
       "deform": true
     },
     "RightIndexProximal": {
       "parent": "RightHand",
       "head": [
-        0.657075,
-        0.0,
-        1.026866
+        0.6321,
+        0.1027,
+        1.0148
       ],
       "tail": [
-        0.681116,
-        0.0,
-        1.002825
+        0.6601,
+        0.1308,
+        0.9888
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightIndexIntermediate": {
       "parent": "RightIndexProximal",
       "head": [
-        0.681116,
-        0.0,
-        1.002825
+        0.6601,
+        0.1308,
+        0.9888
       ],
       "tail": [
-        0.69738,
-        0.0,
-        0.986561
+        0.6699,
+        0.1471,
+        0.9658
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightIndexDistal": {
       "parent": "RightIndexIntermediate",
       "head": [
-        0.69738,
-        0.0,
-        0.986561
+        0.6699,
+        0.1471,
+        0.9658
       ],
       "tail": [
-        0.710108,
-        0.0,
-        0.973833
+        0.6769,
+        0.1605,
+        0.9457
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightMiddleProximal": {
       "parent": "RightHand",
       "head": [
-        0.645761,
-        0.0,
-        1.015553
+        0.6431,
+        0.0861,
+        1.0072
       ],
       "tail": [
-        0.673338,
-        0.0,
-        0.987976
+        0.6839,
+        0.1119,
+        0.9837
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightMiddleIntermediate": {
       "parent": "RightMiddleProximal",
       "head": [
-        0.673338,
-        0.0,
-        0.987976
+        0.6839,
+        0.1119,
+        0.9837
       ],
       "tail": [
-        0.691723,
-        0.0,
-        0.969591
+        0.6893,
+        0.1252,
+        0.9508
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightMiddleDistal": {
       "parent": "RightMiddleIntermediate",
       "head": [
-        0.691723,
-        0.0,
-        0.969591
+        0.6893,
+        0.1252,
+        0.9508
       ],
       "tail": [
-        0.705158,
-        0.0,
-        0.956156
+        0.7004,
+        0.1371,
+        0.9297
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightRingProximal": {
       "parent": "RightHand",
       "head": [
-        0.633033,
-        0.0,
-        1.002825
+        0.6402,
+        0.0647,
+        1.0018
       ],
       "tail": [
-        0.657782,
-        0.0,
-        0.978076
+        0.6775,
+        0.0843,
+        0.9739
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightRingIntermediate": {
       "parent": "RightRingProximal",
       "head": [
-        0.657782,
-        0.0,
-        0.978076
+        0.6775,
+        0.0843,
+        0.9739
       ],
       "tail": [
-        0.674045,
-        0.0,
-        0.961813
+        0.6882,
+        0.0948,
+        0.9452
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightRingDistal": {
       "parent": "RightRingIntermediate",
       "head": [
-        0.674045,
-        0.0,
-        0.961813
+        0.6882,
+        0.0948,
+        0.9452
       ],
       "tail": [
-        0.686773,
-        0.0,
-        0.949085
+        0.6975,
+        0.1036,
+        0.9219
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightLittleProximal": {
       "parent": "RightHand",
       "head": [
-        0.61677,
-        0.0,
-        0.995047
+        0.6335,
+        0.0427,
+        0.9988
       ],
       "tail": [
-        0.635861,
-        0.0,
-        0.975955
+        0.6667,
+        0.0478,
+        0.972
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightLittleIntermediate": {
       "parent": "RightLittleProximal",
       "head": [
-        0.635861,
-        0.0,
-        0.975955
+        0.6667,
+        0.0478,
+        0.972
       ],
       "tail": [
-        0.648589,
-        0.0,
-        0.963227
+        0.6803,
+        0.0501,
+        0.9491
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightLittleDistal": {
       "parent": "RightLittleIntermediate",
       "head": [
-        0.648589,
-        0.0,
-        0.963227
+        0.6803,
+        0.0501,
+        0.9491
       ],
       "tail": [
-        0.659903,
-        0.0,
-        0.951913
+        0.6913,
+        0.0519,
+        0.9298
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightThumbMetacarpal": {
       "parent": "RightHand",
       "head": [
-        0.609698,
-        0.0,
-        1.071414
+        0.5718,
+        0.0674,
+        1.0534
       ],
       "tail": [
-        0.635861,
-        0.0,
-        1.07495
+        0.585,
+        0.107,
+        1.0317
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightThumbProximal": {
       "parent": "RightThumbMetacarpal",
       "head": [
-        0.635861,
-        0.0,
-        1.07495
+        0.585,
+        0.107,
+        1.0317
       ],
       "tail": [
-        0.661317,
-        0.0,
-        1.07495
+        0.5924,
+        0.135,
+        1.0144
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     },
     "RightThumbDistal": {
       "parent": "RightThumbProximal",
       "head": [
-        0.661317,
-        0.0,
-        1.07495
+        0.5924,
+        0.135,
+        1.0144
       ],
       "tail": [
-        0.683945,
-        0.0,
-        1.070707
+        0.5993,
+        0.1611,
+        0.9982
       ],
-      "deform": true
-    },
-    "RightUpperLeg": {
-      "parent": "Hips",
-      "head": [
-        0.095,
-        0,
-        0.94
-      ],
-      "tail": [
-        0.105,
-        0.025,
-        0.52
-      ],
-      "deform": true
-    },
-    "RightLowerLeg": {
-      "parent": "RightUpperLeg",
-      "head": [
-        0.105,
-        0.025,
-        0.52
-      ],
-      "tail": [
-        0.105,
-        0,
-        0.1
-      ],
-      "deform": true
-    },
-    "RightFoot": {
-      "parent": "RightLowerLeg",
-      "head": [
-        0.105,
-        0,
-        0.1
-      ],
-      "tail": [
-        0.105,
-        0.13,
-        0.045
-      ],
-      "deform": true
-    },
-    "RightToes": {
-      "parent": "RightFoot",
-      "head": [
-        0.105,
-        0.13,
-        0.045
-      ],
-      "tail": [
-        0.105,
-        0.225,
-        0.04
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
       ],
       "deform": true
     }
@@ -857,8 +1137,8 @@
       "parent": "Head",
       "position": [
         0,
-        0.085,
-        1.69
+        0.1118,
+        1.6748
       ],
       "direction": [
         0,
@@ -869,50 +1149,136 @@
         0,
         0,
         1
-      ]
-    },
-    "weapon_r": {
-      "parent": "RightHand",
-      "position": [
-        0.62,
-        0.018,
-        1.03
       ],
-      "direction": [
-        0,
-        1,
-        0
-      ],
-      "up": [
-        0,
-        0,
-        1
-      ]
+      "note": "between the eyes; bone +Y = view forward (Godot -Z), +Z = up"
     },
     "weapon_l": {
       "parent": "LeftHand",
       "position": [
-        -0.62,
-        0.018,
-        1.03
+        -0.5927,
+        0.0616,
+        1.0027
+      ],
+      "direction": [
+        -0.6309,
+        0.3442,
+        -0.6953
+      ],
+      "up": [
+        0.3159,
+        0.9325,
+        0.175
+      ],
+      "note": "LeftHand support; bone +Y = barrel forward, +Z = index/thumb side"
+    },
+    "tablet_mount": {
+      "parent": "LeftLowerArm",
+      "position": [
+        -0.5536,
+        0.0295,
+        1.1374
+      ],
+      "direction": [
+        -0.6975,
+        0.105,
+        0.7088
+      ],
+      "up": [
+        0.317,
+        0.9323,
+        0.1738
+      ],
+      "note": "back of the left forearm, 6 cm from the wrist, on the skin; bone +Y = screen normal out of the forearm, +Z = screen up (thumb side), screen right runs toward the hand"
+    },
+    "weapon_r": {
+      "parent": "RightHand",
+      "position": [
+        0.5933,
+        0.0616,
+        1.0046
+      ],
+      "direction": [
+        0.6164,
+        0.3443,
+        -0.7082
+      ],
+      "up": [
+        -0.2994,
+        0.9343,
+        0.1936
+      ],
+      "note": "RightHand grip; bone +Y = barrel forward, +Z = index/thumb side"
+    }
+  },
+  "helpers": {
+    "hand_ik_target_l": {
+      "parent": "Root",
+      "position": [
+        -0.5704,
+        0.0411,
+        1.0717
+      ],
+      "direction": [
+        -0.6784,
+        0.427,
+        -0.5979
+      ],
+      "up": [
+        0.7086,
+        -0.1092,
+        -0.6971
+      ],
+      "length": 0.1074,
+      "copies": "LeftHand",
+      "note": "IK goal for LeftLowerArm (chain 2) plus rotation goal for LeftHand; bone +Z is the palm normal, so place it on a wall plane with +Z into the wall"
+    },
+    "elbow_pole_l": {
+      "parent": "Root",
+      "position": [
+        -0.4003,
+        -0.3228,
+        1.2485
       ],
       "direction": [
         0,
-        1,
+        -1,
         0
       ],
       "up": [
         0,
         0,
         1
-      ]
+      ],
+      "length": 0.05,
+      "note": "IK pole behind the left elbow"
     },
-    "tablet_mount": {
-      "parent": "LeftLowerArm",
+    "hand_ik_target_r": {
+      "parent": "Root",
       "position": [
-        -0.5375735931288071,
-        -0.035,
-        1.1124264068711929
+        0.5725,
+        0.0406,
+        1.074
+      ],
+      "direction": [
+        0.6577,
+        0.4247,
+        -0.6222
+      ],
+      "up": [
+        -0.7283,
+        -0.0927,
+        -0.679
+      ],
+      "length": 0.1073,
+      "copies": "RightHand",
+      "note": "IK goal for RightLowerArm (chain 2) plus rotation goal for RightHand; bone +Z is the palm normal, so place it on a wall plane with +Z into the wall"
+    },
+    "elbow_pole_r": {
+      "parent": "Root",
+      "position": [
+        0.3999,
+        -0.3229,
+        1.2482
       ],
       "direction": [
         0,
@@ -920,10 +1286,120 @@
         0
       ],
       "up": [
-        -1,
         0,
-        -1
+        0,
+        1
+      ],
+      "length": 0.05,
+      "note": "IK pole behind the right elbow"
+    }
+  },
+  "socket_bone_count": 4,
+  "helper_bone_count": 4,
+  "fit_report": {
+    "chin_z": 1.549602,
+    "eye_z": 1.674801,
+    "eye_y": 0.11176399999999999,
+    "left": {
+      "tip_t": 0.7577,
+      "wrist_t": 0.5577,
+      "elbow_t": 0.3124,
+      "hand_length": 0.218,
+      "hand_frame": {
+        "d": [
+          -0.6309,
+          0.3442,
+          -0.6953
+        ],
+        "b": [
+          0.3159,
+          0.9325,
+          0.175
+        ],
+        "n": [
+          0.7086,
+          -0.1092,
+          -0.6971
+        ]
+      },
+      "fingers": {
+        "Index": {
+          "tip_d": 0.2004,
+          "tip_b": 0.0553,
+          "fitted": true
+        },
+        "Middle": {
+          "tip_d": 0.218,
+          "tip_b": 0.0241,
+          "fitted": true
+        },
+        "Ring": {
+          "tip_d": 0.2105,
+          "tip_b": -0.0075,
+          "fitted": true
+        },
+        "Little": {
+          "tip_d": 0.1827,
+          "tip_b": -0.0521,
+          "fitted": true
+        }
+      },
+      "thumb_tip": [
+        -0.5938,
+        0.163,
+        0.9958
+      ]
+    },
+    "right": {
+      "tip_t": 0.7576,
+      "wrist_t": 0.5576,
+      "elbow_t": 0.3124,
+      "hand_length": 0.2182,
+      "hand_frame": {
+        "d": [
+          0.6164,
+          0.3443,
+          -0.7082
+        ],
+        "b": [
+          -0.2994,
+          0.9343,
+          0.1936
+        ],
+        "n": [
+          -0.7283,
+          -0.0927,
+          -0.679
+        ]
+      },
+      "fingers": {
+        "Index": {
+          "tip_d": 0.2005,
+          "tip_b": 0.056,
+          "fitted": true
+        },
+        "Middle": {
+          "tip_d": 0.2182,
+          "tip_b": 0.0239,
+          "fitted": true
+        },
+        "Ring": {
+          "tip_d": 0.2104,
+          "tip_b": -0.008,
+          "fitted": true
+        },
+        "Little": {
+          "tip_d": 0.1832,
+          "tip_b": -0.0529,
+          "fitted": true
+        }
+      },
+      "thumb_tip": [
+        0.5987,
+        0.1649,
+        0.9996
       ]
     }
-  }
+  },
+  "source_glb_sha256": "28fab6dd3576038cc0f266d50abee585c1bff9a87268731230bf8a6d8a7b2cb2"
 }
