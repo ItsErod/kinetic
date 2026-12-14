@@ -282,3 +282,18 @@ const RANGE_MISS_PENALTY_MS := 1000  # per retracted target
 const RANGE_PAR_SHOTS := 24          # shots allowed before the shot penalty starts
 const RANGE_SHOT_BLOCK := 10         # shots per penalty block over par (partial blocks count)
 const RANGE_SHOT_PENALTY_MS := 400   # per block of shots over par
+
+# Player health
+const PLAYER_MAX_HEALTH := 100.0
+const PLAYER_MAX_ARMOR := 0.0           # starting armor (absorbs part of each hit while it lasts)
+const PLAYER_ARMOR_ABSORB := 0.6        # share of a hit the armor soaks
+const PLAYER_REGEN_DELAY := 5.0         # seconds after the last hit before regen starts
+const PLAYER_REGEN_RATE := 25.0         # health per second while regenerating
+const PLAYER_FALL_DAMAGE_SPEED := 22.0  # impact speed (m/s) below which a landing is free
+const PLAYER_FALL_DAMAGE_PER_MS := 8.0  # damage per m/s of impact speed over the threshold
+const PLAYER_DEATH_FRICTION := 6.0      # horizontal slow down (m/s^2 scale) while dead on the floor
+const PLAYER_DEATH_TILT_TIME := 0.6     # seconds for the camera to tip to the floor
+const PLAYER_DEATH_TILT_PITCH := -75.0  # degrees of head pitch when down
+const PLAYER_DEATH_TILT_ROLL := 35.0    # degrees of camera roll when down
+const PLAYER_DEATH_EYE := 0.35          # eye height when down
+const RESPAWN_DELAY := 3.0              # seconds dead before respawning
