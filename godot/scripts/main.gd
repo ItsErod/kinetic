@@ -31,7 +31,6 @@ const PARTS := [
 	"res://scripts/fx/dust_shafts.gd",
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/hub/hub_ziplines.gd",
-	"res://scripts/hub/hub_crumble_platforms.gd",
 	"res://scripts/hub/hub_boost_rings.gd",
 	"res://scripts/weapons/range_targets.gd",
 	"res://scripts/player/player.gd",
