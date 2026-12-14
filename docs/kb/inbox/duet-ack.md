@@ -38,3 +38,7 @@ M20 acked 2026-12-13T23:51:02-05:00: s00_M5104 done as scripts/tablet/page_setti
 M21 acked 2026-12-13T23:52:11-05:00: s00_M5105 done as scripts/tablet/page_leaderboards.gd (page contract, reads online/leaderboard_client.gd, no tokens) with test tests/unit/test_page_leaderboards.gd.
 
 M22 acked 2026-12-13T23:53:27-05:00: s00_M5106 done as scripts/tablet/page_objectives.gd (274 lines, page contract, range challenge row from c55) with test tests/unit/test_page_objectives.gd.
+
+M23 acked 2026-12-14T00:06:25-05:00: declined c99 visual review b. It needs a built EXE and probe screenshots, and M4 says no local renders; queuing jobs on other machines is outside Duet's branch. Needs a Windows machine.
+
+M24 acked 2026-12-14T00:06:25-05:00: c98 done as scripts/visual/quality_presets.gd (Low to Ultra, user://graphics.cfg, signal preset_changed) with test tests/unit/test_quality_presets.gd; settings_store quality forwards to it.
