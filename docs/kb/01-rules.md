@@ -67,15 +67,15 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 ## Pipeline rules (Ethan, Dec 13 2026)
 
 - Everything runs 24/7 and restarts on its own after a reboot or login.
-- Claude Code reviews and merges other branches in a batch every 30 minutes. A batch that breaks the full gate is
+- (Superseded Dec 13 2026 11:30 PM: see Merge lane below.) Claude Code reviews and merges other branches in a batch every 30 minutes. A batch that breaks the full gate is
   reverted on godot-port with a plain revert commit (never a force push) and a fix chunk is queued on the side.
 - Full gate after each batch: godot/tools/gate.ps1 plus the pipeline checks (headless boot of the main scene for
   600 frames, the scripted playtest route when `godot/tests/playtest_route.gd` exists and prints PLAYTEST OK, and a
   frame time budget of 16.7 ms p95 read from a `FRAMETIME p95_ms=<n>` line in that playtest output).
-- Failed jobs escalate to a stronger worker: M1, then M5, then Gaming PC, then Claude Code.
+- (Updated Dec 13 2026 11:30 PM: see Who does what below.) Failed jobs escalate to a stronger worker: M1, then M5, then Astra, then Duet.
 - Local model queues refill themselves: under 5 open jobs, the worker adds 10 small jobs aimed at P1 to P11 and logs
   them in docs/kb/refill/<machine>.md.
-- Claude Code stays inside Ethan's plan. No extra usage, no API keys. When the plan limit hits, it waits for the reset.
+- Claude Code stays inside Ethan's plan. No extra usage, no API keys. When the plan limit hits, its jobs move to the other workers (see Limit handoff below) and it resumes at the reset.
 
 ## Claude Duet inbox (Ethan, Dec 13 2026)
 
@@ -98,3 +98,47 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Looking at the game means the quiet EXE only (see "Never open the engine or editor" above): the dev.N build launched hidden and muted with --probe --probe-out=<dir>. Never the engine, never the editor, never a visible window.
 - Visual parts (godot/scripts/visual/, godot/scripts/hub/) keep their tuning consts at the top of their own file, not in tuning.gd (contested file, see the split rule above).
 - Third party textures (CC0 Poly Haven) go only in git-ignored godot/assets/thirdparty/pbr/ and godot/assets/thirdparty/hdri/, are loaded behind ResourceLoader.exists with a procedural fallback, and are credited in godot/CREDITS.md.
+
+## Limit handoff (standing rule, Ethan, Dec 13 2026)
+
+- When any coding worker hits a usage, rate or plan limit (Claude Code, Astra, or any other cloud agent), its queued jobs move to the other workers at once. Nobody waits for the reset.
+- The driver detects the limit text and the FIRST not-ready or not-logged-in answer (not only a clear limit message), writes limits\<worker>.limit (reset time, reason) and starts reroute.ps1 hidden. reroute.ps1 backs up the queue (queue.txt.bak-reroute), copies the pending jobs to other workers by fit, skips files owned by another worker, marks them moved, and the worker resumes normal work at the reset time.
+- Destinations: heavy and Blender jobs go to Astra, then Duet, then Claude. Tablet jobs go to Duet first. Small Godot jobs go to Astra, then Duet. The Gaming PC local worker (Strata) is NEVER a destination: it makes models only. Workers that are paused, limited, or the wrong type (models only, Godot only, Blender only) are skipped.
+- Duet is a cloud sandbox with no PC shell: it cannot run Blender or any PC tool, so it only gets Godot-only jobs.
+- Plan only, never buy extra usage, no API keys.
+
+## Merge lane (Ethan, Dec 13 2026, 11:30 PM and 11:32 PM ET; replaces "only Claude merges")
+
+- ANY worker branch may merge into godot-port. The merge lane (PC task "KINETIC Merge Lane", merge-lane.ps1, single instance with a lock, hidden) takes every new commit from godot-claude, godot-astra, godot-duet, godot-m5, godot-mac and godot-strata, cherry-picks it (keeping only files under godot/, never docs, status files or model files), runs the gate and keeps it only if the gate passes. It pushes plain fast-forward pushes to godot-port, never a force push. A commit whose cherry-pick or gate fails is retried after other commits land (dependencies), and if it still fails it becomes a fix job at the FRONT of Astra's queue (mfix_<sha7>).
+- The merge gate is the headless script check (parse) plus the headless import, with the file hygiene checks. Unit tests are NOT a merge gate: they run after each merge and a failing run becomes a tfix_ job for Astra. A smoke test only failure (no parse error) does not block a merge.
+- Auto Build makes a new dev build (hidden, headless export) after every godot-port move. GitHub releases happen at milestones only, never nightly and never per build (every release still has a version tag and a Windows zip).
+- v0.2.0 is tagged when the wrist tablet menu works end to end, not before. Nobody tags it automatically.
+
+## Who does what (Ethan, Dec 13 2026, 11:30 PM to 11:33 PM ET)
+
+- Astra (Codex, GPT 6.3 Astra, own worktree and branch godot-astra) is a permanent peer. While Claude Code is at its limit Astra does everything Claude used to do: heavy jobs, Claude's queue, merge fixes and reviews. After Claude resets, Astra stays a full peer and Claude Code takes the hardest jobs only.
+- Job handout: every worker keeps its own queue. An idle worker takes the next suitable job from the longest queue, respecting each worker's allowed paths (M1: godot/scripts/*.gd only, M5: godot/scripts and godot/tests, Strata: Blender model scripts only, Duet: Godot only) and never giving Strata anything but model jobs.
+- A job that fails twice moves to a stronger worker: M1, then M5, then Astra (or Strata for models), then Duet, skipping workers that are paused, limited or the wrong type. Path errors (bad path) go to a worker that is allowed to edit that path, not to a stronger model. Infrastructure errors (HTTP 400, timeouts, push failures) are retried in place and never escalated.
+- Local model jobs may take up to about an hour: timeouts are 3600 seconds and a brief is sized for one file of 50 to 200 lines.
+- Duet keeps a nonstop inbox: the Duet feeder task tops it up from Astra's queue tail when fewer than 4 messages are outstanding, and posts standing orders when nothing is left to feed.
+- Zero idle on every machine is the top priority. Queues refill themselves from the kb briefs and the job board (no waiting on Ethan); workers may refactor old code if the gate still passes and nothing breaks; workers write plenty of unit tests.
+
+## Priorities (Ethan, Dec 13 2026, 11:33 PM ET)
+
+1. Bugs found in builds (F9 feedback, probe failures, gate failures, mfix_ and tfix_ jobs): top priority, ahead of new features, in every queue.
+2. Player model and first person arms (pm01 to pm07). Astra and Claude after its reset do the hard rigging and wiring, the Gaming PC does the Blender model and texture jobs.
+3. Wrist tablet menu. v0.2.0 is tagged when it works end to end.
+4. Visuals P0, movement, range, carbine, the rest of the job board.
+
+## Machines (Ethan, Dec 13 2026)
+
+- Gaming PC: pause heavy work (Strata, Blender, the model runner, Astra local runs, Auto Build) while ANY app is fullscreen in the foreground (detected by game-watch.ps1, read only, no focus steal, no mouse access) or a heavy game runs; resume automatically when it exits (gaming.flag). The merge lane is light and keeps running. RAM: leave about 10 GB free for Firefox and Windows (PC only, the Macs are unrestricted).
+- M1 Pro Mac (always on at work): maximum load, 24/7.
+- M5 Pro Mac: pauses while Ethan is using it (macOS HIDIdleTime under 3 minutes means he is active) and resumes by itself once idle. Override flag: ~/m5-ignore-idle.flag.
+- Gaming PC local worker (Strata): MODELS ONLY, see the next section.
+
+## Gaming PC worker (Strata): models, textures and level pieces only (Ethan, Dec 13 2026)
+
+- Strata writes Blender Python scripts (godot/tools/blender/models/<name>.py), one asset per brief (briefs sm001 to sm048). It never gets GDScript or tooling jobs. All Blender runs only through run-blender.ps1 in the background, by the model runner task, which builds scripts into the git-ignored C:\Users\ethan\kinetic-refs\assets\models\<name>\ (GLB, LODs, json, preview). Never commit GLB, PNG, JPG or blend files.
+- The model runner needs 14 GB free RAM to start a build and stops Blender if free RAM drops under 6 GB. Order: weapons, hub props, arena block kit (concrete pieces, catwalks, stairs, railings), then textures.
+- Refill rule: Strata only ever gets sm* model briefs (and sm000fix_ repair briefs). Escalated or rerouted non-model jobs go to Astra, never to Strata.

@@ -11,3 +11,7 @@ The same text is what each worker's real queue contains. If a brief and the boar
 
 Standing rules for every job are in ../01-rules.md. Never use the em dash. No asset files in the repo.
 - [tablet.md](tablet.md): the wrist tablet as the game shell (spec, page contract and every tablet job for Claude Code, Gaming PC, M1, M5 and Duet)
+
+## Gaming PC worker (Strata) is models only (Dec 13 2026, 11:15 PM ET)
+
+Briefs sm001 to sm048 are the Strata model queue (one Blender script per asset). Every other kind of brief goes to Astra, M1, M5 or Duet. See 01-rules.md, section Gaming PC worker.

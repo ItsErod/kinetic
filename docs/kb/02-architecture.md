@@ -153,3 +153,15 @@ New groups: `bot`, `bot_manager`, `bot_waypoint`, `waypoint_graph`, `soldier_fac
 `playtest_runner`, `movement_sfx`, `hit_feedback_sfx`, `ui_sounds`, `reverb_zone` (Area3D with meta zone), `version_tag`, `whats_new`, `test_checklist`, `toast`, `spectator_cam`, `anim_lod`.
 
 Anim state contract and the extra game_events signals are in 05-decisions.md (2026-12-13, 9:55 PM ET entry).
+
+## Worker lanes update, Dec 13 2026, 11:40 PM ET (KINETIC bot)
+
+New and changed ownership rows (Ethan: any worker may merge into godot-port once the gate passes):
+
+| Owner (branch) | Files |
+| --- | --- |
+| Astra (godot-astra, Codex GPT 6.3 Astra, PC) | Heavy jobs and the temporary integrator delegate while Claude Code is limited: c88 to c99 files (quiet_mode.gd, render settings, world look, hub materials, wiring parts), pm01 to pm07 (player model rigging and Godot wiring), mfix_ and tfix_ fix jobs from the merge lane, and any job rerouted from a limited worker. A permanent peer after Claude resets. |
+| Gaming PC local worker (Strata, godot-strata) | MODELS ONLY: godot/tools/blender/models/*.py (one asset per script). Generated assets go to the git-ignored assets\models folder, never into git. |
+| Merge lane (PC task) | Writes only to godot-port, by plain pushes of cherry-picked commits that passed the gate. |
+
+Pipeline (replaces the review steps above): 1. a worker pushes its branch. 2. The merge lane gates each new commit (parse and import) and pushes passing commits to godot-port. 3. Auto Build exports a dev build after every godot-port move. 4. Unit tests run after the merge. 5. Releases are tagged at milestones only.
