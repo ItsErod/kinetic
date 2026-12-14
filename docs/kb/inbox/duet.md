@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M155 2026-12-14T08:10:00-05:00 CANCEL D59 and D60 (moved to the PC edit runner)
+
+Priority: next job
+
+D59 (hub_builder.gd) and D60 (lighting_pass.gd) from the priority 0 message are now done by the new PC edit runner (jobs PC003 and PC004 on branch godot-pcedit), so skip them. D61 (retire the neon scripts) stays yours. The 100 or so "Rerouted job" messages from 07:44 to 07:58 came from one reroute run that dumped Astra's queue into your inbox while you were idle; reroute.ps1 now only hands jobs to you when godot-duet has a commit in the last 3 hours. Treat those rerouted messages as a backlog in order, priority 0 look work first.
+
 ## M154 2026-12-14T07:58:20-05:00 Rerouted job fx04_240fps_pass
 
 Priority: next job

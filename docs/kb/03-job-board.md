@@ -624,3 +624,20 @@ M5 copies cancelled: M5802, M5820, M5823, M5818. Nothing routed to Claude (limit
 | D60 lighting_pass.gd no neon or rain | Duet (inbox M123) | now | godot/scripts/hub/lighting_pass.gd | M5823 (G802) |
 | D61 retire neon, rain, storm, searchlight scripts | Duet (inbox M123) | after D60 | several files | M5818 |
 
+## Dec 14, 8:10 AM ET: new PC edit lane for existing files (priority 0 look fixes)
+
+New lane: the PC edit runner (C:\Users\ethan\kinetic-refs\hub-logs\pcedit, local Ollama gpt-oss:20b on the RTX 5080, hidden, below normal priority, pauses while blender.exe runs or gaming.flag exists). One job edits one existing file with SEARCH/REPLACE blocks, passes the PC pre-commit gate (headless --check-only plus neon lint) and is pushed to godot-pcedit; the merge lane now also merges godot-pcedit. Reason: M5 skips existing files, M1 failed every edit, Strata is down, Duet has not committed since 12:13 AM ET (Claude based), Claude and Astra are limited.
+
+| Job | File | Priority | Replaces |
+|---|---|---|---|
+| PC001 | godot/scripts/hub/hub_dressing.gd | 0 | G822, M5802 |
+| PC002 | godot/scripts/hub/neon_signs.gd | 0 | G823, M5802 |
+| PC003 | godot/scripts/hub/hub_builder.gd | 0 | D59, G801, M5820 |
+| PC004 | godot/scripts/hub/lighting_pass.gd | 0 | D60, G802, M5823 |
+| PC005 | godot/scripts/main.gd (skyline PARTS line) | 0 | G803 part 1 |
+| PC006 | godot/scripts/flow/ready_room.gd (skyline) | 0 | G803 part 2 |
+| PC007 | godot/scripts/visual/weapon_material.gd | 0 | G804, M5824 |
+| PC008 | godot/scripts/tablet/tablet_theme.gd | 1 | G820, M5825 |
+
+G824 (tuning.gd LIGHT_ consts) finished on M1 and waits for the merge gate. Cancelled duplicates: G822, G823, G820 on M1; D59, D60 for Duet (inbox M155). Reroute fix: reroute.ps1 no longer treats Duet as alive unless godot-duet has a commit in the last 3 hours (the 07:44 to 07:58 run had dumped about 100 Astra jobs into Duet's inbox); held jobs now stay in their queue.
+
