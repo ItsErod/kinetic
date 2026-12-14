@@ -1,45 +1,74 @@
 extends Control
 ## KINETIC wrist tablet page: stats_tracker totals (lifetime or this match) and best range times.
-## Wiring: add as a child of the wrist tablet's SubViewport root (512 x 320), or let tablet_pages.gd host it.
-## It joins group "tablet_pages". It builds all of its UI in code.
+## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors and
+## containers, fills_viewport is true, page_title, refresh(), handle_action ("left", "right" and "accept" switch
+## lifetime and this match, "up" and "down" scroll the times, "back" returns false so the host goes back), on_shown,
+## on_hidden. Mouse: hovering a row selects it, clicking a mode tab switches the mode. Joins group "tablet_pages".
 ## Data sources, all optional:
 ##   group "stats_tracker": get_stat(key, lifetime), accuracy(lifetime), signal stats_changed
 ##   group "profile_store": section "range_times" = {course_id: best time in ms}
 ##   group "run_timer": get_best_times() -> {course_id: best time in ms}
 ##   group "game_events": signal run_finished(runner, course_id, time_ms) updates the list live
-## Page contract: page_title, refresh(), handle_action("left" | "right" | "up" | "down") (see page_loadout.gd).
 
-const PAGE_SIZE := Vector2(512, 320)
+## Tablet palette and font sizes (TABLET PAGE CONTRACT).
+const BG := Color(0.02, 0.04, 0.07)
+const PANEL := Color(0.06, 0.08, 0.11, 0.9)
+const PANEL_SELECTED := Color(0.1, 0.14, 0.19, 0.95)
+const TEXT := Color(0.92, 0.94, 0.96)
+const MUTED := Color(0.55, 0.6, 0.66)
+const RED := Color(1.0, 0.25, 0.2)
+const BLUE := Color(0.25, 0.55, 1.0)
 const CYAN := Color(0.3, 0.9, 1.0)
-const DIM := Color(0.3, 0.9, 1.0, 0.45)
+const AMBER := Color(1.0, 0.75, 0.2)
+const FONT_TITLE := 40
+const FONT_HEADING := 28
+const FONT_BODY := 22
+const FONT_SMALL := 18
 const TIMES_SECTION := "range_times"
-const VISIBLE_TIMES := 3
+const VISIBLE_TIMES := 8
+const STAT_ROWS := 10
 
 var page_title := "STATS"
+var fills_viewport := true
 var active := false
 ## True shows lifetime totals, false shows the current match.
 var show_lifetime := true
 ## First row of the best times list (scrolled with up and down).
 var times_scroll := 0
+## Times row under the mouse (-1 none).
+var hovered_time := -1
 
+var _stat_names: Array[Label] = []
 var _stat_labels: Array[Label] = []
 var _times_header: Label
+var _time_rows: Array[PanelContainer] = []
 var _time_labels: Array[Label] = []
+var _time_values: Array[Label] = []
+var _tabs: Array[PanelContainer] = []
+var _tab_labels: Array[Label] = []
 var _session_times: Dictionary = {}
 var _connected: Array[Object] = []
 
 
 func _init() -> void:
 	add_to_group("tablet_pages")
-	size = PAGE_SIZE
 
 
 func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	connect_sources()
 	get_tree().node_added.connect(_on_node_added)
 	refresh()
 
+
+func on_shown(_args: Dictionary = {}) -> void:
+	connect_sources()
+	refresh()
+
+
+func on_hidden() -> void:
+	active = false
 
 ## Connects to stats_tracker and game_events nodes that exist now. Safe to call again.
 func connect_sources() -> void:
@@ -117,26 +146,41 @@ func handle_action(action: String) -> bool:
 	return true
 
 
+func set_lifetime(on: bool) -> void:
+	show_lifetime = on
+	refresh()
+
+
 func refresh() -> void:
 	if _stat_labels.is_empty():
 		return
 	var rows := stat_rows()
 	for i in _stat_labels.size():
-		if i < rows.size():
-			_stat_labels[i].text = "%-10s %s" % [rows[i][0], rows[i][1]]
-		else:
-			_stat_labels[i].text = ""
-	_times_header.text = "%s   BEST RANGE TIMES" % ("LIFETIME" if show_lifetime else "THIS MATCH")
+		var has := i < rows.size()
+		_stat_names[i].text = str(rows[i][0]) if has else ""
+		_stat_labels[i].text = str(rows[i][1]) if has else ""
+	for k in _tabs.size():
+		var on := (k == 0) == show_lifetime
+		_tabs[k].add_theme_stylebox_override("panel", _panel_style(on))
+		_tab_labels[k].add_theme_color_override("font_color", CYAN if on else MUTED)
+	_times_header.text = "BEST RANGE TIMES"
 	var times := sorted_times()
 	times_scroll = clampi(times_scroll, 0, maxi(times.size() - VISIBLE_TIMES, 0))
 	for i in _time_labels.size():
 		var idx := times_scroll + i
+		var sel := i == hovered_time
 		if idx < times.size():
-			_time_labels[i].text = "%-14s %s" % [str(times[idx][0]).to_upper().substr(0, 14), format_time(int(times[idx][1]))]
+			_time_labels[i].text = str(times[idx][0]).to_upper()
+			_time_values[i].text = format_time(int(times[idx][1]))
 		elif i == 0:
 			_time_labels[i].text = "NO RUNS YET"
+			_time_values[i].text = ""
 		else:
 			_time_labels[i].text = ""
+			_time_values[i].text = ""
+		_time_rows[i].visible = idx < times.size() or i == 0
+		_time_rows[i].add_theme_stylebox_override("panel", _panel_style(sel))
+		(_time_rows[i].get_child(0).get_child(0) as ColorRect).color = CYAN if sel else Color(0, 0, 0, 0)
 
 
 ## 83456 ms becomes "1:23.456".
@@ -213,38 +257,128 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.05, 0.09)
-	bg.size = PAGE_SIZE
+	bg.color = BG
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	var title := _label("KINETIC // " + page_title, 26, CYAN)
-	title.position = Vector2(20, 10)
-	add_child(title)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 40 if side != "top" else 28)
+	add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 18)
+	margin.add_child(outer)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	outer.add_child(top)
+	var title := _label(page_title, FONT_TITLE, TEXT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	for k in 2:
+		var tab := PanelContainer.new()
+		tab.mouse_filter = Control.MOUSE_FILTER_STOP
+		var tl := _label("LIFETIME" if k == 0 else "THIS MATCH", FONT_BODY, MUTED)
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tl.custom_minimum_size = Vector2(180, 48)
+		tl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		tab.add_child(tl)
+		var life := k == 0
+		tab.gui_input.connect(func(e: InputEvent) -> void: _click(e, func() -> void: set_lifetime(life)))
+		top.add_child(tab)
+		_tabs.append(tab)
+		_tab_labels.append(tl)
+	var accent := HBoxContainer.new()
+	accent.add_theme_constant_override("separation", 0)
+	outer.add_child(accent)
+	for c in [RED, BLUE]:
+		var line := ColorRect.new()
+		line.color = c
+		line.custom_minimum_size = Vector2(0, 3)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		accent.add_child(line)
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 28)
+	outer.add_child(cols)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 6)
+	cols.add_child(left)
+	left.add_child(_label("COMBAT AND MOVEMENT", FONT_HEADING, MUTED))
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.position = Vector2(20, 50)
-	grid.size = Vector2(472, 150)
 	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 2)
-	add_child(grid)
-	for i in 10:
-		var l := _label("", 18, CYAN)
-		l.custom_minimum_size = Vector2(224, 0)
-		grid.add_child(l)
-		_stat_labels.append(l)
-	_times_header = _label("", 18, DIM)
-	_times_header.position = Vector2(20, 214)
-	add_child(_times_header)
+	grid.add_theme_constant_override("v_separation", 6)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(grid)
+	for i in STAT_ROWS:
+		var n := _label("", FONT_BODY, MUTED)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(n)
+		var v := _label("", FONT_BODY, TEXT)
+		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		grid.add_child(v)
+		_stat_names.append(n)
+		_stat_labels.append(v)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	cols.add_child(right)
+	_times_header = _label("", FONT_HEADING, MUTED)
+	right.add_child(_times_header)
 	for i in VISIBLE_TIMES:
-		var l := _label("", 18, CYAN)
-		l.position = Vector2(20, 238 + i * 24)
-		add_child(l)
-		_time_labels.append(l)
+		var row := PanelContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.custom_minimum_size = Vector2(0, 46)
+		right.add_child(row)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(h)
+		var bar := ColorRect.new()
+		bar.custom_minimum_size = Vector2(6, 0)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(bar)
+		var n := _label("", FONT_BODY, TEXT)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(n)
+		var v := _label("", FONT_BODY, CYAN)
+		h.add_child(v)
+		var idx := i
+		row.mouse_entered.connect(func() -> void:
+			hovered_time = idx
+			refresh())
+		row.mouse_exited.connect(func() -> void:
+			if hovered_time == idx:
+				hovered_time = -1
+				refresh())
+		_time_rows.append(row)
+		_time_labels.append(n)
+		_time_values.append(v)
+	outer.add_child(_label("LEFT RIGHT lifetime or match    UP DOWN scroll    BACK return", FONT_SMALL, MUTED))
+
+
+func _panel_style(selected: bool) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = PANEL_SELECTED if selected else PANEL
+	st.set_corner_radius_all(4)
+	st.content_margin_right = 16
+	st.content_margin_left = 0
+	return st
+
+
+static func _click(e: InputEvent, action: Callable) -> void:
+	if e is InputEventMouseButton:
+		var mb := e as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			action.call()
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
 	return l

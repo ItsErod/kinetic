@@ -46,9 +46,10 @@ func build_soldier(team: String, armor: Dictionary = {}) -> Node3D:
 		var aim: Node = AnimAim.new()
 		aim.set("controller", controller)
 		sk.add_child(aim)
-	_add_weapon(body, default_weapon)
-	# Last, so armor and the weapon added above end up on the third person layer too.
+	# Armor added above ends up on the third person layer too.
 	body.call("set_visual_layer", AnimTuning.BODY_LAYER_THIRD_PERSON)
+	# After the layer, so weapon_models.gd copies the soldier's layer onto the weapon.
+	_add_weapon(body, default_weapon)
 	body.set_meta("third_person", true)
 	built += 1
 	soldier_built.emit(body, team)

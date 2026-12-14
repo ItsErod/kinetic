@@ -5,8 +5,13 @@ extends Node3D
 ## API: set_raise(t) (0 lowered at the hip, 1 raised in front), play_raise(time), play_lower(time), get_wrist_socket()
 ## -> Marker3D "WristSocket" (origin at the centre of the tablet back plate, +Z out of the screen toward the viewer,
 ## +Y up the screen, +X right), set_sway(strength), set_ready_room(on), attach_to_camera(cam), set_team(team).
-## Signals raise_finished, lower_finished. Raised, the socket sits on the camera forward axis TABLET_RAISED_DISTANCE away
-## with the screen facing the camera; screen_fill_fraction() and screen_width_for_fraction() give the framing maths.
+## Signals raise_finished, lower_finished. Raised, the real size wrist device sits low and left (TABLET_WRIST_RAISED_POS)
+## with its screen turned toward the eye, and get_holo_socket() -> Marker3D "HoloSocket" gives where the hologram goes:
+## it unfolds out of the wrist socket (holo_progress() 0 to 1 from TABLET_HOLO_UNFOLD_START) and settles centred on
+## the camera forward axis TABLET_RAISED_DISTANCE away, +Z toward the viewer. holo_size() gives its size in metres from
+## the live camera fov and aspect (about 78 percent of the width, capped by height for ultrawide). The hologram plane
+## itself belongs to the tablet device (Claude c50, c52). screen_fill_fraction() and screen_width_for_fraction() give
+## the framing maths.
 ## It attaches itself to the camera in group "player_camera" (else the current camera) unless attach_to_camera was
 ## called. While raised it hides the viewmodel's left arm (group viewmodel_arms, TABLET_HIDE_VIEWMODEL).
 
@@ -27,6 +32,7 @@ var camera: Camera3D = null
 var rig: Node3D = null
 var body: Node3D = null
 var socket: Marker3D = null
+var holo_socket: Marker3D = null
 var raise := 0.0
 var sway := 1.0
 var ready_room := false
@@ -64,6 +70,9 @@ func _init() -> void:
 		att.add_child(socket)
 	else:
 		rig.add_child(socket)
+	holo_socket = Marker3D.new()
+	holo_socket.name = "HoloSocket"
+	rig.add_child(holo_socket)
 	add_child(rig)
 	_apply_pose()
 
@@ -94,6 +103,58 @@ func attach_to_camera(cam: Camera3D) -> void:
 
 func get_wrist_socket() -> Node3D:
 	return socket
+
+
+## Where the hologram goes (camera space parent): unfolds from the wrist and settles on the camera axis.
+func get_holo_socket() -> Node3D:
+	return holo_socket
+
+
+## How far the hologram has unfolded: 0 until TABLET_HOLO_UNFOLD_START of the raise, eased to 1 when fully raised.
+func holo_progress() -> float:
+	var k := clampf((raise - AnimTuning.TABLET_HOLO_UNFOLD_START) / (1.0 - AnimTuning.TABLET_HOLO_UNFOLD_START),
+		0.0, 1.0)
+	return ease_cubic(k)
+
+
+## Hologram size in metres at TABLET_RAISED_DISTANCE for this camera (its fov and its viewport aspect), or for the
+## framing defaults when there is none.
+func holo_size(cam: Camera3D = null) -> Vector2:
+	var c := cam if cam != null else camera
+	var fov := AnimTuning.TABLET_FRAME_FOV
+	var aspect := AnimTuning.TABLET_FRAME_ASPECT
+	if c != null and is_instance_valid(c):
+		fov = c.fov
+		if c.is_inside_tree():
+			var vs := c.get_viewport().get_visible_rect().size
+			if vs.y > 0.0:
+				aspect = vs.x / vs.y
+	return holo_size_for(fov, aspect)
+
+
+## Hologram size for a vertical fov and an aspect: TABLET_SCREEN_FRACTION of the width, no taller than
+## TABLET_HOLO_MAX_HEIGHT of the height, in the TABLET_HOLO_ASPECT shape.
+static func holo_size_for(fov_deg: float, aspect: float, distance_m: float = AnimTuning.TABLET_RAISED_DISTANCE) -> Vector2:
+	var w := screen_width_for_fraction(AnimTuning.TABLET_SCREEN_FRACTION, distance_m, fov_deg, aspect)
+	var h := w / AnimTuning.TABLET_HOLO_ASPECT
+	var max_h := AnimTuning.TABLET_HOLO_MAX_HEIGHT * 2.0 * distance_m * tan(deg_to_rad(fov_deg) * 0.5)
+	if h > max_h:
+		h = max_h
+		w = h * AnimTuning.TABLET_HOLO_ASPECT
+	return Vector2(w, h)
+
+
+## The raised wrist socket in camera space (before sway): at TABLET_WRIST_RAISED_POS, screen +Z toward the eye.
+static func wrist_raised() -> Transform3D:
+	var p := AnimTuning.TABLET_WRIST_RAISED_POS
+	var b := Basis.looking_at(p.normalized(), Vector3.UP)
+	b = b * Basis(Vector3.BACK, deg_to_rad(AnimTuning.TABLET_WRIST_ROLL))
+	return Transform3D(b, p)
+
+
+## The hologram's settled place in camera space: on the forward axis, facing the camera.
+static func holo_settled() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3(0, 0, -AnimTuning.TABLET_RAISED_DISTANCE))
 
 
 func set_team(t: String) -> void:
@@ -188,14 +249,15 @@ func socket_target() -> Transform3D:
 	var body_xf := _upright_body()
 	var lowered := body_xf * Transform3D(Basis.IDENTITY, UPPER_ARM_REST + Vector3(0, -AnimTuning.TABLET_UPPER_ARM, 0)) \
 		* _socket_local
-	var raised := Transform3D(Basis.IDENTITY, Vector3(0, 0, -AnimTuning.TABLET_RAISED_DISTANCE))
+	var raised := wrist_raised()
 	var s := sway * (AnimTuning.TABLET_READY_ROOM_SWAY if ready_room else 1.0) * raise
 	if s > 0.0:
 		var br := sin(TAU * AnimTuning.TABLET_BREATH_HZ * _time) * AnimTuning.TABLET_BREATH_AMP
 		var sw := sin(TAU * AnimTuning.TABLET_SWAY_HZ * _time)
 		var sw2 := sin(TAU * AnimTuning.TABLET_SWAY_HZ * 1.7 * _time + 1.3)
 		raised.origin += Vector3(sw * AnimTuning.TABLET_SWAY_AMP, br, sw2 * AnimTuning.TABLET_SWAY_AMP * 0.5) * s
-		raised.basis = Basis.from_euler(Vector3(sw2, sw, sw * 0.5) * deg_to_rad(AnimTuning.TABLET_SWAY_ROT) * s)
+		var wobble := Vector3(sw2, sw, sw * 0.5) * deg_to_rad(AnimTuning.TABLET_SWAY_ROT) * s
+		raised.basis = raised.basis * Basis.from_euler(wobble)
 	return lowered.interpolate_with(raised, raise)
 
 
@@ -238,6 +300,8 @@ func _apply_pose() -> void:
 	_set_rot(sk, "LeftLowerArm", ua_basis.inverse() * fa_basis)
 	_set_rot(sk, "LeftHand", Basis.from_euler(AnimTuning.TABLET_HAND_BEND * (PI / 180.0)))
 	rig.visible = raise >= AnimTuning.TABLET_HIDE_BELOW
+	if holo_socket != null:
+		holo_socket.transform = target.interpolate_with(holo_settled(), holo_progress())
 	_update_viewmodel()
 
 

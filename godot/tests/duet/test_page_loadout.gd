@@ -80,6 +80,38 @@ func _run() -> void:
 	check(PageLoadout.display_name("dmr") == "LANCE DMR", "display_name")
 	check(PageLoadout.display_name("zzz") == "ZZZ", "display_name fallback")
 
+	# Tablet page contract: fills the 1280 x 800 viewport, back goes to the host, mouse hover and click work.
+	var holder := Control.new()
+	holder.size = Vector2(1280, 800)
+	root.add_child(holder)
+	var big := PageLoadout.new()
+	holder.add_child(big)
+	await process_frame
+	await process_frame
+	check(big.fills_viewport, "fills_viewport is true")
+	check(big.size.is_equal_approx(Vector2(1280, 800)), "page fills the tablet viewport, got " + str(big.size))
+	check(not big.handle_action("back"), "back is left to the host")
+	var inside := true
+	for r in big._rows:
+		var rr: Rect2 = r.get_global_rect()
+		if rr.position.x < 0 or rr.end.x > 1280 or rr.end.y > 800 or rr.size.y < 50:
+			inside = false
+	check(inside, "slot rows sit inside the viewport at a readable size")
+	big._rows[2].mouse_entered.emit()
+	check(big.focused_slot == 2, "hovering a slot row selects it")
+	check(big.item_row_count() == PageLoadout.CATALOG["blade"].size(), "item list shows the blade options")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	big._item_rows[1].gui_input.emit(click)
+	check(big.get_item("blade") == "katana", "clicking an item picks it, got " + big.get_item("blade"))
+	var tac: Array = PageLoadout.CATALOG["tactical"]
+	var before := big._index_of("tactical", big.get_item("tactical"))
+	big._rows[3].gui_input.emit(click)
+	check(big.focused_slot == 3 and big.get_item("tactical") == str(tac[(before + 1) % tac.size()]["id"]),
+		"clicking a slot row steps to the next item")
+	holder.queue_free()
+
 	page.queue_free()
 	store.queue_free()
 	_cleanup()

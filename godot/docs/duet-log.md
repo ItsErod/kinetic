@@ -40,3 +40,34 @@ One line per job: job, status, wiring.
 - D28 (Dec 13): gate test tests/duet/test_anim_all_states.gd, animation section in godot/docs/duet-architecture.md, optional anim state keys in docs/kb/02-architecture.md, handoff item 13.
 - Inbox M4 and M5 (Dec 13): Retro rendering and nearest filtering wording removed from Duet files, D39 to D41 queued, own jobs moved to D90 to D96, concept book points at docs/kb/concept/.
 - D37 (Dec 13): game/tablet_arm.gd, wrist tablet arm for c52, test tests/duet/test_tablet_arm.gd, question 20261213-2245-duet-tablet-arm.md.
+
+## D38 tablet pages (2026-12-13T22:52:08-05:00)
+page_loadout rebuilt for the four slots, page_stats and page_map resized to fill the 1280 x 800 tablet viewport, keys and mouse per the page contract. Tests: test_page_loadout, test_page_stats, test_page_map (gated on linux).
+
+## D39 first person shading (2026-12-13T22:57:55-05:00)
+New game/duet_materials.gd (realistic presets) and game/fp_shading.gd (applies them to the viewmodel, the first person body and the tablet arm, layer 18, wall lowering). Test: test_fp_shading (gated on linux). No renders.
+
+## D40 soldier shading (2026-12-13T23:01:49-05:00)
+New game/soldier_shading.gd: realistic materials, team rim and damage flash for third person soldiers. Test: test_soldier_shading (gated on linux). D97 queued for the bot's tablet framing answer.
+
+## D41 visual cleanup and checks (2026-12-13T23:02:53-05:00)
+No retro wording or nearest filtering left in godot/scripts/game. New test test_visual_rules (gated on linux). Lighting note in duet-architecture.md.
+
+## D97 tablet hologram socket (2026-12-13T23:05:04-05:00)
+HoloSocket, holo_progress, holo_size on tablet_arm.gd; raised wrist device moved low and left. Test: test_tablet_arm updated (gated on linux).
+
+## D29 hit reactions and deaths (2026-12-13T23:09:24-05:00)
+New game/anim_reactions.gd (flinch, stagger, five deaths, fade hand off) with a PARTS manager. Test: test_anim_reactions (gated on linux).
+
+## D30 anim event bus (2026-12-13T23:13:37-05:00)
+New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise and lower, landings and floor surfaces. Test: test_anim_events (gated on linux).
+
+- D31 (Dec 13, 11:21 PM ET): third person weapon models in game/weapon_models.gd, test tests/duet/test_weapon_models.gd. Tris 1.8k to 4.5k per weapon. soldier_factory now adds the weapon after the layer change; test_visual_rules checks held weapons as their own item.
+
+- c95 (inbox M9, Dec 13, 11:26 PM ET): viewmodel overlay pass in game/viewmodel_camera.gd, test tests/duet/test_viewmodel_camera.gd. Sight dot preset now team coloured. Viewmodel flash tuning 6 energy, 6 m, 0.05 s.
+
+- c50 (inbox M10, Dec 13, 11:31 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
+
+- c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
+
+- c52 (inbox M12, Dec 13, 11:47 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
