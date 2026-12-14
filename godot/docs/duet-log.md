@@ -40,3 +40,6 @@ One line per job: job, status, wiring.
 - D28 (Dec 13): gate test tests/duet/test_anim_all_states.gd, animation section in godot/docs/duet-architecture.md, optional anim state keys in docs/kb/02-architecture.md, handoff item 13.
 - Inbox M4 and M5 (Dec 13): PSX and nearest wording removed from Duet files, D39 to D41 queued, own jobs moved to D90 to D96, concept book points at docs/kb/concept/.
 - D37 (Dec 13): game/tablet_arm.gd, wrist tablet arm for c52, test tests/duet/test_tablet_arm.gd, question 20261213-2245-duet-tablet-arm.md.
+
+## D38 tablet pages (2026-12-13T22:52:08-05:00)
+page_loadout rebuilt for the four slots, page_stats and page_map resized to fill the 1280 x 800 tablet viewport, keys and mouse per the page contract. Tests: test_page_loadout, test_page_stats, test_page_map (gated on linux).
