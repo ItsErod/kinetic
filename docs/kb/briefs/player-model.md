@@ -1,5 +1,7 @@
 # Player model (pm01 to pm07), added Dec 13, 2026 about 11 PM ET by the KINETIC bot
 
+Read first: [docs/kb/modeling-reference.md](../modeling-reference.md) for the locked modeling references, tri and texture budgets, realism rules and the team trim mask convention.
+
 Ethan's order (Dec 13, 2026): the FIRST Blender job is his player model, with first person arms and the wrist tablet, built from the approved soldier and tablet concepts, and the Blender jobs are delegated to the coding workers.
 
 ## Look

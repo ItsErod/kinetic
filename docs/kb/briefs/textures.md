@@ -1,5 +1,7 @@
 # Texture sets (tx01 to tx10), added Dec 13, 2026 10:55 PM ET by the KINETIC bot
 
+Read first: [docs/kb/modeling-reference.md](../modeling-reference.md) for the locked modeling references, tri and texture budgets, realism rules and the team trim mask convention.
+
 Ethan's order (Dec 13, 10:5x PM ET): Blender is working, get textures made now. These jobs make tileable PBR texture sets that match the LOCKED concepts in docs/kb/concept/ (arena, soldiers, weapons, material_swatches.jpg, lighting_moodboard.jpg). Realistic Mirror's Edge 2008 look: clean, crisp, believable wear, no cartoon noise.
 
 ## Pipeline facts

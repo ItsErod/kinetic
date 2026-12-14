@@ -1,7 +1,7 @@
 # KINETIC concept page
 
 The visual target for every model, texture, material, lighting pass and UI screen in KINETIC.
-Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 11:05 PM ET.
+Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 11:10 PM ET.
 
 ## Realism bar (Ethan, Dec 13 2026, about 10:41 PM ET: "I want them to look less like AI")
 
@@ -15,6 +15,8 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - **APPROVED FOR MOOD AND COLOUR**: Ethan's 4 approved images (Dec 13 2026, 10:31 PM ET). Match their mood, colour and composition,
   but not their glossy rendering: the realism bar above is now higher than these images.
 - **LOCKED**: the 20 realism pass concepts Ethan approved on Dec 13 2026, about 10:50 PM ET ("those are perfect", "all of them"). Match these: they are the realism bar.
+- **LOCKED (v3)**: the 9 concepts from the v3 round (player turnaround, forearm tablet mount, tablet loadout and customize, visor HUD, lighting moodboard and the 3 alternates), approved by Ethan on Dec 13 2026, about 11:03 PM ET ("i like those concepts"). The alternates are locked as approved art but still not the build direction.
+- Modelers and texture artists: start with [../modeling-reference.md](../modeling-reference.md).
 - **candidate**: realism pass concepts, not picked yet. Where one disagrees with the approved mood, the approved mood wins.
 - **alternate**: wilder directions for contrast. Do not build toward them unless Ethan picks one.
 - All images are our own generated concept art, 1280 x 720 JPG, safe for the public repo.
@@ -194,7 +196,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#2A2C2E` bezel, `#7E8C90` map grey, `#C9D6DA` UI
 - Materials: Rubber armored bezel, matte screen.
 
-### Visor HUD (candidate)
+### Visor HUD (LOCKED)
 
 ![Visor HUD](visor_hud.jpg)
 
@@ -202,7 +204,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#FF9A2E` HUD amber default, `#3A3D42` visor rim
 - Materials: Curved visor glass with smudges, dark rim.
 
-### Tablet loadout screen (candidate)
+### Tablet loadout screen (LOCKED)
 
 ![Tablet loadout screen](tablet_loadout.jpg)
 
@@ -210,7 +212,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#2A2C2E` bezel, `#1A1C1E` screen, `#C9D6DA` UI lines, `#C1302C` lamp
 - Materials: Rubber armored bezel, matte screen, worn glove.
 
-### Tablet customize screen (candidate)
+### Tablet customize screen (LOCKED)
 
 ![Tablet customize screen](tablet_customize.jpg)
 
@@ -218,11 +220,11 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#2A2C2E` bezel, `#8A8A86` urban grey, `#5C5E44` olive, `#C1302C` red, `#2E64C8` blue
 - Materials: Rubber armored bezel, matte screen, worn glove.
 
-## Player model references (candidate, for the Blender player model)
+## Player model references (LOCKED, for the Blender player model)
 
 Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of this round: [v3sheet.jpg](v3sheet.jpg).
 
-### Player turnaround sheet (candidate)
+### Player turnaround sheet (LOCKED)
 
 ![Player turnaround sheet](player_turnaround.jpg)
 
@@ -230,7 +232,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 - Palette: `#3B3C39` fatigues, `#4E4C44` carrier, `#55534C` helmet, `#9A9890` backdrop
 - Materials: Nylon and ripstop, light plates, rubber boots, leather gloves. Team trim mask areas are the plain white bands: both shoulders, around the helmet, and the carrier edge. These become the red or blue team mask channel.
 
-### Left forearm tablet mount (candidate)
+### Left forearm tablet mount (LOCKED)
 
 ![Left forearm tablet mount](forearm_tablet_mount.jpg)
 
@@ -248,7 +250,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 - Palette: `#9A968E` concrete, `#5C6248` olive, `#1E1F21` polymer
 - Materials: Reference for MaterialLib texture sets at 1 to 2 m.
 
-### Lighting mood board (candidate)
+### Lighting mood board (LOCKED)
 
 ![Lighting mood board](lighting_moodboard.jpg)
 
@@ -258,7 +260,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 
 ## Alternates
 
-### Alternate A: overgrown ruin (alternate)
+### Alternate A: overgrown ruin (LOCKED, alternate)
 
 ![Alternate A: overgrown ruin](alt_A_overgrown_ruin.jpg)
 
@@ -266,7 +268,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 - Palette: `#3E4E3A` moss, `#C1302C` red lamp
 - Materials: Wet concrete, moss, rust.
 
-### Alternate B: white clean facility (alternate)
+### Alternate B: white clean facility (LOCKED, alternate)
 
 ![Alternate B: white clean facility](alt_B_white_clean.jpg)
 
@@ -274,7 +276,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 - Palette: `#E1E3E8` white, `#C1302C` red, `#2F66C8` blue
 - Materials: Smooth white concrete, glass.
 
-### Alternate C: neon city night (alternate)
+### Alternate C: neon city night (LOCKED, alternate)
 
 ![Alternate C: neon city night](alt_C_neon_night.jpg)
 

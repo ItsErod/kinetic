@@ -4,6 +4,8 @@
 
 **Visual target: [concept/](concept/README.md).** Ethan approved concepts (mood and colour) plus realism pass candidates. Match it for every model, texture, lighting and UI job.
 
+**Making models or textures? Read [modeling-reference.md](modeling-reference.md)** (locked references, budgets, realism rules, team trim mask).
+
 Shared brain for every agent working on KINETIC: the KINETIC bot (coordinator), Claude Code on Ethan's PC,
 Claude Duet (cloud), Strata (local model on the PC), and the local workers on the M1 Pro and M5 Pro.
 If something here disagrees with a brief, this folder wins unless Ethan says otherwise. Ask in questions/ if unsure.

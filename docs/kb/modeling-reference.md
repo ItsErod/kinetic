@@ -1,0 +1,100 @@
+# Modeling and texturing reference
+
+For anyone making KINETIC models or textures (Claude Code, Duet, Astra, the Gaming PC and Mac workers, Blender jobs).
+Read this before any model, armor, weapon, prop or texture job. Written Dec 13 2026, 11:10 PM ET by the KINETIC bot.
+Full image gallery with palettes: [concept/README.md](concept/README.md). Player model plan: [briefs/player-model.md](briefs/player-model.md).
+Texture jobs: [briefs/textures.md](briefs/textures.md).
+
+## Realism rules
+
+Ethan, Dec 13 2026: "I want them to look less like AI". The locked concepts are the bar.
+
+- Grounded and real: real special forces gear with light armor, real brutalist concrete and real industrial facilities.
+- Matte, believable materials with honest wear: scuffed edges, dust in crevices, chipped paint, faded fabric. No glossy CGI plastic.
+- Restrained, desaturated palette. The only strong colour is the red or blue team accent.
+- At most one thin emissive accent per item (a visor slit, a status LED, one trim line). No glowing strips everywhere.
+- Clean, readable silhouettes in the Mirror's Edge 2008 manner. No greeble for its own sake, no overdetailed panel lines.
+- Real proportions and scale (1 Godot unit = 1 m; soldier about 1.80 m tall with boots).
+- No third party asset files in the repo; CC0 sources only for anything you pull in, and output stays in the git-ignored local folders.
+- Never use TEXTURE_FILTER_NEAREST, dither or low poly shaders (the PSX look is removed).
+
+## Budgets
+
+| Asset | Triangles | Textures |
+| --- | --- | --- |
+| Full soldier (body plus gear, rigged) | 8k to 20k tris total | 2048 for the body, 1024 per armor piece |
+| First person arms plus carbine | up to 20k tris combined | 2048 arms, 2048 carbine |
+| Wrist tablet | inside the arms budget | 1024 plus the screen viewport socket |
+| Props and weapons on the world | keep under 5k each unless hero | 1024 to 2048 |
+| LODs | LOD1 at about 50 percent, LOD2 at about 15 percent of LOD0 | same textures |
+
+Texture files follow [briefs/textures.md](briefs/textures.md): <name>_albedo.png (sRGB), <name>_normal.png (OpenGL), <name>_orm.png
+(R = AO, G = roughness, B = metallic), <name>_emissive.png only when needed.
+
+## Team trim mask convention
+
+- Team colour is applied in the engine, never baked in: every model ships neutral.
+- Mesh mask: vertex colour COLOR_0, red channel. 1 = team tinted, 0 = not tinted. Put it only on the trim areas.
+- Texture mask (when a vertex mask is too coarse): a single channel <name>_team.png, white = team tinted, same UVs as the albedo.
+- Emissive accent: a separate material named team_emissive, only on the one thin accent, coloured by the engine.
+- Trim areas on the soldier (from the turnaround's plain white bands): both shoulder bands, the band around the helmet,
+  the plate carrier edge, and the forearm sleeve band under the tablet.
+- Team colours: red #E3262E, blue #2E7DFF. Neutral base: charcoal fatigues about #3B3C39, carrier about #4E4C44.
+
+## Locked concepts for modeling
+
+### Player and gear
+
+| Concept | Defines |
+| --- | --- |
+| [player_turnaround.jpg](concept/player_turnaround.jpg) | Player body and gear shapes from front, side and back in the A pose; proportions; where the team trim bands go. Primary reference for the soldier. |
+| [forearm_tablet_mount.jpg](concept/forearm_tablet_mount.jpg) | Left forearm tablet cradle, two nylon straps, steel buckles, quick release, short cable; tablet size on the arm. Primary reference for the FP arms and tablet mount (socket tablet_mount). |
+| [helmet_closeup.jpg](concept/helmet_closeup.jpg) | Helmet (NVG mount, headset), tinted glasses and balaclava, plate carrier and pouch detail, wear level. |
+| [armor_variants.jpg](concept/armor_variants.jpg) | Light, standard and heavier loadouts plus the urban camo look; team shown by arm and shoulder bands. |
+| [armor_heavy.jpg](concept/armor_heavy.jpg) | The heavy armor variant: thicker plates and full helmet. Tone the visor glow down to one thin accent. |
+| [armor_camos.jpg](concept/armor_camos.jpg) | Camo set for customization: urban grey digital, charcoal multicam, olive drab, sand; team patch placement. |
+| [locked_soldiers.jpg](concept/locked_soldiers.jpg) | Mood and colour for soldiers (approved for mood and colour only; the realism bar is the images above). |
+
+### Weapons and gadgets
+
+| Concept | Defines |
+| --- | --- |
+| [locked_weapons.jpg](concept/locked_weapons.jpg) | Carbine with holographic sight and a single red status strip, combat knife; worn black polymer and cerakote. Mood and colour. |
+| [sidearm.jpg](concept/sidearm.jpg) | Compact polymer pistol, small red dot, spare magazine, honest slide wear. |
+| [tactical_gadget.jpg](concept/tactical_gadget.jpg) | Grapple and sensor gadget: anodized housing, coiled cable, folding hooks, one small blue LED. |
+| [hud_final.jpg](concept/hud_final.jpg) | The carbine's side ammo counter (diegetic HUD), the forearm tablet in view, and where screen panels sit (lower right movement panel, never over the tablet). |
+
+### Tablet
+
+| Concept | Defines |
+| --- | --- |
+| [locked_tablet_menu.jpg](concept/locked_tablet_menu.jpg) | Tablet hardware and the main menu UI language (thin cyan lines). |
+| [tablet_loadout.jpg](concept/tablet_loadout.jpg) | Loadout page layout on the tablet screen. |
+| [tablet_customize.jpg](concept/tablet_customize.jpg) | Customize page with camo and team trim swatches. |
+| [tablet_tab_overlay.jpg](concept/tablet_tab_overlay.jpg) | In game Tab overlay with map and scores. |
+
+### Materials and lighting
+
+| Concept | Defines |
+| --- | --- |
+| [material_swatches.jpg](concept/material_swatches.jpg) | The core surface set: poured and board-formed concrete, chipped grey and olive painted steel, worn black polymer, rubber grip, brushed steel, thin LED trim. Match texture sets to these at 1 to 2 m viewing distance. |
+| [lighting_moodboard.jpg](concept/lighting_moodboard.jpg) | How materials must read under red, blue, overcast, sunbeam, alarm and split lighting. Check previews under red and blue light, not only grey studio light. |
+
+### Hub rooms and spaces
+
+| Concept | Defines |
+| --- | --- |
+| [hub_social_space.jpg](concept/hub_social_space.jpg) | Hub hangar: sofas, ping pong table, lockers, clerestory windows. |
+| [hub_lounge.jpg](concept/hub_lounge.jpg) | Lounge props: couch, coffee machine, counter, wall TV. |
+| [hub_armory.jpg](concept/hub_armory.jpg) | Armory cage, carbine racks, ammo cans, workbench, hanging lamp. |
+| [hub_briefing_room.jpg](concept/hub_briefing_room.jpg) | Briefing room chairs, projector and screen, blinds. |
+| [hub_shooting_range.jpg](concept/hub_shooting_range.jpg) | Range lane, baffles, paper targets, overhead lights. |
+| [red_spawn.jpg](concept/red_spawn.jpg) and [blue_spawn.jpg](concept/blue_spawn.jpg) | Spawn bay blast doors, weapon racks, faded team stripes, single warning lamp. |
+| [locked_arena.jpg](concept/locked_arena.jpg) | Arena block kit, catwalks, stairs and railings (mood and colour). |
+
+## Checklist before you hand in a model
+
+- Within the tri budget, LOD1 and LOD2 exported, real world scale, applied transforms, Godot humanoid compatible rig for characters.
+- Neutral base colours with the team mask (COLOR_0 red or <name>_team.png) and at most one team_emissive accent.
+- Preview rendered on neutral mid grey, plus one check under red and blue light, uploaded for the Models gallery.
+- Output only in the git-ignored local asset folders (never commit PNG, JPG or GLB to the repo), through run-blender.ps1 in the background.
