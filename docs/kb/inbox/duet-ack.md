@@ -34,3 +34,5 @@ M18 acked 2026-12-13T23:49:15-05:00: s00_M5102 done as scripts/tablet/settings_s
 M19 acked 2026-12-13T23:50:00-05:00: s00_M5103 done as scripts/tablet/slot_card.gd (174 lines) with test tests/unit/test_slot_card.gd.
 
 M20 acked 2026-12-13T23:51:02-05:00: s00_M5104 done as scripts/tablet/page_settings_controls.gd (233 lines, page contract, saves through settings_store) with test tests/unit/test_page_settings_controls.gd.
+
+M21 acked 2026-12-13T23:52:11-05:00: s00_M5105 done as scripts/tablet/page_leaderboards.gd (page contract, reads online/leaderboard_client.gd, no tokens) with test tests/unit/test_page_leaderboards.gd.
