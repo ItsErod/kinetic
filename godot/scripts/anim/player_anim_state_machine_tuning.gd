@@ -1,0 +1,62 @@
+extends Node3D
+
+## Player Animation State Machine Tuning Script
+## This script allows for the tuning of various parameters related to the player's animation state machine.
+## It includes exported variables for transition times, blend spaces, and state weights, as well as signals for state changes.
+
+# Define signals for state changes
+signal state_changed(new_state: String)
+
+# Exported variables for animation state settings
+@export_group("Animation State Settings")
+
+@export var walk_to_run_transition_time: float = 0.2
+@export var run_to_walk_transition_time: float = 0.2
+@export var idle_to_walk_transition_time: float = 0.5
+@export var walk_to_idle_transition_time: float = 0.5
+@export var jump_blend_space: PackedVector3Array = PackedVector3Array()
+@export var crouch_weight: float = 0.7
+@export var prone_weight: float = 0.5
+
+# Internal variables
+var current_state: String = "Idle"
+
+func _ready() -> void:
+	# Initialize the animation state machine with default settings
+	print("Player Anim State Machine Tuning Ready")
+
+func set_state(new_state: String) -> void:
+	if new_state != current_state:
+		current_state = new_state
+		emit_signal("state_changed", new_state)
+		print("State changed to:", new_state)
+
+func get_current_state() -> String:
+	return current_state
+
+func update_animation_parameters(anim_player: AnimationPlayer) -> void:
+	if anim_player == null:
+		return
+	
+	# Update blend space parameters based on current state
+	match current_state:
+		"Run":
+			anim_player.blend_space_set_value("JumpBlendSpace", jump_blend_space[1])
+		"Crouch":
+			anim_player.state_machine_travel("Crouch")
+			anim_player.travel_speed = crouch_weight
+		"Prone":
+			anim_player.state_machine_travel("Prone")
+			anim_player.travel_speed = prone_weight
+		_:
+			pass
+
+# Example usage of the script
+func _process(delta: float) -> void:
+	# This is just an example, replace with actual game logic
+	if Input.is_action_pressed("move_forward"):
+		set_state("Run")
+	elif Input.is_action_pressed("crouch"):
+		set_state("Crouch")
+	else:
+		set_state("Idle")
