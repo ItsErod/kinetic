@@ -19,6 +19,7 @@ const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 const AnimClipsParkour = preload("res://scripts/game/anim_clips_parkour.gd")
 const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
+const AnimLedge = preload("res://scripts/game/anim_ledge.gd")
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
@@ -67,6 +68,7 @@ func _ready() -> void:
 		load_external_clips(external_dir)
 	if procedural_layer:
 		add_procedural_layer()
+		add_ledge_layer()
 
 
 ## Adds the parkour procedural layer (game/anim_parkour.gd) to the body's Skeleton3D once. Returns it.
@@ -81,6 +83,23 @@ func add_procedural_layer() -> Node:
 		if c.is_in_group("anim_parkour"):
 			return c
 	var layer: Node = AnimParkour.new()
+	layer.set("controller", self)
+	sk.add_child(layer)
+	return layer
+
+
+## The ledge hang layer (D33, game/anim_ledge.gd), added after the parkour layer. Only acts on the optional ledge keys.
+func add_ledge_layer() -> Node:
+	var body := get_parent()
+	if body == null:
+		return null
+	var sk := body.get_node_or_null("Skeleton3D") as Skeleton3D
+	if sk == null:
+		return null
+	for c in sk.get_children():
+		if c.is_in_group("anim_ledge"):
+			return c
+	var layer: Node = AnimLedge.new()
 	layer.set("controller", self)
 	sk.add_child(layer)
 	return layer

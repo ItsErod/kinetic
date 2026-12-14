@@ -92,4 +92,6 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 
 - s00_M5106 (inbox M22, Dec 13, 11:53 PM ET): objectives page scripts/tablet/page_objectives.gd, test tests/unit/test_page_objectives.gd. The tablet tour now opens 6 pages on this branch.
 
-- D32 (Dec 14, 11:56 PM ET): body_assembly.gd and shaders/body_assembly.gdshader, particles only mode on nanobot_assembly.gd, test tests/duet/test_body_assembly.gd.
+- D32 (Dec 13, 11:56 PM ET): body_assembly.gd and shaders/body_assembly.gdshader, particles only mode on nanobot_assembly.gd, test tests/duet/test_body_assembly.gd.
+
+- D33 (Dec 13, 11:59 PM ET): ledge hang layer scripts/game/anim_ledge.gd, added by anim_controller next to anim_parkour, test tests/duet/test_anim_ledge.gd.

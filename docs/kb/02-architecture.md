@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| anim_ledge | godot/scripts/game/anim_ledge.gd | SkeletonModifier3D on every controller driven body (anim_controller add_ledge_layer); reads optional keys ledge, ledge_dir, ledge_pull plus aiming or firing; apply(sk, inputs, delta), static hand_targets(cycle, dir); weight, phase, hands, last_amounts | D33 |
 | body_assembly | godot/scripts/game/body_assembly.gd (+ shaders/body_assembly.gdshader) | assemble(node, s), disassemble(node, s), swap_loadout(soldier, new_weapon), spawn_in(soldier), is_running, fill_of, step; signals assembly_finished(node), disassembled(node); swaps material_override per mesh and restores it; soldier meta weapon | D32 |
 | settings_store | godot/scripts/tablet/settings_store.gd | static get_value, set_value, all_values, defaults, apply_key(tree, key, value), apply_all(tree), self_test; user://settings.cfg tablet_settings; root metas mouse_sens_mult, invert_y, toggle_crouch, toggle_ads, gamepad_deadzone; hud keys forwarded to group visor_hud set_style | s00_M5102 (M18) |
 | visor_hud | godot/scripts/ui/visor_hud.gd (+ shaders/visor.gdshader) | CanvasLayer 5; set_style(key, value), get_style(key), load_settings(path), hit(strength), restart_boot(), effective_opacity(); keys hud_color, hud_accent, hud_opacity, helmet_frame from user://settings.cfg tablet_settings; fades to 20 percent while group tablet_up or a raised tablet_rig | c57 (M17) |
@@ -134,7 +135,9 @@ when present, so a player, bot or remote player may add them; missing keys fall 
 | state | String | anim_controller | Forces the state by name (remote players can send the sender's state); otherwise picked from the other keys |
 | vertical_speed | float | anim_controller | Rise or fall speed in m/s; falls back to vel_local.y |
 | mantle_height | float | anim_controller, anim_parkour | Ledge height above the feet; at or under VAULT_MAX_HEIGHT picks vault, also sets hand plant height |
-| ledge, ledge_hang | bool | anim_controller | Hanging on a ledge (ledge_hang state) |
+| ledge, ledge_hang | bool | anim_controller, anim_ledge | Hanging on a ledge (ledge_hang state; anim_ledge puts both hands on the ledge, D33) |
+| ledge_dir | float -1 to 1 | anim_ledge | Shimmy left (negative) or right, hand over hand; 0 or missing hangs still |
+| ledge_pull | float 0 to 1 | anim_ledge | Pull up into the mantle (hips rise, knees come up); 0 or missing is a plain hang |
 | slide_kick | bool | anim_controller | Slide kick (movement melee) while sliding |
 | wallrunning | bool | anim_controller | Set false to keep wallrun_side without the wall run state (default true) |
 | mantle | bool | anim_controller | Alias of mantling |
