@@ -82,3 +82,4 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Claude Duet reads docs/kb/inbox/duet.md on origin/kb (`git fetch origin` then `git show origin/kb:docs/kb/inbox/duet.md`)
   before every job and about every 5 minutes during long jobs, acts on new messages by priority, and acks each one in
   docs/kb/inbox/duet-ack.md on godot-duet. Protocol: [inbox/README.md](inbox/README.md). Only the KINETIC bot writes the inbox.
+- Escalation handoffs live in docs/kb/escalation/ (see its README): a job failing twice moves up M1, M5, Gaming PC, Claude.
