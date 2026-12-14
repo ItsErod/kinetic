@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M137 2026-12-14T07:57:16-05:00 Rerouted job mv_s23_kb_board_check
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/mv_s23_kb_board_check.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/mv_s23_kb_board_check.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M136 2026-12-14T07:57:12-05:00 Rerouted job mv_s22_perf_pusher
 
 Priority: next job
