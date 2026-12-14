@@ -90,3 +90,11 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - That launch is always quiet: hidden or off screen (the pipeline uses its own private desktop, see pipeline\hidden-desktop.ps1), started through hidden.vbs or the hidden desktop launcher, no visible window, no taskbar flash, no focus steal, audio muted (--audio-driver Dummy).
 - Headless Godot (--headless) is allowed only for build, import, gate and test steps, never for looking at the game.
 - A job that needs screenshots or frame stats uses the probe mode of the build (--probe --probe-out=<dir>) or movie maker capture on the EXE, not the editor.
+
+## Visuals are priority zero (Ethan, Dec 13 2026, 10:16 PM)
+
+- Ethan: "the game still looks like shit, we NEED TO FOCUS ON VISUALS". Every worker runs the visuals jobs first (see briefs/visuals-overhaul.md). Target: realistic Mirror's Edge style with real PBR materials and GI lighting.
+- The PSX and low poly look is removed completely (Ethan, 10:20 PM: "get rid of the poly view, I don't like it"). No PSX post process, no F7 toggle, no render style option, no low resolution upscale, no nearest filtering, no dither, no vertex snap, no low poly props. The gate fails if psx_post, psx_toggle or RenderStyle appear in godot/ text files.
+- Looking at the game means the quiet EXE only (see "Never open the engine or editor" above): the dev.N build launched hidden and muted with --probe --probe-out=<dir>. Never the engine, never the editor, never a visible window.
+- Visual parts (godot/scripts/visual/, godot/scripts/hub/) keep their tuning consts at the top of their own file, not in tuning.gd (contested file, see the split rule above).
+- Third party textures (CC0 Poly Haven) go only in git-ignored godot/assets/thirdparty/pbr/ and godot/assets/thirdparty/hdri/, are loaded behind ResourceLoader.exists with a procedural fallback, and are credited in godot/CREDITS.md.

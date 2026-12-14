@@ -12,15 +12,15 @@ signage and environment only. No music for now. Target: Windows, RTX 5080 first;
 
 ## Look
 
-- PSX-style models (chunky low-poly shapes, low-res nearest-filtered textures) with modern lighting:
-  volumetric fog, glow, wet reflective floors, rain, neon. The target leans photoreal in lighting and atmosphere.
-- Default mood: rainy neon dusk.
+- Realistic models and materials in Mirror's Edge (2008) style with real PBR materials, global illumination, soft
+  shadows, reflection probes, restrained fog and glow. The PSX and low poly look is removed (Ethan, Dec 13, 10:20 PM).
+- Default mood: clean overcast golden hour to dusk with amber haze, wet concrete and neon that lights its surroundings.
 - Red team lighting on the west side (negative X), blue team lighting on the east side (positive X).
 - High-contrast emissive red vs blue on characters (visor, shoulder and chest strips, rim light) so friend and enemy
   read instantly at speed. Facility concrete and steel stay mid-low neutral values so team lights and targets pop.
 - Every light has a physical fixture. Emissive strips frame wall-runnable surfaces and hazard borders.
 - Tone mapping AgX or ACES filmic, selective bloom, no forced motion blur or chromatic aberration.
-- PSX look can be toggled with F7 or `-- --psx=0`.
+- There is no PSX look and no F7 toggle any more (removed, see 05-decisions.md).
 - Team colors in code: red #ff2a3a, blue #2a7bff (team_manager.gd).
 
 ## Movement (Titanfall 2 style, grounded Mirror's Edge top speed)

@@ -11,15 +11,15 @@ godot/
     input_setup.gd     Registers input actions at startup. Integrator only.
     tuning.gd          Every tuning number (from the frozen Bevy kinetic-sim crate). Integrator owns structure;
                        workers may append constants in their own clearly commented block.
-    hub/               Hub level: graybox builder, dressing, PSX props.
+    hub/               Hub level: builder, dressing, structure pieces (columns, catwalks, pipes, doorways, cover).
     player/            player.gd (CharacterBody3D) and abilities/ (slide, wallrun, mantle).
     weapons/           gun.gd (hitscan carbine, procedural recoil), range_targets.gd.
     ui/                Wrist tablet, scoreboard, HUD and menus.
-    psx/               PSX post process controller.
+    visual/            Visuals overhaul parts: world_look, material_lib, lights, decals, probes, fx (P0).
     debug/, debug_menu.gd   F5 debug menu.
     audio/  game/  match/  combat/  data/  fx/  systems/  world/  props/  ai/  save/  online/  tablet/
                        Feature parts from the workers (see ownership below).
-  shaders/             PSX post shader.
+  shaders/             Shader files (PSX shader removed).
   tests/smoke.gd       Headless smoke test used by the gate. Integrator only.
   tests/capture.gd     Windowed screenshot and fps capture.
   tests/duet/          Duet self tests (one per script).
@@ -59,9 +59,9 @@ Adding an autoload is an integrator decision and gets a line in 05-decisions.md.
 
 ## Input actions (scripts/input_setup.gd)
 
-move_forward, move_back, move_left, move_right, jump, crouch, walk, fire, aim, reload, tablet, psx_toggle,
+move_forward, move_back, move_left, move_right, jump, crouch, walk, fire, aim, reload, tablet,
 plus Godot's ui_cancel. Keys: WASD, mouse look, Space jump, Ctrl or C slide/crouch, Alt walk, LMB fire, R reload,
-Tab tablet, F7 PSX look toggle, F5 debug menu, Esc free mouse. Planned (design round 17): Shift sprint, Q gadget,
+Tab tablet, F5 debug menu, Esc free mouse. Planned (design round 17): Shift sprint, Q gadget,
 G grenade, T inspect.
 
 ## Groups (the contract between parts)
@@ -77,7 +77,6 @@ G grenade, T inspect.
 | `range_targets` | range target nodes | range_targets.gd |
 | `range` | the range controller | range_targets.gd |
 | `gun` | the active gun | gun.gd |
-| `psx_post` | PSX post controller | psx_post.gd |
 | `match_timer` | match timer | game/match_timer.gd (godot-mac) |
 | `match_state`, `damage_numbers`, `screen_shake`, `config_persistence`, `localization` | services | godot-m5 scripts |
 | `damageable` | anything with health | combat/health_component.gd (godot-m5), range_bot.gd (godot-duet) |
@@ -137,7 +136,7 @@ the KINETIC bot drops the duplicates from the queues.
 
 ## Additions, Dec 13, 2026 9:55 PM ET (KINETIC bot)
 
-Function keys: F1 what to test, F2 whats new, F3 perf overlay, F4 frame graph, F5 debug menu, F6 controls overlay, F7 PSX look,
+Function keys: F1 what to test, F2 whats new, F3 perf overlay, F4 frame graph, F5 debug menu, F6 controls overlay, F7 unused (PSX look removed),
 F8 movement trail, F9 feedback, F10 record input, F11 replay input, F12 anim debug viewer. Gameplay: T inspect (new), planned Shift sprint, Q gadget, G grenade.
 
 New ownership rows:

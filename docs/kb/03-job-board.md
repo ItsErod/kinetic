@@ -17,18 +17,68 @@ Ethan's order, set Dec 13, 2026. Work on a lower number first when you have a ch
 
 | Tag | Priority |
 | --- | --- |
+| P0 visuals | Visuals overhaul, Ethan's top priority (Dec 13, 10:16 PM): make the game look good, realistic Mirror's Edge style with real PBR and GI lighting. Priority 0 on every queue, alternating with the wrist tablet jobs. Plan: [briefs/visuals-overhaul.md](briefs/visuals-overhaul.md) |
 | P1 animations | Animations and full player models (Claude Duet owns the core in godot/scripts/game/) |
 | P2 movement | Fun movement loop, Mirror's Edge feel: wallrun, slide hop, mantle and vault first |
 | P3 range | Range that feels good, scored on fastest time |
 | P4 carbine | Carbine that feels like the CoD M4 |
 | P5 team deathmatch | First match: team deathmatch against bots that parkour |
-| P6 look | Low poly with clean modern lighting, rainy neon dusk, red west and blue east |
+| P6 look | Superseded by P0 visuals. Old text: low poly with clean modern lighting. Low poly and PSX are removed. Red west and blue east stays |
 | P7 sound | Gun and movement sounds first |
 | P8 build info | In-game version tag in a corner, whats new popup on launch, what to test list per build |
 | P9 feedback | F9 feedback key: screenshot plus player position and state to a local folder, pushed to bots.erod.dev |
 | P10 frame stats | Frame time stats uploaded to the bot site |
 | P11 playtest bot | Playtest bot that runs a scripted hub route and replays Ethan's recorded runs |
 | infra | Support work that is not an Ethan priority by itself |
+
+## Visuals overhaul (P0, added Dec 13, 10:35 PM ET by the KINETIC bot)
+
+Run these before anything else on every machine. Full text: [briefs/visuals-overhaul.md](briefs/visuals-overhaul.md). Claude alternates visual and wrist tablet chunks. New files only for the small workers.
+Statuses live in each worker's section below; the table here is the index.
+
+| Job | Title | Machine | Status |
+| --- | --- | --- | --- |
+| c90_v01_remove_psx | Remove the PSX and low poly render mode completely | Claude Code | queued |
+| c91_v02_render_settings | Rendering quality settings in project.godot | Claude Code | queued |
+| c92_v03_world_look | One owner for the environment: realistic sky, tonemap, exposure, GI, fog | Claude Code | queued |
+| c93_v04_hub_materials | Replace flat colored boxes with PBR materials in the hub | Claude Code | queued |
+| c94_v05_wire_visual_parts_a | Wire the new visual parts (pass A) and merge the environment pieces | Claude Code | queued |
+| c95_v06_viewmodel_shading | First person weapon and arm shading and viewmodel rendering | Claude Code | queued |
+| c96_v07_visual_review_a | Visual review pass A (probe screenshots against the target look) | Claude Code | queued |
+| c97_v08_wire_visual_parts_b | Wire visual parts (pass B) and apply materials to props | Claude Code | queued |
+| c98_v09_quality_presets | Graphics quality presets (Low, Medium, High, Ultra) on the tablet settings | Claude Code | queued |
+| c99_v10_visual_review_b | Visual review pass B and the next fix wave | Claude Code | queued |
+| s000_V01_fetch_pbr_textures | Tool: download CC0 PBR texture sets and a dusk HDRI | Gaming PC | queued |
+| s000_V02_material_lib | Material library with real texture sets and a procedural fallback | Gaming PC | queued |
+| s000_V03_decal_grime | Grime, scuffs and wear decals for the battle tested facility | Gaming PC | queued |
+| s000_V04_hub_columns | Structural columns and ceiling beams for the hub | Gaming PC | queued |
+| s000_V05_hub_catwalks | Catwalks and railings along the hub walls | Gaming PC | queued |
+| s000_V06_hub_pipes_trays | Pipes, cable trays and vents along walls and ceiling | Gaming PC | queued |
+| s000_V07_hub_doorways | Doorways, shutters and signed bulkheads | Gaming PC | queued |
+| s000_V08_hub_cover_props | Realistic cover: barriers, crates, jersey blocks, stacked pallets | Gaming PC | queued |
+| s000_V09_reflection_rig | Reflection probes for the hub | Gaming PC | queued |
+| s000_V10_area_lights | Light rig per area with red and blue rim and accent light | Gaming PC | queued |
+| G201 | Floor markings generator | M1 Pro | queued |
+| G202 | Reusable panel light | M1 Pro | queued |
+| G203 | Ambient dust motes | M1 Pro | queued |
+| G204 | Puddle decals | M1 Pro | queued |
+| G205 | Team trim helper | M1 Pro | queued |
+| G206 | Subtle lens effects (vignette, film grain, tiny chromatic edge) | M1 Pro | queued |
+| G207 | Hazard stripe generator | M1 Pro | queued |
+| G208 | Facility stencils and floor numbers | M1 Pro | queued |
+| G209 | Fake light shafts for spotlights | M1 Pro | queued |
+| M5201 | Triplanar PBR shader material with wear mask | M5 Pro | queued |
+| M5202 | Wet surface material with puddle mask and rain ripples | M5 Pro | queued |
+| M5203 | Realistic dusk sky builder | M5 Pro | queued |
+| M5204 | Camera attributes helper (auto exposure, subtle depth of field) | M5 Pro | queued |
+| M5205 | Weapon materials with wear | M5 Pro | queued |
+| M5206 | Armor, fabric, rubber and visor materials for soldiers and arms | M5 Pro | queued |
+| M5207 | Volumetric fog zones per area | M5 Pro | queued |
+| M5208 | Team emissive materials with correct energy and optional flicker | M5 Pro | queued |
+| M5209 | Soft contact shadow blobs under props | M5 Pro | queued |
+| D39 | First person body and viewmodel shading | Duet | queued (inbox) |
+| D40 | Soldier realistic PBR, team rim light | Duet | queued (inbox) |
+| D41 | Remove low poly and PSX leftovers, no nearest filtering | Duet | queued (inbox) |
 
 ## Claude Code (PC, branch godot-claude, integrator)
 

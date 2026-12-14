@@ -347,7 +347,7 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 3. **Path guidance colour.** Mirror's Edge uses red "runner vision" on climbable objects, but red is the enemy team colour
    here. Pick a non-team colour (for example amber or white) if path highlighting is used, and confirm with Ethan.
 4. **Clean vs battle-tested.** How much wear sits on top of the clean Mirror's Edge look. Default: light, readable wear.
-5. **The F7 PSX toggle.** The PSX look is no longer the target. Keep it only as a debug option or remove it: Ethan has not said.
+5. **The F7 PSX toggle.** Answered (Ethan, Dec 13, 10:20 PM): removed. The PSX and low poly view is gone completely, no toggle, no debug option.
 6. **Story.** Whole story and seasons are open (section 11).
 7. **Hub vs Rooftop Yard first.** The hub and range come first for testing; the Rooftop Yard is the first PvP map. Timing is open.
 
@@ -357,6 +357,7 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 | --- | --- |
 | Photorealism push (realism passes on materials, lighting and models, earlier on Dec 13) | Realistic models in Mirror's Edge (2008) style with realistic lighting (10:01 to 10:02 PM). Lighting stays realistic; forms become clean and uncluttered. |
 | PSX with modern lighting (6:45 PM): chunky low poly, low-res nearest-filtered textures, players go PSX too | Same as above. PSX packs in MODEL_REFS.md are no longer the target look. |
+| The PSX look and F7 toggle (kept as a debug option, then "get rid of the poly view", 10:20 PM) | Removed entirely, no toggle. Job c90 deletes the post process, shader, props and the F7 action. |
 | Low poly with clean modern lighting (9:30 PM brainstorm, P6 in 05-decisions.md, "low-poly" in D21 and D31) | Same as above. |
 | Rust + Bevy stack, Bevy render spec details | Godot 4.8 GDScript in godot/ (Bevy frozen as reference). The render spec's intent carries over, its Bevy specifics do not. |
 | Blistering speed (Titanfall 2 or Ghostrunner) | Grounded Mirror's Edge top speed (round 10). |
