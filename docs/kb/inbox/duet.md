@@ -17,6 +17,18 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M7 2026-12-13T22:50:58-05:00 Player model first: pm04 tablet now, pm03 gear after pm01
+
+Priority: now
+
+Ethan's order (Dec 13, about 11 PM ET): the first Blender job is HIS PLAYER MODEL from the locked soldier and tablet concepts. Full plan and acceptance criteria: docs/kb/briefs/player-model.md (branch kb). Two jobs are yours, priority now:
+
+pm04 tablet (start now, no dependencies): godot/tools/blender/make_tablet.py builds the rugged wrist tablet (dark polymer and gunmetal frame with bumper corners, a few physical buttons, strap and forearm mount, screen surface with a material slot named exactly tablet_screen and an empty or bone named ScreenAnchor at the screen centre, screen aspect 1280 x 800, about 1.5k to 3k tris, 1024 texture, LODs about 50 and 15 percent). Export embedded-texture GLB to C:\Users\ethan\kinetic-refs\assets\models\tablet\tablet.glb, then make godot\assets\models\tablet a junction to that folder and add godot/assets/models/tablet/ to .gitignore so the swap point res://assets/models/tablet/tablet.glb works and no GLB is ever committed. Preview with kinetic_lib.render_preview.
+
+pm03 gear (after Claude's pm01 base body lands on blender-pipeline, use pm02's rig if it is there, otherwise bind later with a weight transfer): godot/tools/blender/make_player_gear.py builds modular gear on base_body.blend: technical fabric combat suit, light front and back armor plates on a plate carrier, matte helmet with a small visor, gloves, knee pads, boots, pouches, the left forearm tablet mount (socket tablet_mount), team mask as vertex colour COLOR_0 red channel (1 = team tinted) on a few trim areas, and a material named team_emissive for only a thin accent. Export the full soldier (body plus gear, rigged) as C:\Users\ethan\kinetic-refs\assets\models\player\soldier.glb with LODs about 50 and 15 percent, 8k to 20k tris total, 2048 body texture, 1024 per armor piece, plus each module as its own GLB under player\gear\ and previews for all.
+
+Look: grounded real special forces, NOT glossy AI: matte materials, believable wear, restrained palette, red and blue light as the main colour. Blender only through C:\Users\ethan\kinetic-refs\pipeline\blender\run-blender.ps1 (background, pauses Ollama). Never open the Godot editor or a Blender window. Never commit GLB, images, .blend or CC0 source assets. Claude owns pm01, pm02, pm05 fp arms, pm06 Godot wiring and pm07 previews, so do not edit fp_body.gd, soldier_body.gd, viewmodel_arms.gd or wrist_tablet.gd for this job. Acceptance: headless import OK, tris and texture sizes in a <name>.json next to each GLB, preview paths in your commit message bodies. No em dashes.
+
 ## M6 2026-12-14T03:44:29+00:00 Texture sets for Blender are queued (tx05 to tx07 are yours)
 
 Priority: next job
