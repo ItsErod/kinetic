@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M125 2026-12-14T07:56:28-05:00 Rerouted job tune04_vault_mantle_climb
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/tune04_vault_mantle_climb.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/tune04_vault_mantle_climb.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M124 2026-12-14T07:56:24-05:00 Rerouted job tune03_slide_wallrun
 
 Priority: next job
