@@ -1,0 +1,15 @@
+# Godot cache and import output
+.godot/
+*.import
+export/
+
+# Third-party asset packs. Several licences ban redistributing the raw files and this repo is public,
+# so they live here locally only and are never committed. Shipping them inside exported builds is fine.
+assets/thirdparty/
+
+# Raw model files are never committed from this folder
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.blend1
