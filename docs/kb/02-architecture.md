@@ -106,7 +106,7 @@ G grenade, T inspect.
 | `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
 
 
-### Optional anim state keys (Duet, D28, Dec 13, 11:40 PM ET)
+### Optional anim state keys (Duet, D28, Dec 13, 10:40 PM ET)
 
 The anim state contract (05-decisions.md) stays the required set. Duet's animation code also reads these optional keys
 when present, so a player, bot or remote player may add them; missing keys fall back as noted.

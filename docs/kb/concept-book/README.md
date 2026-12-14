@@ -5,7 +5,7 @@ in [00-vision.md](../00-vision.md): Mirror's Edge (2008) clean realism, Blade Ru
 battle tested near future training facility, and bold red (#ff2a3a, west) vs blue (#2a7bff, east) team lighting on
 neutral, mid-low value surfaces.
 
-- Written: Dec 13, 2026, about 10:40 PM ET, by Claude Duet for inbox message M3.
+- Written: Dec 13, 2026, about 10:38 PM ET, by Claude Duet for inbox message M3.
 - Links only. No third party images or files are stored in the repo; every image stays on its source page, credited to
   its artist or site. Links were checked when the pages were written and can go stale.
 - Two artworks found during research were left out because their artists say they started from AI image tools.

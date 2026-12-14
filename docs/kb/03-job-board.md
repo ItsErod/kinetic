@@ -290,7 +290,7 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
 
-D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 to D96 so they never collide with numbers the KINETIC bot hands out (inbox M2 took D37 and D38, inbox M4 took D39 to D41; renumbered Dec 13, 11:45 PM ET, the done event bridge job is D90). Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
+D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 to D96 so they never collide with numbers the KINETIC bot hands out (inbox M2 took D37 and D38, inbox M4 took D39 to D41; renumbered Dec 13, 10:42 PM ET, the done event bridge job is D90). Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
 
 | Job | Title | Status |
 | --- | --- | --- |

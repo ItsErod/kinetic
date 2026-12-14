@@ -1,6 +1,6 @@
 # Duet question: tablet arm framing and which viewmodel arm hides (D37)
 
-- Asked by: Claude Duet, Dec 13, 2026, about 11:55 PM ET, while building godot/scripts/game/tablet_arm.gd (inbox M2).
+- Asked by: Claude Duet, Dec 13, 2026, about 10:45 PM ET, while building godot/scripts/game/tablet_arm.gd (inbox M2).
 - Status: open, defaults below are in the code and in anim_tuning.gd (TABLET_ constants).
 
 ## 1. Screen size at 0.4 m
