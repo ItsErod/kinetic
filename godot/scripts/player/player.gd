@@ -19,6 +19,7 @@ signal died(runner, killer)
 signal respawned(runner)
 
 const ABILITY_PATHS := [
+	"res://scripts/player/abilities/vault.gd",
 	"res://scripts/player/abilities/mantle.gd",
 	"res://scripts/player/abilities/wallrun.gd",
 	"res://scripts/player/abilities/slide.gd",
@@ -403,7 +404,9 @@ func get_anim_state() -> Dictionary:
 	var mt := _ability_with("active")
 	if mt != null and bool(mt.get("active")):
 		mantling = true
-		if "t" in mt and Tuning.MANTLE_DURATION > 0.0:
+		if "mantle_t" in mt:
+			mantle_t = clampf(float(mt.get("mantle_t")), 0.0, 1.0)
+		elif "t" in mt and Tuning.MANTLE_DURATION > 0.0:
 			mantle_t = clampf(float(mt.get("t")) / Tuning.MANTLE_DURATION, 0.0, 1.0)
 
 	var sliding := _ability_bool("sliding")

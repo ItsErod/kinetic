@@ -63,6 +63,28 @@ const MANTLE_LOW := 1.15
 const MANTLE_HIGH := 2.2
 const MANTLE_DURATION := 0.36
 
+# Vault (sprint over waist high obstacles with jump; mantle speed carry polish)
+const VAULT_MIN_SPEED := 5.0          # forward speed needed to vault (m/s)
+const VAULT_MIN_HEIGHT := 0.5         # lowest obstacle top above the feet (m)
+const VAULT_MAX_HEIGHT := 1.15        # highest obstacle top above the feet (m)
+const VAULT_TIME := 0.3               # base time to clear the obstacle (s)
+const VAULT_TIME_MAX := 0.45          # longest a vault may take for wide obstacles (s)
+const VAULT_SPEED_KEEP := 0.8         # fraction of entry speed kept on exit
+const VAULT_KNEE_HEIGHT := 0.4        # height of the obstacle probe ray (m)
+const VAULT_REACH := 1.3              # how far ahead the knee ray looks (m)
+const VAULT_MAX_DEPTH := 1.4          # deepest obstacle that still counts as a vault (m)
+const VAULT_DEPTH_STEP := 0.15        # step of the depth scan over the top (m)
+const VAULT_CLEARANCE := 0.12         # feet clearance over the obstacle top (m)
+const VAULT_LAND_MARGIN := 0.15       # extra space past the far edge, on top of the radius (m)
+const VAULT_MAX_STEP_UP := 0.3        # landing floor may be at most this much higher (m)
+const VAULT_MAX_LIFT := 1.6           # cap on the arc lift solve (m)
+const VAULT_FORWARD_DOT := 0.5        # wish and velocity must point this much forward
+const VAULT_DIP_FALL_SPEED := 9.0     # fake fall speed fed to the land dip at the top
+const VAULT_CAM_TILT := 4.0           # forward camera tilt at the top (degrees)
+const MANTLE_EXIT_SPEED_KEEP := 0.5   # fraction of entry speed kept after a moving mantle
+const MANTLE_SPEED_MIN := 5.0         # entry speed that counts as a moving mantle (m/s)
+const MANTLE_CAM_TILT := 6.0          # forward camera tilt during a moving mantle (degrees)
+
 # Carbine
 const GUN_RPM := 720.0
 const GUN_DAMAGE := 25.0
