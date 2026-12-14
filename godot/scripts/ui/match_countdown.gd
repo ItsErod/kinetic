@@ -22,7 +22,7 @@ func _ready() -> void:
 	label.alignment_vertical = VERTICAL_ALIGNMENT_CENTER
 	label.font_size = font_size
 	label.text = ""
-	label.color = text_color
+	label.add_theme_color_override("font_color", text_color)
 	
 	visible = false
 
@@ -50,7 +50,7 @@ func _update_label() -> void:
 		label.text = str(countdown)
 	else:
 		label.text = "GO"
-		label.color = accent_color
+		label.add_theme_color_override("font_color", accent_color)
 
 func _on_timeout() -> void:
 	if not is_instance_valid(timer) or not is_instance_valid(label):
