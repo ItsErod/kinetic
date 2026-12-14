@@ -61,3 +61,5 @@ New game/anim_reactions.gd (flinch, stagger, five deaths, fade hand off) with a 
 
 ## D30 anim event bus (2026-12-13T23:13:37-05:00)
 New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise and lower, landings and floor surfaces. Test: test_anim_events (gated on linux).
+
+- D31 (Dec 13, 11:21 PM ET): third person weapon models in game/weapon_models.gd, test tests/duet/test_weapon_models.gd. Tris 1.8k to 4.5k per weapon. soldier_factory now adds the weapon after the layer change; test_visual_rules checks held weapons as their own item.

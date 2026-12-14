@@ -413,3 +413,12 @@ const EVENT_SURFACE_DEFAULT := "concrete"
 const EVENT_SURFACES: Array[String] = ["concrete", "metal", "grate", "glass", "wood", "water", "dirt", "rubber"]
 ## Shell eject point in the viewmodel rig (metres) and the side it flies to.
 const EVENT_EJECT_OFFSET := Vector3(0.035, 0.045, -0.08)
+
+# --- Third person weapons (D31 weapon_models.gd) ---
+
+## Weapon in the right hand bone (RightHandPart): weapon -Z (barrel) along the fingers (hand -Y), weapon +Y (top)
+## toward the thumb (hand +X), and the weapon's GripRight marker at this point in hand space (palm centre).
+const WEAPON_HAND_BASIS := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+const WEAPON_HAND_GRIP := Vector3(0.0, -0.07, -0.012)
+## Most triangles any one third person weapon may have (docs/kb/modeling-reference.md: under 5k unless hero).
+const WEAPON_TRI_MAX := 5000

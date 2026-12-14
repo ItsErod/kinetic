@@ -333,3 +333,13 @@ game/anim_events.gd, group anim_events (not game_events, whose first node is the
 | body_land(runner, strength) | a jump or fall lands (fall speed / EVENT_LAND_FULL_SPEED) |
 
 Surface: the floor collider's meta "surface", else one of EVENT_SURFACES as a group, else "concrete".
+
+## Third person weapons (D31)
+
+game/weapon_models.gd builds the held weapons in code: carbine, smg, pistol, shotgun, marksman and knife, with realistic
+lengths (carbine about 0.92 m, pistol 0.21 m, knife 0.32 m), Duet material presets and one emissive accent at most. Each
+weapon has Muzzle, EjectPort, GripRight and GripLeft markers. attach_to_hand(soldier, weapon_or_id) puts it under the
+RightHandPart bone attachment as "Weapon", replaces the old one, copies the soldier's layer and sets soldier meta
+"weapon". soldier_factory adds the default weapon after set_visual_layer. A GLB at assets/models/weapons/<id>.glb, when
+one exists, replaces the code shape. Note: a later set_visual_layer on the body does not relayer the weapon; call
+attach_to_hand again after a layer change.

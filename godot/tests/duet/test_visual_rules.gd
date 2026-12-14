@@ -59,11 +59,13 @@ func scan_dir(dir_path: String) -> int:
 	return count
 
 
-func materials_of(root: Node) -> Array[Material]:
+func materials_of(root: Node, skip_items: bool = false) -> Array[Material]:
 	var out: Array[Material] = []
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
+		if skip_items and n != root and n.has_meta("weapon_id"):
+			continue
 		if n is MeshInstance3D:
 			var mi: MeshInstance3D = n
 			if mi.material_override != null:
@@ -78,13 +80,17 @@ func materials_of(root: Node) -> Array[Material]:
 	return out
 
 
-## At most one emissive accent per item (docs/kb/modeling-reference.md).
+## At most one emissive accent per item (docs/kb/modeling-reference.md). A held weapon (a node with meta weapon_id,
+## from game/weapon_models.gd) is its own item, checked on its own.
 func check_one_accent(label: String, root: Node) -> void:
 	var glowing: Array[Material] = []
-	for m in materials_of(root):
+	for m in materials_of(root, true):
 		if m is StandardMaterial3D and (m as StandardMaterial3D).emission_enabled and not glowing.has(m):
 			glowing.append(m)
 	check(glowing.size() <= 1, label + " has at most one emissive accent, got " + str(glowing.size()))
+	for w in root.find_children("*", "Node3D", true, false):
+		if w.has_meta("weapon_id"):
+			check_one_accent(label + " weapon " + str(w.get_meta("weapon_id")), w)
 
 
 func check_materials(label: String, root: Node) -> void:

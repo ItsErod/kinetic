@@ -256,7 +256,7 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 | D28 | Headless anim test and KB updates | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
 | D29 | Hit reactions and death animations | P1 animations | done, awaiting review | new file godot/scripts/game/anim_reactions.gd |
 | D30 | Anim event bus (footsteps, reloads, shells) | P1 animations | done, awaiting review | new file godot/scripts/game/anim_events.gd |
-| D31 | Third person weapon models set | P1 animations | in progress | new file godot/scripts/game/weapon_models.gd |
+| D31 | Third person weapon models set | P1 animations | done, awaiting review | new file godot/scripts/game/weapon_models.gd |
 | D32 | Nanobot assembly on the body and weapons | P1 animations | queued | new file godot/scripts/game/body_assembly.gd |
 | D33 | Ledge hang and shimmy animations | P2 movement | queued | new file godot/scripts/game/anim_ledge.gd |
 | D34 | Animation level of detail for bot crowds | P5 team deathmatch | queued | new file godot/scripts/game/anim_lod.gd |
