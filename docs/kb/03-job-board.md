@@ -610,3 +610,17 @@ Not routed to Claude (limited until 11:30 AM) or Astra (runs timing out). M5 onl
 | M5822 megastructure_skyline.gd | M5 | 1 | godot/scripts/world/megastructure_skyline.gd | open |
 | G821 megastructure skyline test | M1 | 1 | godot/tests/unit/test_megastructure_skyline.gd | open |
 | D58 wire megastructures into Rooftop Yard and a probe shot | Duet (inbox M81) | after D57 | rooftop yard builder or probe | open |
+
+## Dec 14, 7:58 AM ET: stuck priority 0 look jobs re-queued (M5 skips existing files)
+
+M5 copies cancelled: M5802, M5820, M5823, M5818. Nothing routed to Claude (limited until 11:30 AM) or Astra (timing out). All run ahead of G820, G821 and the other priority 1 jobs.
+
+| Job | Worker | Priority | File | Was |
+|---|---|---|---|---|
+| G822 hub_dressing.gd drop neon sign placements | M1 | 0 | godot/scripts/hub/hub_dressing.gd | M5802 |
+| G823 neon_signs.gd red and blue only, no auto build | M1 | 0 | godot/scripts/hub/neon_signs.gd | M5802 |
+| G824 tuning.gd LIGHT_ consts | M1 | 0 | godot/scripts/tuning.gd | M5823 (G802) |
+| D59 hub_builder.gd overcast look | Duet (inbox M123) | now | godot/scripts/hub/hub_builder.gd | M5820 (G801) |
+| D60 lighting_pass.gd no neon or rain | Duet (inbox M123) | now | godot/scripts/hub/lighting_pass.gd | M5823 (G802) |
+| D61 retire neon, rain, storm, searchlight scripts | Duet (inbox M123) | after D60 | several files | M5818 |
+
