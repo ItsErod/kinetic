@@ -1,4 +1,4 @@
-# Job board
+﻿# Job board
 
 Single source of truth for every worker's queue. Grouped by worker. Each worker edits only its own section, so edits never conflict.
 The KINETIC bot keeps the Claude Code, Gaming PC (formerly Strata), M1 and M5 sections current and mirrors them into those workers' real queues.
@@ -372,6 +372,23 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D19 | Offline leaderboard mock | queued |
 | D20 | docs/duet-handoff.md | queued |
 
+## Texture sets (P0 visuals, added Dec 13, 10:58 PM ET by the KINETIC bot)
+
+Blender is live on the Gaming PC. Full text: [briefs/textures.md](briefs/textures.md). Output goes only to the git-ignored folder C:\Users\ethan\kinetic-refs\assets\textures\<set>\, never into the repo. Run Blender only through run-blender.ps1.
+
+| Job | Title | Machine | Status |
+| --- | --- | --- | --- |
+| tx01 | make_texture_set.py: tileable procedural PBR set builder with preview and seam test | Claude Code | queued |
+| tx02 | assets\local\textures junction and texture_sets.gd material loader | Claude Code | queued |
+| tx03 | Set: gunmetal | Claude Code | queued |
+| tx04 | Set: worn_dark_polymer | Claude Code | queued |
+| tx05 | Set: concrete | Claude Duet | queued |
+| tx06 | Set: white_painted_panels | Claude Duet | queued |
+| tx07 | Set: emissive_trim | Claude Duet | queued |
+| tx08 | Set: team_red_trim | Gaming PC | queued |
+| tx08b | Set: team_blue_trim | Gaming PC | queued |
+| tx09 | Site: /models upload endpoint and gallery | KINETIC bot | in progress |
+| tx10 | Contact sheet and wire sets into hub materials | Claude Code | queued |
 ## Unassigned ideas
 
 Anyone may append a line here. The KINETIC bot assigns them.
