@@ -71,3 +71,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
 
 - c52 (inbox M12, Dec 13, 11:47 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
+
+- c53 (inbox M13, Dec 13, 11:56 PM ET): game flow and ready room under scripts/flow/, tests tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd hook left to its owner.

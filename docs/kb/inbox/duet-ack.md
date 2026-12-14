@@ -18,3 +18,5 @@ M10 acked 2026-12-13T23:27:49-05:00: c50 done as new files scripts/tablet/tablet
 M11 acked 2026-12-13T23:31:38-05:00: c51 done as scripts/tablet/tablet_ui.gd with tests/unit/test_tablet_ui_shell.gd (8 checks, also runs inside the c50 device viewport). Input actions are added at run time, input_setup.gd not edited (shared file). Tablet section added to 02-architecture.md.
 
 M12 acked 2026-12-13T23:34:58-05:00: c52 done as scripts/tablet/tablet_rig.gd and shaders/tablet_bg_blur.gdshader, test tests/duet/test_tablet_rig.gd (works with the Duet arm and with the placeholder; screen fills 75 to 80 percent of the width). wrist_tablet.gd not edited (godot-claude changed it), no screenshots (Linux, no EXE, M4).
+
+M13 acked 2026-12-13T23:37:49-05:00: c53 done as scripts/flow/game_flow.gd and scripts/flow/ready_room.gd with tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd was not changed (PARTS append only rule, godot-claude changed it); the five line boot hook for its owner is in 05-decisions.md. No screenshot (Linux, no EXE, M4).

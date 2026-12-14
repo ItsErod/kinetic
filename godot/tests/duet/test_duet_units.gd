@@ -3,7 +3,7 @@ extends SceneTree
 ## tests/run_tests.gd does on the integrator branch, so the duet gate covers them.
 ## Run: godot --headless --path godot -s res://tests/duet/test_duet_units.gd (exits 0 on pass).
 
-const FILES: Array[String] = ["test_tablet_ui_shell.gd"]
+const FILES: Array[String] = ["test_tablet_ui_shell.gd", "test_game_flow.gd"]
 
 
 func _initialize() -> void:

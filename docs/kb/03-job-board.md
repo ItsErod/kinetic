@@ -311,7 +311,7 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | c50 | Rerouted (inbox M10): tablet_math, tablet_device, tablet_screen shader, page_status (wrist_tablet.gd not edited) | done, awaiting review |
 | c51 | Rerouted (inbox M11): tablet_ui shell with menu stack, tabs and page registry | done, awaiting review |
 | c52 | Rerouted (inbox M12): tablet_rig with raise, dip, sway and background blur | done, awaiting review |
-| c53 | Rerouted (inbox M13): game_flow and ready_room (main.gd boot change left to its owner) | queued |
+| c53 | Rerouted (inbox M13): game_flow and ready_room (main.gd boot change left to its owner) | done, awaiting review (main.gd hook left to its owner) |
 | c54 | Rerouted (inbox M14): play transition, screen_wipe, leave match | queued |
 | c55 | Rerouted (inbox M15): in game tablet (wrist_tablet.gd, gun.gd and player.gd edits left to their owner) | queued |
 | c56 | Rerouted (inbox M16): page_registry and page wiring | queued |
