@@ -89,3 +89,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - s00_M5104 (inbox M20, Dec 13, 11:51 PM ET): controls settings page scripts/tablet/page_settings_controls.gd, test tests/unit/test_page_settings_controls.gd.
 
 - s00_M5105 (inbox M21, Dec 13, 11:52 PM ET): leaderboards page scripts/tablet/page_leaderboards.gd, test tests/unit/test_page_leaderboards.gd.
+
+- s00_M5106 (inbox M22, Dec 13, 11:53 PM ET): objectives page scripts/tablet/page_objectives.gd, test tests/unit/test_page_objectives.gd. The tablet tour now opens 6 pages on this branch.

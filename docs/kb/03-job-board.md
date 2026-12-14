@@ -320,7 +320,7 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | s00_M5103 | Rerouted (inbox M19): tablet slot card widget | done, awaiting review |
 | s00_M5104 | Rerouted (inbox M20): controls settings page | done, awaiting review |
 | s00_M5105 | Rerouted (inbox M21): leaderboards page | done, awaiting review |
-| s00_M5106 | Rerouted (inbox M22): objectives page | queued |
+| s00_M5106 | Rerouted (inbox M22): objectives page | done, awaiting review |
 
 ## Unassigned ideas
 
