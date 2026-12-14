@@ -7,6 +7,7 @@ Subcommands (all exit 1 on a hard failure, 0 otherwise, and print one PASS or FA
   parse   --godot EXE --proj DIR [--repo DIR | --files REL...]   headless Godot --check-only on changed .gd files
   neon    [--repo DIR | --files REL...] [--all] [--old-ref REF]   neon or synthwave terms and neon-hue colors in ADDED lines
   precommit --repo DIR --godot EXE --log-dir DIR                  parse + neon, writes DIR/summary.txt on failure (for the PC drivers)
+  g3      --repo DIR [--base REF | --all]                          Godot 3 leftovers (rect_min_size, Label.color, get_rotation_quat...) in ADDED lines
   bright  IMAGE...                                                 mean luminance and near-black percent of screenshots
   selftest                                                         run the built-in checks (no Godot needed)
 
@@ -269,6 +270,87 @@ def neon_gate(repo, rels, scan_all=False, old_ref='HEAD'):
         fails += f; warns += w
     return fails, warns
 
+
+# ---------------------------------------------------------------- gate 1b: Godot 3 leftovers (KINETIC Pipeline, Dec 14 2026)
+# Why: M1 and M5 qwen workers wrote Godot 3 properties (rect_min_size, Label.color, Label3D.color, get_rotation_quat) that parse fine
+# (untyped property access is only checked at runtime), so --check-only passed and the merge lane saw them only as a soft smoke failure.
+# Six Auto Builds in a row failed (dev.624 to 633). Only ADDED lines are judged (ratchet). Add the token g3-ok on a line to exempt it.
+G3_CTRL = re.compile(r'(?:[.]|["\'])(rect_(?:min_size|size|position|global_position|scale|rotation|pivot_offset|clip_content))\b|^\s*(rect_(?:min_size|size|position|global_position|scale|rotation|pivot_offset|clip_content))\s*=')
+G3_MARGIN = re.compile(r'[.](margin_(?:left|right|top|bottom))\b|^\s*(margin_(?:left|right|top|bottom))\s*=')
+G3_API = re.compile(r'\b(get_rotation_quat|set_rotation_quat|PoolVector[23]?Array|PoolStringArray|PoolByteArray|PoolIntArray|PoolRealArray|PoolColorArray|KinematicBody[23]?D?|RigidBody2D\.set_mode)\b|[.]instance\(\)|\byield\s*\(')
+G3_LABEL_NAME = re.compile(r'(?i)^\w*(?:label|lbl)\w*$')
+G3_LABEL_SKIP = re.compile(r'(?i)(rect|panel|bg|background|light|particle|mesh|shape|icon)')
+G3_LABEL_ATTR = r'(color|align|valign|halign|autowrap|percent_visible|font_size)'
+G3_LABEL_DECL = re.compile(r'\b(\w+)\s*(?::\s*(Label|Label3D|RichTextLabel)\b|:?=\s*(Label|Label3D|RichTextLabel)\.new\s*\()')
+G3_FIX = {'rect_min_size': 'custom_minimum_size', 'rect_size': 'size', 'rect_position': 'position', 'rect_global_position': 'global_position',
+          'rect_scale': 'scale', 'rect_rotation': 'rotation_degrees', 'rect_pivot_offset': 'pivot_offset', 'rect_clip_content': 'clip_contents',
+          'get_rotation_quat': 'get_rotation_quaternion'}
+
+def g3_lint_text(rel, text, old_text=None, scan_all=False):
+    """Returns fail messages for Godot 3 API leftovers on added lines. Label color is Label.add_theme_color_override("font_color", c) (Label3D and sprites: modulate)."""
+    fails = []
+    base = rel.replace('\\', '/').lower()
+    if '/assets/thirdparty/' in base or '/docs/' in base: return fails
+    is_gd = base.endswith('.gd'); is_scene = base.endswith(('.tscn', '.tres'))
+    if not (is_gd or is_scene): return fails
+    old = set(l.strip() for l in (old_text or '').splitlines())
+    lines = text.splitlines()
+    label_vars = set(); plain_vars = set()
+    if is_gd:
+        for m in G3_LABEL_DECL.finditer(text):
+            label_vars.add(m.group(1))
+            if (m.group(2) or m.group(3)) in ('Label', 'RichTextLabel'): plain_vars.add(m.group(1))
+    for i, line in enumerate(lines, 1):
+        s = line.strip()
+        if not s or (not scan_all and s in old) or 'g3-ok' in s: continue
+        code = strip_comment(s) if is_gd else s
+        if not code: continue
+        if is_scene:
+            m = re.match(r'(rect_(?:min_size|size|position|scale|rotation|pivot_offset|clip_content)|margin_(?:left|right|top|bottom))\s*=', code)
+            if m: fails.append('%s line %d: Godot 3 scene property %s >> %s' % (rel, i, m.group(1), s[:100]))
+            continue
+        m = G3_CTRL.search(code)
+        if m:
+            nm = m.group(1) or m.group(2)
+            fails.append('%s line %d: Godot 3 property %s does not exist in Godot 4 (use %s) >> %s' % (rel, i, nm, G3_FIX.get(nm, 'the Godot 4 name'), s[:100])); continue
+        m = G3_MARGIN.search(code)
+        if m:
+            nm = m.group(1) or m.group(2)
+            fails.append('%s line %d: Godot 3 property %s (use add_theme_constant_override("%s", n) or content_margin_*) >> %s' % (rel, i, nm, nm, s[:100])); continue
+        m = G3_API.search(code)
+        if m:
+            nm = m.group(1) or m.group(0)
+            fails.append('%s line %d: Godot 3 API %s (use %s) >> %s' % (rel, i, nm.strip(), G3_FIX.get(nm, 'the Godot 4 name'), s[:100])); continue
+        for rm in re.finditer(r'(\w+)[.]' + G3_LABEL_ATTR + r'\b(?!\s*\()', code):
+            recv, attr = rm.group(1), rm.group(2)
+            if G3_LABEL_SKIP.search(recv) and recv not in label_vars: continue
+            if attr == 'font_size' and recv not in plain_vars: continue  # Label3D.font_size is valid Godot 4
+            if recv in label_vars or G3_LABEL_NAME.match(recv):
+                if attr == 'color': hint = 'add_theme_color_override("font_color", c) on Label and RichTextLabel, modulate on Label3D'
+                elif attr == 'font_size': hint = 'add_theme_font_size_override("font_size", n)'
+                elif attr in ('align', 'valign', 'halign'): hint = 'horizontal_alignment or vertical_alignment'
+                elif attr == 'autowrap': hint = 'autowrap_mode'
+                else: hint = 'visible_ratio'
+                fails.append('%s line %d: Godot 3 Label property %s.%s does not exist in Godot 4 (use %s) >> %s' % (rel, i, recv, attr, hint, s[:100])); break
+    return fails
+
+def g3_gate(repo, rels, scan_all=False, old_ref='HEAD'):
+    fails = []
+    for rel in rels:
+        full = os.path.join(repo, rel)
+        if not os.path.exists(full): continue
+        text = read_text(full)
+        old = None
+        if not scan_all:
+            r = git(repo, 'show', old_ref + ':' + rel.replace('\\', '/'))
+            old = r.stdout if r.returncode == 0 else ''
+        fails += g3_lint_text(rel.replace('\\', '/'), text, old, scan_all)
+    return fails
+
+def files_since(repo, base, exts=('.gd', '.tscn', '.tres')):
+    r = git(repo, 'diff', '--name-only', '--diff-filter=d', base, 'HEAD', '--', 'godot')
+    return sorted(set(f.strip() for f in r.stdout.splitlines() if f.strip().lower().endswith(tuple(exts)) and '/assets/thirdparty/' not in f))
+
 # ---------------------------------------------------------------- gate 2: brightness
 # Calibrated on dev.545 (Ethan: "I feel like I can barely see anything"): gameplay shots had mean luminance 0.091 to 0.114,
 # 33.8 to 44.9 percent near-black pixels (luma under 15) and only 11 to 18 percent readable pixels (luma 40 or more). See docs/kb/checks.md.
@@ -387,15 +469,33 @@ def cmd_precommit(a):
     for e in errs: lines.append(fmt_parse_error(e)); fail = True
     nf, nw = neon_gate(a.repo, changed_files(a.repo, exts=('.gd', '.tscn', '.tres')))
     for f in nf: lines.append('neon: ' + f); fail = True
+    for f in g3_gate(a.repo, changed_files(a.repo, exts=('.gd', '.tscn', '.tres'))): lines.append('godot3: ' + f); fail = True
+    if not changed_files(a.repo, exts=('.gd', '.tscn', '.tres')) and 'cherry picked from commit' in git(a.repo, 'log', '-1', '--format=%B').stdout:
+        # review lanes (claude-driver, astra-driver) cherry-pick other workers' commits WITH a commit, so the tree is clean: lint the commit itself
+        for f in g3_gate(a.repo, files_since(a.repo, 'HEAD~1'), old_ref='HEAD~1'): lines.append('godot3: ' + f); fail = True
     notes = ['neon warning: ' + w for w in nw[:6]]
     if fail:
         os.makedirs(a.log_dir, exist_ok=True)
-        head = ['GATE FAIL', 'The pre-commit gate (parse check and neon lint) failed on your changed files. Fix exactly these lines:']
+        head = ['GATE FAIL', 'The pre-commit gate (parse check, neon lint and Godot 3 leftover lint) failed on your changed files. Fix exactly these lines:']
         with open(os.path.join(a.log_dir, 'summary.txt'), 'w', encoding='utf-8') as f: f.write('\n'.join(head + lines[:14] + notes) + '\n')
         for l in lines + notes: print(l)
         print('PRECOMMIT GATE FAIL (%d gd files checked)' % n); return 1
     for l in notes: print(l)
     print('PRECOMMIT GATE PASS (%d gd files checked)' % n); return 0
+
+def cmd_g3(a):
+    if a.base: rels = files_since(a.repo, a.base)
+    elif a.all:
+        rels = []
+        for dp, dn, fn in os.walk(os.path.join(a.repo, 'godot')):
+            dn[:] = [d for d in dn if d not in ('.godot', 'thirdparty')]
+            for f in fn:
+                if f.endswith(('.gd', '.tscn', '.tres')): rels.append(os.path.relpath(os.path.join(dp, f), a.repo).replace('\\', '/'))
+    else: rels = changed_files(a.repo, exts=('.gd', '.tscn', '.tres'))
+    fails = g3_gate(a.repo, rels, scan_all=a.all, old_ref=(a.base or 'HEAD'))
+    for f in fails: print('godot3 FAIL: ' + f)
+    print('GODOT3 GATE %s (%d files, %d fails)' % ('FAIL' if fails else 'PASS', len(rels), len(fails)))
+    return 1 if fails else 0
 
 def cmd_bright(a):
     r = brightness_gate(a.images)
@@ -447,6 +547,26 @@ def selftest():
     chk('bright: median 0.35 is on target', median_target(0.35) == ('on target', None))
     chk('bright: median 0.27 warns under target', median_target(0.27)[0] == 'under target' and median_target(0.27)[1].startswith('WARN'))
     chk('bright: median 0.45 warns over target', median_target(0.45)[0] == 'over target')
+    f = g3_lint_text('godot/scripts/x.gd', 'label.rect_min_size = Vector2(10, 10)\n')
+    chk('g3: rect_min_size fails', len(f) == 1 and 'custom_minimum_size' in f[0])
+    f = g3_lint_text('godot/scripts/x.gd', 'var title_label := Label.new()\ntitle_label.color = Color(0.5, 0.5, 0.5)\n')
+    chk('g3: Label.color fails', len(f) == 1)
+    f = g3_lint_text('godot/scripts/x.gd', '@onready var hint: Label = $Hint\nhint.color = Color.WHITE\n')
+    chk('g3: typed Label var .color fails', len(f) == 1)
+    f = g3_lint_text('godot/scripts/x.gd', 'var tag := Label3D.new()\ntag.color = Color.WHITE\n')
+    chk('g3: Label3D .color fails', len(f) == 1)
+    f = g3_lint_text('godot/scripts/x.gd', 'var q = basis.get_rotation_quat()\n')
+    chk('g3: get_rotation_quat fails', len(f) == 1)
+    f = g3_lint_text('godot/scripts/x.gd', 'var a_label := Label.new()\nvar t3: Label3D = null\nt3.font_size = 20\na_label.font_size = 20\na_label.halign = "center"\n')
+    chk('g3: Label.font_size and halign fail', len(f) == 2)
+    f = g3_lint_text('godot/scripts/x.gd', 'bar.rect_position = Vector2.ZERO\n', old_text='bar.rect_position = Vector2.ZERO\n')
+    chk('g3: existing line is not judged (ratchet)', not f)
+    f = g3_lint_text('godot/scripts/x.gd', 'l.add_theme_color_override("font_color", Color.WHITE)\nlabel.modulate = Color.RED\nvar c = Color(1, 0, 0)\nbg_rect.color = Color.BLACK\nstyle.content_margin_left = 4\nvar rect_size_x = 3\nlabel_bg.color = Color.BLACK\n# label.color = x\nlabel.text = "x"\nm.add_theme_constant_override("margin_left", 8)\n')
+    chk('g3: valid Godot 4 code passes (modulate, theme override, ColorRect.color, content_margin)', not f)
+    f = g3_lint_text('godot/scripts/x.gd', 'label.rect_min_size = Vector2(1, 1)  # g3-ok test fixture\n')
+    chk('g3: g3-ok exempts a line', not f)
+    f = g3_lint_text('godot/scenes/x.tscn', '[node name="A" type="Label"]\nrect_min_size = Vector2(10, 10)\n')
+    chk('g3: tscn rect_min_size fails', len(f) == 1)
     print('SELFTEST ' + ('PASS' if ok else 'FAIL')); return 0 if ok else 1
 
 def main():
@@ -454,10 +574,11 @@ def main():
     p = sub.add_parser('parse'); p.add_argument('--godot', required=True); p.add_argument('--proj', required=True); p.add_argument('--repo'); p.add_argument('--files', nargs='*', default=[])
     n = sub.add_parser('neon'); n.add_argument('--repo'); n.add_argument('--files', nargs='*', default=[]); n.add_argument('--all', action='store_true'); n.add_argument('--old-ref', default='HEAD')
     c = sub.add_parser('precommit'); c.add_argument('--repo', required=True); c.add_argument('--godot', required=True); c.add_argument('--log-dir', required=True)
+    g = sub.add_parser('g3'); g.add_argument('--repo', required=True); g.add_argument('--base', default=''); g.add_argument('--all', action='store_true')
     b = sub.add_parser('bright'); b.add_argument('images', nargs='+')
     sub.add_parser('selftest')
     a = ap.parse_args()
-    sys.exit({'parse': cmd_parse, 'neon': cmd_neon, 'precommit': cmd_precommit, 'bright': cmd_bright, 'selftest': lambda x: selftest()}[a.cmd](a))
+    sys.exit({'parse': cmd_parse, 'neon': cmd_neon, 'precommit': cmd_precommit, 'g3': cmd_g3, 'bright': cmd_bright, 'selftest': lambda x: selftest()}[a.cmd](a))
 
 if __name__ == '__main__':
     main()
