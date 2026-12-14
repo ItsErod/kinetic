@@ -36,3 +36,16 @@ Honest grades from stick figure previews, joint metrics and Blender box figure r
 ## Next
 - Hand key the wall hand to a flat palm (Blender or Godot IK) on top of wallrun_*_best.
 - Retarget the best clips to the player rig, then trim the tablet hold.
+
+
+## Round 3 (Dec 14, 2026): IK wall hand, tablet trim, retarget to the player rig
+
+Retargeted clips are in `C:\Users\ethan\kinetic-refs\assets\anims\kimodo\godot\glb\` (18 glb files, README.txt and sync-clips.ps1 beside them). Not in the repo. Wiring brief: briefs/k01_kimodo_wire_clips.md.
+
+- Format: the loader in game/anim_controller.gd (glb with a skin, one animation, 19 rotation tracks on the Godot humanoid names plus Hips position), 30 fps, in place, heading -Z. Checked headless through the real loader: every clip has 19 rotation tracks and 1 position track and the bone positions match the source forward kinematics to under 0.01 mm.
+- Retarget method: direction based from the SOMA joint positions (swing plus palm normal twist for the arms, foot axis for the legs, pelvis frame for the hips), scaled to the rig leg length (0.935). Bone direction error against the source is 0 degrees on non loop clips; the loop clips carry 0.6 to 3.6 degrees mean from the loop closing blend (3.3 run, 5.2 sprint, 5 to 8 wall run).
+- Loops: closed by picking the best matching pose window inside the steady part of each clip and blending the residual across the window. The first sprint window was the standing start (root travelled 0.02 m/s); fixed to the steady window, 4.6 m/s.
+- Wall run IK arm layer (Blender script ik_wall.py): the wall side wrist target is a virtual wall plane at shoulder height (about 1.2 m), arm reach 0.9 of its length, ramp in and out over 10 frames, two bone IK with the old elbow as pole, baked. Hand to wall plane mean 1.1 cm (left) and 0.9 cm (right), worst 9.6 and 7.0 cm at the body sway extremes, before the layer it was 39 and 33 cm. Elbow angle mean 130 and 137 degrees (180 is straight, so about 45 to 50 degrees of bend). Hips and the 24 degree lean are untouched. Palm roll is set in the retarget (palm on the wall, fingers forward and up). The looping clip holds the arm at its mean over the window, so the palm drifts a few cm; the full clip keeps exact contact. The feet stay on the floor track, so the wall plane is about 0.76 m from the hips: it is a hand plane, not a foot plane.
+- tablet_raise: hold trimmed from 2.2 s to 1.0 s, wrist moved from 0.15 m to 0.33 m from the eyes (rig scale), palm turned to the eyes. Total 2.7 s.
+- Natural speeds: walk 1.5 m/s, run 2.3, sprint 4.6, against tuning.gd WALK_SPEED 4.6 and SPRINT_SPEED 9.4, so cycle rates clamp and feet skate at full speed until Ethan picks a cadence.
+- Still needs cleanup: vault, mantle, wall_climb (no obstacle in the source), slide (loop is a ping pong around the lowest hips frame).
