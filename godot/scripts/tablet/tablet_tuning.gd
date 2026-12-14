@@ -50,3 +50,14 @@ const BREATH_AMP := 0.004
 const READY_ROOM_SWAY := 1.6
 ## Movement speed scale while the tablet is up (used by the in game tablet, c55).
 const TABLET_MOVE_SCALE := 0.5
+
+# --- Play transition (c54) ---
+## Screen flash on the tablet when Play is pressed.
+const PLAY_FLASH_TIME := 0.1
+## Fade to black after the tablet is down, and back in once the hub is built.
+const PLAY_WIPE_OUT := 0.35
+const PLAY_WIPE_IN := 0.5
+## Hub parts built per frame behind the LINKING bar.
+const PLAY_PARTS_PER_FRAME := 4
+## --autoplay waits this long in the ready room before pressing Play.
+const AUTOPLAY_DELAY := 1.0
