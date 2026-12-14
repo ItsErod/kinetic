@@ -1,4 +1,6 @@
 extends Node3D
+
+const HunyuanHero = preload("res://scripts/hub/hunyuan_hero.gd")
 ## East hub armory. All displays are static scenery except the turntable.
 
 const TURN_RATE := 0.3
@@ -363,7 +365,9 @@ func _showpiece() -> void:
 	_drum(_turntable, Vector3(0, 0.05, 0), 0.63, 0.03, "rubber")
 	for x in [-0.23, 0.32]:
 		_drum(_turntable, Vector3(x, 0.22, 0), 0.016, 0.32, "edge")
-	_mount(_turntable, _build_carbine(), Vector3(0, 0.4, 0))
+	var hero_carbine := _build_carbine()
+	_mount(_turntable, hero_carbine, Vector3(0, 0.4, 0))
+	HunyuanHero.swap(hero_carbine, "carbine", 0.421, Vector3.ZERO)
 	_drum(base, Vector3(0, 4.54, 0), 0.22, 0.4, "gunmetal")
 	_drum(base, Vector3(0, 4.33, 0), 0.17, 0.02, "lamp")
 	var spot := SpotLight3D.new()
