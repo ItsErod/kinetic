@@ -1,16 +1,17 @@
-## Autoload or any node: call EmissiveMaterials.neon("red") / .panel(color) and add EmissiveFlicker as a child.
+## Autoload or any node: call EmissiveMaterials.practical("red") / .panel(color) and add EmissiveFlicker as a child.
 class_name EmissiveMaterials
 extends RefCounted
 
 
-static func neon(team_or_color: Variant, energy: float = 5.0) -> StandardMaterial3D:
+static func practical(team_or_color: Variant, energy: float = 1.5) -> StandardMaterial3D:
 	var c := _color_from(team_or_color)
 	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	m.emission_enabled = true
 	m.emission = c
-	m.emission_energy_multiplier = energy
-	m.albedo_color = c
+	m.emission_energy_multiplier = clamp(energy, 0.0, 2.0)
+	m.albedo_color = c.darkened(0.4)
+	m.roughness = 0.6
 	return m
 
 
@@ -32,14 +33,14 @@ static func _color_from(v: Variant) -> Color:
 	if v is String:
 		var s := (v as String).to_lower()
 		if s == "red":
-			return Color(1.0, 0.12, 0.10)
+			return Color("#ff2a3a")
 		if s == "blue":
-			return Color(0.10, 0.35, 1.0)
-		if s == "amber":
-			return Color(1.0, 0.65, 0.2)
-		if s == "white":
-			return Color(1.0, 0.95, 0.9)
-	return Color(1.0, 0.95, 0.9)
+			return Color("#2a7bff")
+		if s == "white" or s == "practical":
+			return Color(0.92, 0.95, 1.0)
+		if s == "warm":
+			return Color(1.0, 0.86, 0.66)
+	return Color(0.92, 0.95, 1.0)
 
 
 class EmissiveFlicker:
