@@ -1,8 +1,8 @@
 extends Node
 ## KINETIC third person soldier shading (D40, inbox M4): gives every soldier body that other players see the
 ## realistic PBR look of the locked concept (docs/kb/concept/): matte black layered armor plates with scuffed edges,
-## woven ballistic fabric, rubber boots and gloves, a glossy dark visor with a thin team glow, thin emissive team
-## strips, a faint team rim light, and a short flash when the soldier takes damage.
+## woven ballistic fabric, rubber boots and gloves, painted team bands, a glossy dark visor whose thin team glow is the
+## one emissive accent (docs/kb/modeling-reference.md), a faint team rim light, and a short flash on damage.
 ##
 ## Wiring: PARTS entry "res://scripts/game/soldier_shading.gd". Joins group "soldier_shading". Works only through
 ## groups and signals:
@@ -189,14 +189,14 @@ func _first_person_bodies() -> Dictionary:
 	return out
 
 
-## True when the body's own team code rewrote its trim since it was shaded (it uses the older team colours).
+## True when the body's own team code rewrote its bands since it was shaded (it uses the older team colours).
 func _drifted(body: Node, team: String) -> bool:
 	if not body.has_method("material"):
 		return false
 	var m: Variant = body.call("material", "strip")
 	if not (m is StandardMaterial3D):
 		return false
-	return not (m as StandardMaterial3D).emission.is_equal_approx(DuetMaterials.team_color(team))
+	return not (m as StandardMaterial3D).albedo_color.is_equal_approx(DuetMaterials.band_color(team))
 
 
 static func _signal_args(node: Node, sig: String) -> int:

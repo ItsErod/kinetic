@@ -1,7 +1,8 @@
 extends Node
-## KINETIC first person shading (D39, inbox M4): gives the local player's own view realistic PBR materials matched to
-## the locked concept (docs/kb/concept/): woven fabric sleeves, rubberized gloves, matte black arm guards, a worn
-## black carbine with scuffed edges, and a faint team rim on the arms.
+## KINETIC first person shading (D39, inbox M4 and M8): gives the local player's own view realistic PBR materials
+## matched to the locked concept (docs/kb/concept/, docs/kb/modeling-reference.md): woven fabric sleeves, rubberized
+## gloves, matte black arm guards with a painted team band, a worn black carbine with scuffed edges whose one emissive
+## accent is the sight dot, and a faint team rim on the arms.
 ##
 ## Wiring: PARTS entry "res://scripts/game/fp_shading.gd". Joins group "fp_shading". Talks to the rest only through
 ## groups:
@@ -24,7 +25,7 @@ const FpBody = preload("res://scripts/game/fp_body.gd")
 ## viewmodel_arms.gd material keys to Duet kinds.
 const VIEWMODEL_KIND_MAP := {
 	"metal": "cerakote", "polymer": "weapon_polymer", "tan": "weapon_polymer", "sleeve": "fabric",
-	"glove": "glove", "guard": "armor_plate", "strip": "trim", "dot": "sight_dot", "glass": "glass",
+	"glove": "glove", "guard": "armor_plate", "strip": "team_band", "dot": "sight_dot", "glass": "glass",
 }
 ## Viewmodel parts that get the faint team rim.
 const RIM_KEYS: Array[String] = ["sleeve", "glove", "guard"]
@@ -213,7 +214,7 @@ func _drifted(mats: Variant, key: String) -> bool:
 	var m: Variant = (mats as Dictionary).get(key)
 	if not (m is StandardMaterial3D):
 		return false
-	return not (m as StandardMaterial3D).emission.is_equal_approx(DuetMaterials.team_color(team))
+	return not (m as StandardMaterial3D).albedo_color.is_equal_approx(DuetMaterials.band_color(team))
 
 
 func _drifted_body(b: Node) -> bool:

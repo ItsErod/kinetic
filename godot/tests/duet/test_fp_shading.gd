@@ -56,6 +56,8 @@ func _run() -> void:
 	check(DuetMaterials.make("trim", "red").emission.is_equal_approx(DuetMaterials.TEAM_RED), "red trim is #E3262E")
 	check(DuetMaterials.make("trim", "blue").emission.is_equal_approx(DuetMaterials.TEAM_BLUE), "blue trim is #2E7DFF")
 	check(DuetMaterials.make("blade").metallic == 1.0, "blade is steel")
+	check(not DuetMaterials.make("team_band", "red").emission_enabled, "team bands are paint, not light")
+	check(DuetMaterials.make("fabric").albedo_color.is_equal_approx(DuetMaterials.FATIGUES), "fatigues are charcoal")
 	check(DuetMaterials.make("cerakote").detail_enabled, "cerakote shows edge wear")
 	var wear := DuetMaterials.make("cerakote").detail_albedo.get_image().get_pixel(0, 0)
 	check(wear.v > DuetMaterials.FABRIC.v, "worn edges are lighter than the base")
@@ -98,7 +100,9 @@ func _run() -> void:
 	check(str((mats["metal"] as Material).get_meta("duet_kind", "")) == "cerakote", "carbine is worn cerakote")
 	check((mats["glove"] as Material).next_pass != null, "gloves carry the faint team rim")
 	check((mats["polymer"] as Material).next_pass == null, "the weapon has no rim")
-	check((mats["strip"] as StandardMaterial3D).emission.is_equal_approx(DuetMaterials.TEAM_RED), "viewmodel trim is red")
+	check((mats["strip"] as StandardMaterial3D).albedo_color.is_equal_approx(DuetMaterials.band_color("red")),
+		"viewmodel sleeve band is painted red")
+	check(not (mats["strip"] as StandardMaterial3D).emission_enabled, "viewmodel band does not glow")
 	var want := 1 << (AnimTuning.SHADE_VM_LAYER - 1)
 	check(layers_all(vm.get("rig"), want) and layers_all(vm.get("arms"), want), "viewmodel is on layer 18")
 	var body: Node = holder.body
@@ -109,12 +113,14 @@ func _run() -> void:
 	vm.call("set_team", "red")
 	await process_frame
 	await process_frame
-	check((mats["strip"] as StandardMaterial3D).emission.is_equal_approx(DuetMaterials.TEAM_RED), "trim drift is fixed")
+	check((mats["strip"] as StandardMaterial3D).albedo_color.is_equal_approx(DuetMaterials.band_color("red")),
+		"band drift is fixed")
 	# Team change reshades.
 	player.set_meta("team", "blue")
 	await process_frame
 	await process_frame
-	check((mats["strip"] as StandardMaterial3D).emission.is_equal_approx(DuetMaterials.TEAM_BLUE), "team change reshades")
+	check((mats["strip"] as StandardMaterial3D).albedo_color.is_equal_approx(DuetMaterials.band_color("blue")),
+		"team change reshades")
 
 	# --- Wall lowering ---
 	shading.set_process(false)
