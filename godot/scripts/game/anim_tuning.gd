@@ -230,3 +230,22 @@ const AIM_RELOAD_L_UPPER := Vector3(-30.0, 0.0, 10.0)
 const AIM_SUPPRESS: Array[String] = ["slide", "mantle", "vault", "ledge_hang", "roll", "slide_kick", "wallrun_left",
 	"wallrun_right"]
 const AIM_FADE := 10.0
+
+# --- Anim debug viewer (game/anim_debug_viewer.gd, D27) ---
+
+## Key that opens the viewer (logged in docs/kb/02-architecture.md, function keys).
+const VIEWER_KEY := KEY_F12
+## Where the test soldier stands: this far in front of the player, or at VIEWER_FALLBACK_POS with no player.
+const VIEWER_STAGE_DISTANCE := 3.0
+const VIEWER_FALLBACK_POS := Vector3(0.0, 0.0, -3.0)
+## Orbit camera: start distance, limits, aim height on the soldier, degrees per pixel of drag.
+const VIEWER_CAM_DISTANCE := 3.2
+const VIEWER_CAM_MIN := 1.0
+const VIEWER_CAM_MAX := 8.0
+const VIEWER_CAM_HEIGHT := 1.05
+const VIEWER_CAM_DRAG := 0.3
+const VIEWER_ZOOM_STEP := 0.25
+## Skeleton overlay colours: bones, joints.
+const VIEWER_BONE_COLOR := Color(0.2, 1.0, 0.6)
+const VIEWER_JOINT_COLOR := Color(1.0, 0.85, 0.2)
+const VIEWER_JOINT_SIZE := 0.025
