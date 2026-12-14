@@ -316,6 +316,11 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | c55 | Rerouted (inbox M15): in game tablet (wrist_tablet.gd, gun.gd and player.gd edits left to their owner) | done, awaiting review (wrist_tablet.gd, gun.gd, player.gd and PARTS line left to their owner) |
 | c56 | Rerouted (inbox M16): page_registry and page wiring | done, awaiting review (page_settings.gd, tablet_pages.gd, Esc pause and other workers' pages left to their owners) |
 | c57 | Rerouted (inbox M17): visor HUD part and shader (hud.gd not edited) | done, awaiting review (hud.gd not edited) |
+| s00_M5102 | Rerouted (inbox M18): settings_store.gd, store and applier | done, awaiting review |
+| s00_M5103 | Rerouted (inbox M19): tablet slot card widget | queued |
+| s00_M5104 | Rerouted (inbox M20): controls settings page | queued |
+| s00_M5105 | Rerouted (inbox M21): leaderboards page | queued |
+| s00_M5106 | Rerouted (inbox M22): objectives page | queued |
 
 ## Unassigned ideas
 

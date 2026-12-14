@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| settings_store | godot/scripts/tablet/settings_store.gd | static get_value, set_value, all_values, defaults, apply_key(tree, key, value), apply_all(tree), self_test; user://settings.cfg tablet_settings; root metas mouse_sens_mult, invert_y, toggle_crouch, toggle_ads, gamepad_deadzone; hud keys forwarded to group visor_hud set_style | s00_M5102 (M18) |
 | visor_hud | godot/scripts/ui/visor_hud.gd (+ shaders/visor.gdshader) | CanvasLayer 5; set_style(key, value), get_style(key), load_settings(path), hit(strength), restart_boot(), effective_opacity(); keys hud_color, hud_accent, hud_opacity, helmet_frame from user://settings.cfg tablet_settings; fades to 20 percent while group tablet_up or a raised tablet_rig | c57 (M17) |
 | tablet_messages_feed | godot/scripts/tablet/tablet_messages_feed.gd | listens to group game_events kill(killer, victim, headshot) or died; calls add_message(sender, text, kind) on group tablet_messages; keeps 30 lines and replays them to a new page | c56 (M16) |
 | page_registry | godot/scripts/tablet/page_registry.gd | static PAGE_IDS (17), path_for(id), available(), register_all(ui) -> int; ready_room.register_pages and the in game tablet use it | c56 (M16) |

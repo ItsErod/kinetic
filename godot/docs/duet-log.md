@@ -81,3 +81,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c56 (inbox M16, Dec 13, 11:46 PM ET): page_registry.gd, tablet_messages_feed.gd (PARTS line), settings at boot and --tablet-tour in game_flow; tests tests/unit/test_tablet_page_wiring.gd and tests/duet/test_tablet_tour.gd.
 
 - c57 (inbox M17, Dec 13, 11:47 PM ET): visor HUD part scripts/ui/visor_hud.gd and shaders/visor.gdshader (PARTS line), test tests/unit/test_visor_hud.gd.
+
+- s00_M5102 (inbox M18, Dec 13, 11:49 PM ET): settings store and applier scripts/tablet/settings_store.gd, test tests/unit/test_settings_store.gd.
