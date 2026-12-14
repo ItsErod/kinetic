@@ -17,7 +17,7 @@ func _ready() -> void:
 	timer.one_shot = true
 	timer.timeout.connect(_on_timeout)
 	
-	label.rect_min_size = Vector2(font_size * 3, font_size * 2)
+	label.custom_minimum_size = Vector2(font_size * 3, font_size * 2)
 	label.alignment_horizontal = HORIZONTAL_ALIGNMENT_CENTER
 	label.alignment_vertical = VERTICAL_ALIGNMENT_CENTER
 	label.font_size = font_size

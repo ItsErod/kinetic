@@ -17,7 +17,7 @@ func _ready() -> void:
 	add_child(collection_bar)
 	collection_bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	collection_bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	collection_bar.rect_min_size = Vector2(10, 0)
+	collection_bar.custom_minimum_size = Vector2(10, 0)
 	collection_bar.rect_position = Vector2(5, 40)
 	
 	# ID label

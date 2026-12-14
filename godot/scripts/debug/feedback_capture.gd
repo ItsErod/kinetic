@@ -5,12 +5,12 @@ extends Node
 
 func _ready() -> void:
 	# Set up the UI elements
-	feedback_label.rect_min_size = Vector2(300, 100)
+	feedback_label.custom_minimum_size = Vector2(300, 100)
 	feedback_label.color = Color(0.9, 0.9, 0.9)
 	feedback_label.text = "Feedback Capture"
 	add_child(feedback_label)
 
-	capture_button.rect_min_size = Vector2(150, 50)
+	capture_button.custom_minimum_size = Vector2(150, 50)
 	capture_button.text = "Capture Feedback"
 	capture_button.connect("pressed", Callable(_capture_feedback))
 	add_child(capture_button)
