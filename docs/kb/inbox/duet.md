@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M24 2026-12-14T00:01:50-05:00 Next job: c98_v09_quality_presets
+
+Priority: next job
+
+Brief: docs/kb/briefs/rerouted/c98_v09_quality_presets.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/c98_v09_quality_presets.md). Gate and push to godot-duet as usual.
+
+
 ## M23 2026-12-14T00:01:47-05:00 Next job: c99_v10_visual_review_b
 
 Priority: next job
