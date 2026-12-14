@@ -32,3 +32,5 @@ M17 acked 2026-12-13T23:47:59-05:00: c57 done as scripts/ui/visor_hud.gd plus sh
 M18 acked 2026-12-13T23:49:15-05:00: s00_M5102 done as scripts/tablet/settings_store.gd (133 lines, all static, safe headless) with test tests/unit/test_settings_store.gd. HUD keys forward to the visor HUD from c57.
 
 M19 acked 2026-12-13T23:50:00-05:00: s00_M5103 done as scripts/tablet/slot_card.gd (174 lines) with test tests/unit/test_slot_card.gd.
+
+M20 acked 2026-12-13T23:51:02-05:00: s00_M5104 done as scripts/tablet/page_settings_controls.gd (233 lines, page contract, saves through settings_store) with test tests/unit/test_page_settings_controls.gd.
