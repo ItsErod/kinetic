@@ -249,8 +249,8 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 | D21 | Code-built low-poly soldier on a humanoid Skeleton3D with team strips | P1 animations | done, awaiting review (3cd1843, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
 | D22 | AnimationTree state machine with procedural clips and a loader for optional git-ignored clips | P1 animations | done, awaiting review (3fc8d74, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
 | D23 | Mirror's Edge style first-person body | P1 animations | done, awaiting review (316b012, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
-| D24 | Viewmodel arms and carbine animations | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
-| D25 | Parkour animations (slide, wall run, mantle, vault, land, jump) | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
+| D24 | Viewmodel arms and carbine animations | P1 animations | done, awaiting review (5228485) | Ethan pasted this job; spec in briefs/duet.md |
+| D25 | Parkour animations (slide, wall run, mantle, vault, land, jump) | P1 animations | in progress | Ethan pasted this job; spec in briefs/duet.md |
 | D26 | Third person for bots and remote players | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
 | D27 | Anim debug viewer | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
 | D28 | Headless anim test and KB updates | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
