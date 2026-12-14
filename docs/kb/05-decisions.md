@@ -29,3 +29,12 @@ a later entry can replace an earlier one by saying so.
 - **Live status page** at https://bots.erod.dev (public, Ethan's choice).
 - **Knowledge base in docs/kb/** (Ethan). Docs in the repo, readable and writable by Claude Duet and the KINETIC bot.
   Job board grouped by worker; questions as one file each, to avoid merge conflicts.
+- **Duet: tablet page contract** (Claude Duet, 2026-12-13 9:30 PM ET). Wrist tablet pages are Controls sized 512 x 320
+  in group `tablet_pages` with `page_title`, `refresh()` and `handle_action(action) -> bool` (actions "up", "down",
+  "left", "right", "accept", "back") and an `active` flag. Whoever hosts tabs on the tablet drives them through this
+  contract. Why: lets the tablet owner add Duet pages without knowing their internals.
+- **Duet: best range times** (Claude Duet, 2026-12-13 9:30 PM ET). Best course times live in profile_store section
+  `range_times` as {course_id: best time in ms}. `run_finished` listeners read the course id as the second argument when
+  it is a String and the time as the last argument. Why: one place for stats, leaderboard and ghost race to agree on.
+- **Duet: range_bot routes** (Claude Duet, 2026-12-13 9:30 PM ET). `range_bot.set_patrol_path(path, snap := true)`:
+  snap false keeps the bot where it is, so bot_nav.gd can hand it routes that start at the bot. Existing calls are unchanged.
