@@ -1,4 +1,4 @@
-## Autoload or child of a world node; scans group "practical_lights" every second.
+## practical light flicker for worn fluorescent tubes and work lights, scans group practical_lights.
 class_name PracticalFlickerManager
 extends Node
 
@@ -23,7 +23,6 @@ func _ready() -> void:
 	_noise = FastNoiseLite.new()
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 0.8
-	_noise.period_x = 8.0
 	_scan()
 
 func _process(delta: float) -> void:
@@ -37,20 +36,29 @@ func _process(delta: float) -> void:
 			continue
 		if not light is OmniLight3D and not light is SpotLight3D:
 			continue
+		var practical := light as Light3D
 		var base: float = _base_energy.get(light, 1.0)
 		var profile: int = _profiles.get(light, Profile.STEADY)
 		var energy: float = _compute_energy(light, base, profile)
 		if in_blackout:
 			energy = 0.0
-		light.energy = min(energy * _global_scale, _base_energy.get(light, 1.0))
+		practical.light_energy = clampf(energy * _global_scale, 0.0, base)
 
 func _scan() -> void:
+	if not is_inside_tree():
+		return
+	var tree := get_tree()
+	if tree == null or not tree.has_method("get_nodes_in_group"):
+		return
 	var seen: Dictionary = {}
-	for node in get_tree().get_nodes_in_group(PRACTICAL_GROUP):
+	for node in tree.get_nodes_in_group(PRACTICAL_GROUP):
+		if not is_instance_valid(node):
+			continue
 		if node is OmniLight3D or node is SpotLight3D:
+			var practical := node as Light3D
 			seen[node] = true
 			if not _base_energy.has(node):
-				_base_energy[node] = node.energy
+				_base_energy[node] = maxf(0.0, practical.light_energy)
 			if not _profiles.has(node):
 				_profiles[node] = _pick_profile(node)
 	for light in _lights:
@@ -60,8 +68,10 @@ func _scan() -> void:
 	_lights = seen.keys()
 
 func _pick_profile(light: Node) -> int:
-	if light.get_meta("flicker", null) != null:
-		var meta = light.get_meta("flicker")
+	if not is_instance_valid(light):
+		return Profile.STEADY
+	if light.has_method("get_meta") and light.has_meta("flicker"):
+		var meta: Variant = light.get_meta("flicker")
 		if meta is int:
 			return meta
 		if meta is String:
@@ -81,9 +91,14 @@ func _pick_profile(light: Node) -> int:
 		return Profile.DYING
 
 func _compute_energy(light: Node, base: float, profile: int) -> float:
+	if not is_instance_valid(light):
+		return 0.0
+	if _noise == null or not _noise.has_method("get_noise_2d"):
+		return base
 	var t := Time.get_ticks_msec() / 1000.0
 	var seed_val := light.get_instance_id() % 1000
-	var n := _noise.get_noise_1d(t + seed_val)
+	# Sample a line through the simplex field for time-based variation.
+	var n := _noise.get_noise_2d(t + seed_val, 0.0)
 	match profile:
 		Profile.STEADY:
 			return base * (1.0 + n * 0.02)
