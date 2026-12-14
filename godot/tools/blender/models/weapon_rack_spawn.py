@@ -11,7 +11,7 @@ Envelope: 1.4 m wide (+X), 0.5 m deep (+Y), 1.6 m tall (+Z). Origin is the centr
 floor, so the rack stands from z = 0 upward and faces +Y.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

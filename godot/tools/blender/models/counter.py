@@ -13,7 +13,7 @@ right end, overlapping in Y, so the overall footprint stays inside the stated de
 triangles: single segment bevels on the big panels, low vertex counts on cylinders, about 45 objects.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()
