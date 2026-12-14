@@ -21,6 +21,34 @@ const WET_PARENTS := {
 	"dirt_wet": "dirt",
 	"grate_wet": "grate",
 }
+## Hero sets (i01i, render-photoreal-4k.md section 10): wall run surfaces and anything within 2 m of the
+## player path get 1024 px per m. A <set>_hero folder holds a 4096 set authored for the row tile; without
+## one the 2048 base set is tiled at HERO_TILE_M. Hero materials also get a detail normal at 0.25 m.
+const HERO_SUFFIX := "_hero"
+const HERO_TILE_M := 2.0
+const HERO_DETAIL_PATH := "res://assets/local/textures/detail_%s/detail_%s_normal.png"
+const HERO_DETAIL_TILE_M := 0.25
+const HERO_DETAIL_STRENGTH := 0.4
+const HERO_DETAIL_LOW := 0.86
+const HERO_NOISE_SEED := 7741
+const HERO_NOISE_FREQUENCY := 0.11
+const HERO_BUMP_STRENGTH := 1.4
+## Detail normal family by surface prefix (kinetic-refs detail_<family> sets).
+const DETAIL_FAMILIES := {
+	"concrete": "concrete",
+	"asphalt": "concrete",
+	"dirt": "concrete",
+	"roof": "concrete",
+	"floor": "steel",
+	"metal": "steel",
+	"gunmetal": "steel",
+	"grate": "steel",
+	"plastic": "polymer",
+	"wood": "polymer",
+	"rubber": "rubber",
+	"fabric": "rubber",
+	"leather": "rubber",
+}
 const ALIASES := {
 	"concrete": "concrete_wall",
 	"steel": "metal_stained",
@@ -68,6 +96,9 @@ const SURFACES := {
 static var _cache: Dictionary[String, StandardMaterial3D] = {}
 static var _grain: NoiseTexture2D
 static var _normal: NoiseTexture2D
+static var _hero_cache: Dictionary[String, StandardMaterial3D] = {}
+static var _hero_grain: NoiseTexture2D
+static var _hero_normal: NoiseTexture2D
 
 
 static func names() -> Array:
@@ -97,6 +128,92 @@ static func get_material(name: String) -> Material:
 				tint = textured_tint(tint)
 		_cache[key] = _build(key, row, tint)
 	return _cache[key]
+
+
+## True when the surface can take a hero variant (it has a texture folder; glass, puddles and flat paints do not).
+static func has_hero(name: String) -> bool:
+	var key: String = ALIASES.get(name, name)
+	return SURFACES.has(key) and not str(SURFACES[key][4]).is_empty()
+
+
+## True when a dedicated 4096 <set>_hero folder is present for this surface.
+static func has_hero_set(name: String) -> bool:
+	if not has_hero(name):
+		return false
+	var folder: String = str(SURFACES[ALIASES.get(name, name)][4]) + HERO_SUFFIX
+	return ResourceLoader.exists(TEXTURE_PATH % [folder, folder, "albedo"])
+
+
+static func detail_family(name: String) -> String:
+	var key: String = ALIASES.get(name, name)
+	for prefix in DETAIL_FAMILIES:
+		if key.begins_with(prefix):
+			return DETAIL_FAMILIES[prefix]
+	return "concrete"
+
+
+## 1024 px per m variant of get_material (cached). Surfaces without a hero variant return the base material.
+static func get_hero_material(name: String) -> Material:
+	var key: String = ALIASES.get(name, name)
+	if not SURFACES.has(key):
+		key = DEFAULT_NAME
+	if not has_hero(key):
+		return get_material(key)
+	if not _hero_cache.has(key):
+		var base := get_material(key) as StandardMaterial3D
+		var row: Array = SURFACES[key].duplicate()
+		if has_hero_set(key):
+			row[4] = str(row[4]) + HERO_SUFFIX
+		else:
+			row[0] = minf(float(row[0]), HERO_TILE_M)
+		var mat := _build(key, row, base.albedo_color)
+		_add_detail(mat, key)
+		_hero_cache[key] = mat
+	return _hero_cache[key]
+
+
+static func _add_detail(mat: StandardMaterial3D, key: String) -> void:
+	var family := detail_family(key)
+	var detail_normal: Texture2D = null
+	var path := HERO_DETAIL_PATH % [family, family]
+	if ResourceLoader.exists(path):
+		detail_normal = load(path) as Texture2D
+	if detail_normal == null:
+		if _hero_normal == null:
+			_hero_normal = _make_hero_noise(true)
+		detail_normal = _hero_normal
+	if _hero_grain == null:
+		_hero_grain = _make_hero_noise(false)
+	mat.detail_enabled = true
+	# MUL keeps the base colour; the detail albedo alpha sets the strength of both grain and detail normal.
+	mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	mat.detail_albedo = _hero_grain
+	mat.detail_normal = detail_normal
+	mat.uv2_triplanar = true
+	mat.uv2_world_triplanar = true
+	mat.uv2_scale = Vector3.ONE * (1.0 / HERO_DETAIL_TILE_M)
+
+
+static func _make_hero_noise(as_normal: bool) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.seed = HERO_NOISE_SEED
+	noise.frequency = HERO_NOISE_FREQUENCY
+	noise.fractal_octaves = 4
+	var texture := NoiseTexture2D.new()
+	texture.width = NOISE_SIZE * 2
+	texture.height = NOISE_SIZE * 2
+	texture.seamless = true
+	if as_normal:
+		texture.as_normal_map = true
+		texture.bump_strength = HERO_BUMP_STRENGTH
+	else:
+		var ramp := Gradient.new()
+		var low := HERO_DETAIL_LOW
+		ramp.colors = PackedColorArray([Color(low, low, low, HERO_DETAIL_STRENGTH), Color(1, 1, 1, HERO_DETAIL_STRENGTH)])
+		texture.color_ramp = ramp
+	texture.noise = noise
+	return texture
 
 
 ## Tint used when a real texture set is present: lerped toward white, alpha kept.
@@ -217,5 +334,16 @@ static func self_test() -> bool:
 	if (floor_mat.albedo_color * GRAIN_LOW).get_luminance() < MIN_FLOOR_LUMA:
 		return false
 	if textured_tint(Color(0.2, 0.2, 0.2)).get_luminance() <= Color(0.2, 0.2, 0.2).get_luminance():
+		return false
+	for key in ["concrete_wall", "concrete_floor_wet", "metal_painted"]:
+		var hero := get_hero_material(key) as StandardMaterial3D
+		var plain := get_material(key) as StandardMaterial3D
+		if hero == null or hero == plain or hero != get_hero_material(key) or not hero.detail_enabled:
+			return false
+		if not hero.albedo_color.is_equal_approx(plain.albedo_color) or hero.emission_enabled:
+			return false
+		if not has_hero_set(key) and hero.uv1_scale.x < 1.0 / HERO_TILE_M - 0.001:
+			return false
+	if get_hero_material("puddle") != get_material("puddle"):
 		return false
 	return get_material("") == get_material(DEFAULT_NAME) and not has_set("")

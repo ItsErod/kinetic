@@ -587,6 +587,28 @@
    "name": "rf_h08_weapon_display_variants"
   },
   {
+   "do": "warp",
+   "space": "course",
+   "pos": [
+    4.4,
+    0.3,
+    11.5
+   ],
+   "face": [
+    5.25,
+    1.7,
+    13.8
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "rf_i01i_hero_materials"
+  },
+  {
    "do": "mark",
    "name": "end"
   }
