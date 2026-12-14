@@ -59,6 +59,7 @@ const PARTS := [
 	"res://scripts/hub/hub_glass_panes.gd",
 	"res://scripts/hub/hub_data_shards.gd",
 	"res://scripts/ui/shard_counter.gd",
+	"res://scripts/debug/replay_mode.gd",
 ]
 
 

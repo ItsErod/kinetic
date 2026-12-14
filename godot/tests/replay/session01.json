@@ -1,0 +1,548 @@
+{
+ "name": "session01",
+ "seed": 1214,
+ "about": "Build gate replay C24: boot, hub, sprint, slide, wall run, vaults, mantle, wrist tablet, walk to the range, carbine, pistol (when the build has one), reload, one bot spawn. Steps are explained in godot/scripts/debug/replay_mode.gd.",
+ "steps": [
+  {
+   "do": "wait",
+   "for": 4
+  },
+  {
+   "do": "mark",
+   "name": "boot done"
+  },
+  {
+   "do": "shot",
+   "name": "01_hub"
+  },
+  {
+   "do": "warp",
+   "pos": [
+    0,
+    0.3,
+    -2
+   ],
+   "face": [
+    0,
+    0.3,
+    -40
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward"
+   ],
+   "for": 2.5,
+   "release": false
+  },
+  {
+   "do": "mark",
+   "name": "sprint"
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "crouch"
+   ],
+   "for": 1
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "mark",
+   "name": "slide"
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "warp",
+   "pos": [
+    -12,
+    0.3,
+    -2
+   ],
+   "face": [
+    -12,
+    0.3,
+    -30
+   ]
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward",
+    "walk"
+   ],
+   "for": 3
+  },
+  {
+   "do": "mark",
+   "name": "walk"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "warp",
+   "space": "course",
+   "pos": [
+    4.3,
+    0.3,
+    3
+   ],
+   "face": [
+    4.3,
+    0.3,
+    30
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward",
+    "move_right"
+   ],
+   "for": 3,
+   "until": {
+    "axis": "z",
+    "gte": 9.5,
+    "space": "course"
+   },
+   "release": false
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "jump"
+   ],
+   "for": 0.4,
+   "release": false
+  },
+  {
+   "do": "shot",
+   "name": "02_wallrun"
+  },
+  {
+   "do": "hold",
+   "actions": [],
+   "for": 1.2
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "mark",
+   "name": "wallrun"
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "warp",
+   "space": "course",
+   "pos": [
+    4,
+    0.3,
+    3
+   ],
+   "face": [
+    4,
+    0.3,
+    30
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward",
+    "move_left"
+   ],
+   "for": 3,
+   "until": {
+    "axis": "z",
+    "gte": 9.5,
+    "space": "course"
+   },
+   "release": false
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "jump"
+   ],
+   "for": 0.4,
+   "release": false
+  },
+  {
+   "do": "hold",
+   "actions": [],
+   "for": 1.2
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "mark",
+   "name": "wallrun attempt 2"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "warp",
+   "space": "course",
+   "pos": [
+    2,
+    0.3,
+    17.5
+   ],
+   "face": [
+    2,
+    0.3,
+    40
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward"
+   ],
+   "for": 6,
+   "until": {
+    "axis": "z",
+    "gte": 33.6,
+    "space": "course"
+   },
+   "release": false,
+   "taps": [
+    {
+     "when": {
+      "axis": "z",
+      "gte": 19.6,
+      "space": "course"
+     },
+     "action": "jump"
+    },
+    {
+     "when": {
+      "axis": "z",
+      "gte": 24.6,
+      "space": "course"
+     },
+     "action": "jump"
+    },
+    {
+     "when": {
+      "axis": "z",
+      "gte": 29.6,
+      "space": "course"
+     },
+     "action": "jump"
+    }
+   ]
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "jump"
+   ],
+   "for": 2.5,
+   "until": {
+    "axis": "z",
+    "gte": 38.5,
+    "space": "course"
+   },
+   "release": false
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward",
+    "jump"
+   ],
+   "for": 2
+  },
+  {
+   "do": "mark",
+   "name": "vault and mantle"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "tap",
+   "action": "tablet"
+  },
+  {
+   "do": "wait",
+   "for": 2
+  },
+  {
+   "do": "shot",
+   "name": "03_tablet"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "tap",
+   "action": "tablet_next"
+  },
+  {
+   "do": "wait",
+   "for": 1.5
+  },
+  {
+   "do": "tap",
+   "action": "tablet_next"
+  },
+  {
+   "do": "wait",
+   "for": 1.5
+  },
+  {
+   "do": "tap",
+   "action": "tablet_prev"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "tap",
+   "action": "tablet"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "warp",
+   "pos": [
+    -10,
+    0.3,
+    2
+   ],
+   "face": [
+    -10,
+    0.3,
+    28
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "goto",
+   "pos": [
+    -10,
+    0,
+    26
+   ],
+   "radius": 1.5,
+   "timeout": 10
+  },
+  {
+   "do": "goto",
+   "pos": [
+    0,
+    0,
+    28.5
+   ],
+   "radius": 1,
+   "timeout": 6
+  },
+  {
+   "do": "mark",
+   "name": "at range"
+  },
+  {
+   "do": "face",
+   "at": [
+    -4,
+    1.2,
+    55
+   ]
+  },
+  {
+   "do": "pitch",
+   "deg": -0.8
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 1
+  },
+  {
+   "do": "wait",
+   "for": 0.4
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 1
+  },
+  {
+   "do": "mark",
+   "name": "carbine fired"
+  },
+  {
+   "do": "tap",
+   "action": "reload"
+  },
+  {
+   "do": "wait",
+   "for": 3.2
+  },
+  {
+   "do": "mark",
+   "name": "carbine reloaded"
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "aim"
+   ],
+   "for": 0.4,
+   "release": false
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 1.2
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "mark",
+   "name": "carbine aimed burst"
+  },
+  {
+   "do": "tap",
+   "action": "reload"
+  },
+  {
+   "do": "wait",
+   "for": 3.2
+  },
+  {
+   "do": "weapon",
+   "id": "pistol"
+  },
+  {
+   "do": "wait",
+   "for": 0.8
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 0.6
+  },
+  {
+   "do": "tap",
+   "action": "reload"
+  },
+  {
+   "do": "wait",
+   "for": 2.5
+  },
+  {
+   "do": "weapon",
+   "id": "carbine"
+  },
+  {
+   "do": "inject_error"
+  },
+  {
+   "do": "bots",
+   "per_team": 1
+  },
+  {
+   "do": "wait",
+   "for": 6
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 0.8
+  },
+  {
+   "do": "shot",
+   "name": "04_range"
+  },
+  {
+   "do": "wait",
+   "for": 2
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "fire"
+   ],
+   "for": 0.8
+  },
+  {
+   "do": "mark",
+   "name": "bots fight"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "bots_stop"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "mark",
+   "name": "end"
+  }
+ ]
+}
