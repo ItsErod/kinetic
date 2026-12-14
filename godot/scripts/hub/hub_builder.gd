@@ -70,7 +70,7 @@ func _build_environment() -> void:
 	env.fog_density = 0.004
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.014
-	env.tonemap_exposure = 1.35
+	env.tonemap_exposure = 1.5
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 1.0
 	var world_env := WorldEnvironment.new()
