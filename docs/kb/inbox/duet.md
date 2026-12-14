@@ -22,6 +22,78 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+## M251 2026-12-14T12:09:59-05:00 Next job: sr_256_m5_M5657_test_bot_feedback_schema
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_256_m5_M5657_test_bot_feedback_schema.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_256_m5_M5657_test_bot_feedback_schema.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M250 2026-12-14T12:09:59-05:00 Next job: sr_255_m5_M5656_test_player_feedback_schema
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_255_m5_M5656_test_player_feedback_schema.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_255_m5_M5656_test_player_feedback_schema.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M249 2026-12-14T12:09:59-05:00 Next job: sr_254_m5_M5655_test_argus_glitch_event
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_254_m5_M5655_test_argus_glitch_event.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_254_m5_M5655_test_argus_glitch_event.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M248 2026-12-14T12:09:59-05:00 Next job: sr_253_m5_M5654_test_argus_announcer
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_253_m5_M5654_test_argus_announcer.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_253_m5_M5654_test_argus_announcer.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M247 2026-12-14T12:09:59-05:00 Next job: sr_252_m5_M5653_test_trigger_volume
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_252_m5_M5653_test_trigger_volume.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_252_m5_M5653_test_trigger_volume.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M246 2026-12-14T12:09:59-05:00 Next job: sr_251_m5_M5652_test_visual_effects_presets
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_251_m5_M5652_test_visual_effects_presets.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_251_m5_M5652_test_visual_effects_presets.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M245 2026-12-14T12:09:59-05:00 Next job: sr_250_m5_M5651_test_team_trim
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_250_m5_M5651_test_team_trim.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_250_m5_M5651_test_team_trim.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M244 2026-12-14T12:09:59-05:00 Next job: sr_249_m5_M5650_test_emissive_materials
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_249_m5_M5650_test_emissive_materials.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_249_m5_M5650_test_emissive_materials.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M243 2026-12-14T12:09:59-05:00 Next job: sr_248_m5_M5649_test_glass_pane
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_248_m5_M5649_test_glass_pane.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_248_m5_M5649_test_glass_pane.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M242 2026-12-14T12:09:59-05:00 Next job: sr_247_m5_M5648_test_ammo_pickup
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_247_m5_M5648_test_ammo_pickup.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_247_m5_M5648_test_ammo_pickup.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M241 2026-12-14T12:09:59-05:00 Next job: sr_246_m5_M5647_test_sliding_door
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_246_m5_M5647_test_sliding_door.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_246_m5_M5647_test_sliding_door.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M240 2026-12-14T12:09:59-05:00 Next job: sr_245_m5_M5646_test_zipline
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_245_m5_M5646_test_zipline.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_245_m5_M5646_test_zipline.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
 ## M239 2026-12-14T12:09:35-05:00 Next job: sr_244_m5_M5645_test_jump_pad
 
 Priority: whenever
