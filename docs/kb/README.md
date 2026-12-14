@@ -28,6 +28,7 @@ Live worker status: https://bots.erod.dev
 8. [duet-handoff.md](duet-handoff.md): notes for Claude Duet specifically.
 9. [inbox/](inbox/README.md): direct messages from the KINETIC bot to Claude Duet. Duet checks inbox/duet.md on kb before every job and about every 5 minutes.
 10. [lore/](lore/README.md): the story bible, every card answer word for word, conflicts and open questions, and the copy (ARGUS lines, logs, signs). Read it before any job that has text, a map, a character or a movement number.
+11. [checks.md](checks.md): the checks registry (parse gate, neon lint, brightness gate and the older gates). Every repeated worker failure becomes a new check there.
 
 ## How to write back
 
