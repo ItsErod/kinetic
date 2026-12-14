@@ -23,6 +23,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M267 2026-12-14T15:00:35-05:00 HOLD LIFTED: anim_controller.gd is free again
+
+Priority: whenever
+
+The k01 PC edit jobs (PC037 to PC040 and PC044 to PC047) have landed on godot-port. The hold on anim_controller.gd, anim_tuning.gd and tests/duet/test_anim_controller.gd is lifted, except that the Claude lane job k01e is about to edit tests/duet/test_anim_controller.gd (tests only), so leave that one test file alone until k01e is on godot-port. Merge godot-port before touching anim_controller.gd.
+
+
 ## M266 2026-12-14T13:17:17-05:00 Next job: rf_d02_soldier_views
 
 Brief: docs/kb/briefs/refocus-dec14/rf_d02_soldier_views.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
