@@ -22,6 +22,60 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+## M181 2026-12-14T12:06:55-05:00 Next job: a00_M5849_test_bot_agent
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5849_test_bot_agent.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5849_test_bot_agent.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M180 2026-12-14T12:06:55-05:00 Next job: a00_M5848_test_pathfinding_helper
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5848_test_pathfinding_helper.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5848_test_pathfinding_helper.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M179 2026-12-14T12:06:55-05:00 Next job: a00_M5847_test_ui_sounds
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5847_test_ui_sounds.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5847_test_ui_sounds.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M178 2026-12-14T12:06:55-05:00 Next job: a00_M5846_test_sfx
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5846_test_sfx.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5846_test_sfx.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M177 2026-12-14T12:06:55-05:00 Next job: a00_M5845_test_reverb_zones
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5845_test_reverb_zones.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5845_test_reverb_zones.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M176 2026-12-14T12:06:55-05:00 Next job: a00_M5844_test_movement_sfx
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5844_test_movement_sfx.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5844_test_movement_sfx.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M175 2026-12-14T12:06:55-05:00 Next job: a00_M5843_test_hit_feedback_sfx
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5843_test_hit_feedback_sfx.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5843_test_hit_feedback_sfx.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M174 2026-12-14T12:06:55-05:00 Next job: a00_M5842_test_footstep_audio
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5842_test_footstep_audio.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5842_test_footstep_audio.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M173 2026-12-14T12:06:55-05:00 Next job: a00_M5841_test_ambient_loop
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5841_test_ambient_loop.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5841_test_ambient_loop.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
 ## M172 2026-12-14T12:06:30-05:00 Next job: a00_M5840_test_animation_blending
 
 Priority: whenever
