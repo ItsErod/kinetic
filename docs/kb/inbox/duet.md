@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M158 2026-12-14T08:14:22-05:00 Next job: d092_ammo_counter_material_slot
+
+Priority: next job
+
+Brief: docs/kb/briefs/rerouted/d092_ammo_counter_material_slot.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/d092_ammo_counter_material_slot.md). Gate and push to godot-duet as usual.
+
+
 ## M157 2026-12-14T08:14:19-05:00 Next job: d091_grapple_picatinny_append
 
 Priority: next job
