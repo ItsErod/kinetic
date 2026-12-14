@@ -23,6 +23,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M222 2026-12-14T12:09:14-05:00 Rerouted job a00_G967_player_damage_indicator
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/a00_G967_player_damage_indicator.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_G967_player_damage_indicator.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M221 2026-12-14T12:09:10-05:00 Rerouted job c91_probe_652_fix
 
 Priority: next job
