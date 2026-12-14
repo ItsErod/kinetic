@@ -297,3 +297,24 @@ const PLAYER_DEATH_TILT_PITCH := -75.0  # degrees of head pitch when down
 const PLAYER_DEATH_TILT_ROLL := 35.0    # degrees of camera roll when down
 const PLAYER_DEATH_EYE := 0.35          # eye height when down
 const RESPAWN_DELAY := 3.0              # seconds dead before respawning
+
+# Bot nav (waypoint graph, scripts/bots/)
+const BOT_NAV_SPACING := 2.5            # grid spacing of floor samples (m)
+const BOT_NAV_SPACING_HEADLESS := 5.0   # coarser grid when running headless (smoke, server)
+const BOT_NAV_HALF_EXTENT := 59.0       # half size of the sampled square around the hub origin (m)
+const BOT_NAV_RAY_TOP := 20.0           # height the floor rays start from (m)
+const BOT_NAV_RAY_BOTTOM := -2.0        # lowest floor the rays accept (m)
+const BOT_NAV_CLEARANCE := 1.8          # free capsule height needed above a waypoint (m)
+const BOT_NAV_CLEAR_RADIUS := 0.35      # radius of that capsule (m)
+const BOT_NAV_MIN_NORMAL_Y := 0.7       # surfaces steeper than this are not floor
+const BOT_NAV_LEDGE_MIN := 0.45         # surface this far above the ground floor counts as a ledge
+const BOT_NAV_MAX_POINTS := 1500        # hard cap on waypoints
+const BOT_NAV_LINK_DIST := 4.0          # walk and mantle links up to this horizontal distance (m)
+const BOT_NAV_STEP_HEIGHT := 0.45       # walk links allow at most this height difference (m)
+const BOT_NAV_JUMP_DIST := 5.0          # flat gap jumps up to this horizontal distance (m)
+const BOT_NAV_CHEST_HEIGHT := 1.2       # height of the line of sight ray between waypoints (m)
+const BOT_NAV_GAP_DEPTH := 1.0          # no floor within this depth under the midpoint means a gap (m)
+const BOT_NAV_MANTLE_COST := 2.0        # A star weight multiplier for mantle links
+const BOT_NAV_JUMP_COST := 1.5          # A star weight multiplier for jump links
+const BOT_NAV_ROWS_PER_FRAME := 6       # grid rows sampled per physics frame
+const BOT_NAV_LINK_NODES_PER_FRAME := 60  # waypoints linked per physics frame
