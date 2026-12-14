@@ -1,0 +1,7 @@
+# Rerouted job tx10_contact_sheet_wire
+
+Rerouted from astra because it hit a usage limit (standing rule: limited workers hand their queue to the others). Work on branch godot-duet, same gate, same rules as the rest of your jobs. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+---
+
+Render one contact sheet of every finished set. Read docs/kb/briefs/textures.md (branch kb) first: it has the Blender wrapper command, output folder and set specs. Blender: ALWAYS use C:\Users\ethan\kinetic-refs\pipeline\blender\run-blender.ps1, never blender.exe directly, never a visible window, never the Godot editor. Library: godot/tools/blender/ on branch blender-pipeline (merge or cherry pick it into your branch first). Output only to C:\Users\ethan\kinetic-refs\assets\textures\<set>\ (outside the repo); never commit images. Match docs/kb/concept/ (locked images win). No em dashes. Spheres in a 3 by 2 grid (contact_sheet.png in the textures folder, mid grey studio), via run-blender.ps1. Then, only if c93 has landed, wire concrete, white_painted_panels and gunmetal into the hub materials using texture_sets.gd (tx02). Acceptance: contact_sheet.png exists, gate passes, probe screenshot shows the textured hub.
