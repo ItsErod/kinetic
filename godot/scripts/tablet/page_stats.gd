@@ -182,8 +182,17 @@ func _on_stats_changed(_key: String = "", _m: float = 0.0, _l: float = 0.0) -> v
 		refresh()
 
 
-func _on_run_finished(_runner: Variant = null, course_id: Variant = "", time_ms: Variant = 0) -> void:
-	_merge_times(_session_times, {str(course_id) if str(course_id) != "" else "range": time_ms})
+## Accepts run_finished(time_ms) from 02-architecture.md and longer forms like (runner, course_id, time_ms):
+## the last number is the time and the first String is the course id ("range" when there is none).
+func _on_run_finished(a: Variant = null, b: Variant = null, c: Variant = null) -> void:
+	var course := "range"
+	var ms := 0
+	for v in [a, b, c]:
+		if v is String and course == "range" and (v as String) != "":
+			course = v
+		elif v is int or v is float:
+			ms = int(v)
+	_merge_times(_session_times, {course: ms})
 	refresh()
 
 
