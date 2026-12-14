@@ -70,10 +70,18 @@ Texture files follow [briefs/textures.md](briefs/textures.md): <name>_albedo.png
 
 | Concept | Defines |
 | --- | --- |
-| [locked_weapons.jpg](concept/locked_weapons.jpg) | Carbine with holographic sight and a single red status strip, combat knife; worn black polymer and cerakote. Mood and colour. |
-| [sidearm.jpg](concept/sidearm.jpg) | Compact polymer pistol, small red dot, spare magazine, honest slide wear. |
+| [locked_weapons.jpg](concept/locked_weapons.jpg) | Carbine with holographic sight and a single red status strip, combat knife; worn black polymer and cerakote. Mood and colour. The magazine shape is overridden: see the Dec 14 weapon changes below. |
+| [sidearm.jpg](concept/sidearm.jpg) | Compact polymer pistol, small red dot, spare magazine, honest slide wear. The dot position is overridden: see the Dec 14 weapon changes below. |
 | [tactical_gadget.jpg](concept/tactical_gadget.jpg) | Grapple and sensor gadget: anodized housing, coiled cable, folding hooks, one small blue LED. |
 | [hud_final.jpg](concept/hud_final.jpg) | The carbine's side ammo counter (diegetic HUD), the forearm tablet in view, and where screen panels sit (lower right movement panel, never over the tablet). |
+
+### Weapon design changes (Ethan, Dec 14 2026, 8:18 AM ET)
+
+These override the weapon concepts where they differ. Reason: Ethan asked for the carbine to look closer to a standard M4 magazine, and for the pistol sight to move to where the rear sights are, so the guns read as real, recognizable duty weapons.
+
+- Carbine magazine: close to a standard M4 magazine. STANAG style curved 30 round box magazine with ribbed sides, a flared base plate and the classic M4 proportions and curve (about 0.190 m along the curve, 0.064 deep, 0.023 thick, straight top section then a forward curve of about 0.33 m radius). It replaces the straighter polymer magazine in locked_weapons.jpg.
+- Sidearm optic: the red dot moves back to where the rear sight sits. A slide mounted optic at the rear of the slide in an RMR style cut, replacing the rear sight, with a low co-witness front sight. It replaces the forward dot position in sidearm.jpg.
+- Render-and-compare gates compare against the concept plus these notes. Weapon jobs: [briefs/weapons-fp.md](briefs/weapons-fp.md).
 
 ### Tablet
 
