@@ -31,7 +31,6 @@ const PARTS := [
 	"res://scripts/hub/hub_rooms.gd",
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/hub/hub_ziplines.gd",
-	"res://scripts/hub/hub_jump_pads.gd",
 	"res://scripts/hub/hub_updraft_fans.gd",
 	"res://scripts/hub/hub_crumble_platforms.gd",
 	"res://scripts/hub/hub_boost_rings.gd",
