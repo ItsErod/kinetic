@@ -59,3 +59,26 @@ const RECOIL_RETURN := 9.0
 # Range targets
 const TARGET_HEALTH := 50.0
 const TARGET_RESPAWN := 1.5
+
+# Lighting constants for grim overcast day
+const LIGHT_VOL_FOG_DENSITY := 0.014
+const LIGHT_VOL_FOG_ALBEDO := Color(0.66, 0.63, 0.58)
+const LIGHT_VOL_FOG_EMISSION := Color(0.015, 0.013, 0.010)
+const LIGHT_FOG_LIGHT_COLOR := Color(0.58, 0.55, 0.50)
+const LIGHT_FOG_DENSITY := 0.004
+const LIGHT_GLOW_BLOOM := 0.03
+const LIGHT_GLOW_HDR_THRESHOLD := 1.1
+const LIGHT_GLOW_INTENSITY := 0.5
+const LIGHT_AMBIENT_COLOR := Color(0.55, 0.56, 0.58)
+const LIGHT_AMBIENT_ENERGY := 1.0
+const LIGHT_FLOOR_ROUGHNESS := 0.7
+const LIGHT_FLOOR_METALLIC := 0.0
+const LIGHT_ACCENT_EMISSION := 0.0
+const LIGHT_RAIN_AMOUNT_MULT := 0.0
+const LIGHT_SPLASH_AMOUNT := 0
+
+# Team and other constants (unchanged)
+const TEAM_RED := Color(1.0, 0.25, 0.2)
+const TEAM_BLUE := Color(0.25, 0.55, 1.0)
+const NEON_EMISSION := Color(1.0, 1.0, 1.0)
+const SKYLINE_COLOR := Color(0.8, 0.8, 0.8)
