@@ -40,7 +40,7 @@ signage and environment only. No music for now. Target: Windows, RTX 5080 first;
 - Light random recoil, non-looped procedural camera impulse. ADS plus usable hipfire. Small headshot multiplier.
 - Hitscan for close range guns; projectiles with travel and drop for snipers and marksman rifles.
 - Early access classes: assault rifles, SMGs, shotguns, snipers and marksman rifles. Every weapon gets an alt-fire.
-- Loadout: primary, sidearm, blade. Quick melee on any weapon. Fast functional reloads plus an inspect key (T).
+- Loadout: four slots, primary, sidearm, blade, tactical (Ethan, 2026-12-13 10:00 PM ET). The blade is its own slot. Quick melee on any weapon. Fast functional reloads plus an inspect key (T).
 - Hit feedback: hitmarkers, distinct hit sounds, headshot ding, kill confirm sound. Design says no damage numbers
   in normal play (the floating damage numbers part is a debug or range option).
 - Gun audio realistic with room reverb.
