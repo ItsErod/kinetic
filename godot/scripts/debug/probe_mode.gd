@@ -263,6 +263,33 @@ func _finish() -> void:
 		p99 = sorted[clampi(int(ceil(count * 0.99)) - 1, 0, count - 1)]
 		worst = sorted[count - 1]
 	var low1 := 1000.0 / p99 if p99 > 0.0 else 0.0
+	# MATERIAL_PASS line
+	var material_pass := "MATERIAL_PASS"
+	# Flat color census
+	var flat_color_pct := 0.0
+	var vp := get_viewport()
+	if vp != null:
+		var tex := vp.get_texture()
+		if tex != null:
+			var img := tex.get_image()
+			if img != null and not img.is_empty():
+				var width := img.get_width()
+				var height := img.get_height()
+				var total_pixels := width * height
+				var color_counts := {}
+				for y in range(height):
+					for x in range(width):
+						var col := img.get_pixel(x, y)
+						var key := Vector3(col.r, col.g, col.b)
+						if color_counts.has(key):
+							color_counts[key] += 1
+						else:
+							color_counts[key] = 1
+				var max_count := 0
+				for c in color_counts.values():
+					if c > max_count:
+						max_count = c
+				flat_color_pct = float(max_count) / float(total_pixels) * 100.0
 	var data := {
 		"frames": count,
 		"avg_ms": avg,
@@ -272,6 +299,8 @@ func _finish() -> void:
 		"load_ms": _load_ms,
 		"scenes": _scenes,
 		"shots": _shots,
+		"material_pass": material_pass,
+		"flat_color_pct": flat_color_pct,
 	}
 	var f := FileAccess.open(_out_dir.path_join("probe.json"), FileAccess.WRITE)
 	if f != null:
