@@ -304,3 +304,12 @@ const SHADE_WALL_PITCH := 38.0
 const SHADE_WALL_BACK := 0.06
 ## How fast the wall amount follows (per second, exponential).
 const SHADE_WALL_SPEED := 10.0
+## Faint team rim on third person soldiers (armor and fabric), so a matte black soldier still reads red or blue.
+const SHADE_SOLDIER_RIM := 0.22
+## Damage flash on third person soldiers: a short warm white glow on armor and fabric plus a brighter rim.
+const SHADE_FLASH_TIME := 0.14
+const SHADE_FLASH_ENERGY := 1.4
+const SHADE_FLASH_COLOR := Color(1.0, 0.92, 0.88)
+const SHADE_FLASH_RIM := 0.85
+## Soldier body material keys that take the rim and the flash.
+const SHADE_SOLDIER_RIM_KEYS: Array[String] = ["armor", "dark", "fabric"]
