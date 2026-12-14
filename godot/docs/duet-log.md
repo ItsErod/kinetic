@@ -55,3 +55,6 @@ No retro wording or nearest filtering left in godot/scripts/game. New test test_
 
 ## D97 tablet hologram socket (2026-12-13T23:05:04-05:00)
 HoloSocket, holo_progress, holo_size on tablet_arm.gd; raised wrist device moved low and left. Test: test_tablet_arm updated (gated on linux).
+
+## D29 hit reactions and deaths (2026-12-13T23:09:24-05:00)
+New game/anim_reactions.gd (flinch, stagger, five deaths, fade hand off) with a PARTS manager. Test: test_anim_reactions (gated on linux).

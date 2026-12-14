@@ -309,3 +309,11 @@ left (TABLET_WRIST_RAISED_POS) with its screen turned toward the eye. get_holo_s
 its unlit hologram plane: it starts on the wrist device and unfolds (holo_progress, from TABLET_HOLO_UNFOLD_START of
 the raise) to the camera axis 0.4 m out. holo_size(cam) sizes it from the live fov and viewport aspect. The plane is
 Claude's (c50, c52); Duet only provides the sockets and the sizes.
+
+## Hit reactions and deaths (D29)
+
+game/anim_reactions.gd is an additive SkeletonModifier3D after AnimAim. Flinches spread from the hit bone to its
+parents (REACT_SPREAD) and push away from the shooter; strong hits stagger. Deaths pick fall_back, fall_forward,
+side_left, side_right or slide_stop from the shot direction and the controller state, ease into a rest pose, emit
+death_finished, and REACT_FADE_DELAY later hand the soldier to group body_assembly to disassemble. Inputs: the
+controller's dead key, the carrier's damaged and died signals, game_events shot_hit.
