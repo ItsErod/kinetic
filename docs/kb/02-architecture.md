@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| `duet_event_bridge` | relays range bot and health component hits and deaths as shot_hit and kill (also in game_events) | game/duet_event_bridge.gd (godot-duet) |
 | `leaderboard_mock` | offline server for leaderboard_client mock mode (handle, serve) | net/leaderboard_mock.gd (godot-duet) |
 | `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
 

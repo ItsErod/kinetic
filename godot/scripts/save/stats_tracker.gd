@@ -180,7 +180,8 @@ func _check_new_node(n: Node) -> void:
 
 
 func _on_kill(killer: Variant = null, victim: Variant = null, headshot: Variant = false, _x: Variant = null) -> void:
-	var killer_local := killer != null and _is_local(killer)
+	# A null killer is the local player (02-architecture.md); a null victim is nobody.
+	var killer_local := _is_local(killer)
 	var victim_local := victim != null and _is_local(victim)
 	if killer_local and not victim_local:
 		add("kills")

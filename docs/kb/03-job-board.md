@@ -139,16 +139,24 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D18 | Team score banner | done, awaiting review (9bef50c) |
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
-| D21 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | in progress |
-| D22 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued |
-| D23 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued |
-| D24 | Run submitter: best times to profile and leaderboard (online/run_submitter.gd) | queued |
-| D25 | Ghost race against your best run (game/ghost_race.gd) | queued |
-| D26 | Tablet leaderboard page (tablet/page_leaderboard.gd) | queued |
-| D27 | Tablet profile page: callsign and team preference (tablet/page_profile.gd) | queued |
-| D28 | Spawn protection shield and nanobot spawn effect (fx/spawn_protection_fx.gd) | queued |
-| D29 | Duet end to end integration test (tests/duet/test_duet_integration.gd) | queued |
-| D30 | Duet architecture doc update for D12 to D29 (godot/docs/duet-architecture.md) | queued |
+| D21 | Player body model: code-built low-poly soldier on a humanoid Skeleton3D (Ethan priority batch) | queued |
+| D22 | Animation controller: AnimationTree state machine with code-built clips and an optional glb loader | queued |
+| D23 | First-person body awareness (Mirror's Edge style legs and torso) | queued |
+| D24 | Viewmodel arms and carbine animations | queued |
+| D25 | Parkour animations (slide, wallrun lean, hand plants, ledge hang, landing roll, slide kick) | queued |
+| D26 | Third-person bodies for bots and remote players with upper-body aim and fire | queued |
+| D27 | Animation debug viewer | queued |
+| D28 | Animation gate test and docs | queued |
+| D31 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | done, awaiting review |
+| D32 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued, after D21 to D28 |
+| D33 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued, after D21 to D28 |
+| D34 | Run submitter: best times to profile and leaderboard (online/run_submitter.gd) | queued, after D21 to D28 |
+| D35 | Ghost race against your best run (game/ghost_race.gd) | queued, after D21 to D28 |
+| D36 | Tablet leaderboard page (tablet/page_leaderboard.gd) | queued, after D21 to D28 |
+| D37 | Tablet profile page: callsign and team preference (tablet/page_profile.gd) | queued, after D21 to D28 |
+| D38 | Spawn protection shield and nanobot spawn effect (fx/spawn_protection_fx.gd) | queued, after D21 to D28 |
+| D39 | Duet end to end integration test (tests/duet/test_duet_integration.gd) | queued, after D21 to D28 |
+| D40 | Duet architecture doc update for D12 to D29 (godot/docs/duet-architecture.md) | queued, after D21 to D28 |
 
 ## Unassigned ideas
 
