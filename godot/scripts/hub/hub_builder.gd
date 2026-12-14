@@ -55,13 +55,13 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.42, 0.46, 0.50)
-	sky_mat.sky_horizon_color = Color(0.64, 0.65, 0.64)
+	sky_mat.sky_top_color = Color(0.36, 0.39, 0.42)
+	sky_mat.sky_horizon_color = Color(0.55, 0.57, 0.58)
 	sky_mat.ground_bottom_color = Color(0.22, 0.21, 0.20)
-	sky_mat.ground_horizon_color = Color(0.50, 0.48, 0.45)
+	sky_mat.ground_horizon_color = Color(0.42, 0.42, 0.41)
 	sky.sky_material = sky_mat
 	env.sky = sky
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.glow_enabled = true
 	env.ssr_enabled = true
 	env.ssao_enabled = true
@@ -70,7 +70,7 @@ func _build_environment() -> void:
 	env.fog_density = 0.004
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.014
-	env.tonemap_exposure = 1.6
+	env.tonemap_exposure = 1.5
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 1.0
 	var world_env := WorldEnvironment.new()
@@ -80,8 +80,8 @@ func _build_environment() -> void:
 
 func _build_moonlight() -> void:
 	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.84, 0.88, 0.95)
-	moon.light_energy = 1.2
+	moon.light_color = Color(0.80, 0.84, 0.90)
+	moon.light_energy = 0.9
 	moon.shadow_enabled = true
 	moon.rotation_degrees = Vector3(-62, 35, 0)
 	add_child(moon)
