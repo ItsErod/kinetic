@@ -1,7 +1,8 @@
 extends Node3D
-## Visual-only hub occupants. All poses use the factory's -Z forward convention.
+## Ambient hub occupants. All poses use the factory's -Z forward convention.
 
 const Factory = preload("res://scripts/game/soldier_factory.gd")
+const HubRooms = preload("res://scripts/hub/hub_rooms.gd")
 const OLIVE := Color(0.30, 0.31, 0.27)
 const STEEL := Color(0.16, 0.16, 0.17)
 const RED := Color(0.69, 0.16, 0.16)
@@ -29,12 +30,24 @@ const DRINK_TIME := 3.6
 const GESTURE_PERIOD := 4.8
 const GESTURE_TIME := 2.1
 const WALK_SPEED := 1.2
-const WALK_PAUSE := 3.0
-const WALK_LENGTH := 24.0
+const PAUSE_MIN := 3.0
+const PAUSE_MAX := 8.0
+const NAV_TIMEOUT := 10.0
+const NAV_RADIUS := 0.4
+const NAV_HEIGHT := 1.8
+const NAV_MAX_SPEED := 1.4
+const PATH_DISTANCE := 0.5
+const TARGET_DISTANCE := 0.6
+const AVOIDANCE_LAYER := 1
+const BODY_RADIUS := 0.35
+const BODY_HEIGHT := 1.7
+const DOOR_LAYER := 1
+const TEST_FLOOR := Vector3(30, 1, 30)
+const TEST_DISTANCE := 10.0
+const TEST_DELTA := 1.0 / 60.0
+const TEST_TIME_FACTOR := 1.5
 const STRIDE_HZ := 0.9
-const TURN_TIME := 1.2
-const STEP_RAMP := 0.3
-const ROUTE_MID_Z := 38.0
+const TURN_TIME := 0.25
 const SWING := 0.42
 const WORK_HZ := 1.6
 const HAMMER_LIFT := 0.18
@@ -58,6 +71,8 @@ const UPPER_ARM := 0.28
 const FOREARM := 0.26
 
 # Seat origins are cushion tops, as in room_briefing. Yaw is in degrees.
+const WALK_START_A := Vector3(-30.6, 0, 26)
+const WALK_START_B := Vector3(-29.4, 0, 50)
 const SLOTS := [
 	[Vector3(-4.45, 0.529, 18), 176, "sit"],
 	[Vector3(-4.35, 0, 23.9), 166, "idle"],
@@ -72,9 +87,20 @@ const SLOTS := [
 	[Vector3(30, 0, 1.5), 90, "patrol_guard"],
 	[Vector3(39.25, 0, 30), 0, "lean"],
 	[Vector3(40.75, 0, 30), 0, "lean"],
-	[Vector3(-30.6, 0, 26), 180, "walk"],
-	[Vector3(-29.4, 0, 50), 0, "walk"],
+	[WALK_START_A, 180, "walk"],
+	[WALK_START_B, 0, "walk"],
 ]
+
+const GOAL_SPOTS := [
+	Vector3(-49, 0, 40), # Tech bay bench
+	Vector3(31, 0, 40), # Motor pool
+	Vector3(9, 0, 23), # Range approach
+	HubRooms.ARMORY_TRANSFORM * Vector3(38, 0, 13.5),
+	Vector3(-14, 0, 10), # Smoke break
+	WALK_START_A,
+	WALK_START_B,
+]
+
 const BRIEFING := [
 	[Vector3(-55, 0, -16), -90, "idle", "speaker"],
 	[Vector3(-52, 0.47, -17.35), 90, "sit"],
@@ -93,6 +119,12 @@ class Occupant extends Node3D:
 	var prop: Node3D
 	var light: OmniLight3D
 	var sparks: CPUParticles3D
+	var agent: NavigationAgent3D
+	var goal := -1
+	var pause := 0.0
+	var step_delta := 0.0
+	var stride := 0.0
+	var swing := 0.0
 
 
 var _people: Array[Occupant] = []
@@ -102,6 +134,9 @@ var _meshes := {}
 var _lights := 0
 var _elapsed := 0.0
 var _frame := 0
+var _nav_wait := 0.0
+var _nav_ready := false
+var _hub_nav: Node
 
 
 func _ready() -> void:
@@ -180,6 +215,7 @@ func _spawn(pos: Vector3, yaw: float, pose: String, role: String) -> bool:
 	person.name = "%s_%s_%02d" % [kind, pose, _people.size()]
 	_equip(person)
 	_animate(person)
+	_setup_navigation(person)
 	add_child(person)
 	_people.append(person)
 	return true
@@ -355,27 +391,133 @@ func _process(delta: float) -> void:
 		var distance := eye.distance_squared_to(p.global_position) if camera != null else 0.0
 		if distance > NEAR_DISTANCE * NEAR_DISTANCE and (_frame + i) % UPDATE_INTERVAL != 0:
 			continue
-		# Advance the route even while hidden so walkers can return into view.
-		var swing := _walk(p) if p.pose == "walk" else 0.0
 		p.visible = distance <= FAR_DISTANCE * FAR_DISTANCE
 		if p.visible:
-			_animate(p, swing)
+			_animate(p, p.swing)
 		elif p.sparks != null:
 			p.sparks.emitting = false
 
 
-func _walk(p: Occupant) -> float:
-	var travel := WALK_LENGTH / WALK_SPEED
-	var leg := travel + WALK_PAUSE
-	var t := fmod(_elapsed, leg)
-	var returning := fmod(_elapsed, leg * 2) >= leg
-	var direction := 1.0 if p.origin.z < ROUTE_MID_Z else -1.0
-	var progress := minf(t / travel, 1.0)
-	p.position.z = p.origin.z + direction * WALK_LENGTH * (1.0 - progress if returning else progress)
-	var yaw := PI if direction > 0 else 0.0
-	p.rotation.y = yaw + (PI if returning else 0.0) + PI * smoothstep(travel, travel + TURN_TIME, t)
-	var weight := smoothstep(0.0, STEP_RAMP, minf(t, travel - t))
-	return SWING * weight * sin(t * TAU * STRIDE_HZ + p.phase)
+func _setup_navigation(p: Occupant) -> void:
+	if p.pose != "walk":
+		var obstacle := NavigationObstacle3D.new()
+		obstacle.radius = NAV_RADIUS
+		obstacle.avoidance_enabled = true
+		obstacle.avoidance_layers = AVOIDANCE_LAYER
+		p.add_child(obstacle)
+		return
+
+	p.add_to_group("nav_actor")
+	p.set_meta("nav_paused", true)
+	var agent := NavigationAgent3D.new()
+	agent.radius = NAV_RADIUS
+	agent.height = NAV_HEIGHT
+	agent.max_speed = NAV_MAX_SPEED
+	agent.path_desired_distance = PATH_DISTANCE
+	agent.target_desired_distance = TARGET_DISTANCE
+	agent.avoidance_layers = AVOIDANCE_LAYER
+	agent.avoidance_mask = AVOIDANCE_LAYER
+	agent.avoidance_enabled = true
+	agent.velocity_computed.connect(_move_actor.bind(p))
+	p.agent = agent
+	p.add_child(agent)
+
+	var body := AnimatableBody3D.new()
+	body.sync_to_physics = false
+	body.set_collision_layer_value(DOOR_LAYER, true)
+	var shape := CapsuleShape3D.new()
+	shape.radius = BODY_RADIUS
+	shape.height = BODY_HEIGHT
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.position.y = BODY_HEIGHT * 0.5
+	body.add_child(collider)
+	p.add_child(body)
+
+
+func _on_nav_ready() -> void:
+	_nav_ready = _nav_wait < NAV_TIMEOUT
+
+
+func _physics_process(delta: float) -> void:
+	if not _nav_ready:
+		if _nav_wait >= NAV_TIMEOUT:
+			return
+		_nav_wait += delta
+		if not is_instance_valid(_hub_nav):
+			_hub_nav = get_tree().get_first_node_in_group("hub_nav")
+			if _hub_nav == null:
+				return
+			if _hub_nav.has_signal("nav_ready"):
+				_hub_nav.connect("nav_ready", _on_nav_ready, CONNECT_ONE_SHOT)
+		if not _hub_nav.get_meta("level_ready", false):
+			return
+		_nav_ready = true
+	var nav_map := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
+		return
+	for p in _people:
+		if p.agent == null:
+			continue
+		p.pause -= delta
+		if p.pause > 0.0:
+			continue
+		if p.get_meta("nav_paused") and not _pick_goal(p, nav_map):
+			continue
+		_steer(p, delta)
+
+
+func _pick_goal(p: Occupant, nav_map: RID) -> bool:
+	var choices := GOAL_SPOTS.size()
+	var first := _rng.randi_range(0, choices - 1)
+	# Reserve each destination through the pause so arrivals do not queue up.
+	var occupied: Array[int] = []
+	for other in _people:
+		if other.agent != null:
+			occupied.append(other.goal)
+	for i in choices:
+		var index := (first + i) % choices
+		if index in occupied:
+			continue
+		var spot: Vector3 = to_global(GOAL_SPOTS[index])
+		var target := NavigationServer3D.map_get_closest_point(nav_map, spot)
+		if p.global_position.distance_to(target) > TARGET_DISTANCE:
+			if not NavigationServer3D.map_get_closest_point_owner(nav_map, spot).is_valid():
+				return false
+			p.goal = index
+			p.agent.target_position = target
+			p.set_meta("nav_paused", false)
+			return true
+	return false
+
+
+func _steer(p: Occupant, delta: float) -> void:
+	var next := p.agent.get_next_path_position()
+	if p.agent.is_navigation_finished():
+		p.pause = _rng.randf_range(PAUSE_MIN, PAUSE_MAX)
+		p.set_meta("nav_paused", true)
+		p.swing = 0.0
+		p.agent.velocity = Vector3.ZERO
+		return
+	p.step_delta = delta
+	var direction := next - p.global_position
+	direction.y = 0.0
+	p.agent.velocity = direction.normalized() * WALK_SPEED
+
+
+func _move_actor(safe_velocity: Vector3, p: Occupant) -> void:
+	if p.get_meta("nav_paused"):
+		return
+	var delta := p.step_delta
+	var pos := p.global_position + safe_velocity * delta
+	pos.y = NavigationServer3D.map_get_closest_point(p.agent.get_navigation_map(), pos).y
+	p.global_position = pos
+	if not safe_velocity.is_zero_approx():
+		var yaw := atan2(-safe_velocity.x, -safe_velocity.z)
+		p.global_rotation.y = rotate_toward(p.global_rotation.y, yaw, PI * delta / TURN_TIME)
+	var speed_ratio := safe_velocity.length() / WALK_SPEED
+	p.stride += delta * speed_ratio * TAU * STRIDE_HZ
+	p.swing = SWING * minf(speed_ratio, 1.0) * sin(p.stride + p.phase)
 
 
 func _pulse(p: Occupant, period: float, duration: float) -> float:
@@ -486,27 +628,72 @@ static func self_test() -> bool:
 	crowd._populate([])
 	var ok: bool = crowd._people.size() == SLOTS.size() + BRIEFING.size()
 	ok = ok and crowd._lights == LIGHT_LIMIT
+	var walker: Occupant
 	for person in crowd._people:
 		ok = ok and person.is_in_group("ambient_npc")
 		ok = ok and not (person.is_in_group("player") or person.is_in_group("bot") or person.is_in_group("enemy"))
-		ok = ok and person.find_children("*", "CollisionObject3D", true, false).is_empty()
+		if person.pose == "walk":
+			walker = person
+			ok = ok and person.is_in_group("nav_actor") and person.agent != null
+			ok = ok and person.find_children("*", "AnimatableBody3D", false, false).size() == 1
+		else:
+			ok = ok and person.find_children("*", "NavigationObstacle3D", false, false).size() == 1
 		for part in person.find_children("*", "MeshInstance3D", true, false):
 			ok = ok and part.is_in_group("no_material_pass") and part.get_meta("surface") == "fabric_tech"
-	var walker: Occupant
-	for person in crowd._people:
-		if person.pose == "walk" and person.origin.z < ROUTE_MID_Z:
-			walker = person
-			break
-	if walker == null:
-		root.free()
-		return false
-	var start := walker.position.z
-	var finish := start + WALK_LENGTH
-	crowd._process(WALK_LENGTH / WALK_SPEED)
-	ok = ok and is_equal_approx(walker.position.z, finish)
-	crowd._process(WALK_PAUSE)
-	ok = ok and is_equal_approx(walker.position.z, finish)
-	crowd._process(WALK_LENGTH / WALK_SPEED)
-	ok = ok and is_equal_approx(walker.position.z, start)
+	ok = ok and walker != null and crowd._test_navigation(walker)
 	root.free()
 	return ok
+
+
+func _test_navigation(walker: Occupant) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return false
+	var arena := Node3D.new()
+	tree.root.add_child(arena)
+	var floor_body := StaticBody3D.new()
+	var box := BoxShape3D.new()
+	box.size = TEST_FLOOR
+	var collider := CollisionShape3D.new()
+	collider.shape = box
+	collider.position.y = -TEST_FLOOR.y * 0.5
+	floor_body.add_child(collider)
+	arena.add_child(floor_body)
+
+	var mesh := NavigationMesh.new()
+	mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(mesh, source, arena)
+	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
+	if mesh.get_polygon_count() == 0:
+		print("NAV skipped")
+		arena.free()
+		return true
+
+	# The first forced update must include the region before any path query.
+	var nav_map := NavigationServer3D.map_create()
+	NavigationServer3D.map_set_active(nav_map, true)
+	NavigationServer3D.map_set_use_async_iterations(nav_map, false)
+	var region := NavigationRegion3D.new()
+	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
+	region.navigation_mesh = mesh
+	arena.add_child(region)
+	region.set_navigation_map(nav_map)
+	NavigationServer3D.map_force_update(nav_map)
+	remove_child(walker)
+	walker.position = NavigationServer3D.map_get_closest_point(nav_map, Vector3.ZERO)
+	arena.add_child(walker)
+	walker.agent.set_navigation_map(nav_map)
+	var goal := walker.global_position + Vector3.RIGHT * TEST_DISTANCE
+	walker.agent.target_position = goal
+	walker.set_meta("nav_paused", false)
+	for i in ceili(TEST_DISTANCE / WALK_SPEED * TEST_TIME_FACTOR / TEST_DELTA):
+		_steer(walker, TEST_DELTA)
+		# Synchronous tests do not pump the server's avoidance callbacks.
+		_move_actor(walker.agent.velocity, walker)
+		if walker.global_position.distance_to(goal) <= TARGET_DISTANCE:
+			break
+	var reached := walker.global_position.distance_to(goal) <= TARGET_DISTANCE
+	arena.free()
+	NavigationServer3D.free_rid(nav_map)
+	return reached
