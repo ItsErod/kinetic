@@ -515,7 +515,7 @@ func _load_one(dir: String, s: String) -> Animation:
 		var anim := _animation_from(res)
 		if anim != null:
 			var r := retarget(anim)
-			r.loop_mode = Animation.LOOP_LINEAR if s in AnimClips.LOOPING else Animation.LOOP_NONE
+			r.loop_mode = Animation.LOOP_LINEAR if (s in AnimClips.LOOPING or s in EXTRA_LOOPING) else Animation.LOOP_NONE
 			return r
 	return null
 

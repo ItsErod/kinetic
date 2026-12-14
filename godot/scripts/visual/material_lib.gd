@@ -10,13 +10,24 @@ const BUMP_STRENGTH := 2.0
 const GRAIN_LOW := Color(0.78, 0.78, 0.78)
 const MIN_FLOOR_LUMA := 0.26
 const MIN_ROUGHNESS := 0.30
+## SURFACES tints were tuned for the noise fallback. A real CC0 albedo already carries its colour,
+## so with a texture set the tint is pulled this far toward white (median luma target 0.30 to 0.40).
+const TEXTURED_TINT_LERP := 0.6
+const WET_ALBEDO := 0.62
+const PUDDLE_NORMAL_SCALE := 0.1
+const WET_PARENTS := {
+	"concrete_floor_wet": "concrete_floor",
+	"concrete_dark_wet": "concrete_dark",
+	"dirt_wet": "dirt",
+	"grate_wet": "grate",
+}
 const ALIASES := {
 	"concrete": "concrete_wall",
 	"steel": "metal_stained",
 	"metal": "metal_painted",
 }
 
-# Tile size in meters, tint, roughness, metallic, local texture folder.
+# Tile size in meters, tint, roughness, metallic, local texture folder, optional ORM roughness scale.
 const SURFACES := {
 	"concrete_floor": [4.0, Color(0.34, 0.34, 0.34), 0.72, 0.0, "concrete_floor"],
 	"concrete_wall": [4.0, Color(0.37, 0.36, 0.34), 0.78, 0.0, "concrete_board"],
@@ -34,6 +45,22 @@ const SURFACES := {
 	"leather_worn": [1.0, Color(0.26, 0.21, 0.17), 0.55, 0.0, "leather"],
 	"glass_dirty": [1.0, Color(0.2, 0.2, 0.2, 0.35), 0.15, 0.0, ""],
 	"dirt": [4.0, Color(0.29, 0.25, 0.20), 0.95, 0.0, "dirt"],
+	"concrete_floor_wet": [4.0, Color(0.21, 0.21, 0.21), 0.18, 0.0, "concrete_floor", 0.30],
+	"concrete_dark_wet": [4.0, Color(0.12, 0.12, 0.12), 0.22, 0.0, "concrete_scorch", 0.35],
+	"dirt_wet": [4.0, Color(0.18, 0.16, 0.13), 0.40, 0.0, "dirt", 0.55],
+	"grate_wet": [1.0, Color(0.15, 0.15, 0.15), 0.30, 0.8, "grate", 0.60],
+	"puddle": [1.0, Color(0.06, 0.065, 0.07), 0.03, 0.0, "", 0.10],
+	# CC0 library rows (kb materials-library.md, KA-8). Folder = library key; tiles follow the code convention above.
+	"concrete_panel": [4.0, Color(0.36, 0.35, 0.33), 0.8, 0.0, "concrete_panel"],
+	"concrete_breach": [4.0, Color(0.30, 0.29, 0.27), 0.88, 0.0, "concrete_breach"],
+	"floor_diamond": [2.0, Color(0.22, 0.22, 0.22), 0.5, 0.8, "floor_diamond"],
+	"roof_membrane": [4.0, Color(0.14, 0.14, 0.14), 0.9, 0.0, "roof_membrane"],
+	"asphalt_wet": [2.0, Color(0.14, 0.14, 0.14), 0.22, 0.0, "asphalt_wet", 0.85],
+	"metal_rust_streaked": [2.0, Color(0.30, 0.25, 0.21), 0.8, 0.4, "metal_rust_streaked"],
+	"metal_rust_plate": [4.0, Color(0.27, 0.22, 0.18), 0.85, 0.4, "metal_rust_plate"],
+	"metal_rust_flaking": [2.0, Color(0.31, 0.25, 0.20), 0.75, 0.4, "metal_rust_flaking"],
+	# Climbable edge strip: flat dull amber, never emissive, no texture set.
+	"paint_amber_edge": [1.0, Color(0.40, 0.265, 0.06), 0.82, 0.0, ""],
 	"red": [1.0, Color(0.55, 0.12, 0.12), 0.6, 0.0, ""],
 	"blue": [1.0, Color(0.12, 0.25, 0.55), 0.6, 0.0, ""],
 }
@@ -61,8 +88,22 @@ static func get_material(name: String) -> Material:
 		key = DEFAULT_NAME
 	if not _cache.has(key):
 		var row: Array = SURFACES[key]
-		_cache[key] = _build(row[0], row[1], row[2], row[3], row[4])
+		var tint: Color = row[1]
+		if has_set(key):
+			if WET_PARENTS.has(key):
+				tint = textured_tint(SURFACES[WET_PARENTS[key]][1])
+				tint *= Color(WET_ALBEDO, WET_ALBEDO, WET_ALBEDO)
+			else:
+				tint = textured_tint(tint)
+		_cache[key] = _build(key, row, tint)
 	return _cache[key]
+
+
+## Tint used when a real texture set is present: lerped toward white, alpha kept.
+static func textured_tint(tint: Color) -> Color:
+	var lit := tint.lerp(Color.WHITE, TEXTURED_TINT_LERP)
+	lit.a = tint.a
+	return lit
 
 
 static func _texture(folder: String, suffix: String) -> Texture2D:
@@ -94,14 +135,18 @@ static func _make_noise(as_normal: bool) -> NoiseTexture2D:
 	return texture
 
 
-static func _build(tile_m: float, tint: Color, roughness: float, metallic: float, folder: String) -> StandardMaterial3D:
+static func _build(key: String, row: Array, tint: Color) -> StandardMaterial3D:
+	var tile_m: float = row[0]
+	var roughness: float = row[2]
+	var metallic: float = row[3]
+	var folder: String = row[4]
+	var roughness_scale: float = row[5] if row.size() > 5 else 1.0
 	var mat := StandardMaterial3D.new()
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3.ONE * (1.0 / tile_m)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.albedo_color = tint
-	mat.roughness = roughness
 	mat.metallic = metallic
 	if tint.a < 1.0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -113,13 +158,16 @@ static func _build(tile_m: float, tint: Color, roughness: float, metallic: float
 		albedo = _grain
 	mat.albedo_texture = albedo
 
-	var normal := _texture(folder, "normal")
-	if normal == null:
-		if _normal == null:
-			_normal = _make_noise(true)
-		normal = _normal
-	mat.normal_enabled = true
-	mat.normal_texture = normal
+	if key == "puddle":
+		mat.normal_scale = PUDDLE_NORMAL_SCALE
+	else:
+		var normal := _texture(folder, "normal")
+		if normal == null:
+			if _normal == null:
+				_normal = _make_noise(true)
+			normal = _normal
+		mat.normal_enabled = true
+		mat.normal_texture = normal
 
 	var orm := _texture(folder, "orm")
 	if orm != null:
@@ -128,10 +176,10 @@ static func _build(tile_m: float, tint: Color, roughness: float, metallic: float
 		mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		mat.roughness_texture = orm
 		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-		mat.roughness = 1.0
 		mat.metallic_texture = orm
 		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
 		mat.metallic = 1.0
+	mat.roughness = roughness_scale if orm != null else roughness
 	return mat
 
 
@@ -140,13 +188,34 @@ static func self_test() -> bool:
 		var mat := get_material(key) as StandardMaterial3D
 		if mat == null or mat != get_material(key):
 			return false
-		if mat.albedo_texture == null or not mat.normal_enabled or mat.normal_texture == null:
+		if mat.albedo_texture == null:
 			return false
-		if key != "glass_dirty" and mat.roughness < MIN_ROUGHNESS:
+		if key == "puddle":
+			if mat.normal_texture != null or not is_equal_approx(mat.normal_scale, PUDDLE_NORMAL_SCALE):
+				return false
+		elif not mat.normal_enabled or mat.normal_texture == null:
+			return false
+		if key != "glass_dirty" and key != "puddle" and not key.ends_with("_wet") and mat.roughness < MIN_ROUGHNESS:
 			return false
 		if ALIASES.has(key) and mat != get_material(ALIASES[key]):
 			return false
+		var row_key: String = ALIASES.get(key, key)
+		var base_tint: Color = SURFACES[row_key][1]
+		var want: Color = textured_tint(base_tint) if has_set(key) else base_tint
+		if WET_PARENTS.has(row_key) and has_set(key):
+			var dry := get_material(WET_PARENTS[row_key]) as StandardMaterial3D
+			want = dry.albedo_color * WET_ALBEDO
+			want.a = dry.albedo_color.a
+		if not mat.albedo_color.is_equal_approx(want):
+			return false
+		if mat.emission_enabled:
+			return false
 	var floor_mat := get_material("concrete_floor") as StandardMaterial3D
+	var wet_floor := get_material("concrete_floor_wet") as StandardMaterial3D
+	if wet_floor.albedo_color.get_luminance() >= floor_mat.albedo_color.get_luminance():
+		return false
 	if (floor_mat.albedo_color * GRAIN_LOW).get_luminance() < MIN_FLOOR_LUMA:
+		return false
+	if textured_tint(Color(0.2, 0.2, 0.2)).get_luminance() <= Color(0.2, 0.2, 0.2).get_luminance():
 		return false
 	return get_material("") == get_material(DEFAULT_NAME) and not has_set("")

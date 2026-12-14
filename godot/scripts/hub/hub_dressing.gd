@@ -13,8 +13,6 @@ const PLACEMENTS := [
 	["res://scripts/props/pickup.gd", Vector3(20.0, 0.0, 15.0), 0.0],
 	["res://scripts/props/ammo_pickup.gd", Vector3(-16.0, 0.0, 40.0), 0.0],
 	["res://scripts/props/health_pickup.gd", Vector3(16.0, 0.0, 40.0), 0.0],
-	["res://scripts/props/jump_pad.gd", Vector3(-25.0, 0.0, -20.0), 0.0],
-	["res://scripts/props/jump_pad.gd", Vector3(25.0, 0.0, -20.0), 0.0],
 	["res://scripts/props/zipline.gd", Vector3(-35.0, 0.0, 25.0), 0.0],
 	["res://scripts/props/crate.gd", Vector3(-22.0, 0.0, -45.0), 0.0],
 	["res://scripts/props/crate.gd", Vector3(22.0, 0.0, -45.0), 0.0],

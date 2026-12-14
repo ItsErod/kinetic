@@ -89,6 +89,7 @@ func _build_moonlight() -> void:
 
 func _build_floor() -> void:
 	var floor_body := _box(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.30, 0.30, 0.29))
+	floor_body.set_meta("surface", "concrete_floor")
 	var mesh_inst := floor_body.get_child(0) as MeshInstance3D
 	var mat := (mesh_inst.mesh as BoxMesh).material as StandardMaterial3D
 	mat.roughness = 0.7
@@ -97,10 +98,14 @@ func _build_floor() -> void:
 
 func _build_perimeter() -> void:
 	var y := WALL_H * 0.5
-	_box(Vector3(120, WALL_H, 1), Vector3(0, y, -HALF - 0.5), CONCRETE)
-	_box(Vector3(120, WALL_H, 1), Vector3(0, y, HALF + 0.5), CONCRETE)
-	_box(Vector3(1, WALL_H, 122), Vector3(-HALF - 0.5, y, 0), CONCRETE)
-	_box(Vector3(1, WALL_H, 122), Vector3(HALF + 0.5, y, 0), CONCRETE)
+	var wall1 := _box(Vector3(120, WALL_H, 1), Vector3(0, y, -HALF - 0.5), CONCRETE)
+	wall1.set_meta("surface", "concrete_wall")
+	var wall2 := _box(Vector3(120, WALL_H, 1), Vector3(0, y, HALF + 0.5), CONCRETE)
+	wall2.set_meta("surface", "concrete_wall")
+	var wall3 := _box(Vector3(1, WALL_H, 122), Vector3(-HALF - 0.5, y, 0), CONCRETE)
+	wall3.set_meta("surface", "concrete_wall")
+	var wall4 := _box(Vector3(1, WALL_H, 122), Vector3(HALF + 0.5, y, 0), CONCRETE)
+	wall4.set_meta("surface", "concrete_wall")
 
 
 func _build_team_lighting() -> void:
@@ -144,7 +149,8 @@ func _build_parkour_lane() -> void:
 
 func _build_range_lane() -> void:
 	# Firing line strip.
-	_box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(1, 0.8, 0.1), 2.0)
+	var firing := _box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(0.85, 0.78, 0.63), 0.0)
+	firing.set_meta("surface", "metal_painted")
 	for x in [-8.0, -4.0, 0.0, 4.0, 8.0]:
 		var marker := Marker3D.new()
 		marker.position = Vector3(x, 1.2, 55)
@@ -152,7 +158,8 @@ func _build_range_lane() -> void:
 		add_child(marker)
 	# Low cover.
 	for x in [-6.0, 0.0, 6.0]:
-		_box(Vector3(2.5, 1.0, 1.0), Vector3(x, 0.5, 42), CONCRETE)
+		var cover := _box(Vector3(2.5, 1.0, 1.0), Vector3(x, 0.5, 42), CONCRETE)
+		cover.set_meta("surface", "metal_painted")
 
 
 func _build_player_spawn() -> void:

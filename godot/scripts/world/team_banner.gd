@@ -29,7 +29,7 @@ func _setup_material() -> void:
 	shader.code = """
 shader_type spatial;
 
-uniform vec4 team_color : hint_color = vec4(1.0, 0.0, 0.0, 1.0);
+uniform vec4 team_color : source_color = vec4(1.0, 0.0, 0.0, 1.0);
 uniform float wave_strength = 0.05;
 uniform vec2 size;
 
@@ -46,6 +46,6 @@ void vertex() {
 func _update_material_color() -> void:
 	match team:
 		"red":
-			material.set_shader_param("team_color", Color(1.0, 0.0, 0.0, 1.0))
+			material.set_shader_parameter("team_color", Color(1.0, 0.0, 0.0, 1.0))
 		"blue":
-			material.set_shader_param("team_color", Color(0.0, 0.0, 1.0, 1.0))
+			material.set_shader_parameter("team_color", Color(0.0, 0.0, 1.0, 1.0))

@@ -36,7 +36,7 @@ class Target extends StaticBody3D:
 		var box := BoxMesh.new()
 		box.size = Vector3(0.8, 1.8, 0.12)
 		material = StandardMaterial3D.new()
-		material.albedo_color = Color(1.0, 0.45, 0.1)
+		material.albedo_color = Color(0.85, 0.87, 0.9)
 		material.emission_enabled = true
 		material.emission = Color(1.0, 0.45, 0.1)
 		material.emission_energy_multiplier = 2.5
