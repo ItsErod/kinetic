@@ -285,3 +285,22 @@ const TABLET_HIDE_BELOW := 0.02
 ## Viewmodel segments (game/viewmodel_arms.gd segments keys) hidden while the tablet arm is up, so there are not two
 ## left arms. Change to the r_ keys to hide the right arm instead (see docs/kb/questions, tablet arm).
 const TABLET_HIDE_VIEWMODEL: Array[String] = ["l_upper", "l_fore", "l_hand"]
+
+
+# --- Material shading (D39 fp_shading.gd, D40 soldier_shading.gd, presets in duet_materials.gd) ---
+
+## Visual layer the first person viewmodel (arms and weapon) moves to; Claude renders it with a narrower fov.
+const SHADE_VM_LAYER := 18
+## Group of the camera that draws the viewmodel layer on top. While it exists the wall lowering below is off.
+const SHADE_VM_CAMERA_GROUP := "viewmodel_camera"
+## Faint team rim on the viewmodel sleeves, gloves and arm guards (0 turns it off).
+const SHADE_VM_RIM := 0.12
+## Without a viewmodel camera the weapon lowers near walls instead of clipping into them: full lowering when the
+## wall is SHADE_WALL_NEAR metres ahead of the camera, none past SHADE_WALL_FAR.
+const SHADE_WALL_NEAR := 0.35
+const SHADE_WALL_FAR := 0.8
+## Lowered weapon pose at full wall amount: pitch down (degrees) and pull back toward the camera (metres).
+const SHADE_WALL_PITCH := 38.0
+const SHADE_WALL_BACK := 0.06
+## How fast the wall amount follows (per second, exponential).
+const SHADE_WALL_SPEED := 10.0

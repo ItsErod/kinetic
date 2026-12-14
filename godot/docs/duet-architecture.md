@@ -282,3 +282,19 @@ Tests: `tests/duet/test_soldier_body.gd`, `test_anim_controller.gd`, `test_fp_bo
 `test_anim_parkour.gd`, `test_soldier_factory.gd`, `test_anim_debug_viewer.gd` and the gate test
 `test_anim_all_states.gd`, which feeds every state to a first person body and to red, blue and neutral soldiers and
 checks each state plays with a sane, finite pose.
+
+## How Duet materials are lit (D39 to D41)
+
+game/duet_materials.gd holds every realistic preset Duet uses, matched to the locked concept in docs/kb/concept/:
+matte black layered armor (#2C2C31, #111214), woven ballistic fabric (#1C1E21), rubberized gloves and boots, a glossy
+dark visor, thin emissive team trim (#E3262E red, #2E7DFF blue), worn black polymer and cerakote with scuffed edges,
+machined aluminum and a scratched steel blade. No image files: the woven normal, scuff mask and grain are generated.
+
+- They are meant for the arena's realistic lighting: GI with soft bounce light and reflection probes or SSR. The armor
+  and fabric are dark and rough, so they read through edges, scuffs, the woven normal and team light, not albedo.
+- Do not light them flat or unshaded. Without reflections the visor and the steel look grey and dead.
+- Team colour comes from emission (trim, visor slit) and a faint fresnel rim pass (blend add). Keep glow and bloom on
+  so the thin strips read at distance; the strips are thin on purpose.
+- Filtering is always linear with mipmaps and anisotropy. Never nearest.
+- The viewmodel sits on visual layer 18 for a narrower fov camera (group viewmodel_camera). Without that camera,
+  fp_shading.gd lowers the weapon near walls so it never clips.
