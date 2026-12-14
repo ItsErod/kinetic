@@ -17,7 +17,6 @@ var update_timer: float = 0.0
 var speed_label: Label = null
 var ammo_label: Label = null
 var kills_label: Label = null
-var look_label: Label = null
 var challenge_label: Label = null
 
 
@@ -58,9 +57,8 @@ func _build_viewport() -> void:
 	speed_label = _make_label(box, "SPEED 0.0 m/s")
 	ammo_label = _make_label(box, "AMMO 30")
 	kills_label = _make_label(box, "TARGETS DOWN 0")
-	look_label = _make_label(box, "LOOK PSX")
 	challenge_label = _make_label(box, "ENTER start range challenge")
-	_make_label(box, "TAB lower   F7 look")
+	_make_label(box, "TAB lower")
 
 
 func _make_label(parent: Control, text: String) -> Label:
@@ -100,7 +98,7 @@ func _build_device() -> void:
 	var screen_mat := StandardMaterial3D.new()
 	screen_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	screen_mat.albedo_texture = vp.get_texture()
-	screen_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	screen_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	screen.material_override = screen_mat
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	device.add_child(screen)
@@ -181,13 +179,6 @@ func _update_labels() -> void:
 	var range_node = tree.get_first_node_in_group("range")
 	var kills = range_node.get("kills") if range_node != null else null
 	kills_label.text = "TARGETS DOWN %s" % (str(kills) if kills != null else "-")
-
-	var post = tree.get_first_node_in_group("psx_post")
-	var enabled = post.get("enabled") if post != null else null
-	if enabled == null:
-		look_label.text = "LOOK -"
-	else:
-		look_label.text = "LOOK PSX" if bool(enabled) else "LOOK MODERN"
 
 	_update_challenge_label(tree)
 

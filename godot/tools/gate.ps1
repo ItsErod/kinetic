@@ -13,8 +13,19 @@ $fail = @()
 $dash = [string][char]0x2014
 $bad1 = 'sm_' + '237'
 $bad2 = 'dumm' + 'ies'
-$textExt = '.gd', '.tscn', '.tres', '.gdshader', '.md', '.txt', '.cfg', '.godot', '.ps1', '.json', '.gitignore'
-$files = Get-ChildItem $proj -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\\.godot\\' -and $_.FullName -notmatch '\\assets\\thirdparty\\' }
+$textExt = '.gd', '.tscn', '.tres', '.gdshader', '.gdshaderinc', '.md', '.txt', '.cfg', '.godot', '.ps1', '.json', '.gitignore', '.uid', '.ini', '.csv', '.svg', '.py', '.sh', '.bat', '.cmd', '.yml', '.yaml', '.toml', '.html', '.css', '.js'
+$retiredRendering = 'psx|psx_post|psx_toggle|render_style|RenderStyle|KINETIC_RENDER_STYLE|vertex_snap|dither|low_res'
+# Skip local assets and engine caches before descending into directories.
+function GetProjectFiles([string]$dir) {
+  foreach ($entry in (Get-ChildItem -LiteralPath $dir -Force)) {
+    if ($entry.PSIsContainer) {
+      if ($entry.Name -eq '.godot' -or $entry.FullName -eq (Join-Path $proj 'assets\thirdparty')) { continue }
+      if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+      GetProjectFiles $entry.FullName
+    } else { $entry }
+  }
+}
+$files = @(GetProjectFiles $proj)
 foreach ($f in $files) {
   $rel = $f.FullName.Substring($repo.Length + 1)
   if ($f.Length -gt 5MB) { $fail += "file over 5 MB: $rel" }
@@ -22,6 +33,9 @@ foreach ($f in $files) {
   if ($f.Extension -in '.glb', '.gltf', '.fbx', '.blend', '.obj') { $fail += "model file outside godot/assets/thirdparty: $rel" }
   if ($f.Extension -in $textExt -or $f.Name -eq '.gitignore') {
     $t = [IO.File]::ReadAllText($f.FullName)
+    if ($f.FullName -ne $PSCommandPath -and $t -match $retiredRendering) {
+      $fail += "retired rendering reference in $rel"
+    }
     if ($t.Contains($dash)) { $fail += "em dash in $rel" }
     if ($t -match $bad1 -or $t -match $bad2) { $fail += "forbidden reference in $rel" }
     if ($f.Extension -eq '.gd' -and $f.FullName -ne (Join-Path $proj 'scripts\debug\quiet_mode.gd')) {

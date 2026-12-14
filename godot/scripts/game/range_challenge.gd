@@ -268,7 +268,7 @@ class PopTarget extends StaticBody3D:
 		material.emission_enabled = true
 		material.emission = Color(1.0, 0.15, 0.2)
 		material.emission_energy_multiplier = 3.0
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		var box := BoxMesh.new()
 		box.size = Vector3(0.7, 1.2, 0.08)
 		box.material = material

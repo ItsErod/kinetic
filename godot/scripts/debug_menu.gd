@@ -109,7 +109,6 @@ func _process(delta: float) -> void:
 	var fps := Engine.get_frames_per_second()
 	var frame_time := delta * 1000.0
 	var player = get_tree().get_first_node_in_group("player")
-	var psx = get_tree().get_first_node_in_group("psx_post")
 
 	var readouts := PackedStringArray()
 	readouts.append("FPS: " + str(fps))
@@ -130,14 +129,7 @@ func _process(delta: float) -> void:
 	readouts.append("Velocity: " + vel_text)
 	readouts.append("Movement State: " + state_text)
 
-	var mode_text := "Modern"
-	if psx != null:
-		if psx.has_method("is_enabled"):
-			if psx.is_enabled():
-				mode_text = "PSX"
-		elif "enabled" in psx and psx.enabled:
-			mode_text = "PSX"
 	var method := str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
-	readouts.append("Render Mode: " + mode_text + " (" + method + ")")
+	readouts.append("Renderer: " + method)
 
 	readout_label.text = "\n".join(readouts)
