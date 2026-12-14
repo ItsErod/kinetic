@@ -21,6 +21,8 @@ const PARTS := [
 	"res://scripts/game/match_timer.gd",
 	"res://scripts/ui/hud.gd",
 	"res://scripts/ui/pause_settings.gd",
+	"res://scripts/audio/sfx.gd",
+	"res://scripts/game/range_challenge.gd",
 ]
 
 
