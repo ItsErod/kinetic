@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| `anim_parkour` | parkour procedural layer on a soldier skeleton (SkeletonModifier3D): landing impact scaling, wall run lean by speed, falling arms by air_time, mantle and vault hand plants by two bone IK | game/anim_parkour.gd (godot-duet) |
 | `viewmodel_arms` | first person arms and carbine (fire, reload, equip, inspect; signals fired, reload_started, mag_out, mag_in, bolt_released, reload_finished) | game/viewmodel_arms.gd (godot-duet) |
 | `fp_body` | local first-person body: soldier body under the player, camera bob and head roll tied to the anim state | game/fp_body.gd (godot-duet) |
 | `anim_controllers` | AnimationTree state machines on soldier bodies (state, update(inputs), force_state, blend_weights) | game/anim_controller.gd (godot-duet) |

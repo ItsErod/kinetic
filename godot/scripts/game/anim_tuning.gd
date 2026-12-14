@@ -170,3 +170,39 @@ const VM_BOLT_SLAP_AT := 0.88
 ## Field of view change while aiming (degrees, negative zooms in). Only used when the gun does not report its own
 ## aim (aim_amount or ads), since a gun that aims also zooms.
 const VM_ADS_FOV := -12.0
+
+# --- Parkour clips and procedural layer (game/anim_clips_parkour.gd, game/anim_parkour.gd, D25) ---
+
+## Landing impact scaling: fall speeds (m/s) at which the extra landing squash starts and is full.
+const PK_LAND_SOFT := 6.0
+const PK_LAND_HARD := 13.0
+## Extra pelvis drop (m), knee bend and forward spine lean (deg) at a full impact, and how long it lasts (s).
+const PK_LAND_DROP := 0.14
+const PK_LAND_KNEE := 34.0
+const PK_LAND_SPINE := 14.0
+const PK_IMPACT_TIME := 0.32
+## Wall run: extra lean toward the wall at full speed (deg), reached between these speeds (m/s).
+const PK_WALLRUN_EXTRA_LEAN := 10.0
+const PK_WALLRUN_SPEED_LO := Tuning.WALK_SPEED
+const PK_WALLRUN_SPEED_HI := Tuning.SPRINT_SPEED
+## Head counter roll on a wall run (fraction of the total lean), so the eyes stay closer to level.
+const PK_WALLRUN_HEAD := 0.6
+## Falling: arms lift out for balance (deg) as air_time reaches PK_AIR_ARMS_TIME (s).
+const PK_AIR_ARMS := 34.0
+const PK_AIR_ARMS_TIME := 0.8
+## Hand plants: default ledge and obstacle heights (m above the feet) when the inputs carry no mantle_height,
+## how far in front of the body the hands land (m), half the gap between the hands (m) and the IK blend in and out
+## (fraction of mantle_t).
+const PK_MANTLE_HEIGHT := (Tuning.MANTLE_LOW + Tuning.MANTLE_HIGH) * 0.5
+const PK_VAULT_HEIGHT := Tuning.MANTLE_LOW * 0.8
+const PK_PLANT_FORWARD := 0.34
+const PK_PLANT_WIDTH := 0.2
+const PK_PLANT_BLEND := 0.15
+## Elbow pole direction for planted arms (body space, x is mirrored for the left arm): elbows point out and back.
+const PK_ELBOW_POLE := Vector3(0.6, -0.2, 0.8)
+## Roll clip: how far the pelvis drops (m) and the tuck angles (deg).
+const PK_ROLL_HIPS := 0.36
+const PK_ROLL_TUCK := 120.0
+## Slide kick: lead leg extension (thigh deg relative to the reclined pelvis) and the chest crunch (deg).
+const PK_KICK_THIGH := 78.0
+const PK_KICK_CRUNCH := 18.0

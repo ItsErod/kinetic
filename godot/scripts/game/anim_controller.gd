@@ -17,11 +17,15 @@ signal state_changed(from: String, to: String)
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const SoldierBody = preload("res://scripts/game/soldier_body.gd")
+const AnimClipsParkour = preload("res://scripts/game/anim_clips_parkour.gd")
+const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
 ## Load real clips from external_dir when this node enters the tree.
 @export var load_external := true
+## Add the parkour procedural layer (landing impact, wall run lean by speed, falling arms, hand plants) to the body.
+@export var procedural_layer := true
 
 var state := "idle"
 ## Global playback multiplier (the debug viewer changes it).
@@ -30,6 +34,9 @@ var debug_speed := 1.0
 var external_loaded: Array[String] = []
 ## Last inputs used by update() (for debug readouts).
 var last_inputs: Dictionary = {}
+## Time step of the last update() and how many updates ran (game/anim_parkour.gd keeps its timers in step).
+var last_delta := 0.0
+var update_count := 0
 
 var _machine: AnimationNodeStateMachine
 var _follow: Node = null
@@ -48,7 +55,9 @@ func _init() -> void:
 	name = "AnimController"
 	add_to_group("anim_controllers")
 	root_node = NodePath("..")
-	add_animation_library("", AnimClips.build_library())
+	var lib := AnimClips.build_library()
+	AnimClipsParkour.add_to(lib)
+	add_animation_library("", lib)
 	_build_machine()
 	active = true
 
@@ -56,6 +65,25 @@ func _init() -> void:
 func _ready() -> void:
 	if load_external and not _external_done:
 		load_external_clips(external_dir)
+	if procedural_layer:
+		add_procedural_layer()
+
+
+## Adds the parkour procedural layer (game/anim_parkour.gd) to the body's Skeleton3D once. Returns it.
+func add_procedural_layer() -> Node:
+	var body := get_parent()
+	if body == null:
+		return null
+	var sk := body.get_node_or_null("Skeleton3D") as Skeleton3D
+	if sk == null:
+		return null
+	for c in sk.get_children():
+		if c.is_in_group("anim_parkour"):
+			return c
+	var layer: Node = AnimParkour.new()
+	layer.set("controller", self)
+	sk.add_child(layer)
+	return layer
 
 
 func _process(delta: float) -> void:
@@ -229,6 +257,8 @@ func set_anim_state(inputs: Dictionary) -> void:
 ## Feeds one frame of inputs. Returns the state now playing (or traveling to).
 func update(inputs: Dictionary, delta: float) -> String:
 	last_inputs = inputs
+	last_delta = delta * debug_speed
+	update_count += 1
 	var s := str(inputs.get("state", "")) if inputs.has("state") else pick_state(inputs)
 	var on_floor := bool(inputs.get("on_floor", true))
 	var speed := float(inputs.get("speed", 0.0))

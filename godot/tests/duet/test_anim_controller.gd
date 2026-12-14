@@ -165,7 +165,7 @@ func _run() -> void:
 	var walk: Animation = ac.get_animation_library("").get_animation("walk")
 	check(walk.get_track_count() == 1 and str(walk.track_get_path(0)) == "Skeleton3D:LeftUpperLeg", "loader remaps tracks")
 	check(walk.loop_mode == Animation.LOOP_LINEAR, "loaded cycle loops")
-	check(ac.states().size() == 13, "machine rebuilt with every state")
+	check(ac.states().size() == 15, "machine rebuilt with every state")
 	DirAccess.remove_absolute("user://anim_test/walk.tres")
 	body.queue_free()
 	fake.queue_free()
