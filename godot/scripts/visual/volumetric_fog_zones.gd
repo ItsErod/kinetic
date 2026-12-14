@@ -31,19 +31,21 @@ func _apply() -> void:
 			continue
 		v.visible = _enabled
 		if _enabled:
-			v.density = v.base_density * _density_scale
+			(v.material as FogMaterial).density = float(v.get_meta("base_density", 0.0)) * _density_scale
 		else:
-			v.density = 0.0
+			(v.material as FogMaterial).density = 0.0
 
 
 func _make_volume(pos: Vector3, size: Vector3, density: float, albedo: Color, emission: Color) -> FogVolume:
 	var v := FogVolume.new()
 	v.position = pos
 	v.size = size
-	v.density = density
-	v.albedo = albedo
-	v.emission = emission
-	v.base_density = density
+	var mat := FogMaterial.new()
+	mat.density = density
+	mat.albedo = albedo
+	mat.emission = emission
+	v.material = mat
+	v.set_meta("base_density", density)
 	add_child(v)
 	_volumes.append(v)
 	return v

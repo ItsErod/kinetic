@@ -135,9 +135,9 @@ func _add_lights(parent: Node3D) -> void:
 		parent.add_child(box)
 		var spot := SpotLight3D.new()
 		spot.position = Vector3(-CATWALK_LEN / 2.0 + i * LIGHT_SPACING, 0.4, 0.0)
-		spot.energy = 3.0
-		spot.range = 8.0
+		spot.light_energy = 3.0
+		spot.spot_range = 8.0
 		spot.shadow_enabled = false
 		spot.spot_angle = 60.0
-		spot.direction = Vector3(0.0, -1.0, 0.0)
+		spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 		parent.add_child(spot)

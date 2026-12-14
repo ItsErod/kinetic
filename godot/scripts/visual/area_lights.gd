@@ -78,9 +78,8 @@ func _place_zone(zone: String, cx: float, col: Color, energy: float) -> void:
 		spot.light_energy = energy
 		spot.spot_range = 18.0
 		spot.spot_angle = 55.0
-		spot.attenuation = 1.0
+		spot.spot_attenuation = 1.0
 		spot.shadow_enabled = false
-		spot.shadow_softness = 1.0
 		spot.rotation = Vector3(deg_to_rad(12.0), 0.0, 0.0)
 		add_child(spot)
 		_spots.append(spot)
@@ -109,7 +108,7 @@ func _place_fills() -> void:
 		spot.light_energy = 6.0
 		spot.spot_range = 14.0
 		spot.spot_angle = 70.0
-		spot.attenuation = 1.0
+		spot.spot_attenuation = 1.0
 		spot.shadow_enabled = false
 		spot.rotation = Vector3(deg_to_rad(10.0), 0.0, 0.0)
 		add_child(spot)
