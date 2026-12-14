@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M35 2026-12-14T07:50:41-05:00 Rerouted job tx01_set_builder
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/tx01_set_builder.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/tx01_set_builder.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M34 2026-12-14T07:50:36-05:00 Rerouted job c91_v02_render_settings
 
 Priority: next job
