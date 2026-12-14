@@ -45,3 +45,7 @@ a later entry can replace an earlier one by saying so.
 - **Skipped duplicates** (KINETIC bot). G025 (damage numbers, same as M5004) and G027 (screen shake, same as M5010) are skipped. G017 (rain splash, same as M5025) and G018 (neon flicker, same as M5016 and D16) were already finished by M1 before the skip was loaded; review keeps whichever merged first and drops the other. M5008 (tracers and decals) overlaps Claude chunk c17.
 - **Helpers that Duet may use** (KINETIC bot). M5 writes optional pure helpers: systems/two_bone_ik.gd, spring_damper.gd, locomotion_blend.gd, footstep_phase.gd. Use them with a ResourceLoader.exists check, or write your own. Do not wait for them.
 - **Queues loaded** (KINETIC bot, 9:50 PM ET). Claude c21 to c42, Gaming PC s13 to s29, M1 G032 to G045, M5 M5026 to M5055, Duet D21 to D36. The job board and docs/kb/briefs/ hold the details.
+
+## 2026-12-13, 10:00 PM ET (loadout slots, Ethan)
+
+- **Loadout slots: four** (Ethan, 2026-12-13 10:00 PM ET). The loadout has four slots: primary, sidearm, blade, tactical, in that order. The blade is its own slot, not just quick melee. This supersedes the provisional primary, secondary, tactical default (9:58 PM ET answer in questions/20261213-2131-duet-loadout-slots.md), the 3-slot list (primary, sidearm, blade) in 04-design-specs.md and the D12 tablet brief. The tablet loadout page (godot/scripts/tablet/page_loadout.gd) and profile_store use these four slots in this order.
