@@ -304,7 +304,7 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | done, awaiting review |
 | D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | done, awaiting review |
 | D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | done, awaiting review |
-| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | queued, after D39 |
+| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | in progress |
 | D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | queued, after D40 |
 
 ## Unassigned ideas
