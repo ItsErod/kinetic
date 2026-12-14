@@ -54,6 +54,7 @@ const PARTS := [
 	"res://scripts/debug/movement_trail.gd",
 	"res://scripts/ui/feedback_toast.gd",
 	"res://scripts/ui/frame_graph.gd",
+	"res://scripts/hub/hub_glass_panes.gd",
 ]
 
 

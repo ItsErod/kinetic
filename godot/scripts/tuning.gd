@@ -440,3 +440,11 @@ const JUMP_PAD_FWD_SPEED := 9.0
 const JUMP_PAD_FOV_KICK := 8.0  # degrees
 const JUMP_PAD_SHAKE := 0.15  # trauma
 const JUMP_PAD_PULSE_HZ := 1.5
+
+# Breakable glass panes (scripts/props/glass_pane.gd)
+const GLASS_CRASH_MIN_SPEED := 9.0  # m/s horizontal needed to crash through a pane
+const GLASS_CRASH_SPEED_KEEP := 0.95  # velocity multiplier after a crash
+const GLASS_SHARD_COUNT := 14
+const GLASS_SHARD_IMPULSE := 3.5
+const GLASS_SHARD_LIFETIME := 3.0  # seconds
+const GLASS_RESPAWN_TIME := 20.0  # seconds
