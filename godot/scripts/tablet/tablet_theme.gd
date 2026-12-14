@@ -100,6 +100,14 @@ static func make_row_label(text: String, size: int = FS_HEADING, color: Color = 
 static func scanline_alpha() -> float:
 	return 0.08
 
+static func set_team(team: String) -> void:
+	if team == "red":
+		CYAN = Color(0.93, 0.33, 0.32)
+	elif team == "blue":
+		CYAN = Color(0.38, 0.62, 1.0)
+	else:
+		CYAN = Color(0.92, 0.94, 0.96)
+
 static func self_test() -> bool:
 	var t := build_theme()
 	if t == null:
