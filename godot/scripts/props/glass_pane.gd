@@ -46,18 +46,18 @@ func _ready() -> void:
 
 func _make_glass_material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.6, 0.95, 1.0, 0.25)
+	m.albedo_color = Color(0.82, 0.85, 0.86, 0.22)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	m.roughness = 0.1
 	m.metallic = 0.2
 	m.rim_enabled = true
 	m.rim = 0.6
 	m.rim_tint = 0.2
 	m.emission_enabled = true
-	m.emission = Color(0.5, 0.95, 1.0)
+	m.emission = Color(0.90, 0.92, 0.93)
 	m.emission_energy_multiplier = 0.0
 	return m
 
