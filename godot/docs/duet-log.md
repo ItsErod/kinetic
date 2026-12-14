@@ -83,3 +83,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c57 (inbox M17, Dec 13, 11:47 PM ET): visor HUD part scripts/ui/visor_hud.gd and shaders/visor.gdshader (PARTS line), test tests/unit/test_visor_hud.gd.
 
 - s00_M5102 (inbox M18, Dec 13, 11:49 PM ET): settings store and applier scripts/tablet/settings_store.gd, test tests/unit/test_settings_store.gd.
+
+- s00_M5103 (inbox M19, Dec 13, 11:50 PM ET): slot card widget scripts/tablet/slot_card.gd, test tests/unit/test_slot_card.gd.

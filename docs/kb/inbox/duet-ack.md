@@ -30,3 +30,5 @@ M16 acked 2026-12-13T23:46:15-05:00: c56 done as scripts/tablet/page_registry.gd
 M17 acked 2026-12-13T23:47:59-05:00: c57 done as scripts/ui/visor_hud.gd plus shaders/visor.gdshader (PARTS line), test tests/unit/test_visor_hud.gd (set_style round trips, settings file, boot, damage flicker, 20 percent fade under the tablet). Declined: editing hud.gd (owned elsewhere). No screenshots or frame time numbers (Linux, no EXE, M4).
 
 M18 acked 2026-12-13T23:49:15-05:00: s00_M5102 done as scripts/tablet/settings_store.gd (133 lines, all static, safe headless) with test tests/unit/test_settings_store.gd. HUD keys forward to the visor HUD from c57.
+
+M19 acked 2026-12-13T23:50:00-05:00: s00_M5103 done as scripts/tablet/slot_card.gd (174 lines) with test tests/unit/test_slot_card.gd.
