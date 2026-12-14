@@ -54,11 +54,20 @@ func run_camera(pitch_deg: float, label: String) -> void:
 	arm.call("set_raise", 1.0)
 	await settle(arm, 3)
 	var s := socket_cam(arm, cam)
-	var want := Vector3(0, 0, -AnimTuning.TABLET_RAISED_DISTANCE)
-	check(s.origin.distance_to(want) < 0.003, label + ": raised socket on the camera axis, got " + str(s.origin))
-	check((s.basis.z.normalized()).dot(Vector3.BACK) > 0.995, label + ": screen faces the camera, z " + str(s.basis.z))
-	check((s.basis.y.normalized()).dot(Vector3.UP) > 0.995, label + ": screen up is camera up")
-	check((s.basis.x.normalized()).dot(Vector3.RIGHT) > 0.995, label + ": screen right is camera right")
+	var want := AnimTuning.TABLET_WRIST_RAISED_POS
+	check(s.origin.distance_to(want) < 0.003, label + ": raised wrist device low and left, got " + str(s.origin))
+	check(s.basis.z.normalized().dot(-want.normalized()) > 0.995, label + ": wrist screen faces the eye, z " + str(s.basis.z))
+	check(s.basis.y.normalized().dot(Vector3.UP) > 0.8, label + ": wrist screen roughly upright")
+	# The hologram settles centred on the camera axis, facing the camera, clear of the wrist device.
+	var h_node: Node3D = arm.call("get_holo_socket")
+	var h := cam.global_transform.affine_inverse() * h_node.global_transform
+	check(h.origin.distance_to(Vector3(0, 0, -AnimTuning.TABLET_RAISED_DISTANCE)) < 0.003,
+		label + ": hologram on the camera axis, got " + str(h.origin))
+	check(h.basis.z.normalized().dot(Vector3.BACK) > 0.995 and h.basis.y.normalized().dot(Vector3.UP) > 0.995,
+		label + ": hologram faces the camera upright")
+	var hs: Vector2 = arm.call("holo_size", cam)
+	check(s.origin.y < -hs.y * 0.5 * 0.6 or s.origin.x < -hs.x * 0.5 * 0.6,
+		label + ": wrist device sits off the middle of the hologram, wrist " + str(s.origin) + " holo " + str(hs))
 	# The arm reaches the socket: the elbow is a forearm segment away and sits low and left of the screen.
 	var body: Node3D = arm.get("body")
 	var sk: Skeleton3D = body.get("skeleton")
@@ -68,7 +77,7 @@ func run_camera(pitch_deg: float, label: String) -> void:
 	check(absf(elbow.distance_to(wrist) - 0.26) < 0.003, label + ": forearm length kept")
 	check(absf(ua.distance_to(elbow) - AnimTuning.TABLET_UPPER_ARM) < 0.003, label + ": upper arm length kept")
 	check(elbow.x < -0.05 and elbow.y < 0.0, label + ": elbow low and left, got " + str(elbow))
-	check(wrist.x > 0.0, label + ": hand to the right of the screen centre, got " + str(wrist))
+	check(wrist.x > s.origin.x, label + ": hand to the right of the wrist device, got " + str(wrist))
 	check(ua.z > elbow.z, label + ": upper arm comes from behind the elbow")
 	# Lowered: out of view below the camera and hidden.
 	arm.call("set_raise", 0.0)
@@ -91,6 +100,18 @@ func _run() -> void:
 	check(TabletArm.ease_cubic(0.0) == 0.0 and TabletArm.ease_cubic(1.0) == 1.0 and
 		absf(TabletArm.ease_cubic(0.5) - 0.5) < 0.0001, "cubic ease ends")
 
+	# Hologram size: 78 percent of the width at 16:9, capped by height on ultrawide, tablet aspect kept.
+	var h169 := TabletArm.holo_size_for(75.0, 16.0 / 9.0)
+	check(absf(TabletArm.screen_fill_fraction(h169.x, 0.4, 75.0, 16.0 / 9.0) - 0.78) < 0.001, "hologram 78 percent wide at 16:9")
+	check(absf(h169.x / h169.y - AnimTuning.TABLET_HOLO_ASPECT) < 0.001, "hologram keeps the 1280 x 800 shape")
+	var view_h := 2.0 * 0.4 * tan(deg_to_rad(75.0) * 0.5)
+	var h43 := TabletArm.holo_size_for(75.0, 4.0 / 3.0)
+	check(h43.y <= AnimTuning.TABLET_HOLO_MAX_HEIGHT * view_h + 0.0001, "4:3 hologram capped by height")
+	var h329 := TabletArm.holo_size_for(75.0, 32.0 / 9.0)
+	check(TabletArm.screen_fill_fraction(h329.x, 0.4, 75.0, 32.0 / 9.0) <= 0.781, "ultrawide hologram no wider than 78 percent")
+	check(h329.y <= AnimTuning.TABLET_HOLO_MAX_HEIGHT * view_h + 0.0001, "ultrawide hologram fits the height")
+	check(TabletArm.holo_size_for(100.0, 16.0 / 9.0).x > h169.x, "wider fov gives a bigger hologram")
+
 	# Group, socket node and layer.
 	var arm: Node3D = TabletArm.new()
 	arm.set("auto_attach", false)
@@ -99,7 +120,8 @@ func _run() -> void:
 	check(get_first_node_in_group("tablet_arm") == arm, "in group tablet_arm")
 	var sock: Node3D = arm.call("get_wrist_socket")
 	check(sock is Marker3D and sock.name == "WristSocket", "socket is a Marker3D named WristSocket")
-	for m in ["set_raise", "get_wrist_socket", "set_sway", "play_raise", "play_lower", "set_ready_room"]:
+	for m in ["set_raise", "get_wrist_socket", "set_sway", "play_raise", "play_lower", "set_ready_room",
+			"get_holo_socket", "holo_progress", "holo_size"]:
 		check(arm.has_method(m), "has " + m)
 	check(layers_ok(arm.get("body"), 1 << (AnimTuning.BODY_LAYER_FIRST_PERSON - 1)), "arm on layer 19")
 	var body: Node3D = arm.get("body")
@@ -109,6 +131,17 @@ func _run() -> void:
 		if (mi as Node3D).visible:
 			head_hidden = false
 	check(head_hidden, "everything but the left arm is hidden")
+	var hsock: Node3D = arm.call("get_holo_socket")
+	check(hsock is Marker3D and hsock.name == "HoloSocket", "hologram socket is a Marker3D named HoloSocket")
+	arm.call("set_raise", 0.3)
+	check(float(arm.call("holo_progress")) == 0.0, "hologram still folded early in the raise")
+	check(hsock.transform.is_equal_approx(arm.call("socket_target")), "folded hologram sits on the wrist device")
+	arm.call("set_raise", 0.7)
+	var unfold_mid := float(arm.call("holo_progress"))
+	check(unfold_mid > 0.0 and unfold_mid < 1.0, "hologram unfolds during the raise")
+	arm.call("set_raise", 1.0)
+	check(float(arm.call("holo_progress")) == 1.0, "hologram fully out when raised")
+	arm.call("set_raise", 0.0)
 	var arm_meshes: Array = body.call("bone_meshes", "LeftLowerArm")
 	check(not arm_meshes.is_empty() and (arm_meshes[0] as Node3D).visible, "left forearm shows")
 	arm.call("set_team", "blue")

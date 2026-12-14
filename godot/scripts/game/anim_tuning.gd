@@ -153,8 +153,8 @@ const VM_KICK_ROLL := 1.2
 const VM_KICK_YAW := 0.6
 const VM_RECOIL_STIFF := 900.0
 const VM_RECOIL_DAMP := 52.0
-const VM_FLASH_TIME := 0.035
-const VM_FLASH_ENERGY := 3.5
+const VM_FLASH_TIME := 0.05
+const VM_FLASH_ENERGY := 6.0
 ## Reload (falls back to this when the gun does not report a reload time), equip and inspect.
 const VM_RELOAD_TIME := Tuning.GUN_RELOAD
 const VM_RELOAD_TILT := Vector3(10.0, 0.0, 26.0)
@@ -285,3 +285,150 @@ const TABLET_HIDE_BELOW := 0.02
 ## Viewmodel segments (game/viewmodel_arms.gd segments keys) hidden while the tablet arm is up, so there are not two
 ## left arms. Change to the r_ keys to hide the right arm instead (see docs/kb/questions, tablet arm).
 const TABLET_HIDE_VIEWMODEL: Array[String] = ["l_upper", "l_fore", "l_hand"]
+## Raised wrist device (D97, bot answer Dec 13, 10:58 PM ET): the real size device sits low and left in camera space,
+## screen turned toward the eye, so it never covers the hologram that settles on the camera axis.
+const TABLET_WRIST_RAISED_POS := Vector3(-0.11, -0.17, -0.33)
+## Extra roll of the raised wrist (degrees, about the screen normal), a natural forearm twist.
+const TABLET_WRIST_ROLL := 10.0
+## The hologram starts unfolding out of the wrist device at this raise and settles on the axis at 1.
+const TABLET_HOLO_UNFOLD_START := 0.35
+## Hologram aspect (the 1280 x 800 tablet viewport) and the most of the view height it may cover (ultrawide cap).
+const TABLET_HOLO_ASPECT := 1280.0 / 800.0
+const TABLET_HOLO_MAX_HEIGHT := 0.9
+
+
+# --- Material shading (D39 fp_shading.gd, D40 soldier_shading.gd, presets in duet_materials.gd) ---
+
+## Visual layer the first person viewmodel (arms and weapon) moves to; Claude renders it with a narrower fov.
+const SHADE_VM_LAYER := 18
+## Group of the camera that draws the viewmodel layer on top. While it exists the wall lowering below is off.
+const SHADE_VM_CAMERA_GROUP := "viewmodel_camera"
+## Faint team rim on the viewmodel sleeves, gloves and arm guards (0 turns it off).
+const SHADE_VM_RIM := 0.12
+## Without a viewmodel camera the weapon lowers near walls instead of clipping into them: full lowering when the
+## wall is SHADE_WALL_NEAR metres ahead of the camera, none past SHADE_WALL_FAR.
+const SHADE_WALL_NEAR := 0.35
+const SHADE_WALL_FAR := 0.8
+## Lowered weapon pose at full wall amount: pitch down (degrees) and pull back toward the camera (metres).
+const SHADE_WALL_PITCH := 38.0
+const SHADE_WALL_BACK := 0.06
+## How fast the wall amount follows (per second, exponential).
+const SHADE_WALL_SPEED := 10.0
+## Faint team rim on third person soldiers (armor and fabric), so a matte black soldier still reads red or blue.
+const SHADE_SOLDIER_RIM := 0.22
+## Damage flash on third person soldiers: a short warm white glow on armor and fabric plus a brighter rim.
+const SHADE_FLASH_TIME := 0.14
+const SHADE_FLASH_ENERGY := 1.4
+const SHADE_FLASH_COLOR := Color(1.0, 0.92, 0.88)
+const SHADE_FLASH_RIM := 0.85
+## Soldier body material keys that take the rim and the flash.
+const SHADE_SOLDIER_RIM_KEYS: Array[String] = ["armor", "dark", "fabric"]
+
+# --- Hit reactions and deaths (D29 anim_reactions.gd) ---
+
+## Damage that makes a strength 1 flinch (strength = damage / this, clamped to REACT_STRENGTH_MAX).
+const REACT_DAMAGE_FULL := 35.0
+const REACT_STRENGTH_MAX := 2.0
+## Flinch: degrees at strength 1, rise time and total time (it is back to zero after REACT_HIT_TIME).
+const REACT_HIT_DEG := 16.0
+const REACT_HIT_RISE := 0.04
+const REACT_HIT_TIME := 0.25
+## How a flinch spreads from the hit bone to its parents.
+const REACT_SPREAD := {
+	"Head": {"Head": 1.0, "Neck": 0.5, "Chest": 0.15},
+	"Neck": {"Neck": 1.0, "Chest": 0.3},
+	"Chest": {"Chest": 1.0, "Spine": 0.5, "Neck": -0.3},
+	"Spine": {"Spine": 1.0, "Chest": 0.4},
+	"Hips": {"Hips": 0.5, "Spine": 0.6},
+	"LeftUpperArm": {"LeftUpperArm": 1.4, "LeftShoulder": 0.6, "Chest": 0.2},
+	"LeftLowerArm": {"LeftLowerArm": 1.4, "LeftUpperArm": 0.6},
+	"RightUpperArm": {"RightUpperArm": 1.4, "RightShoulder": 0.6, "Chest": 0.2},
+	"RightLowerArm": {"RightLowerArm": 1.4, "RightUpperArm": 0.6},
+	"LeftUpperLeg": {"LeftUpperLeg": 0.9, "Hips": 0.3},
+	"LeftLowerLeg": {"LeftLowerLeg": 1.2, "LeftUpperLeg": 0.4},
+	"RightUpperLeg": {"RightUpperLeg": 0.9, "Hips": 0.3},
+	"RightLowerLeg": {"RightLowerLeg": 1.2, "RightUpperLeg": 0.4},
+}
+## A hit this strong or stronger also staggers: the hips step back and the spine folds, for REACT_STAGGER_TIME.
+const REACT_STAGGER_MIN := 1.2
+const REACT_STAGGER_TIME := 0.45
+const REACT_STAGGER_BACK := 0.12
+const REACT_STAGGER_DEG := 14.0
+## Deaths: time to reach the rest pose, then how long the body lies before the nanobot disassembly (D32) takes it.
+const REACT_DEATH_TIME := 0.9
+const REACT_FADE_DELAY := 2.0
+## Speed above which a death while sliding is a slide to stop instead of a fall.
+const REACT_SLIDE_SPEED := 3.0
+## Rest poses: hips height and travel (body space, metres) and bone rotations (degrees, euler XYZ).
+const REACT_DEATH_POSES := {
+	"fall_back": {"hips": Vector3(0, 0.16, 0.55), "Hips": Vector3(84, 0, 0), "Spine": Vector3(4, 0, 0),
+		"Head": Vector3(-10, 25, 0), "LeftUpperArm": Vector3(10, 0, -55), "RightUpperArm": Vector3(10, 0, 60),
+		"LeftLowerArm": Vector3(-20, 0, 0), "RightLowerArm": Vector3(-35, 0, 0),
+		"LeftUpperLeg": Vector3(-12, 0, -6), "RightUpperLeg": Vector3(-30, 0, 8),
+		"LeftLowerLeg": Vector3(10, 0, 0), "RightLowerLeg": Vector3(45, 0, 0)},
+	"fall_forward": {"hips": Vector3(0, 0.17, -0.6), "Hips": Vector3(-86, 0, 0), "Spine": Vector3(-4, 0, 0),
+		"Head": Vector3(15, -30, 0), "LeftUpperArm": Vector3(-30, 0, -35), "RightUpperArm": Vector3(-70, 0, 25),
+		"LeftLowerArm": Vector3(-40, 0, 0), "RightLowerArm": Vector3(-20, 0, 0),
+		"LeftUpperLeg": Vector3(8, 0, -5), "RightUpperLeg": Vector3(20, 0, 6),
+		"LeftLowerLeg": Vector3(25, 0, 0), "RightLowerLeg": Vector3(5, 0, 0)},
+	"side_left": {"hips": Vector3(-0.5, 0.2, 0), "Hips": Vector3(0, 0, 82), "Spine": Vector3(0, 0, 6),
+		"Head": Vector3(0, 0, 15), "LeftUpperArm": Vector3(-60, 0, -20), "RightUpperArm": Vector3(30, 0, 35),
+		"LeftLowerArm": Vector3(-30, 0, 0), "RightLowerArm": Vector3(-50, 0, 0),
+		"LeftUpperLeg": Vector3(-30, 0, 0), "RightUpperLeg": Vector3(-55, 0, 0),
+		"LeftLowerLeg": Vector3(40, 0, 0), "RightLowerLeg": Vector3(70, 0, 0)},
+	"side_right": {"hips": Vector3(0.5, 0.2, 0), "Hips": Vector3(0, 0, -82), "Spine": Vector3(0, 0, -6),
+		"Head": Vector3(0, 0, -15), "LeftUpperArm": Vector3(30, 0, -35), "RightUpperArm": Vector3(-60, 0, 20),
+		"LeftLowerArm": Vector3(-50, 0, 0), "RightLowerArm": Vector3(-30, 0, 0),
+		"LeftUpperLeg": Vector3(-55, 0, 0), "RightUpperLeg": Vector3(-30, 0, 0),
+		"LeftLowerLeg": Vector3(70, 0, 0), "RightLowerLeg": Vector3(40, 0, 0)},
+	"slide_stop": {"hips": Vector3(0, 0.2, 0.35), "Hips": Vector3(70, 0, 0), "Spine": Vector3(10, 0, 0),
+		"Head": Vector3(-20, 10, 0), "LeftUpperArm": Vector3(20, 0, -40), "RightUpperArm": Vector3(20, 0, 45),
+		"LeftUpperLeg": Vector3(-70, 0, -4), "RightUpperLeg": Vector3(-60, 0, 4),
+		"LeftLowerLeg": Vector3(15, 0, 0), "RightLowerLeg": Vector3(40, 0, 0)},
+}
+
+# --- Animation events (D30 anim_events.gd) ---
+
+## Clip markers: state -> [[normalized time, event]]. Footsteps land where the clips plant each foot.
+const EVENT_MARKERS := {
+	"walk": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"sprint": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"crouch": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"wallrun_left": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"wallrun_right": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+}
+## Footstep strength: speed / EVENT_STEP_FULL_SPEED, clamped, times the state factor.
+const EVENT_STEP_FULL_SPEED := 7.0
+const EVENT_STEP_MIN := 0.25
+const EVENT_STEP_STATE := {"crouch": 0.4, "walk": 0.8, "sprint": 1.15, "wallrun_left": 1.0, "wallrun_right": 1.0}
+## Landing: strength = fall speed / this (clamped 0.2 to 1.5). States counted as airborne.
+const EVENT_LAND_FULL_SPEED := 9.0
+const EVENT_AIR_STATES: Array[String] = ["jump", "fall"]
+## Third person reloads (no clip markers yet): times as fractions of the reload length.
+const EVENT_RELOAD_TIME := 2.1
+const EVENT_RELOAD_MARKS := {"reload_mag_out": 0.28, "reload_mag_in": 0.68, "reload_bolt": 0.88}
+## Surface: downward ray length, the default, and the groups or meta values a floor can carry.
+const EVENT_SURFACE_RAY := 1.5
+const EVENT_SURFACE_DEFAULT := "concrete"
+const EVENT_SURFACES: Array[String] = ["concrete", "metal", "grate", "glass", "wood", "water", "dirt", "rubber"]
+## Shell eject point in the viewmodel rig (metres) and the side it flies to.
+const EVENT_EJECT_OFFSET := Vector3(0.035, 0.045, -0.08)
+
+# --- Third person weapons (D31 weapon_models.gd) ---
+
+## Weapon in the right hand bone (RightHandPart): weapon -Z (barrel) along the fingers (hand -Y), weapon +Y (top)
+## toward the thumb (hand +X), and the weapon's GripRight marker at this point in hand space (palm centre).
+const WEAPON_HAND_BASIS := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))
+const WEAPON_HAND_GRIP := Vector3(0.0, -0.07, -0.012)
+## Most triangles any one third person weapon may have (docs/kb/modeling-reference.md: under 5k unless hero).
+const WEAPON_TRI_MAX := 5000
+
+# Viewmodel render pass (rerouted job c95, game/viewmodel_camera.gd).
+## Canvas layer of the viewmodel overlay: below the HUD (0 and up), above the 3D world.
+const VM_OVERLAY_CANVAS_LAYER := -1
+## Overlay camera fov (degrees), near and far planes (metres). The near plane is small so nothing clips at the barrel.
+const VM_OVERLAY_FOV := 55.0
+const VM_OVERLAY_NEAR := 0.01
+const VM_OVERLAY_FAR := 10.0
+## Range of the viewmodel muzzle flash light (metres). Its time and energy are VM_FLASH_TIME and VM_FLASH_ENERGY.
+const VM_FLASH_RANGE := 6.0

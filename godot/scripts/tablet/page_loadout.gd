@@ -1,24 +1,35 @@
 extends Control
 ## KINETIC wrist tablet page: pick a primary, a sidearm, a blade and a tactical, saved through profile_store.
-## Wiring: add as a child of the wrist tablet's SubViewport root (512 x 320), or let tablet_pages.gd host it.
-## It joins group "tablet_pages". It builds all of its UI in code and needs no scene.
+## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors and
+## containers, fills_viewport is true, page_title, refresh(), handle_action("up" | "down" | "left" | "right" | "accept" |
+## "back"), on_shown(args), on_hidden(). Mouse: hovering a slot row or an item selects it, a left click activates it
+## (a slot row steps to the next item, an item is picked, the arrows step back and forward). "back" returns false so the
+## host goes back a page. It joins group "tablet_pages" and builds all of its UI in code.
 ## Saved ids go to profile_store (group "profile_store") as loadout ids in the order [primary, sidearm, blade, tactical]
 ## (Ethan's four slots, docs/kb/05-decisions.md 2026-12-13 10:00 PM ET). Older three id loadouts load safely: each id
 ## goes to the slot whose catalog holds it (old secondary ids are sidearms) and the blade takes its default.
 ## When no profile_store exists the page still works and keeps the choice in memory.
-##
-## Page contract shared by every tablet page:
-##   page_title: String            shown by a page host
-##   refresh() -> void             re-reads data and redraws
-##   handle_action(action) -> bool "up", "down", "left", "right", "accept", "back"; true when used
-## While active is true the page also reads the built-in ui_up, ui_down, ui_left, ui_right and ui_accept actions.
+## While active is true the page also reads the built-in ui_up, ui_down, ui_left, ui_right and ui_accept actions (for
+## hosts that do not call handle_action themselves).
 
 signal loadout_changed(slot: String, item_id: String)
 signal loadout_saved(ids: Array[String])
 
-const PAGE_SIZE := Vector2(512, 320)
+## Tablet palette and font sizes (TABLET PAGE CONTRACT).
+const BG := Color(0.02, 0.04, 0.07)
+const PANEL := Color(0.06, 0.08, 0.11, 0.9)
+const PANEL_SELECTED := Color(0.1, 0.14, 0.19, 0.95)
+const TEXT := Color(0.92, 0.94, 0.96)
+const MUTED := Color(0.55, 0.6, 0.66)
+const RED := Color(1.0, 0.25, 0.2)
+const BLUE := Color(0.25, 0.55, 1.0)
 const CYAN := Color(0.3, 0.9, 1.0)
-const DIM := Color(0.3, 0.9, 1.0, 0.45)
+const AMBER := Color(1.0, 0.75, 0.2)
+const FONT_TITLE := 40
+const FONT_HEADING := 28
+const FONT_BODY := 22
+const FONT_SMALL := 18
+const SLOT_LABELS := {"primary": "PRIMARY", "sidearm": "SIDEARM", "blade": "BLADE", "tactical": "TACTICAL"}
 const SLOTS: Array[String] = ["primary", "sidearm", "blade", "tactical"]
 const CATALOG := {
 	"primary": [
@@ -46,6 +57,8 @@ const CATALOG := {
 }
 
 var page_title := "LOADOUT"
+## The page lays itself out for the full tablet viewport (no legacy 512 x 320 scaling).
+var fills_viewport := true
 ## True while this page is the one on screen. Keyboard reading only happens while active.
 var active := false
 ## Save to disk through profile_store on every change. Off means save only on accept or save_loadout().
@@ -53,20 +66,38 @@ var active := false
 
 var selection: Dictionary = {}
 var focused_slot := 0
-var _rows: Array[Label] = []
+## Item row under the mouse in the item list (-1 when none).
+var hovered_item := -1
+var _rows: Array[PanelContainer] = []
+var _row_names: Array[Label] = []
+var _row_items: Array[Label] = []
+var _row_bars: Array[ColorRect] = []
+var _item_header: Label
+var _item_box: VBoxContainer
+var _item_rows: Array[PanelContainer] = []
+var _saved_label: Label
 var _hint: Label
 
 
 func _init() -> void:
 	add_to_group("tablet_pages")
-	size = PAGE_SIZE
 	for slot in SLOTS:
 		selection[slot] = str(CATALOG[slot][0]["id"])
 
 
 func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	load_from_profile()
+
+
+func on_shown(_args: Dictionary = {}) -> void:
+	active = false
+	load_from_profile()
+
+
+func on_hidden() -> void:
+	active = false
 
 
 ## Reads the saved loadout ids. Unknown or missing ids fall back to each slot's first item.
@@ -127,7 +158,16 @@ func cycle(dir: int) -> void:
 
 func focus_slot(index: int) -> void:
 	focused_slot = posmod(index, SLOTS.size())
+	hovered_item = -1
 	refresh()
+
+
+## Picks the item at index in the focused slot's catalog.
+func pick_item(index: int) -> bool:
+	var items: Array = CATALOG[SLOTS[focused_slot]]
+	if index < 0 or index >= items.size():
+		return false
+	return set_item(SLOTS[focused_slot], str(items[index]["id"]))
 
 
 ## Writes the loadout through profile_store and saves the file. Returns false when no store is present.
@@ -157,7 +197,10 @@ func handle_action(action: String) -> bool:
 			cycle(1)
 		"accept":
 			save_loadout()
+			if _saved_label != null:
+				_saved_label.text = "SAVED"
 		_:
+			# "back" and anything else: nothing to close here, the host goes back a page.
 			return false
 	return true
 
@@ -167,10 +210,31 @@ func refresh() -> void:
 		return
 	for i in SLOTS.size():
 		var slot := SLOTS[i]
-		var name_text := display_name(str(selection[slot]))
-		var mark := ">" if i == focused_slot else " "
-		_rows[i].text = "%s %-9s <  %s  >" % [mark, slot.to_upper(), name_text]
-		_rows[i].add_theme_color_override("font_color", CYAN if i == focused_slot else DIM)
+		var on := i == focused_slot
+		_row_names[i].text = str(SLOT_LABELS[slot])
+		_row_items[i].text = display_name(str(selection[slot]))
+		_row_items[i].add_theme_color_override("font_color", TEXT if on else MUTED)
+		_row_bars[i].color = CYAN if on else Color(0, 0, 0, 0)
+		_rows[i].add_theme_stylebox_override("panel", _panel_style(on))
+	var slot_now := SLOTS[focused_slot]
+	_item_header.text = str(SLOT_LABELS[slot_now]) + " OPTIONS"
+	var items: Array = CATALOG[slot_now]
+	for c in _item_rows:
+		c.queue_free()
+	_item_rows.clear()
+	for k in items.size():
+		var picked := str(items[k]["id"]) == str(selection[slot_now])
+		var sel := k == hovered_item or (hovered_item < 0 and picked)
+		var row := _row(_item_box, str(items[k]["name"]), "EQUIPPED" if picked else "", sel, picked)
+		var idx := k
+		row.mouse_entered.connect(func() -> void: _hover_item(idx))
+		row.gui_input.connect(func(e: InputEvent) -> void: _click(e, func() -> void: pick_item(idx)))
+		_item_rows.append(row)
+
+
+## The item rows on screen for the focused slot (for hosts and tests).
+func item_row_count() -> int:
+	return _item_rows.size()
 
 
 static func slot_of(item_id: String) -> String:
@@ -215,26 +279,166 @@ func _store() -> Node:
 
 func _build_ui() -> void:
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.05, 0.09)
-	bg.size = PAGE_SIZE
+	bg.color = BG
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
-	var box := VBoxContainer.new()
-	box.position = Vector2(20, 16)
-	box.size = Vector2(472, 288)
-	box.add_theme_constant_override("separation", 10)
-	add_child(box)
-	box.add_child(_label("KINETIC // " + page_title, 28, CYAN))
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 40 if side != "top" else 28)
+	add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 18)
+	margin.add_child(outer)
+	var top := HBoxContainer.new()
+	outer.add_child(top)
+	var title := _label(page_title, FONT_TITLE, TEXT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	_saved_label = _label("", FONT_SMALL, CYAN)
+	top.add_child(_saved_label)
+	var accent := HBoxContainer.new()
+	accent.add_theme_constant_override("separation", 0)
+	outer.add_child(accent)
+	for c in [RED, BLUE]:
+		var line := ColorRect.new()
+		line.color = c
+		line.custom_minimum_size = Vector2(0, 3)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		accent.add_child(line)
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 28)
+	outer.add_child(cols)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 1.2
+	left.add_theme_constant_override("separation", 12)
+	cols.add_child(left)
+	left.add_child(_label("SLOTS", FONT_HEADING, MUTED))
 	for i in SLOTS.size():
-		_rows.append(_label("", 24, DIM))
-		box.add_child(_rows[i])
-	_hint = _label("UP/DOWN slot   LEFT/RIGHT item   ENTER save", 18, DIM)
-	box.add_child(_hint)
+		_add_slot_row(left, i)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
+	cols.add_child(right)
+	_item_header = _label("", FONT_HEADING, MUTED)
+	right.add_child(_item_header)
+	_item_box = VBoxContainer.new()
+	_item_box.add_theme_constant_override("separation", 10)
+	right.add_child(_item_box)
+	_hint = _label("UP DOWN slot    LEFT RIGHT item    ACCEPT save    BACK return", FONT_SMALL, MUTED)
+	outer.add_child(_hint)
+
+
+func _add_slot_row(parent: Control, i: int) -> void:
+	var row := PanelContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.custom_minimum_size = Vector2(0, 84)
+	parent.add_child(row)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(h)
+	var bar := ColorRect.new()
+	bar.custom_minimum_size = Vector2(6, 0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(bar)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(text)
+	var slot_name := _label("", FONT_SMALL, MUTED)
+	text.add_child(slot_name)
+	var item := _label("", FONT_HEADING, TEXT)
+	text.add_child(item)
+	var prev := _arrow("<", func() -> void:
+		focus_slot(i)
+		cycle(-1))
+	h.add_child(prev)
+	var next := _arrow(">", func() -> void:
+		focus_slot(i)
+		cycle(1))
+	h.add_child(next)
+	row.mouse_entered.connect(func() -> void:
+		if focused_slot != i:
+			focus_slot(i))
+	row.gui_input.connect(func(e: InputEvent) -> void: _click(e, func() -> void:
+		focus_slot(i)
+		cycle(1)))
+	_rows.append(row)
+	_row_names.append(slot_name)
+	_row_items.append(item)
+	_row_bars.append(bar)
+
+
+func _arrow(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(56, 56)
+	b.add_theme_font_size_override("font_size", FONT_HEADING)
+	b.add_theme_color_override("font_color", CYAN)
+	b.pressed.connect(on_press)
+	return b
+
+
+## A selectable row: a cyan bar on the left edge and a lighter panel when selected.
+func _row(parent: Control, text: String, tag: String, selected: bool, strong: bool) -> PanelContainer:
+	var row := PanelContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	row.custom_minimum_size = Vector2(0, 60)
+	row.add_theme_stylebox_override("panel", _panel_style(selected))
+	parent.add_child(row)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 16)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(h)
+	var bar := ColorRect.new()
+	bar.custom_minimum_size = Vector2(6, 0)
+	bar.color = CYAN if selected else Color(0, 0, 0, 0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(bar)
+	var l := _label(text, FONT_BODY, TEXT if strong or selected else MUTED)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	if tag != "":
+		var t := _label(tag, FONT_SMALL, CYAN)
+		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(t)
+	return row
+
+
+func _panel_style(selected: bool) -> StyleBoxFlat:
+	var st := StyleBoxFlat.new()
+	st.bg_color = PANEL_SELECTED if selected else PANEL
+	st.set_corner_radius_all(4)
+	st.content_margin_right = 16
+	return st
+
+
+func _hover_item(i: int) -> void:
+	if hovered_item == i:
+		return
+	hovered_item = i
+	refresh()
+
+
+static func _click(e: InputEvent, action: Callable) -> void:
+	if e is InputEventMouseButton:
+		var mb := e as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			action.call()
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
 	return l

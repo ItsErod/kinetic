@@ -30,10 +30,16 @@ const PARTS := [
 	"res://scripts/game/soldier_factory.gd",
 	"res://scripts/game/anim_debug_viewer.gd",
 	"res://scripts/game/tablet_arm.gd",
+	"res://scripts/game/fp_shading.gd",
+	"res://scripts/game/viewmodel_camera.gd",
+	"res://scripts/game/soldier_shading.gd",
+	"res://scripts/game/anim_reactions.gd",
+	"res://scripts/game/anim_events.gd",
 ]
 
 
 func _ready() -> void:
+	preload("res://scripts/debug/quiet_mode.gd").apply_window()
 	InputSetup.ensure()
 	for path in PARTS:
 		if not ResourceLoader.exists(path):

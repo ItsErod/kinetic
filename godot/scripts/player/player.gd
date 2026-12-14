@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## (mantle, wallrun, slide) that may take over movement for a frame.
 
 const Tuning = preload("res://scripts/tuning.gd")
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
 
 # Player anim contract signals (owner is also in group "game_events").
 signal jumped(runner)
@@ -99,7 +100,7 @@ func _ready() -> void:
 	if spawns.size() > 0 and spawns[0] is Node3D:
 		global_transform = (spawns[0] as Node3D).global_transform
 
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	QuietMode.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_last_yaw = rotation.y
 
 	for path in ABILITY_PATHS:
@@ -116,7 +117,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if QuietMode.is_quiet():
+		return
+	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
 		rotate_y(-motion.relative.x * mouse_sensitivity)
 		head.rotation.x = clamp(

@@ -282,3 +282,88 @@ Tests: `tests/duet/test_soldier_body.gd`, `test_anim_controller.gd`, `test_fp_bo
 `test_anim_parkour.gd`, `test_soldier_factory.gd`, `test_anim_debug_viewer.gd` and the gate test
 `test_anim_all_states.gd`, which feeds every state to a first person body and to red, blue and neutral soldiers and
 checks each state plays with a sane, finite pose.
+
+## How Duet materials are lit (D39 to D41)
+
+game/duet_materials.gd holds every realistic preset Duet uses, matched to the locked concept in docs/kb/concept/:
+matte black layered armor (#2C2C31, #111214), charcoal woven fatigues (#3B3C39), the carrier (#4E4C44), rubberized
+gloves and boots, a glossy dark visor, painted team bands (#E3262E red, #2E7DFF blue, a little darker as paint), worn
+black polymer and cerakote with scuffed edges, machined aluminum and a scratched steel blade. No image files: the woven
+normal, scuff mask and grain are generated. docs/kb/modeling-reference.md (inbox M8) sets the realism rules: at most
+one thin emissive accent per item, which is the visor slit on a soldier and the sight dot on the carbine.
+
+- They are meant for the arena's realistic lighting: GI with soft bounce light and reflection probes or SSR. The armor
+  and fabric are dark and rough, so they read through edges, scuffs, the woven normal and team light, not albedo.
+- Do not light them flat or unshaded. Without reflections the visor and the steel look grey and dead.
+- Team colour comes from the painted bands, the one visor slit accent and a faint fresnel rim pass (blend add). Keep
+  glow and bloom on so the slit reads at distance; check under red and blue light, not only grey studio light.
+- Filtering is always linear with mipmaps and anisotropy. Never nearest.
+- The viewmodel sits on visual layer 18 for a narrower fov camera (group viewmodel_camera). Without that camera,
+  fp_shading.gd lowers the weapon near walls so it never clips.
+- tests/duet/test_visual_rules.gd keeps this true: it scans godot/scripts/game and Duet's tablet pages for retro look
+  wording (nearest filtering, dithering, PSX, low poly, triangle caps) and checks at run time that every material on a
+  soldier, the viewmodel and the tablet arm is a Duet preset with linear anisotropic filtering and no dither fade.
+
+## Wrist tablet hologram (D97)
+
+tablet_arm.gd follows the bot's answer of Dec 13, 10:58 PM ET: the wrist device is real size and, raised, sits low and
+left (TABLET_WRIST_RAISED_POS) with its screen turned toward the eye. get_holo_socket() is where the tablet device puts
+its unlit hologram plane: it starts on the wrist device and unfolds (holo_progress, from TABLET_HOLO_UNFOLD_START of
+the raise) to the camera axis 0.4 m out. holo_size(cam) sizes it from the live fov and viewport aspect. The plane is
+Claude's (c50, c52); Duet only provides the sockets and the sizes.
+
+## Hit reactions and deaths (D29)
+
+game/anim_reactions.gd is an additive SkeletonModifier3D after AnimAim. Flinches spread from the hit bone to its
+parents (REACT_SPREAD) and push away from the shooter; strong hits stagger. Deaths pick fall_back, fall_forward,
+side_left, side_right or slide_stop from the shot direction and the controller state, ease into a rest pose, emit
+death_finished, and REACT_FADE_DELAY later hand the soldier to group body_assembly to disassemble. Inputs: the
+controller's dead key, the carrier's damaged and died signals, game_events shot_hit.
+
+## Animation event bus (D30)
+
+game/anim_events.gd, group anim_events (not game_events, whose first node is the event bridge). Signals:
+
+| Signal | When |
+| --- | --- |
+| footstep(runner, foot, surface, strength) | a clip passes a foot marker (EVENT_MARKERS), or FootstepPhase steps for the player |
+| reload_mag_out(shooter), reload_mag_in(shooter), reload_bolt(shooter) | viewmodel signals, or the third person reload timeline (EVENT_RELOAD_MARKS) |
+| shell_eject(shooter, position, right_dir) | the viewmodel fires, or a third person soldier's shots or firing edge |
+| weapon_lower(shooter), weapon_raise(shooter) | sprint in and out, tablet up and down |
+| body_land(runner, strength) | a jump or fall lands (fall speed / EVENT_LAND_FULL_SPEED) |
+
+Surface: the floor collider's meta "surface", else one of EVENT_SURFACES as a group, else "concrete".
+
+## Third person weapons (D31)
+
+game/weapon_models.gd builds the held weapons in code: carbine, smg, pistol, shotgun, marksman and knife, with realistic
+lengths (carbine about 0.92 m, pistol 0.21 m, knife 0.32 m), Duet material presets and one emissive accent at most. Each
+weapon has Muzzle, EjectPort, GripRight and GripLeft markers. attach_to_hand(soldier, weapon_or_id) puts it under the
+RightHandPart bone attachment as "Weapon", replaces the old one, copies the soldier's layer and sets soldier meta
+"weapon". soldier_factory adds the default weapon after set_visual_layer. A GLB at assets/models/weapons/<id>.glb, when
+one exists, replaces the code shape. Note: a later set_visual_layer on the body does not relayer the weapon; call
+attach_to_hand again after a layer change.
+
+## Viewmodel overlay pass (c95)
+
+game/viewmodel_camera.gd (group viewmodel_camera) renders visual layer 18 (the viewmodel, moved there by fp_shading.gd)
+with its own Camera3D at 55 degrees in a SubViewport that shares the world, so the arms and weapon are lit by the same
+sun, sky ambient and probes. The overlay camera uses a copy of the world Environment with a clear background and no
+fog, volumetric fog, glow or screen space effects. It sits on canvas layer -1: above the 3D world, below the HUD. The
+player camera stops drawing layer 18 while the overlay is active, and gets it back when the node is disabled or freed.
+
+## Tablet device (c50)
+
+scripts/tablet/tablet_device.gd is the physical tablet: a code built rugged frame (or tablet.glb with a ScreenAnchor
+marker when it exists), a screen QuadMesh facing +Z with shaders/tablet_screen.gdshader, and a 1280 x 800 SubViewport
+whose Control root "UIRoot" holds the pages. forward_mouse(camera, event) intersects the camera ray with the screen
+quad (tablet_math.ray_hit_quad, no physics) and pushes a copy of the event into the viewport at the hit pixel, with a
+cyan cursor ring. set_active(true) forwards keys and joypad input too. Tuning in scripts/tablet/tablet_tuning.gd.
+
+## Tablet rig (c52)
+
+scripts/tablet/tablet_rig.gd (group tablet_rig) owns the raise and lower. It drives the Duet tablet_arm (or a
+placeholder forearm) and puts the tablet_device at the arm's HoloSocket, frame hidden, scaled so the screen fills
+TabletTuning.SCREEN_WIDTH_FRACTION of the window width at the camera's current fov. While raised it dips the camera
+(pitch, drop, fov pull, applied as deltas so other camera code keeps working, undone on lower and on free) and blurs
+the world behind on CanvasLayer 60, except the screen rectangle (screen_rect_uv()).

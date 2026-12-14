@@ -73,23 +73,50 @@ func _run() -> void:
 	check(page.best_times() == {"lane_a": 59000, "lane_b": 45000, "lane_c": 70000}, "session runs merge, got %s" % str(page.best_times()))
 	events.emit_signal("run_finished", 42000)
 	check(int(page.best_times().get("range", 0)) == 42000, "one argument form counts as course range")
-	check(page._time_labels[0].text.begins_with("LANE_A") and page._time_labels[0].text.ends_with("0:59.000"), "first row text, got " + page._time_labels[0].text)
+	check(page._time_labels[0].text == "LANE_A" and page._time_values[0].text == "0:59.000", "first row text, got " + page._time_labels[0].text + " " + page._time_values[0].text)
 
 	tracker.add("kills", 1)
-	check(page._stat_labels[0].text.ends_with("7"), "stats_changed refreshes, got " + page._stat_labels[0].text)
+	check(page._stat_names[0].text == "KILLS" and page._stat_labels[0].text == "7", "stats_changed refreshes, got " + page._stat_labels[0].text)
 
 	page.handle_action("down")
-	check(page.times_scroll == 1, "four courses scroll")
-	page.handle_action("up")
-	page._on_run_finished(null, "lane_d", 1000)
+	check(page.times_scroll == 0, "four courses fit without scrolling")
+	for k in PageStats.VISIBLE_TIMES:
+		page._on_run_finished(null, "extra_%02d" % k, 90000 + k)
 	page.handle_action("down")
-	check(page.times_scroll == 1, "scrolls with five courses")
-	page.handle_action("up")
-	page.handle_action("up")
+	check(page.times_scroll == 1, "scrolls once the list is longer than the view")
+	for k in 20:
+		page.handle_action("down")
+	check(page.times_scroll == page.sorted_times().size() - PageStats.VISIBLE_TIMES, "scroll ceiling")
+	for k in 20:
+		page.handle_action("up")
 	check(page.times_scroll == 0, "scroll floor")
 	page.handle_action("left")
 	check(not page.show_lifetime, "toggle to match view")
 	check(not page.handle_action("jump"), "unknown action")
+	check(not page.handle_action("back"), "back is left to the host")
+
+	# Tablet page contract: fills the 1280 x 800 viewport, mouse hover and mode tabs work.
+	var holder := Control.new()
+	holder.size = Vector2(1280, 800)
+	root.add_child(holder)
+	var big: PageStats = PageStats.new()
+	holder.add_child(big)
+	await process_frame
+	await process_frame
+	check(big.fills_viewport, "fills_viewport is true")
+	check(big.size.is_equal_approx(Vector2(1280, 800)), "page fills the tablet viewport, got " + str(big.size))
+	var last: Rect2 = big._time_rows[0].get_global_rect()
+	check(last.end.y <= 800.0 and last.size.y >= 40.0, "time rows fit at a readable size")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	big._tabs[1].gui_input.emit(click)
+	check(not big.show_lifetime, "clicking THIS MATCH switches the mode")
+	big._tabs[0].gui_input.emit(click)
+	check(big.show_lifetime, "clicking LIFETIME switches back")
+	big._time_rows[0].mouse_entered.emit()
+	check(big.hovered_time == 0, "hovering a time row selects it")
+	holder.queue_free()
 
 	page.queue_free()
 	tracker.queue_free()
