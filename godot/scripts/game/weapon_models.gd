@@ -296,14 +296,14 @@ static func _holo(k: Kit, at: Vector3) -> void:
 
 ## Collects shapes per material kind and commits them as one mesh with a surface per material.
 class Kit:
-	## Materials are shared between weapons: by kind, and by team for the one trim accent.
+	## Materials are shared between weapons: by kind, and by team for the accents (trim, sight dot).
 	static var _mats: Dictionary = {}
 
 	var team := ""
 	var tools: Dictionary = {}
 
 	static func material(kind: String, t: String) -> StandardMaterial3D:
-		var key := kind + ":" + (t if kind == "trim" else "")
+		var key := kind + ":" + (t if kind == "trim" or kind == "sight_dot" else "")
 		if not _mats.has(key):
 			_mats[key] = DuetMaterials.make(kind, t)
 		return _mats[key]

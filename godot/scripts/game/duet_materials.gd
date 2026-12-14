@@ -243,10 +243,12 @@ static func apply(m: StandardMaterial3D, kind: String, team: String = "") -> boo
 			m.metallic = 0.3
 			m.roughness = 0.03
 		"sight_dot":
-			m.albedo_color = TEAM_RED
+			# A subtle team accent (rerouted c95): the team colour, red when there is no team.
+			var dot := TEAM_BLUE if team == "blue" else TEAM_RED
+			m.albedo_color = dot
 			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			m.emission_enabled = true
-			m.emission = TEAM_RED
+			m.emission = dot
 			m.emission_energy_multiplier = 4.0
 	m.set_meta("duet_kind", kind)
 	return true

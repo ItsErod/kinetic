@@ -307,6 +307,15 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | done, awaiting review |
 | D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | done, awaiting review |
 | D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | done, awaiting review |
+| c95 | Rerouted from Claude Code (inbox M9): viewmodel overlay pass at fov 55 on layer 18, muzzle flash light, team sight dot (game/viewmodel_camera.gd; gun.gd and hud.gd not edited) | done, awaiting review |
+| c50 | Rerouted (inbox M10): tablet_math, tablet_device, tablet_screen shader, page_status (wrist_tablet.gd not edited) | queued, next |
+| c51 | Rerouted (inbox M11): tablet_ui shell with menu stack, tabs and page registry | queued |
+| c52 | Rerouted (inbox M12): tablet_rig with raise, dip, sway and background blur | queued |
+| c53 | Rerouted (inbox M13): game_flow and ready_room (main.gd boot change left to its owner) | queued |
+| c54 | Rerouted (inbox M14): play transition, screen_wipe, leave match | queued |
+| c55 | Rerouted (inbox M15): in game tablet (wrist_tablet.gd, gun.gd and player.gd edits left to their owner) | queued |
+| c56 | Rerouted (inbox M16): page_registry and page wiring | queued |
+| c57 | Rerouted (inbox M17): visor HUD part and shader (hud.gd not edited) | queued |
 
 ## Unassigned ideas
 
