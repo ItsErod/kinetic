@@ -24,6 +24,7 @@ func physics(p, delta: float) -> bool:
 			p.set_crouched(true)
 			sliding = true
 			t = 0.0
+			_emit(p, "slide_started")
 		else:
 			return false
 
@@ -67,7 +68,10 @@ func physics(p, delta: float) -> bool:
 
 
 func _end(p) -> void:
+	var was_sliding := sliding
 	sliding = false
+	if was_sliding:
+		_emit(p, "slide_ended")
 	p.set_crouched(Input.is_action_pressed("crouch"))
 	p.camera_roll = 0.0
 
@@ -82,3 +86,8 @@ func _slide_hop(p) -> void:
 		p.velocity.x = h.x
 		p.velocity.z = h.z
 	p.velocity.y = Tuning.JUMP_SPEED
+
+
+func _emit(p, sig: String, args: Array = []) -> void:
+	if p != null and p.has_signal(sig):
+		p.callv("emit_signal", [sig, p] + args)

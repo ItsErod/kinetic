@@ -81,10 +81,17 @@ func _physics_process(delta: float) -> void:
 	step(delta)
 
 
-func set_patrol_path(path: Path3D) -> void:
+## Gives the bot a path. snap true (default) moves it to the path start and makes that its respawn point;
+## snap false keeps it where it is (bot_nav.gd uses this for routes that start at the bot).
+func set_patrol_path(path: Path3D, snap: bool = true) -> void:
 	_path = path
 	_path_offset = 0.0
 	_path_dir = 1.0
+	if not snap:
+		if not _home_set:
+			_home = global_transform if is_inside_tree() else transform
+			_home_set = true
+		return
 	# Before entering the tree the home point is worked out in _ready instead.
 	_home_set = false
 	if _has_curve() and is_inside_tree() and _path.is_inside_tree():

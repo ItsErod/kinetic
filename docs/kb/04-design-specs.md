@@ -1,0 +1,71 @@
+# Design specs
+
+Sources: /workspace/kinetic-handoff on the KINETIC bot's box (VISUAL_AND_RENDER_SPEC.md, DESIGN_ANSWERS.md,
+STORY_BIBLE.md, HANDOFF_SPEC.md). This page is the short version every agent needs.
+
+## Pitch
+
+Grounded near-future sci-fi military parkour arena shooter. Blade Runner 2049 meets Titanfall, in a
+battle-tested military training facility (an abandoned base two rival corps fight over). Red team: Kestrel
+Tactical (mercenary, profit driven). Blue team: Bastion Security (defensive, fortress mindset). Light lore through
+signage and environment only. No music for now. Target: Windows, RTX 5080 first; minimum spec GTX 1660 / RX 580 at 90 fps on low.
+
+## Look
+
+- PSX-style models (chunky low-poly shapes, low-res nearest-filtered textures) with modern lighting:
+  volumetric fog, glow, wet reflective floors, rain, neon. The target leans photoreal in lighting and atmosphere.
+- Default mood: rainy neon dusk.
+- Red team lighting on the west side (negative X), blue team lighting on the east side (positive X).
+- High-contrast emissive red vs blue on characters (visor, shoulder and chest strips, rim light) so friend and enemy
+  read instantly at speed. Facility concrete and steel stay mid-low neutral values so team lights and targets pop.
+- Every light has a physical fixture. Emissive strips frame wall-runnable surfaces and hazard borders.
+- Tone mapping AgX or ACES filmic, selective bloom, no forced motion blur or chromatic aberration.
+- PSX look can be toggled with F7 or `-- --psx=0`.
+- Team colors in code: red #ff2a3a, blue #2a7bff (team_manager.gd).
+
+## Movement (Titanfall 2 style, grounded Mirror's Edge top speed)
+
+- First person. Sprint, slide, wall run, mantle now. Planned: ledge hang (auto grab, shimmy, one-handed shooting),
+  wall kick jump, fast vault, ziplines, power slide that speeds up on ramps. Double jump only as a gadget.
+- Wall run is timed: holds altitude, then dips off (WALL_RUN_HOLD 0.62 s, WALL_RUN_MAX 1.7 s), camera roll 12 degrees.
+- Bhop and slide hop allowed with capped speed gain. Coyote time and jump buffer 0.1 s.
+- Key numbers (all in scripts/tuning.gd, units meters and seconds): gravity 32, sprint 9.4, walk 4.6, jump 7.8,
+  wall run min speed 6.4, slide burst 5.8. Never hardcode these in feature scripts.
+- Camera: base FOV 90 to 100 with velocity FOV kick, wall run roll, slide drop, vault dip.
+- Fall damage only on extreme heights. Regenerating health. Medium time to kill (Titanfall or Apex).
+
+## Guns
+
+- First playable: one carbine, hitscan, procedural recoil, range targets.
+- Light random recoil, non-looped procedural camera impulse. ADS plus usable hipfire. Small headshot multiplier.
+- Hitscan for close range guns; projectiles with travel and drop for snipers and marksman rifles.
+- Early access classes: assault rifles, SMGs, shotguns, snipers and marksman rifles. Every weapon gets an alt-fire.
+- Loadout: primary, sidearm, blade. Quick melee on any weapon. Fast functional reloads plus an inspect key (T).
+- Hit feedback: hitmarkers, distinct hit sounds, headshot ding, kill confirm sound. Design says no damage numbers
+  in normal play (the floating damage numbers part is a debug or range option).
+- Gun audio realistic with room reverb.
+
+## HUD
+
+- Inspired by the Fallout 4 power armor helmet HUD and Iron Man's HUD: a helmet visor overlay with curved edges,
+  slight glass distortion, cracks and glitches when damaged, boot-up animation on spawn, live speed readout.
+- Player-customizable HUD colours. Helmet frame toggle in settings. Later: unlockable HUD styles.
+
+## Wrist tablet
+
+- Opens on Tab. The arm raises and a hologram unfolds out of a rugged wrist device.
+- Fills about 75 to 80 percent of the screen, with a slight background blur and a camera dip.
+- The game keeps running (no pause in any mode). Tablet up blocks shooting. Tabs across the top.
+- All menus live on the tablet: main menu at boot, loadout and gunsmith, stats, map, settings, customization.
+
+## v0.2.0 features
+
+1. Diegetic wrist tablet (above).
+2. Nanobot live-assembly customization: a wireframe outline fills in to solid over about 1.5 s, used for weapon and
+   armor swaps and for nanobot spawns.
+3. Online leaderboard at api.kinetic.erod.dev (client plus an offline mock so the game runs without a server).
+
+## Modes (later)
+
+TDM first (10 minutes, 3 s respawn). Solo time trials with leaderboards, ghost races, live races. Hub between
+matches with a firing range and parkour course. Authoritative dedicated server at 128 Hz later.

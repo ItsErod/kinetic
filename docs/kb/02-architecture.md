@@ -1,0 +1,145 @@
+# Architecture and file ownership
+
+## Project layout (res:// is `godot/`)
+
+```
+godot/
+  project.godot        Godot 4.8, Forward+, 1920x1080, physics 120 Hz, nearest texture filter. Integrator only.
+  scenes/main.tscn     Root scene. Runs scripts/main.gd. Integrator only.
+  scripts/
+    main.gd            Entry point. Instances every PARTS script in order. Integrator only.
+    input_setup.gd     Registers input actions at startup. Integrator only.
+    tuning.gd          Every tuning number (from the frozen Bevy kinetic-sim crate). Integrator owns structure;
+                       workers may append constants in their own clearly commented block.
+    hub/               Hub level: graybox builder, dressing, PSX props.
+    player/            player.gd (CharacterBody3D) and abilities/ (slide, wallrun, mantle).
+    weapons/           gun.gd (hitscan carbine, procedural recoil), range_targets.gd.
+    ui/                Wrist tablet, scoreboard, HUD and menus.
+    psx/               PSX post process controller.
+    debug/, debug_menu.gd   F5 debug menu.
+    audio/  game/  match/  combat/  data/  fx/  systems/  world/  props/  ai/  save/  online/  tablet/
+                       Feature parts from the workers (see ownership below).
+  shaders/             PSX post shader.
+  tests/smoke.gd       Headless smoke test used by the gate. Integrator only.
+  tests/capture.gd     Windowed screenshot and fps capture.
+  tests/duet/          Duet self tests (one per script).
+  tools/gate.ps1       The gate. Integrator only.
+  assets/              Committable original assets only. assets/thirdparty/ is local and git-ignored.
+docs/kb/               This knowledge base.
+crates/ (repo root)  Frozen Rust + Bevy build. Do not edit. Reference for tuning and design only.
+```
+
+## main.gd PARTS
+
+`main.gd` calls `InputSetup.ensure()`, then for each path in `PARTS` that exists it does
+`load(path).new()`, names the node from the file name in PascalCase and `add_child()`s it to Main, in order.
+A part must therefore be a Node (Node3D, CanvasLayer, Control...) that builds everything in `_ready()`.
+
+Current PARTS order on godot-port:
+
+1. res://scripts/hub/hub_builder.gd
+2. res://scripts/hub/hub_dressing.gd
+3. res://scripts/hub/psx_props.gd
+4. res://scripts/weapons/range_targets.gd
+5. res://scripts/player/player.gd
+6. res://scripts/weapons/gun.gd
+7. res://scripts/ui/wrist_tablet.gd
+8. res://scripts/psx/psx_post.gd
+9. res://scripts/ui/scoreboard.gd
+10. res://scripts/debug_menu.gd
+
+Workers do not edit PARTS. In your commit message or job board row, say how your file plugs in
+(a PARTS entry, a child of another part, or a helper loaded with preload). The integrator wires it.
+
+## Autoloads
+
+None yet. Everything is a PARTS child or a preloaded helper. Scripts that offer to be an autoload
+(for example Duet's TeamManager or SpawnSystem) must also work as a plain child of Main and find each other by group.
+Adding an autoload is an integrator decision and gets a line in 05-decisions.md.
+
+## Input actions (scripts/input_setup.gd)
+
+move_forward, move_back, move_left, move_right, jump, crouch, walk, fire, aim, reload, tablet, psx_toggle,
+plus Godot's ui_cancel. Keys: WASD, mouse look, Space jump, Ctrl or C slide/crouch, Alt walk, LMB fire, R reload,
+Tab tablet, F7 PSX look toggle, F5 debug menu, Esc free mouse. Planned (design round 17): Shift sprint, Q gadget,
+G grenade, T inspect.
+
+## Groups (the contract between parts)
+
+| Group | Members | Added by |
+| --- | --- | --- |
+| `player` | the player CharacterBody3D | player.gd |
+| `player_camera` | the player Camera3D | player.gd |
+| `player_spawn` | Marker3D spawn points | hub_builder.gd |
+| `target_spawn` | Marker3D range target spots | hub_builder.gd |
+| `wallrun` | StaticBody3D walls you can wall run on | hub_builder.gd |
+| `target` | shootable bodies with `func hit(damage: float, point: Vector3)` | range_targets.gd |
+| `range_targets` | range target nodes | range_targets.gd |
+| `range` | the range controller | range_targets.gd |
+| `gun` | the active gun | gun.gd |
+| `psx_post` | PSX post controller | psx_post.gd |
+| `match_timer` | match timer | game/match_timer.gd (godot-mac) |
+| `match_state`, `damage_numbers`, `screen_shake`, `config_persistence`, `localization` | services | godot-m5 scripts |
+| `damageable` | anything with health | combat/health_component.gd (godot-m5), range_bot.gd (godot-duet) |
+| `team_manager`, `spawn_system`, `mode_tdm`, `game_mode`, `ping_system`, `ghost_replay`, `profile_store`, `stats_tracker`, `leaderboard_client`, `range_bots`, `team_light_rigs`, `tablet_pages` | Duet services | godot-duet scripts |
+| `team_red`, `team_blue` | team members | team_manager.gd |
+| `spawn_red`, `spawn_blue` | team spawn points | hub or map builder |
+| `game_events` | any node that emits game event signals | emitters (see below) |
+| `tablet_pages` | Control pages for the wrist tablet (page_title, refresh(), handle_action(action)) | tablet/page_*.gd (godot-duet) |
+| `bot_nav` | waypoint graph and cover picker | ai/bot_nav.gd (godot-duet) |
+| `bot_waypoints`, `bot_cover` | Node3D nav points; a cover node's -Z points at its wall | level builders, ai/bot_squad.gd (godot-duet) |
+| `neon_sign_builder`, `neon_signs` | sign builder and each built sign (meta team, flicker) | hub/neon_signs.gd (godot-duet) |
+| `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
+| `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
+| `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| `leaderboard_mock` | offline server for leaderboard_client mock mode (handle, serve) | net/leaderboard_mock.gd (godot-duet) |
+| `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
+
+## Game event signals
+
+Emitted by any node in group `game_events`. Listeners connect only to names they know and accept fewer
+arguments than listed. A null actor means the local player. Teams are the strings "red" and "blue".
+
+| Signal | Arguments |
+| --- | --- |
+| `kill`, `player_killed` | killer, victim, headshot |
+| `weapon_fired` | shooter |
+| `shot_hit` | shooter, target, headshot |
+| `wall_run_ended`, `wall_run_distance` | runner, meters |
+| `slide_started` | runner |
+| `mantle_started`, `mantled` | runner |
+| `match_started`, `match_ended` | (none), winner |
+| `match_time_up` | (none) |
+| `run_started`, `run_finished` | (none), time_ms |
+
+Full Duet API notes: `godot/docs/duet-architecture.md` on godot-duet.
+
+## File ownership
+
+Rule: the worker that created a file owns it. Only the owner edits it, except the integrator, who may make the
+smallest fix needed to pass the gate during review. To change someone else's file, open a question.
+
+| Owner (branch) | Files |
+| --- | --- |
+| Integrator: Claude Code (godot-claude, godot-port) | project.godot, scenes/main.tscn, scripts/main.gd, scripts/input_setup.gd, scripts/tuning.gd, tools/gate.ps1, tests/smoke.gd, tests/capture.gd, shaders/, docs/kb/README.md structure |
+| Claude Code (godot-claude) | hub/hub_builder.gd, hub/hub_dressing.gd, hub/psx_props.gd, player/player.gd, player/abilities/slide.gd, wallrun.gd, mantle.gd, weapons/gun.gd, weapons/range_targets.gd, ui/wrist_tablet.gd, psx/psx_post.gd, plus files named in chunks c12 to c20 (HUD, pause menu, lighting, audio, range loop, boot flow) |
+| M1 Pro (godot-mac) | debug_menu.gd, debug/debug_toggles.gd, debug/debug_actions.gd, audio/audio_buses.gd, audio/footstep_audio.gd, ui/scoreboard.gd, game/match_timer.gd, props/ammo_pickup.gd, game/respawn_manager.gd, and every file named in G jobs (see job board) |
+| M5 Pro (godot-m5) | match/match_state.gd, match/match_results.gd, match/capture_zone.gd, match/killcam_stub.gd, combat/health_component.gd, combat/damage_numbers.gd, combat/damage_types.gd, data/weapon_stats.gd, data/recoil_pattern.gd, fx/tracer_spawner.gd, fx/camera_fov_kick.gd, fx/screen_shake.gd, systems/*.gd, audio/footstep_surfaces.gd, world/*.gd |
+| Claude Duet (godot-duet) | game/team_manager.gd, game/spawn_system.gd, game/mode_tdm.gd, game/ghost_replay.gd, game/ping_system.gd, ai/*.gd, save/*.gd, online/*.gd, tablet/*.gd, fx/team_light_rig.gd, fx/nanobot_assembly.gd, hub/neon_signs.gd, match/team_score_banner.gd, net/leaderboard_mock.gd, tests/duet/, godot/docs/duet-*.md, .duet/status.json |
+| Strata (local, PC) | s-job files, assigned per job (tests, perf overlay, tools). Listed in its job board section. |
+| KINETIC bot | docs/kb/ (except each worker's own job board section and question files), docs/HUB_BRIEF.md |
+
+Known overlaps to watch: M1 G025 (floating damage numbers) and G027 (screen shake) duplicate M5004 and M5010,
+G017 (rain splash) duplicates M5025, G018 (neon flicker) overlaps M5016 and D16. The first one merged wins;
+the KINETIC bot drops the duplicates from the queues.
+
+## Pipeline
+
+1. A worker commits one job to its branch and pushes.
+2. Claude Code's review pass on the PC (every few chunks, and every 20 minutes overnight) cherry-picks new
+   commits from godot-mac, godot-m5 and godot-duet onto godot-claude, runs the gate, and asks Claude to fix
+   failures with the smallest edit. Passing commits are kept.
+3. godot-claude is fast-forwarded into godot-port.
+4. The auto-builder on the PC exports a Windows EXE on every godot-port commit to Ethan's desktop:
+   `KINETIC Builds\KINETIC v0.2.0-dev.N\KINETIC.exe`, with a `KINETIC Latest` shortcut.
+5. Releases: tagged on GitHub with a Windows zip.

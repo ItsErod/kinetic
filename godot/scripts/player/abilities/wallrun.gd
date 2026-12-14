@@ -15,6 +15,8 @@ var lockout_t := 0.0
 var wall = null
 var kick_available := false
 var grace_t := 0.0
+var meters := 0.0
+var _last_pos := Vector3.ZERO
 
 
 ## Returns a Dictionary with "normal", "side" and "collider", or an empty Dictionary.
@@ -49,6 +51,7 @@ func _wall_check(p: CharacterBody3D) -> Dictionary:
 func _end(p: CharacterBody3D) -> void:
 	if running and kick_available:
 		grace_t = Tuning.WALL_JUMP_GRACE
+	_announce_end(p)
 	running = false
 	t = 0.0
 	p.camera_roll = 0.0
@@ -67,9 +70,11 @@ func _kick(p: CharacterBody3D) -> void:
 	p.velocity = tangent * Tuning.WALL_KICK_FORWARD + normal * Tuning.WALL_KICK_OUT + Vector3.UP * Tuning.WALL_KICK_UP
 	kick_available = false
 	grace_t = 0.0
+	_emit(p, "jumped")
 	if wall != null:
 		lockout_wall = wall
 	lockout_t = Tuning.WALL_RELATCH
+	_announce_end(p)
 	running = false
 	t = 0.0
 	p.camera_roll = 0.0
@@ -90,7 +95,7 @@ func physics(p: CharacterBody3D, delta: float) -> bool:
 
 	if not running:
 		# Late wall jump: just left the wall and still have this touch's kick.
-		if grace_t > 0.0 and kick_available and not p.is_on_floor() and p.consume_jump():
+		if grace_t > 0.0 and kick_available and not p.is_on_floor() and p.consume_jump(false):
 			_kick(p)
 			return true
 		if p.is_on_floor() or not Input.is_action_pressed("jump"):
@@ -107,10 +112,14 @@ func physics(p: CharacterBody3D, delta: float) -> bool:
 		if normal.length_squared() > 0.0001:
 			normal = normal.normalized()
 		# Clear the buffered press that started the run so it does not count as a kick.
-		p.consume_jump()
+		p.consume_jump(false)
+		meters = 0.0
+		_last_pos = p.global_position
+		side = hit["side"]
+		_emit(p, "wall_run_started", [int(signf(side))])
 	else:
 		# Wall kick: press jump again while running.
-		if p.consume_jump() and kick_available:
+		if p.consume_jump(false) and kick_available:
 			_kick(p)
 			return true
 
@@ -150,4 +159,19 @@ func physics(p: CharacterBody3D, delta: float) -> bool:
 	p.camera_roll = deg_to_rad(Tuning.WALL_RUN_CAMERA_ROLL_DEG) * side
 
 	p.move_and_slide()
+	# Distance travelled along the wall (horizontal), reported on wall_run_ended.
+	var step: Vector3 = p.global_position - _last_pos
+	step.y = 0.0
+	meters += step.length()
+	_last_pos = p.global_position
 	return true
+
+
+func _announce_end(p: CharacterBody3D) -> void:
+	if running:
+		_emit(p, "wall_run_ended", [meters])
+
+
+func _emit(p, sig: String, args: Array = []) -> void:
+	if p != null and p.has_signal(sig):
+		p.callv("emit_signal", [sig, p] + args)

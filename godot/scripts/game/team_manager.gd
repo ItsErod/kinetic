@@ -55,15 +55,17 @@ static func color_for(team: String) -> Color:
 	return Color.WHITE
 
 
-## Adds a member. An empty or invalid team means "pick the smaller team" (red wins a tie).
-## Returns the team the member ended up on.
+## Adds a member. An empty or invalid team means "pick the smaller team" (red wins a tie); a member that
+## already has a team keeps it in that case. Returns the team the member ended up on.
 func assign(member: Node, team: String = "") -> String:
 	if member == null:
 		return ""
-	if not is_valid_team(team):
-		team = smaller_team()
 	var id := member.get_instance_id()
 	var old: String = _team_of.get(id, "")
+	if not is_valid_team(team):
+		if old != "":
+			return old
+		team = smaller_team()
 	if old == team:
 		return team
 	if old == "":

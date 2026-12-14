@@ -23,6 +23,8 @@ const PARTS := [
 	"res://scripts/ui/pause_settings.gd",
 	"res://scripts/audio/sfx.gd",
 	"res://scripts/game/range_challenge.gd",
+	"res://scripts/ui/boot_screen.gd",
+	"res://scripts/debug/probe_mode.gd",
 ]
 
 

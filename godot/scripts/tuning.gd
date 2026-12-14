@@ -155,3 +155,15 @@ const RELOAD_PHASE_DOWN := 0.2
 const RELOAD_PHASE_MAG_OUT := 0.25
 const RELOAD_PHASE_MAG_IN := 0.3
 const SPARK_CLEANUP_MARGIN := 0.3
+
+# Anim state (player anim contract read by the animation system and bots)
+const ANIM_SPRINT_MIN_SPEED := 5.5
+const ANIM_FIRING_WINDOW := 0.12
+const ANIM_AIM_THRESHOLD := 0.5
+
+# Player body (render layers are 1-based layer numbers, as in the editor)
+const BODY_LAYER_WORLD := 1
+const BODY_LAYER_FIRST_PERSON := 19
+const BODY_LAYER_THIRD_PERSON := 20
+const BODY_DEBUG_CAM_BACK := 3.0
+const BODY_DEBUG_CAM_UP := 0.4

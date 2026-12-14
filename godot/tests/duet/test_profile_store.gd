@@ -115,6 +115,15 @@ func _initialize() -> void:
 	s2.reset_to_defaults()
 	check(s2.get_player_name() == "Runner", "reset to defaults")
 
+	# A path in a folder that does not exist yet is created on save.
+	var nested := "user://duet_test_dir/sub/profile.json"
+	s2.path = nested
+	check(s2.save_profile() and FileAccess.file_exists(nested), "save creates missing folders")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(nested))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://duet_test_dir/sub"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://duet_test_dir"))
+	s2.path = TEST_PATH
+
 	_cleanup()
 	if failures == 0:
 		print("TEST OK profile_store")

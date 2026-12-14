@@ -3,6 +3,7 @@ extends Node
 ## Wiring: autoload named LeaderboardClient (or a child of main). It joins group "leaderboard_client".
 ## Offline mock mode is on by default: runs are kept in memory and answered on the next frame, so the game
 ## behaves the same with or without a server. Turn mock_mode off once the API is live. No keys or tokens.
+## When a scripts/net/leaderboard_mock.gd node (group "leaderboard_mock") exists, mock mode sends requests to it.
 ##
 ## Every call returns a request id and answers later with exactly one signal:
 ## run_submitted or top_fetched on success, request_failed on any failure (never both, never an exception).
@@ -53,7 +54,11 @@ func submit_run(run: Dictionary) -> int:
 		"client": CLIENT_TAG,
 	}
 	if mock_mode:
-		_mock_submit.call_deferred(id, body)
+		var server := _mock_server()
+		if server != null:
+			server.call("serve", self, id, "submit", "", "POST", "/v1/runs", JSON.stringify(body))
+		else:
+			_mock_submit.call_deferred(id, body)
 		return id
 	_send(id, "submit", "/v1/runs", HTTPClient.METHOD_POST, JSON.stringify(body), "")
 	return id
@@ -66,10 +71,14 @@ func fetch_top(map_id: String, limit: int = 10) -> int:
 		_fail_later(id, "invalid", "map_id is empty")
 		return id
 	limit = clampi(limit, 1, MAX_LIMIT)
-	if mock_mode:
-		_mock_top.call_deferred(id, map_id, limit)
-		return id
 	var path := "/v1/leaderboards/%s/top?limit=%d" % [map_id.uri_encode(), limit]
+	if mock_mode:
+		var server := _mock_server()
+		if server != null:
+			server.call("serve", self, id, "top", map_id, "GET", path, "")
+		else:
+			_mock_top.call_deferred(id, map_id, limit)
+		return id
 	_send(id, "top", path, HTTPClient.METHOD_GET, "", map_id)
 	return id
 
@@ -104,6 +113,14 @@ static func validate_run(run: Dictionary) -> String:
 
 func clear_mock() -> void:
 	_mock_runs.clear()
+
+
+## The offline server (scripts/net/leaderboard_mock.gd, group "leaderboard_mock") when one is running.
+func _mock_server() -> Node:
+	if not is_inside_tree():
+		return null
+	var n := get_tree().get_first_node_in_group("leaderboard_mock")
+	return n if n != null and n.has_method("serve") else null
 
 
 func _take_id() -> int:

@@ -42,6 +42,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	connect_game_events()
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
 
 
 func _physics_process(delta: float) -> void:
@@ -279,3 +281,16 @@ func _on_run_started(_a: Variant = null, _b: Variant = null, _c: Variant = null)
 func _on_run_finished(_a: Variant = null, _b: Variant = null, _c: Variant = null) -> void:
 	if auto_record:
 		stop_recording()
+
+
+func _on_node_added(n: Node) -> void:
+	# A game_events node may join its group in _ready, so check once it is ready.
+	if n.is_node_ready():
+		_check_new_node(n)
+	else:
+		n.ready.connect(_check_new_node.bind(n), CONNECT_ONE_SHOT)
+
+
+func _check_new_node(n: Node) -> void:
+	if is_instance_valid(n) and n.is_in_group("game_events"):
+		connect_game_events()

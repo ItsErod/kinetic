@@ -77,6 +77,7 @@ func _try_start(p: CharacterBody3D) -> bool:
 	target = hit_pos + fwd * 0.4 + Vector3.UP * 0.05
 	exit_speed = clamp(p.horizontal_speed(), Tuning.WALK_SPEED, Tuning.SPRINT_SPEED)
 	p.velocity = Vector3.ZERO
+	_emit(p, "mantle_started")
 	return true
 
 
@@ -89,4 +90,10 @@ func _update(p: CharacterBody3D, delta: float) -> bool:
 	if u >= 1.0:
 		active = false
 		p.velocity = forward * exit_speed
+		_emit(p, "mantled")
 	return true
+
+
+func _emit(p, sig: String, args: Array = []) -> void:
+	if p != null and p.has_signal(sig):
+		p.callv("emit_signal", [sig, p] + args)
