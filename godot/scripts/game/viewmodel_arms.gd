@@ -23,6 +23,7 @@ signal bolt_released
 
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 const FpBody = preload("res://scripts/game/fp_body.gd")
+const MeshKit = preload("res://scripts/game/mesh_kit.gd")
 
 ## Hide the gun's own viewmodel while these arms run.
 @export var replace_gun_viewmodel := true
@@ -172,6 +173,7 @@ func set_team(team: String) -> void:
 	var m: StandardMaterial3D = _mats["strip"]
 	m.albedo_color = c
 	m.emission = c
+	m.emission_energy_multiplier = 3.5
 
 
 ## Inputs from the world: ads, sprint, sliding, speed, look (yaw, pitch in radians), inspect.
@@ -535,44 +537,25 @@ static func _bell(t: float, a: float, b: float, c: float, d: float) -> float:
 # --- Building ---
 
 func _build_materials() -> void:
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.1, 0.1, 0.11)
-	metal.metallic = 0.6
-	metal.roughness = 0.42
-	var polymer := StandardMaterial3D.new()
-	polymer.albedo_color = Color(0.17, 0.17, 0.16)
-	polymer.roughness = 0.8
-	var sleeve := StandardMaterial3D.new()
-	sleeve.albedo_color = Color(0.19, 0.2, 0.17)
-	sleeve.roughness = 0.95
-	var glove := StandardMaterial3D.new()
-	glove.albedo_color = Color(0.08, 0.08, 0.085)
-	glove.roughness = 0.7
-	var strip := StandardMaterial3D.new()
-	strip.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	strip.emission_enabled = true
-	strip.emission_energy_multiplier = 3.0
-	var dot := StandardMaterial3D.new()
+	var dot := MeshKit.pbr("emissive", Color(1.0, 0.25, 0.2))
 	dot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dot.albedo_color = Color(1.0, 0.25, 0.2)
-	dot.emission_enabled = true
 	dot.emission = Color(1.0, 0.25, 0.2)
-	dot.emission_energy_multiplier = 4.0
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.4, 0.6, 0.7, 0.18)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.metallic = 0.9
-	glass.roughness = 0.05
-	_mats = {"metal": metal, "polymer": polymer, "sleeve": sleeve, "glove": glove, "strip": strip, "dot": dot,
-		"glass": glass}
-	for m in _mats.values():
-		(m as StandardMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_mats = {
+		"metal": MeshKit.pbr("gunmetal", Color(0.16, 0.165, 0.17)),
+		"polymer": MeshKit.pbr("polymer", Color(0.15, 0.15, 0.145)),
+		"tan": MeshKit.pbr("polymer", Color(0.36, 0.33, 0.27)),
+		"sleeve": MeshKit.pbr("fabric", Color(0.24, 0.25, 0.25)),
+		"glove": MeshKit.pbr("rubber", Color(0.07, 0.07, 0.075)),
+		"guard": MeshKit.pbr("painted", Color(0.6, 0.61, 0.6)),
+		"strip": MeshKit.pbr("emissive"),
+		"dot": dot,
+		"glass": MeshKit.pbr("glass"),
+	}
 	set_team("")
 
 
-func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: String, rot_deg := Vector3.ZERO) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+## Wraps a mesh in a MeshInstance3D under parent (no shadows: the viewmodel sits in front of the camera).
+func _mesh_node(parent: Node3D, mesh: Mesh, pos: Vector3, mat: String, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = _mats[mat]
@@ -583,26 +566,80 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: String, rot_deg := V
 	return mi
 
 
+## A box with beveled edges (clean forms that catch the light). radius < 0 picks one from the size.
+func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: String, rot_deg := Vector3.ZERO, radius := -1.0) -> MeshInstance3D:
+	var r := radius if radius >= 0.0 else minf(0.006, minf(size.x, minf(size.y, size.z)) * 0.22)
+	var st := MeshKit.begin()
+	MeshKit.rounded_box(st, Transform3D(), size, r, 2 if r > 0.003 else 1)
+	return _mesh_node(parent, MeshKit.finish(st), pos, mat, rot_deg)
+
+
+## A round part along the rig's Z axis (barrel, tubes): profile entries are (z offset, radius), front first.
+func _round_z(parent: Node3D, profile: Array, pos: Vector3, mat: String, sides: int = 16) -> MeshInstance3D:
+	var prof: Array = []
+	for e in profile:
+		var v: Vector2 = e
+		prof.append(Vector3(-v.x, v.y, v.y))
+	var st := MeshKit.begin()
+	MeshKit.lathe(st, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO), prof, sides)
+	return _mesh_node(parent, MeshKit.finish(st), pos, mat)
+
+
 func _build_rig() -> void:
 	rig = Node3D.new()
 	rig.name = "ViewmodelCarbine"
-	_box(rig, Vector3(0.06, 0.085, 0.3), Vector3(0, 0.02, -0.07), "metal")          # receiver
-	_box(rig, Vector3(0.036, 0.014, 0.3), Vector3(0, 0.069, -0.08), "metal")         # top rail
-	_box(rig, Vector3(0.066, 0.072, 0.24), Vector3(0, 0.026, -0.33), "polymer")      # handguard
-	_box(rig, Vector3(0.022, 0.022, 0.16), Vector3(0, 0.03, -0.53), "metal")         # barrel
-	_box(rig, Vector3(0.034, 0.034, 0.06), Vector3(0, 0.03, -0.63), "metal")         # muzzle device
-	_box(rig, Vector3(0.028, 0.028, 0.12), Vector3(0, 0.035, 0.12), "metal")         # buffer tube
-	_box(rig, Vector3(0.05, 0.085, 0.15), Vector3(0, 0.005, 0.24), "polymer")        # stock
-	_box(rig, Vector3(0.034, 0.1, 0.042), Vector3(0, -0.065, 0.05), "polymer", Vector3(-14, 0, 0))  # pistol grip
-	_box(rig, Vector3(0.012, 0.035, 0.06), Vector3(0.033, 0.02, -0.02), "metal")     # charging handle side
-	_box(rig, Vector3(0.002, 0.012, 0.2), Vector3(0.034, 0.03, -0.33), "strip")      # team strip
-	_box(rig, Vector3(0.042, 0.042, 0.075), Vector3(0, 0.1, -0.08), "metal")         # holo sight body
-	_box(rig, Vector3(0.032, 0.03, 0.004), Vector3(0, 0.104, -0.1), "glass")         # sight glass
-	_box(rig, Vector3(0.003, 0.003, 0.002), Vector3(0, 0.104, -0.102), "dot")        # red dot
+	# Upper and lower receiver, a flat top rail with cross slots, forward assist and the ejection port cover.
+	_box(rig, Vector3(0.056, 0.05, 0.28), Vector3(0, 0.04, -0.07), "metal", Vector3.ZERO, 0.006)
+	_box(rig, Vector3(0.052, 0.05, 0.2), Vector3(0, -0.005, -0.04), "metal", Vector3.ZERO, 0.007)
+	_box(rig, Vector3(0.03, 0.01, 0.29), Vector3(0, 0.07, -0.075), "metal", Vector3.ZERO, 0.002)
+	for i in 14:
+		_box(rig, Vector3(0.032, 0.006, 0.008), Vector3(0, 0.078, -0.21 + i * 0.02), "metal", Vector3.ZERO, 0.0015)
+	_box(rig, Vector3(0.004, 0.026, 0.06), Vector3(0.03, 0.038, -0.06), "polymer", Vector3.ZERO, 0.0015)
+	_round_z(rig, [Vector2(-0.02, 0.0), Vector2(-0.02, 0.008), Vector2(0.02, 0.008), Vector2(0.02, 0.0)],
+		Vector3(0.032, 0.025, 0.03), "metal", 10)
+	_box(rig, Vector3(0.014, 0.012, 0.03), Vector3(0, 0.055, 0.08), "metal")          # charging handle
+	_box(rig, Vector3(0.012, 0.035, 0.06), Vector3(0.033, 0.02, -0.02), "metal")      # magwell side plate
+	# Handguard: octagonal free float tube with a top rail, the team strip running down its side.
+	var hg := MeshKit.begin()
+	MeshKit.lathe(hg, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).rotated(Vector3.FORWARD, PI / 8.0), Vector3.ZERO),
+		[Vector3(0.13, 0, 0), Vector3(0.13, 0.035, 0.035), Vector3(-0.13, 0.035, 0.035), Vector3(-0.13, 0, 0)], 8)
+	_mesh_node(rig, MeshKit.finish(hg), Vector3(0, 0.03, -0.33), "polymer")
+	_box(rig, Vector3(0.022, 0.008, 0.25), Vector3(0, 0.066, -0.33), "metal", Vector3.ZERO, 0.002)
+	for i in 4:
+		_box(rig, Vector3(0.004, 0.01, 0.03), Vector3(-0.035, 0.03, -0.25 - i * 0.05), "metal", Vector3.ZERO, 0.0015)
+	_box(rig, Vector3(0.002, 0.012, 0.2), Vector3(0.036, 0.03, -0.33), "strip", Vector3.ZERO, 0.0)
+	# Barrel, gas block and a muzzle brake.
+	_round_z(rig, [Vector2(-0.6, 0.0), Vector2(-0.6, 0.0105), Vector2(-0.45, 0.0105), Vector2(-0.45, 0.0)],
+		Vector3(0, 0.03, 0), "metal", 14)
+	_box(rig, Vector3(0.03, 0.03, 0.03), Vector3(0, 0.035, -0.48), "metal")
+	_round_z(rig, [Vector2(-0.065, 0.0), Vector2(-0.065, 0.014), Vector2(-0.05, 0.017), Vector2(0.03, 0.017),
+		Vector2(0.035, 0.012), Vector2(0.035, 0.0)], Vector3(0, 0.03, -0.6), "metal", 16)
+	for i in 3:
+		_box(rig, Vector3(0.036, 0.006, 0.01), Vector3(0, 0.03, -0.61 - i * 0.018), "polymer", Vector3.ZERO, 0.001)
+	# Buffer tube, stock, pistol grip, trigger guard and trigger.
+	_round_z(rig, [Vector2(-0.08, 0.0), Vector2(-0.08, 0.016), Vector2(0.08, 0.016), Vector2(0.08, 0.0)],
+		Vector3(0, 0.035, 0.15), "metal", 14)
+	_box(rig, Vector3(0.046, 0.08, 0.16), Vector3(0, 0.012, 0.24), "polymer", Vector3(4, 0, 0), 0.012)
+	_box(rig, Vector3(0.05, 0.1, 0.018), Vector3(0, 0.0, 0.325), "glove", Vector3.ZERO, 0.006)
+	_box(rig, Vector3(0.032, 0.1, 0.042), Vector3(0, -0.065, 0.05), "polymer", Vector3(-16, 0, 0), 0.01)
+	_box(rig, Vector3(0.008, 0.008, 0.07), Vector3(0, -0.045, -0.005), "metal", Vector3.ZERO, 0.002)
+	_box(rig, Vector3(0.005, 0.022, 0.006), Vector3(0, -0.035, 0.0), "metal", Vector3(-10, 0, 0), 0.0015)
+	# Holo sight: base, hood frame, glass and the red dot.
+	_box(rig, Vector3(0.04, 0.014, 0.075), Vector3(0, 0.084, -0.08), "metal", Vector3.ZERO, 0.004)
+	_box(rig, Vector3(0.006, 0.042, 0.06), Vector3(-0.019, 0.104, -0.09), "metal", Vector3.ZERO, 0.002)
+	_box(rig, Vector3(0.006, 0.042, 0.06), Vector3(0.019, 0.104, -0.09), "metal", Vector3.ZERO, 0.002)
+	_box(rig, Vector3(0.044, 0.006, 0.06), Vector3(0, 0.127, -0.09), "metal", Vector3.ZERO, 0.002)
+	_box(rig, Vector3(0.032, 0.03, 0.004), Vector3(0, 0.104, -0.1), "glass", Vector3.ZERO, 0.0)
+	_box(rig, Vector3(0.003, 0.003, 0.002), Vector3(0, 0.104, -0.102), "dot", Vector3.ZERO, 0.0)
+	# Magazine: a curved polymer mag built from three tilted sections.
 	mag = Node3D.new()
 	mag.name = "Mag"
 	rig.add_child(mag)
-	_box(mag, Vector3(0.034, 0.15, 0.068), Vector3.ZERO, "polymer", Vector3(10, 0, 0))
+	for i in 3:
+		var tilt := 6.0 + i * 7.0
+		_box(mag, Vector3(0.03, 0.058, 0.066), Vector3(0, 0.05 - i * 0.052, -0.004 - i * i * 0.004), "tan",
+			Vector3(tilt, 0, 0), 0.006)
+	_box(mag, Vector3(0.034, 0.014, 0.074), Vector3(0, -0.11, -0.024), "polymer", Vector3(26, 0, 0), 0.005)
 	muzzle_light = OmniLight3D.new()
 	muzzle_light.name = "MuzzleFlash"
 	muzzle_light.position = Vector3(0, 0.03, -0.68)
@@ -620,18 +657,37 @@ func _build_rig() -> void:
 	rig.position = AnimTuning.VM_HIP_POS
 
 
+## A unit length limb segment along Z (scaled to length each frame by _place_segment). r_near is at the joint the
+## segment starts from (+Z end), r_far at the end it reaches (-Z end).
+func _limb(parent: Node3D, r_near: Vector2, r_mid: Vector2, r_far: Vector2, mat: String) -> MeshInstance3D:
+	var st := MeshKit.begin()
+	MeshKit.lathe(st, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO), [Vector3(0.56, 0, 0),
+		Vector3(0.5, r_far.x, r_far.y), Vector3(0.0, r_mid.x, r_mid.y), Vector3(-0.5, r_near.x, r_near.y),
+		Vector3(-0.56, 0, 0)], 16)
+	return _mesh_node(parent, MeshKit.finish(st), Vector3.ZERO, mat)
+
+
 func _build_arms() -> void:
 	arms = Node3D.new()
 	arms.name = "ViewmodelArms"
 	for side in ["r", "l"]:
+		var sx := 1.0 if side == "r" else -1.0
 		# Segments are unit length on Z, scaled to length each frame.
-		segments[side + "_upper"] = _box(arms, Vector3(0.1, 0.1, 1.0), Vector3.ZERO, "sleeve")
-		var fore := _box(arms, Vector3(0.075, 0.075, 1.0), Vector3.ZERO, "sleeve")
+		segments[side + "_upper"] = _limb(arms, Vector2(0.056, 0.058), Vector2(0.054, 0.056), Vector2(0.046, 0.05), "sleeve")
+		var fore := _limb(arms, Vector2(0.045, 0.048), Vector2(0.046, 0.05), Vector2(0.034, 0.036), "sleeve")
 		segments[side + "_fore"] = fore
-		_box(fore, Vector3(0.08, 0.02, 0.35), Vector3(0, 0.035, 0.1), "glove")       # forearm guard
-		_box(fore, Vector3(0.004, 0.012, 0.25), Vector3(0.04, 0.0, 0.05), "strip")   # team strip
-		var hand := _box(arms, Vector3(0.055, 0.08, 0.1), Vector3.ZERO, "glove")
-		_box(hand, Vector3(0.05, 0.03, 0.07), Vector3(0, 0.045, -0.02), "glove")     # fingers over the top
+		# Forearm guard plate with the team strip, and a glove cuff at the wrist.
+		var gst := MeshKit.begin()
+		MeshKit.lathe(gst, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0, 0.02)), [Vector3(0.2, 0.05, 0.053),
+			Vector3(0.18, 0.056, 0.06), Vector3(-0.18, 0.058, 0.062), Vector3(-0.2, 0.052, 0.055)], 12, 2.2, PI - 1.1)
+		_mesh_node(fore, MeshKit.finish(gst), Vector3.ZERO, "guard")
+		_box(fore, Vector3(0.004, 0.01, 0.3), Vector3(sx * 0.052, 0.03, 0.02), "strip", Vector3.ZERO, 0.0)
+		_box(fore, Vector3(0.076, 0.076, 0.1), Vector3(0, 0, -0.44), "glove", Vector3.ZERO, 0.02)
+		# Glove: palm, fingers wrapped over the top, knuckle pad and thumb.
+		var hand := _box(arms, Vector3(0.052, 0.08, 0.095), Vector3.ZERO, "glove", Vector3.ZERO, 0.016)
+		_box(hand, Vector3(0.05, 0.03, 0.072), Vector3(0, 0.045, -0.022), "glove", Vector3(8, 0, 0), 0.012)
+		_box(hand, Vector3(0.04, 0.012, 0.05), Vector3(0, 0.062, -0.02), "polymer", Vector3(8, 0, 0), 0.005)
+		_box(hand, Vector3(0.022, 0.022, 0.06), Vector3(-sx * 0.028, 0.02, -0.035), "glove", Vector3(0, -sx * 18.0, 0), 0.009)
 		segments[side + "_hand"] = hand
 
 

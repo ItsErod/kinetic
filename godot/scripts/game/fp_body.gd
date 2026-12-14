@@ -81,6 +81,10 @@ func attach(p: Node3D) -> void:
 	controller.call("follow", p)
 	body.call("set_first_person", true)
 	for b in AnimTuning.FP_SHADOW_ONLY:
+		if body.has_method("set_part_shadow_only"):
+			# Covers the armor on that bone too (helmet, shoulder guards).
+			body.call("set_part_shadow_only", b, true)
+			continue
 		var mi: MeshInstance3D = (body.get("parts") as Dictionary).get(b)
 		if mi != null:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY

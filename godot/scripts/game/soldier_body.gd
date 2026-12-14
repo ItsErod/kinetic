@@ -1,18 +1,27 @@
 extends Node3D
-## KINETIC soldier body: a low-poly near-future soldier (about 400 triangles) built in code on a Skeleton3D with the
-## standard humanoid bone set, a helmet with a visor and emissive team strips (red #ff2a3a, blue #2a7bff).
-## Used for range bots, remote players and the local first-person body.
+## KINETIC soldier body: a realistic near-future soldier in the clean Mirror's Edge (2008) style (docs/kb/00-vision.md),
+## built in code on a Skeleton3D with the standard humanoid bone set: a base body (undersuit, gloves, boots) plus
+## swappable armor pieces from game/soldier_armor.gd (helmet, torso, arms, legs) with team paint accents and emissive
+## team strips (red #ff2a3a, blue #2a7bff). PBR materials (game/mesh_kit.gd). Used for bots, remote players and the
+## local first-person body. Generated models win when present: res://assets/local/models/soldier/base.glb for the
+## body and <slot>_<id>.glb for armor (git-ignored; see docs/kb/questions/20261213-2210-duet-realistic-models.md).
 ## Wiring: preload helper, not a PARTS entry:
 ##   const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 ##   var body = SoldierBody.new(); body.team = "red"; some_character.add_child(body)
 ## It joins group "soldier_bodies". Origin is at the feet, facing -Z like every Godot character.
 ## The skeleton is the child named "Skeleton3D"; bone names follow Godot's SkeletonProfileHumanoid so retargeted
-## clips (anim_controller.gd's optional glb loader) line up. Each bone carries one MeshInstance3D through a
-## BoneAttachment3D named "<Bone>Part", so parts can be hidden one by one (first person hides the head).
+## clips (anim_controller.gd's optional glb loader) line up. Each bone carries its body MeshInstance3D ("Mesh") and
+## any armor ("Armor_<slot>") through a BoneAttachment3D named "<Bone>Part", so parts can be hidden one by one.
 
 signal team_changed(team: String)
+signal armor_changed(slot: String, id: String)
 
 const TeamManager = preload("res://scripts/game/team_manager.gd")
+const MeshKit = preload("res://scripts/game/mesh_kit.gd")
+const SoldierArmor = preload("res://scripts/game/soldier_armor.gd")
+## Folder of optional generated models (git-ignored).
+const MODEL_DIR := "res://assets/local/models/soldier/"
+const ARMOR_SLOTS: Array[String] = ["helmet", "torso", "arms", "legs"]
 const NEUTRAL := Color(0.75, 0.82, 0.9)
 
 ## [bone, parent, rest position relative to the parent]. Rest rotations are identity: +X rotation swings a limb
@@ -39,7 +48,7 @@ const BONES := [
 	["RightFoot", "RightLowerLeg", Vector3(0, -0.4, 0)],
 ]
 const BONE_COUNT := 19
-## Bones hidden for the local first-person view (camera sits inside the head).
+## Bones hidden for the local first-person view (camera sits inside the head; the helmet goes with them).
 const HEAD_BONES: Array[String] = ["Head", "Neck"]
 
 @export var team := "":
@@ -50,10 +59,21 @@ const HEAD_BONES: Array[String] = ["Head", "Neck"]
 ## Shadow casting for every part.
 @export var cast_shadows := true
 
-var skeleton: Skeleton3D
-var parts: Dictionary = {}          # bone name -> MeshInstance3D
 
-var _mat: Dictionary = {}           # "fabric", "armor", "dark", "visor", "strip" -> StandardMaterial3D
+var skeleton: Skeleton3D
+var parts: Dictionary = {}          # bone name -> body MeshInstance3D ("Mesh")
+## slot -> Array of armor MeshInstance3D (one per bone the piece covers).
+var armor_meshes: Dictionary = {}
+## slot -> armor id currently worn.
+var armor_ids: Dictionary = {}
+## True when res://assets/local/models/soldier/base.glb replaced the code-built body.
+var external_base := false
+
+var _mat: Dictionary = {}           # fabric, webbing, rubber, armor, dark, metal, visor, strip, accent
+var _attach: Dictionary = {}        # bone -> BoneAttachment3D
+var _layer := 0
+var _shadow_only: Dictionary = {}   # bone -> true while that bone only casts shadows
+var _hidden: Dictionary = {}        # bone -> true while hidden
 
 
 func _init() -> void:
@@ -61,6 +81,8 @@ func _init() -> void:
 	_build_materials()
 	_build_skeleton()
 	_build_parts()
+	for slot in ARMOR_SLOTS:
+		set_armor(slot, str(SoldierArmor.DEFAULTS[slot]))
 	_apply_team()
 
 
@@ -87,43 +109,84 @@ func team_color() -> Color:
 	return NEUTRAL
 
 
-## Shows or hides the mesh carried by one bone.
+## Puts on an armor piece (ids in game/soldier_armor.gd, or "none" to take the slot off). Returns false for an
+## unknown slot or id. A generated model at MODEL_DIR/<slot>_<id>.glb wins over the code-built piece.
+func set_armor(slot: String, id: String) -> bool:
+	if not (slot in ARMOR_SLOTS):
+		return false
+	if id != "none" and not SoldierArmor.has_piece(slot, id):
+		return false
+	for mi in armor_meshes.get(slot, []):
+		if is_instance_valid(mi):
+			(mi as Node).get_parent().remove_child(mi)
+			(mi as Node).queue_free()
+	var made: Array = []
+	if id != "none":
+		made = _load_external(MODEL_DIR + "%s_%s.glb" % [slot, id], "Armor_" + slot)
+		if made.is_empty():
+			made = _build_armor(slot, id)
+	armor_meshes[slot] = made
+	armor_ids[slot] = id
+	_refresh_all()
+	armor_changed.emit(slot, id)
+	return true
+
+
+func get_armor() -> Dictionary:
+	return armor_ids.duplicate()
+
+
+## Every MeshInstance3D on one bone (body plus armor).
+func bone_meshes(bone: String) -> Array:
+	var out: Array = []
+	var att: Node = _attach.get(bone)
+	if att == null:
+		return out
+	for c in att.get_children():
+		if c is MeshInstance3D:
+			out.append(c)
+	return out
+
+
+## Shows or hides everything carried by one bone.
 func set_part_visible(bone: String, on: bool) -> void:
-	var mi: MeshInstance3D = parts.get(bone)
-	if mi != null:
-		mi.visible = on
+	if on:
+		_hidden.erase(bone)
+	else:
+		_hidden[bone] = true
+	_refresh_bone(bone)
 
 
-## First person: hides the head and neck (the camera sits there) but keeps their shadow.
+## Keeps a bone's meshes (body and armor) as shadow casters only, for the local first-person body.
+func set_part_shadow_only(bone: String, on: bool) -> void:
+	if on:
+		_shadow_only[bone] = true
+	else:
+		_shadow_only.erase(bone)
+	_refresh_bone(bone)
+
+
+## First person: hides the head, neck and helmet (the camera sits there) but keeps their shadow.
 func set_first_person(on: bool) -> void:
 	for b in HEAD_BONES:
-		var mi: MeshInstance3D = parts.get(b)
-		if mi == null:
-			continue
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on else _shadow_mode()
-		mi.visible = true
+		set_part_shadow_only(b, on)
 
 
-## Total triangles over every part.
+## Total triangles over the body and the armor worn.
 func tri_count() -> int:
 	var total := 0
-	for mi in parts.values():
-		var m: Mesh = (mi as MeshInstance3D).mesh
-		for s in m.get_surface_count():
-			var arr := m.surface_get_arrays(s)
-			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-			if idx.size() > 0:
-				total += idx.size() / 3
-			else:
-				total += (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
+	for b in _attach:
+		for mi in bone_meshes(str(b)):
+			if (mi as MeshInstance3D).visible:
+				total += MeshKit.tri_count((mi as MeshInstance3D).mesh)
 	return total
 
 
 ## Puts every part on one visual layer (1 based, as in the editor): AnimTuning.BODY_LAYER_FIRST_PERSON (19) for
 ## the local first-person body, BODY_LAYER_THIRD_PERSON (20) for everyone else's.
 func set_visual_layer(layer: int) -> void:
-	for mi in parts.values():
-		(mi as MeshInstance3D).layers = 1 << (layer - 1)
+	_layer = layer
+	_refresh_all()
 
 
 ## The soldier_factory contract: takes the player anim state Dictionary and passes it to the animation controller
@@ -152,29 +215,40 @@ func _shadow_mode() -> GeometryInstance3D.ShadowCastingSetting:
 	return GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+func _refresh_all() -> void:
+	for b in _attach:
+		_refresh_bone(str(b))
+
+
+func _refresh_bone(bone: String) -> void:
+	for mi in bone_meshes(bone):
+		var m := mi as MeshInstance3D
+		if m.name == "Mesh" and external_base:
+			m.visible = false
+			continue
+		m.visible = not _hidden.has(bone)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if _shadow_only.has(bone) else _shadow_mode()
+		if _layer > 0:
+			m.layers = 1 << (_layer - 1)
+
+
 func _build_materials() -> void:
-	var fabric := StandardMaterial3D.new()
-	fabric.albedo_color = Color(0.16, 0.17, 0.15)
-	fabric.roughness = 0.92
-	var armor := StandardMaterial3D.new()
-	armor.albedo_color = Color(0.24, 0.25, 0.26)
-	armor.metallic = 0.35
-	armor.roughness = 0.5
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.07, 0.07, 0.08)
-	dark.roughness = 0.75
-	var visor := StandardMaterial3D.new()
-	visor.metallic = 0.85
-	visor.roughness = 0.08
-	visor.emission_enabled = true
-	visor.emission_energy_multiplier = 1.4
-	var strip := StandardMaterial3D.new()
-	strip.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	strip.emission_enabled = true
-	strip.emission_energy_multiplier = 3.0
-	for m in [fabric, armor, dark, visor, strip]:
-		(m as StandardMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	_mat = {"fabric": fabric, "armor": armor, "dark": dark, "visor": visor, "strip": strip}
+	_mat = {
+		"fabric": MeshKit.pbr("fabric", Color(0.24, 0.25, 0.25)),
+		"webbing": MeshKit.pbr("fabric", Color(0.15, 0.155, 0.15)),
+		"rubber": MeshKit.pbr("rubber"),
+		"armor": MeshKit.pbr("painted", Color(0.6, 0.61, 0.6)),
+		"dark": MeshKit.pbr("polymer"),
+		"metal": MeshKit.pbr("gunmetal"),
+		"visor": MeshKit.pbr("visor"),
+		"strip": MeshKit.pbr("emissive"),
+		"accent": MeshKit.pbr("painted"),
+	}
+	# Open shells (helmet, pads, visor) show their inside from below.
+	for k in ["armor", "dark", "visor", "accent"]:
+		(_mat[k] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	var strip: StandardMaterial3D = _mat["strip"]
+	strip.emission_energy_multiplier = 3.5
 
 
 func _apply_team() -> void:
@@ -182,11 +256,12 @@ func _apply_team() -> void:
 		return
 	var c := team_color()
 	var visor: StandardMaterial3D = _mat["visor"]
-	visor.albedo_color = Color(c.r * 0.25, c.g * 0.25, c.b * 0.25)
-	visor.emission = c * 0.6
+	visor.emission = c * 0.22
 	var strip: StandardMaterial3D = _mat["strip"]
 	strip.albedo_color = c
 	strip.emission = c
+	var accent: StandardMaterial3D = _mat["accent"]
+	accent.albedo_color = c.darkened(0.15) if team != "" else Color(0.42, 0.44, 0.46)
 
 
 func _build_skeleton() -> void:
@@ -201,109 +276,136 @@ func _build_skeleton() -> void:
 		skeleton.set_bone_rest(i, rest)
 		skeleton.set_bone_pose(i, rest)
 	add_child(skeleton)
+	for b in BONES:
+		var att := BoneAttachment3D.new()
+		att.name = str(b[0]) + "Part"
+		att.bone_name = str(b[0])
+		skeleton.add_child(att)
+		_attach[str(b[0])] = att
 
 
-## Part list per bone: [material, center, bottom size (x, z), top size (x, z), height].
-func _part_specs() -> Dictionary:
-	var s := {
-		"Hips": [
-			["fabric", Vector3(0, -0.02, 0), Vector2(0.30, 0.18), Vector2(0.34, 0.2), 0.18],
-			["dark", Vector3(0, 0.06, 0), Vector2(0.36, 0.22), Vector2(0.36, 0.22), 0.05],
-			["dark", Vector3(-0.16, 0.0, -0.06), Vector2(0.06, 0.08), Vector2(0.06, 0.08), 0.1],
-			["dark", Vector3(0.16, 0.0, -0.06), Vector2(0.06, 0.08), Vector2(0.06, 0.08), 0.1],
-		],
-		"Spine": [["fabric", Vector3(0, 0.1, 0), Vector2(0.30, 0.18), Vector2(0.33, 0.2), 0.2]],
-		"Chest": [
-			["fabric", Vector3(0, 0.12, 0), Vector2(0.34, 0.22), Vector2(0.42, 0.24), 0.28],
-			["armor", Vector3(0, 0.13, -0.12), Vector2(0.32, 0.04), Vector2(0.36, 0.04), 0.24],
-			["armor", Vector3(0, 0.1, 0.15), Vector2(0.26, 0.1), Vector2(0.28, 0.11), 0.28],
-			["strip", Vector3(0, 0.2, -0.145), Vector2(0.26, 0.012), Vector2(0.26, 0.012), 0.022],
-			["strip", Vector3(0, 0.1, 0.207), Vector2(0.02, 0.012), Vector2(0.02, 0.012), 0.2],
-		],
-		"Neck": [["dark", Vector3(0, 0.05, 0), Vector2(0.11, 0.11), Vector2(0.1, 0.1), 0.1]],
-		"Head": [
-			["dark", Vector3(0, 0.11, 0), Vector2(0.18, 0.2), Vector2(0.18, 0.2), 0.22],
-			["armor", Vector3(0, 0.17, 0.01), Vector2(0.26, 0.28), Vector2(0.2, 0.22), 0.18],
-			["visor", Vector3(0, 0.12, -0.11), Vector2(0.21, 0.04), Vector2(0.22, 0.04), 0.08],
-			["strip", Vector3(0, 0.265, 0.0), Vector2(0.03, 0.2), Vector2(0.03, 0.2), 0.012],
-		],
-	}
-	for side in ["Left", "Right"]:
-		var sx := -1.0 if side == "Left" else 1.0
-		s[side + "Shoulder"] = [
-			["armor", Vector3(0.12 * sx, 0.02, 0), Vector2(0.15, 0.17), Vector2(0.12, 0.14), 0.1],
-			["strip", Vector3(0.196 * sx, 0.0, 0), Vector2(0.012, 0.12), Vector2(0.012, 0.12), 0.05],
-		]
-		s[side + "UpperArm"] = [["fabric", Vector3(0, -0.14, 0), Vector2(0.08, 0.08), Vector2(0.1, 0.1), 0.28]]
-		s[side + "LowerArm"] = [
-			["fabric", Vector3(0, -0.13, 0), Vector2(0.07, 0.07), Vector2(0.085, 0.085), 0.26],
-			["armor", Vector3(0, -0.1, -0.03), Vector2(0.075, 0.03), Vector2(0.08, 0.03), 0.14],
-		]
-		s[side + "Hand"] = [["dark", Vector3(0, -0.06, -0.01), Vector2(0.06, 0.09), Vector2(0.075, 0.08), 0.12]]
-		s[side + "UpperLeg"] = [["fabric", Vector3(0, -0.2, 0), Vector2(0.12, 0.13), Vector2(0.15, 0.16), 0.4]]
-		s[side + "LowerLeg"] = [
-			["fabric", Vector3(0, -0.2, 0), Vector2(0.09, 0.1), Vector2(0.12, 0.12), 0.4],
-			["armor", Vector3(0, -0.03, -0.07), Vector2(0.1, 0.03), Vector2(0.11, 0.035), 0.12],
-		]
-		s[side + "Foot"] = [["dark", Vector3(0, -0.015, -0.05), Vector2(0.11, 0.27), Vector2(0.1, 0.2), 0.09]]
-	return s
+## Commits per-material SurfaceTools into one mesh and hangs it on a bone.
+func _commit(bone: String, node_name: String, sts: Dictionary) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	for kind in sts:
+		MeshKit.finish(sts[kind], mesh, _mat[kind])
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.cast_shadow = _shadow_mode()
+	(_attach[bone] as Node).add_child(mi)
+	return mi
 
 
 func _build_parts() -> void:
-	var specs := _part_specs()
+	var by_bone: Dictionary = {}
+	var add := func(bone: String, kind: String) -> SurfaceTool:
+		if not by_bone.has(bone):
+			by_bone[bone] = {}
+		var d: Dictionary = by_bone[bone]
+		if not d.has(kind):
+			d[kind] = MeshKit.begin()
+		return d[kind]
+	_build_base(add)
 	for b in BONES:
 		var bone := str(b[0])
-		var list: Array = specs.get(bone, [])
-		if list.is_empty():
-			continue
-		var by_mat: Dictionary = {}
-		for p in list:
-			if not by_mat.has(p[0]):
-				by_mat[p[0]] = []
-			(by_mat[p[0]] as Array).append(p)
-		var mesh := ArrayMesh.new()
-		for kind in by_mat:
-			var st := SurfaceTool.new()
-			st.begin(Mesh.PRIMITIVE_TRIANGLES)
-			for p in by_mat[kind]:
-				_add_tapered_box(st, p[1], p[2], p[3], p[4])
-			st.index()
-			st.commit(mesh)
-			mesh.surface_set_material(mesh.get_surface_count() - 1, _mat[kind])
-		var att := BoneAttachment3D.new()
-		att.name = bone + "Part"
-		att.bone_name = bone
-		skeleton.add_child(att)
-		var mi := MeshInstance3D.new()
-		mi.name = "Mesh"
-		mi.mesh = mesh
-		mi.cast_shadow = _shadow_mode()
-		att.add_child(mi)
-		parts[bone] = mi
+		if by_bone.has(bone):
+			parts[bone] = _commit(bone, "Mesh", by_bone[bone])
+	var ext := _load_external(MODEL_DIR + "base.glb", "BaseModel")
+	external_base = not ext.is_empty()
 
 
-## A box whose bottom face is bottom (x, z) and top face top (x, z), height h, centered on c. 12 triangles,
-## flat normals (the PSX look wants hard edges).
-static func _add_tapered_box(st: SurfaceTool, c: Vector3, bottom: Vector2, top: Vector2, h: float) -> void:
-	var y0 := c.y - h * 0.5
-	var y1 := c.y + h * 0.5
-	var b := [Vector3(c.x - bottom.x * 0.5, y0, c.z - bottom.y * 0.5), Vector3(c.x + bottom.x * 0.5, y0, c.z - bottom.y * 0.5),
-		Vector3(c.x + bottom.x * 0.5, y0, c.z + bottom.y * 0.5), Vector3(c.x - bottom.x * 0.5, y0, c.z + bottom.y * 0.5)]
-	var t := [Vector3(c.x - top.x * 0.5, y1, c.z - top.y * 0.5), Vector3(c.x + top.x * 0.5, y1, c.z - top.y * 0.5),
-		Vector3(c.x + top.x * 0.5, y1, c.z + top.y * 0.5), Vector3(c.x - top.x * 0.5, y1, c.z + top.y * 0.5)]
-	var faces := [
-		[b[0], b[1], b[2], b[3]],          # bottom
-		[t[3], t[2], t[1], t[0]],          # top
-		[b[1], b[0], t[0], t[1]],          # front (-Z)
-		[b[3], b[2], t[2], t[3]],          # back (+Z)
-		[b[0], b[3], t[3], t[0]],          # left (-X)
-		[b[2], b[1], t[1], t[2]],          # right (+X)
-	]
-	for f in faces:
-		# Corners run counter-clockwise seen from outside, so this cross product points outward.
-		var n: Vector3 = ((f[1] - f[0]) as Vector3).cross(f[2] - f[0]).normalized()
-		# Godot front faces wind clockwise seen from outside, so each triangle takes the corners in reverse.
-		for tri in [[0, 2, 1], [0, 3, 2]]:
-			for k in tri:
-				st.set_normal(n)
-				st.add_vertex(f[k])
+func _build_armor(slot: String, id: String) -> Array:
+	var by_bone: Dictionary = {}
+	var add := func(bone: String, kind: String) -> SurfaceTool:
+		if not by_bone.has(bone):
+			by_bone[bone] = {}
+		var d: Dictionary = by_bone[bone]
+		if not d.has(kind):
+			d[kind] = MeshKit.begin()
+		return d[kind]
+	SoldierArmor.build(slot, id, add)
+	var out: Array = []
+	for bone in by_bone:
+		out.append(_commit(str(bone), "Armor_" + slot, by_bone[bone]))
+	return out
+
+
+## Loads a generated model when it exists. Skinned meshes are moved under the skeleton (bone names must match the
+## humanoid profile); unskinned meshes named after a bone go on that bone. Returns the meshes added.
+func _load_external(path: String, node_name: String) -> Array:
+	var out: Array = []
+	if not ResourceLoader.exists(path):
+		return out
+	var res = load(path)
+	if not (res is PackedScene):
+		return out
+	var inst: Node = (res as PackedScene).instantiate()
+	var found: Array = inst.find_children("*", "MeshInstance3D", true, false)
+	for n in found:
+		var mi := n as MeshInstance3D
+		var bone := ""
+		for b in BONES:
+			if str(mi.name).begins_with(str(b[0])):
+				bone = str(b[0])
+		mi.get_parent().remove_child(mi)
+		if mi.skin != null or bone == "":
+			skeleton.add_child(mi)
+			mi.skeleton = NodePath("..")
+		else:
+			(_attach[bone] as Node).add_child(mi)
+		mi.name = node_name
+		out.append(mi)
+	inst.free()
+	return out
+
+
+static func _at(p: Vector3) -> Transform3D:
+	return Transform3D(Basis(), p)
+
+
+## The base body: undersuit with realistic proportions, gloves and boots. Bone local space, limbs run down -Y.
+func _build_base(add: Callable) -> void:
+	MeshKit.rounded_box(add.call("Hips", "fabric"), _at(Vector3(0, -0.02, 0.005)), Vector3(0.33, 0.2, 0.21), 0.07, 3,
+		Vector2(0.96, 0.95))
+	MeshKit.rounded_box(add.call("Spine", "fabric"), _at(Vector3(0, 0.1, 0.0)), Vector3(0.29, 0.24, 0.19), 0.075, 3,
+		Vector2(1.1, 1.08))
+	MeshKit.rounded_box(add.call("Chest", "fabric"), _at(Vector3(0, 0.11, 0.0)), Vector3(0.35, 0.28, 0.215), 0.085, 3,
+		Vector2(1.06, 0.98))
+	# Trapezius slopes from the neck to the shoulders, so the neck does not stand out of a flat box top.
+	for sx in [-1.0, 1.0]:
+		MeshKit.rounded_box(add.call("Chest", "fabric"), Transform3D(Basis.from_euler(Vector3(0, 0, sx * -0.38)),
+			Vector3(sx * 0.085, 0.235, 0.01)), Vector3(0.17, 0.07, 0.13), 0.03, 2)
+	MeshKit.lathe(add.call("Neck", "webbing"), _at(Vector3.ZERO), [Vector3(0.13, 0, 0), Vector3(0.12, 0.056, 0.06),
+		Vector3(0.0, 0.062, 0.066), Vector3(-0.03, 0.08, 0.085), Vector3(-0.04, 0, 0)], 16)
+	MeshKit.ellipsoid(add.call("Head", "webbing"), _at(Vector3(0, 0.088, -0.006)), Vector3(0.084, 0.114, 0.102), 18, 10)
+	for side in ["Left", "Right"]:
+		var sx := -1.0 if side == "Left" else 1.0
+		MeshKit.ellipsoid(add.call(side + "Shoulder", "fabric"), _at(Vector3(sx * 0.1, -0.012, 0.0)),
+			Vector3(0.075, 0.06, 0.07), 14, 7)
+		MeshKit.lathe(add.call(side + "UpperArm", "fabric"), _at(Vector3.ZERO), [Vector3(0.035, 0, 0),
+			Vector3(0.02, 0.05, 0.052), Vector3(-0.06, 0.055, 0.058), Vector3(-0.16, 0.05, 0.052),
+			Vector3(-0.25, 0.043, 0.045), Vector3(-0.3, 0.04, 0.042), Vector3(-0.32, 0, 0)], 14)
+		MeshKit.lathe(add.call(side + "LowerArm", "fabric"), _at(Vector3.ZERO), [Vector3(0.02, 0, 0),
+			Vector3(0.0, 0.042, 0.044), Vector3(-0.06, 0.046, 0.05), Vector3(-0.18, 0.036, 0.038),
+			Vector3(-0.25, 0.031, 0.033), Vector3(-0.27, 0, 0)], 14)
+		# Glove: palm, fingers in a light grip curl, thumb.
+		var hand: String = side + "Hand"
+		MeshKit.rounded_box(add.call(hand, "rubber"), _at(Vector3(0, -0.05, -0.006)), Vector3(0.085, 0.1, 0.036), 0.016, 2)
+		MeshKit.rounded_box(add.call(hand, "rubber"), Transform3D(Basis.from_euler(Vector3(0.45, 0, 0)), Vector3(0, -0.125, -0.018)),
+			Vector3(0.08, 0.07, 0.03), 0.013, 2)
+		MeshKit.rounded_box(add.call(hand, "rubber"), Transform3D(Basis.from_euler(Vector3(0.3, 0, sx * -0.5)), Vector3(sx * -0.045, -0.04, -0.025)),
+			Vector3(0.025, 0.065, 0.025), 0.011, 2)
+		MeshKit.cylinder(add.call(hand, "dark"), _at(Vector3(0, 0.005, 0)), 0.04, 0.03, 14)
+		MeshKit.lathe(add.call(side + "UpperLeg", "fabric"), _at(Vector3.ZERO), [Vector3(0.06, 0, 0),
+			Vector3(0.03, 0.085, 0.09), Vector3(-0.05, 0.088, 0.092), Vector3(-0.2, 0.075, 0.08),
+			Vector3(-0.34, 0.058, 0.06), Vector3(-0.41, 0.052, 0.055), Vector3(-0.44, 0, 0)], 16)
+		MeshKit.lathe(add.call(side + "LowerLeg", "fabric"), _at(Vector3.ZERO), [Vector3(0.02, 0, 0),
+			Vector3(0.0, 0.054, 0.056), Vector3(-0.1, 0.057, 0.063), Vector3(-0.2, 0.05, 0.054), Vector3(-0.21, 0, 0)], 16)
+		# Boot shaft over the lower shin, then the boot itself on the foot bone with a rubber sole.
+		MeshKit.lathe(add.call(side + "LowerLeg", "dark"), _at(Vector3.ZERO), [Vector3(-0.19, 0.056, 0.06),
+			Vector3(-0.3, 0.05, 0.053), Vector3(-0.4, 0.05, 0.055), Vector3(-0.42, 0, 0)], 16)
+		var foot: String = side + "Foot"
+		MeshKit.rounded_box(add.call(foot, "dark"), _at(Vector3(0, -0.005, -0.045)), Vector3(0.1, 0.085, 0.26), 0.035, 3,
+			Vector2(0.95, 0.8))
+		MeshKit.rounded_box(add.call(foot, "rubber"), _at(Vector3(0, -0.045, -0.048)), Vector3(0.106, 0.024, 0.275), 0.01, 2)
