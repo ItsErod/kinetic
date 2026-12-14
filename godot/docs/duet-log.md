@@ -49,3 +49,6 @@ New game/duet_materials.gd (realistic presets) and game/fp_shading.gd (applies t
 
 ## D40 soldier shading (2026-12-13T23:01:49-05:00)
 New game/soldier_shading.gd: realistic materials, team rim and damage flash for third person soldiers. Test: test_soldier_shading (gated on linux). D97 queued for the bot's tablet framing answer.
+
+## D41 visual cleanup and checks (2026-12-13T23:02:53-05:00)
+No retro wording or nearest filtering left in godot/scripts/game. New test test_visual_rules (gated on linux). Lighting note in duet-architecture.md.
