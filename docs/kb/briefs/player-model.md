@@ -4,6 +4,47 @@ Read first: [docs/kb/modeling-reference.md](../modeling-reference.md) for the lo
 
 Ethan's order (Dec 13, 2026): the FIRST Blender job is his player model, with first person arms and the wrist tablet, built from the approved soldier and tablet concepts, and the Blender jobs are delegated to the coding workers.
 
+## Art direction update (Ethan, Dec 14, 2026, about 7:31 AM ET): overrides anything below that says otherwise
+
+- NO neon at all. No glowing signs, no neon strip lights, no cyan or pink glow trim.
+- Grim, hazy Blade Runner 2049 style military facility: overcast, dusty haze, brutalist concrete, stained steel. Muted, desaturated palette.
+- Worn, battle-tested gear: matte technical fabric, scuffed plates, faded straps, dirt and edge wear. Nothing glossy or clean.
+- Red (#E3262E) and blue (#2E7DFF) team lighting are the ONLY saturated colours. Show them as thin illuminated team-colour accents on the suit (shoulder bands, helmet band, carrier edge, forearm sleeve) through the COLOR_0 red channel mask and the team_emissive material, nothing else glowing.
+- First person arms need a LEFT wrist tablet (rugged, strapped to the left forearm, material slot tablet_screen, ScreenAnchor at the screen centre). The tablet UI is tinted to the player's team colour in game (Ethan's pick), so the screen itself stays neutral in the model.
+- The rig and the FP arms must support the coming animation pass (full pass: walk, run, parkour moves, wall run with one hand on the wall, wrist tablet raise, reload and inspect later): give each hand a hand_ik_target bone or empty so a hand can be pinned to a wall plane, keep clean shoulder and forearm deformation for a straight arm pressed to a wall at the side, and make the left forearm and wrist rotate freely to bring tablet_mount up into the camera view for the tablet raise.
+
+## Concept references (box copies for the KINETIC bot, repo paths for workers)
+
+| Image (docs/kb/concept/) | What it defines |
+| --- | --- |
+| player_turnaround.jpg | Front, side, back and A pose of the player. Main body, armor and proportion reference. White bands are the team trim mask areas. |
+| forearm_tablet_mount.jpg | Left forearm tablet cradle, straps, buckles, quick release. |
+| locked_soldiers.jpg | Approved soldier look: layered armor, team trim, forearm tablets (realism pass: lighter, fewer glowing strips). |
+| helmet_closeup.jpg | Matte helmet with a small visor. |
+| armor_variants.jpg, armor_heavy.jpg, armor_camos.jpg | Armor and camo variations. |
+| locked_tablet_menu.jpg, tablet_loadout.jpg, tablet_customize.jpg | Tablet screen content (UI will be team tinted, no glow). |
+| parkour_wallrun_redblue.jpg, parkour_vault.jpg, parkour_slide.jpg | Poses and silhouettes in motion. |
+| visor_hud.jpg | Visor HUD. |
+
+Box copies: /workspace/kinetic-lore/kinetic/docs/kb/concept/ (all concept JPGs).
+
+## Real status (checked Dec 14, 2026, about 8:10 AM ET by the KINETIC bot)
+
+Correction to the job board below: Codex (Astra) marked pm01 and pm02 as pass on Dec 13 at 11:36 PM and 11:44 PM, but it could only write the scripts. Its sandbox could not download the base mesh, write outside the repo or run Blender, so no model came out of it.
+
+| Job | Real status |
+| --- | --- |
+| pm01_base_body | Script on godot-port (commit 8c67401). The bot ran it on the PC on Dec 14, 2026 at 7:56 AM (background Blender through run-blender.ps1): base_body.glb, .blend, .json and preview exist in assets/models/player, 7800 tris, 2048 maps, CC0 Human Base Meshes v1.4.1. One fix needed in the repo script (export_image_format PNG to AUTO for Blender 5.3), see pm01b. Not yet reviewed in Godot, not merged. |
+| pm02_rig | Script and bone map committed (a01e305), never run. Needs a real run (pm02b). |
+| pm03_player_gear | Duet inbox M7, no commits and no gear script yet. |
+| pm04_tablet | Duet inbox M7, no commits and no tablet model yet. Fallback pm04b queued for Claude. |
+| pm05_fp_arms | Failed twice on Astra (gate failure, then out of credits). New job pm05b. |
+| pm06_godot_wiring, pm07_preview_gallery | Claimed on Astra, never ran. New jobs pm06b, pm07b. |
+
+Worker state: Claude Code hit its 5 hour limit at 7:33 AM and resets at 11:30 AM. Astra's Codex has been timing out since about 4:37 AM. Blender work needs a worker that can run on the PC outside a sandbox, so the live queue order for Claude is now pm01b_body_fix, pm02b_rig_run, pm05b_fp_arms, pm04b_tablet_fallback, pm06b_godot_wiring, pm07b_preview_gallery (queue backup: hub-logs/godot/claude/queue.txt.bak-pm2-*). Blender work is batched into one long session per job so the GPU guard does not unload Strata repeatedly.
+
+Blender runner for this work: C:\Users\ethan\kinetic-refs\pipeline\blender\player-stage holds the scripts with kinetic_lib.py and kinetic_mats.py beside them (Blender does not honor PYTHONPATH), and hub-logs\player-model\pm-run.ps1 runs one of them through run-blender.ps1.
+
 ## Look
 
 Approved for the look: docs/kb/concept/locked_soldiers.jpg and locked_tablet_menu.jpg (also helmet_closeup.jpg, armor_variants.jpg). Ethan wants it LESS AI looking: grounded like real special forces, light armor plates over technical fabric, matte helmet with a small visor, gloves, knee pads, boots, pouches, only a thin team emissive accent, and a rugged tablet strapped to the LEFT forearm. Matte materials, believable wear, restrained palette, red (#E3262E) and blue (#2E7DFF) light as the main colour.
@@ -71,12 +112,12 @@ Look: grounded real special forces, NOT glossy AI: matte materials, believable w
 
 | Job | Machine | Title | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| pm01_base_body | Claude Code | CC0 base body, athletic neutral A pose, UVs | none | queued after c90 |
-| pm02_rig | Claude Code | Humanoid rig mapped to SkeletonProfileHumanoid, sockets | pm01 | queued after pm01 |
-| pm03_player_gear | Claude Duet | Modular gear, team mask, tablet mount, soldier.glb with LODs | pm01 (pm02 for weights) | inbox, now |
-| pm04_tablet | Claude Duet | Rugged wrist tablet GLB, tablet_screen slot, ScreenAnchor | none | inbox, now |
-| pm05_fp_arms | Claude Code | FP arms only mesh with tablet, camera and weapon sockets | pm02, pm03, pm04 | queued after c92 |
-| pm06_godot_wiring | Claude Code | Swap points, team colour from mask, LODs, hidden EXE screenshots | pm04, pm05, pm03 | queued after pm05 |
-| pm07_preview_gallery | Claude Code | Previews of every export, contact sheet, budget report | pm06 | queued after pm06 |
+| pm01_base_body | Claude Code | CC0 base body, athletic neutral A pose, UVs | none | base built Dec 14 7:56 AM, repo fix pm01b queued |
+| pm02_rig | Claude Code | Humanoid rig mapped to SkeletonProfileHumanoid, sockets | pm01 | script only, never run, pm02b queued |
+| pm03_player_gear | Claude Duet | Modular gear, team mask, tablet mount, soldier.glb with LODs | pm01 (pm02 for weights) | inbox M7, not started |
+| pm04_tablet | Claude Duet | Rugged wrist tablet GLB, tablet_screen slot, ScreenAnchor | none | inbox M7 not started, pm04b fallback queued |
+| pm05_fp_arms | Claude Code | FP arms only mesh with tablet, camera and weapon sockets | pm02, pm03, pm04 | failed twice on Astra, pm05b queued |
+| pm06_godot_wiring | Claude Code | Swap points, team colour from mask, LODs, hidden EXE screenshots | pm04, pm05, pm03 | pm06b queued |
+| pm07_preview_gallery | Claude Code | Previews of every export, contact sheet, budget report | pm06 | pm07b queued |
 
 Local workers (Gaming PC model, M1, M5): no jobs for now; Blender runs are serialized on the Gaming PC, so the coding is with Claude Code and Duet.
