@@ -169,7 +169,7 @@ func _update_hud() -> void:
 	var sign := "+" if delta >= 0.0 else "-"
 	_delta_label.text = "best: %s%.2f" % [sign, absf(delta)]
 	if delta <= 0.0:
-		_delta_label.add_theme_color_override("font_color", Color(0.35, 0.85, 0.4))
+		_delta_label.add_theme_color_override("font_color", Color(0.45, 0.65, 0.35))
 	else:
 		_delta_label.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
 
