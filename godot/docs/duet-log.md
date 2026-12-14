@@ -46,3 +46,6 @@ page_loadout rebuilt for the four slots, page_stats and page_map resized to fill
 
 ## D39 first person shading (2026-12-13T22:57:55-05:00)
 New game/duet_materials.gd (realistic presets) and game/fp_shading.gd (applies them to the viewmodel, the first person body and the tablet arm, layer 18, wall lowering). Test: test_fp_shading (gated on linux). No renders.
+
+## D40 soldier shading (2026-12-13T23:01:49-05:00)
+New game/soldier_shading.gd: realistic materials, team rim and damage flash for third person soldiers. Test: test_soldier_shading (gated on linux). D97 queued for the bot's tablet framing answer.
