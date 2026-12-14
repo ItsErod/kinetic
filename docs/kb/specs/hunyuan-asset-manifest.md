@@ -15,4 +15,5 @@ Decision (Ethan, Dec 14 2026, 2:23 PM): KINETIC may use Hunyuan3D 2.0 generated 
 
 | id | generated (date) | job id | tris after cleanup | status (review / approved / in game / replaced) | replacement plan |
 | --- | --- | --- | --- | --- | --- |
-| (none published yet) | | | | | |
+| soldier (models-review soldier, gallery m-review-soldier-5a58; supersedes m-shape-5caa, m-shape-eede) | 2026-12-14 | 20261214-155159-aa0e3d (octree 512, steps 50, seed 1234, shape only, views_fix) | 80000 (crowd 3000) | review (pending on approve page) | Untextured; replace with a hand-built or CC0 body before any EU, UK or South Korea release, or swap to the modular base_body parts |
+| technician (textured) (models-review technician, gallery m-review-technician-55d2; untextured m-shape-de5f kept) | 2026-12-14 | 20261214-163151-ea3a6c (octree 512, steps 50, seed 1234, Hunyuan3D-Paint, albedo graded to 12% saturation) | 79942 (crowd 3000) | review (pending on approve page) | Replace with a hand-built or CC0 character before any EU, UK or South Korea release; texture may be hand-repainted |
