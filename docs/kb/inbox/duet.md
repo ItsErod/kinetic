@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M127 2026-12-14T07:56:34-05:00 Rerouted job c90_G049_s00_g049_bot_pathfinding_test
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/c90_G049_s00_g049_bot_pathfinding_test.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/c90_G049_s00_g049_bot_pathfinding_test.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M126 2026-12-14T07:56:31-05:00 Rerouted job tune05_gun_recoil
 
 Priority: next job
