@@ -150,3 +150,34 @@ Blender 5.3.1 import of the glb matches the probe positions to 2.5e-7 m; the .bl
 ### clip_check.py (every clip, including the k04 zipline clips)
 
 docs/kb/tools/clip_check.py, also beside the glb README on the PC. `python3 clip_check.py <clip.glb> [--speed 9.4] [--rate 1.6] [--json out.json]` reports per foot contacts, planted slide in cm per contact and in game m/s, lowest boot sole point, mean planted sole height (float), hips height range, and the loop seam (closing key residual, seam step against the largest interior step). Use --speed 0 for standing or hanging clips (zipline_ride), where the contact fields are empty and the floor and seam fields still apply.
+
+
+## k03 ambient clips (Dec 14, 2026): hub demo idles, technicians, range shooter
+
+14 new looping clips for the hub demo (i08 section 3), same 19 bone format as the rest, 30 fps. They go to `kinetic-refs\assets\anims\kimodo\godot\glb\` beside the existing ones (not in the repo, nothing existing is overwritten; probes.json and README.txt get a merged k03 entry, backups `*_pre_k03`). Box copy of the scripts, the 142 Kimodo seeds, candidate sheets and contact sheets: `/workspace/kinetic-review/kimodo/k03/` (previews in `previews/`, report in `k03_report.json`).
+
+| Clip | Length | Seed source | i08 name |
+| --- | --- | --- | --- |
+| idle_stand_rifle_low | 7.90 s | s7 | idle_low_ready |
+| idle_shift_weight | 8.20 s | s7 | new |
+| lean_wall_arms_crossed | 8.47 s | v4 s23 | idle_lean_wall |
+| talk_gesture_pair_a | 7.57 s | v3 s11 | idle_talk (a) |
+| talk_gesture_pair_b | 5.93 s | v3 s23 | idle_talk (b) |
+| technician_workbench | 7.27 s | s99 | bench_work |
+| technician_crouch_inspect | 5.77 s | v4 s58 | crouch_work |
+| range_shoot_stand | 6.40 s | v3 s58 | range_stance |
+| check_watch_or_tablet | 5.57 s | s42 | new |
+| point_brief | 7.60 s | v2 s11 | point_brief |
+| sit_bench_rest | 5.00 s | v2 s314 | sit_bench_rest |
+| idle_arms_crossed | 5.97 s | s42 | idle_arms_crossed |
+| idle_listen_nod | 6.23 s | s99 | idle_listen_nod |
+| drink_mug | 4.87 s | s42 | drink_mug |
+
+- Method: Kimodo text to motion, no constraints, 4 seeds per prompt (56 runs), then 2 to 3 prompt variants with 5 to 6 seeds for the weak clips (86 runs, GPU lock 1:15 to 1:27 PM and 1:38 to 1:49 PM ET). Picked per clip by metrics (hand height and reach, hip height, arms crossed, loop residual, drift) and by the stick figure sheets. Loop window by pose match with the residual blended out, then the round 3 fix (hinge based twist axes for legs and arms, hands despiked). Largest bone step between two keys: 27 degrees (limit 60), loop seams at most 9.5 degrees.
+- Hips x and z hold the small idle sway (range 0.02 to 0.31 m, centred, loop closed) so planted feet do not slide; play with the NPC root fixed. All other clips in the folder keep Hips x and z at zero.
+- Rifle clips have no rifle in Kimodo and the hands are not pinned to a grip. idle_stand_rifle_low holds the rifle close to the chest (a ready hold, not hands at the waist), range_shoot_stand is a shouldered aim with small movement; check both against the real carbine and add the hand IK layer in game if needed.
+- lean_wall_arms_crossed has no wall in Kimodo (it leans back about 8 degrees with arms crossed): place the NPC about 0.15 m off the wall. sit_bench_rest hips are 0.47 m up (bench seat about 0.45 m), technician_crouch_inspect bottoms at 0.36 m.
+- Validation (headless Godot, kimodo_validate.gd, real anim_controller loader, staged copy of all 33 clips): `SUMMARY clips=33 fails=0 worstErr_m=0.00000 deltaFlags=0 (limit 60 deg per frame)`. The final run on the live folder happens in the deploy step (brief: C:\Users\ethan\kinetic-refs\pipeline\briefs\k03_deploy.md).
+- Previews: `<name>_preview.mp4` next to each glb (1920x1080, 30 fps, H.264, 6 s, side then 3/4 view, soldier_body style proxy figure, not soldier.glb), rendered through run-blender.ps1 (Blender 5.3.1, EEVEE) by `scripts/k03_preview.py`.
+- Known gaps: drink_mug is 4.87 s (under the 5 s target, it is a short loop), the talk pair is not mirrored but two different prompts so a pair does not move in sync.
+
