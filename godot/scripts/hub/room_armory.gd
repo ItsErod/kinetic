@@ -10,7 +10,8 @@ const BENCH_RANGE := 8.0
 const ENTRY_ENERGY := 0.8
 const ENTRY_RANGE := 4.0
 const AMBER := Color(0.85, 0.78, 0.63)
-const RED := Color(0.69, 0.16, 0.16)
+# Dull amber, never red: red and blue are reserved for team light (i08 2.2, armory door end).
+const WARN := Color(0.72, 0.52, 0.24)
 const INK := Color(0.68, 0.67, 0.61)
 const STEEL := Color(0.16, 0.16, 0.17)
 const DARK := Color(0.12, 0.12, 0.13)
@@ -75,7 +76,7 @@ func _palette() -> void:
 	_materials["glass_dirty"].roughness = 0.22
 	_finish("stencil", Color(0.49, 0.48, 0.43))
 	_finish("lamp", AMBER, 0, true)
-	_finish("entry", RED, 0, true)
+	_finish("entry", WARN, 0, true)
 
 
 func _group(parent: Node3D, title: String, pos: Vector3, yaw: float = 0.0) -> Node3D:
@@ -191,7 +192,7 @@ func _shell() -> void:
 	_label(self, Vector3(39.88, 4.17, 13.5), "ARMORY", 0.017, WEST)
 	_box(self, Vector3(39.97, 3.46, 13.5), Vector3(0.26, 0.29, 0.9))
 	_box(self, Vector3(39.81, 3.46, 13.5), Vector3(0.1, 0.16, 0.75), "entry")
-	_omni(Vector3(39.53, 3.4, 13.5), RED, ENTRY_ENERGY, ENTRY_RANGE)
+	_omni(Vector3(39.53, 3.4, 13.5), WARN, ENTRY_ENERGY, ENTRY_RANGE)
 
 
 func _panel(start: Vector3, length: float, along_z: bool) -> void:

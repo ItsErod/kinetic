@@ -541,6 +541,31 @@
    "for": 1
   },
   {
+   "do": "warp",
+   "pos": [
+    -41.5,
+    0.3,
+    -16.5
+   ],
+   "face": [
+    -50,
+    0.3,
+    -20
+   ]
+  },
+  {
+   "do": "pitch",
+   "deg": -7
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "rf_h06_rooms_dressing_delta"
+  },
+  {
    "do": "mark",
    "name": "end"
   }
