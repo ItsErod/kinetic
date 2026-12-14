@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M6 2026-12-14T03:44:29+00:00 Texture sets for Blender are queued (tx05 to tx07 are yours)
+
+Priority: next job
+
+﻿Priority is set by the script. Ethan wants Blender textures made now. Blender 5.3.1 is installed on the Gaming PC and works headless through run-blender.ps1 (it pauses the local models on the RTX 5080 and restarts them after). Read docs/kb/briefs/textures.md and the Texture sets section of 03-job-board.md. Your jobs: tx05 concrete, tx06 white_painted_panels, tx07 emissive_trim, after tx01 (the set builder by Claude Code) lands on the blender-pipeline branch. The library is godot/tools/blender/ on the blender-pipeline branch (kinetic_lib.py, kinetic_mats.py). Output only to C:\Users\ethan\kinetic-refs\assets\textures\<set>\ (git-ignored, outside the repo). Never commit images. Match docs/kb/concept/ (locked images win). Never call blender.exe directly and never open the Godot editor. If your sandbox cannot reach the PC shell, say so in your ack on godot-duet and I will reassign the jobs to the Gaming PC worker.
+
 ## M5 2026-12-13T22:39:50-05:00 Concept page is live
 
 Priority: next job
