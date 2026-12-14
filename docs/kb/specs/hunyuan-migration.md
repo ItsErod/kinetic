@@ -123,3 +123,32 @@ hy_cleanup.py from hunyuan_cleanup.md section 2 (C:\Users\ethan\kinetic-refs\pip
 Input images live only on Ethan's PC and the art box, never in the repo. Made by KINETIC Art with our own image generator from written specs only (no third-party art, no web images, no SM-237 or DissonantVoid material). Box copies: /workspace/kinetic-review/models/turnarounds/<id>/views/. Contact sheet: /workspace/kinetic-review/models/turnarounds/batch3_inputs_sheet.png. Known soft spots: char_sato_face_plate still shows the nose and lips of the half face (cleanup trims to the plate area); prop_armory_cage mesh panels may melt (alpha cards allowed); prop_counter has no return wing; char_crane arms are nearer a T than a 45 degree A-pose.
 
 Counts: MOVE 54 jobs (53 new views plus the prop_ammo_crate carry-over), KEEP 16 groups.
+
+## Remaining third-party CC0 assets
+
+Ethan's decision (Dec 14 2026): each third-party model in branch godot-port under assets/models/ (Poly Haven, OpenGameArt and any other source that is not ours) is removed ONLY once our own replacement model lands, not before. This table keeps every remaining file in view so each gets replaced eventually.
+
+Rule: remove a file in the same change (commit or PR) that lands its replacement, update its CREDITS.md entry (assets/models/CREDITS.md) in that change, and set its status here to removed (with the commit) then. Do not remove a file with no replacement yet.
+
+Inventory taken Dec 14 2026 from origin/godot-port at 8eccccc0. Sources come from assets/models/CREDITS.md. Every file is a single packed GLB with embedded textures (no loose .gltf, .bin or texture files under assets/models/). No source is unknown. One file (the FPS arms) is CC BY 4.0, not CC0; it is listed here because the same rule applies to it.
+
+| path | source | licence | planned replacement (batch 3 job id) | status | notes |
+| --- | --- | --- | --- | --- | --- |
+| assets/models/props/barrel_02.glb | Poly Haven, Barrel 02 by Jorge Camacho | CC0 1.0 | prop_barrel_steel | in repo | |
+| assets/models/props/old_military_crate.glb | Poly Haven, Old Military Crate by Jack Mava | CC0 1.0 | prop_crate_wood | in repo | |
+| assets/models/weapons/mk2_grenade.glb | OpenGameArt, Mk2 Grenade by LonesomeDucky | CC0 | wpn_impulse_grenade | in repo | |
+| assets/models/props/ammo_box.glb | Poly Haven, Ammo Box by DanKit | CC0 1.0 | prop_ammo_can | in repo | Same object class (metal ammo can); prop_ammo_crate is the larger crate. |
+| assets/models/props/worn_metal_rack.glb | Poly Haven, Worn Metal Rack by Luca B | CC0 1.0 | none yet | in repo | |
+| assets/models/props/steel_frame_shelves_01.glb | Poly Haven, Steel Frame Shelves 01 by James Ray Cock | CC0 1.0 | none yet | in repo | |
+| assets/models/props/security_camera_01.glb | Poly Haven, Security Camera 01 by Alexander Otterbeck and Yann Kervran | CC0 1.0 | none yet | in repo | |
+| assets/models/props/mounted_fluorescent_lights.glb | Poly Haven, Mounted Fluorescent Lights by Ulan Cabanilla | CC0 1.0 | none yet | in repo | Strata sm103 corridor_ceiling_light (KEEP SCRIPTED) may cover it. |
+| assets/models/props/wet_floor_sign_01.glb | Poly Haven, Wet Floor Sign 01 by Fran Calvente | CC0 1.0 | none yet | in repo | |
+| assets/models/props/fire_alarm.glb | Poly Haven, Fire Alarm by Slinc | CC0 1.0 | none yet | in repo | |
+| assets/models/props/utility_box_01.glb | Poly Haven, Utility Box 01 by James Ray Cock | CC0 1.0 | none yet | in repo | |
+| assets/models/facility/concrete_road_barrier_02.glb | Poly Haven, Concrete Road Barrier 02 by Amal Kumar | CC0 1.0 | none yet | in repo | Strata sm042 concrete_barrier_low (KEEP SCRIPTED) may cover it. |
+| assets/models/facility/rollershutter_door.glb | Poly Haven, Rollershutter Door by MP | CC0 1.0 | none yet | in repo | Door modules stay Strata (KEEP SCRIPTED). |
+| assets/models/facility/modular_industrial_pipes_01.glb | Poly Haven, Modular Industrial Pipes 01 by Jorge Camacho | CC0 1.0 | none yet | in repo | Pipe runs stay Strata (hub_pipes_trays.gd, KEEP SCRIPTED). |
+| assets/models/facility/modular_airduct_rectangular_01.glb | Poly Haven, Modular Airduct Rectangular 01 by James Ray Cock | CC0 1.0 | none yet | in repo | Duct runs stay Strata (hub_pipes_trays.gd, KEEP SCRIPTED). |
+| assets/models/arms/fps_arms_bamen.glb | Sketchfab, FREE [FPS Arms] GameReady - RIGGED by BAMEN | CC BY 4.0 (NOT CC0, credit required) | none yet | in repo | Our own first person arms from the player model or the modular soldier arms and gloves slot would replace it; keep the CC BY credit until then. |
+
+Counts: 16 files (15 CC0, 1 CC BY 4.0); 4 have a planned replacement in batch 3; 12 have none yet; 0 unknown. New replacement jobs for the "none yet" rows go in a later batch; add the job id here when queued.
