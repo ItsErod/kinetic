@@ -14,7 +14,7 @@ static func is_quiet() -> bool:
 		args.append_array(OS.get_cmdline_user_args())
 		_quiet = DisplayServer.get_name() == "headless" or OS.get_environment("KINETIC_QUIET") == "1"
 		for arg in args:
-			if arg.get_slice("=", 0) in ["--probe", "--quiet", "--write-movie"]:
+			if arg.get_slice("=", 0) in ["--probe", "--quiet", "--write-movie", "--replay"]:
 				_quiet = true
 		_checked = true
 	return _quiet or _forced
