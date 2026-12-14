@@ -45,7 +45,7 @@ The tailnet site (https://desktop-6mubulu.tailce0fe0.ts.net, the Tailscale-only 
 - `/dl/win/<tag>`: the EXE from `Desktop\KINETIC Builds\KINETIC <tag>` (newest 3, pruned by build-housekeeping.ps1).
 - `/dl/mac/<tag>` and `/dl/mac/latest`: the Mac zip from `hub-logs\builds\mac`.
 - `/dl/index.json`: builds, mac_latest, mac_status, desk_copy_enabled.
-- Files stream from disk in 1 MB chunks (no big RAM use). The Cloudflare worker at bots.erod.dev is unchanged and has no file links.
+- Files stream from disk in 1 MB chunks (no big RAM use). The Cloudflare worker at bots.erod.dev is unchanged and has no file links. bots.erod.dev is intentionally only a private notice since Dec 13; the tailnet /builds page is the real builds site.
 
 ## M5 Desktop copy (DISABLED)
 
@@ -62,8 +62,10 @@ Ethan stopped all M5 work on Dec 14, 2026 at 10:05 AM ET. The copy step exists b
 
 ## GitHub milestone releases
 
+Cadence (Ethan, Dec 14 2026): one v0.2.0-preview release a week (v0.2.0-preview.2, .3 and so on), each with a Windows zip and a macOS zip.
+
 `tools/release-godot.ps1` attaches `KINETIC-<tag>-macos.zip` next to the Windows zip. It refuses to tag when the Mac zip for that
-Auto Build is missing, unless `-NoMac` is passed. Only the newest 5 Mac zips are kept, so release a recent build.
+Auto Build is missing, unless `-NoMac` is passed. Merged into godot-port on Dec 14, 2026. Only the newest 5 Mac zips are kept, so release a recent build.
 
 ## Files and tasks
 
