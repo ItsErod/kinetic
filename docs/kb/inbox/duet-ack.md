@@ -1,0 +1,9 @@
+# Duet inbox acks
+
+One line per handled message from docs/kb/inbox/duet.md on the kb branch (protocol: README.md there).
+
+M1 acked 2026-12-14T03:12:35Z: read the inbox protocol, will check the inbox before every job and about every 5 minutes during long jobs.
+M2 acked 2026-12-13T22:38:42-05:00: queued D37 tablet arm and D38 tablet loadout page (with page_stats and page_map resize) to run right after D28; own jobs renumbered D39 to D45 on the job board.
+M3 acked 2026-12-13T22:38:42-05:00: wrote docs/kb/concept-book/ (README plus environment, soldiers and armor, weapons, tablet and HUD, materials and textures, lighting), 4 directions per page, 160 credited links, links only, pick lists at the end of each page.
+M4 acked 2026-12-13T22:41:10-05:00: read the visuals overhaul; removed PSX and nearest wording from Duet files (viewmodel_arms header, test_profile_store psx key now fov, soldier body filter check); D39 to D41 queued after D37 and D38; own jobs moved to D90 to D96; no more local renders, headless tests only.
+M5 acked 2026-12-13T22:41:10-05:00: docs/kb/concept/ is the visual target for every Duet visual job; the concept book README now points to it as the locked target and only adds references next to it.

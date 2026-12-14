@@ -1,8 +1,10 @@
 extends Control
-## KINETIC wrist tablet page: pick a primary, a secondary and a tactical, saved through profile_store.
+## KINETIC wrist tablet page: pick a primary, a sidearm, a blade and a tactical, saved through profile_store.
 ## Wiring: add as a child of the wrist tablet's SubViewport root (512 x 320), or let tablet_pages.gd host it.
 ## It joins group "tablet_pages". It builds all of its UI in code and needs no scene.
-## Saved ids go to profile_store (group "profile_store") as loadout ids in the order [primary, secondary, tactical].
+## Saved ids go to profile_store (group "profile_store") as loadout ids in the order [primary, sidearm, blade, tactical]
+## (Ethan's four slots, docs/kb/05-decisions.md 2026-12-13 10:00 PM ET). Older three id loadouts load safely: each id
+## goes to the slot whose catalog holds it (old secondary ids are sidearms) and the blade takes its default.
 ## When no profile_store exists the page still works and keeps the choice in memory.
 ##
 ## Page contract shared by every tablet page:
@@ -17,7 +19,7 @@ signal loadout_saved(ids: Array[String])
 const PAGE_SIZE := Vector2(512, 320)
 const CYAN := Color(0.3, 0.9, 1.0)
 const DIM := Color(0.3, 0.9, 1.0, 0.45)
-const SLOTS: Array[String] = ["primary", "secondary", "tactical"]
+const SLOTS: Array[String] = ["primary", "sidearm", "blade", "tactical"]
 const CATALOG := {
 	"primary": [
 		{"id": "carbine", "name": "VK-7 CARBINE"},
@@ -25,10 +27,15 @@ const CATALOG := {
 		{"id": "dmr", "name": "LANCE DMR"},
 		{"id": "shotgun", "name": "BREACH-12"},
 	],
-	"secondary": [
+	"sidearm": [
 		{"id": "sidearm", "name": "P9 SIDEARM"},
 		{"id": "machine_pistol", "name": "STING MP"},
 		{"id": "revolver", "name": "MAGNUM .44"},
+	],
+	"blade": [
+		{"id": "combat_knife", "name": "COMBAT KNIFE"},
+		{"id": "katana", "name": "KATANA"},
+		{"id": "tactical_axe", "name": "TACTICAL AXE"},
 	],
 	"tactical": [
 		{"id": "frag", "name": "FRAG"},
@@ -70,7 +77,7 @@ func load_from_profile() -> void:
 	refresh()
 
 
-## Applies ids in [primary, secondary, tactical] order. An id that fits another slot is placed there instead.
+## Applies ids in [primary, sidearm, blade, tactical] order. An id that fits another slot is placed there instead.
 func apply_ids(ids: Array) -> void:
 	var placed: Dictionary = {}
 	for raw in ids:

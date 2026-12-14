@@ -92,8 +92,35 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| tablet_arm | game/tablet_arm.gd (D37) | Left forearm, glove and sleeve on the shared soldier skeleton (rest of the body hidden), layer 19, under the camera in group player_camera (or attach_to_camera); set_raise(t), play_raise(0.35), play_lower(0.25), get_wrist_socket() -> Marker3D WristSocket (+Z toward the viewer, +Y up the screen, +X right), set_sway, set_ready_room, set_team, step(delta); static screen_fill_fraction, screen_width_for_fraction; signals raise_finished, lower_finished; hides viewmodel left arm segments while up |
+| anim_debug_viewer | game/anim_debug_viewer.gd (D27) | CanvasLayer, action anim_debug on F12; open(), close(), toggle(); test soldier from a private SoldierFactory, orbit Camera3D (cull mask skips layer 19); cycle_state, cycle_team, cycle_armor(slot), cycle_weapon, set_speed (controller debug_speed), set_scrub (pauses, seeks), aim, pitch, firing, skeleton overlay, body toggle; readout() dict; signals opened(soldier), closed |
+| anim_aim | game/anim_aim.gd (D26) | SkeletonModifier3D on third person soldiers only, after anim_parkour: look_pitch over Spine, Chest, Neck, Head; aim_amount raises the carbine; firing kicks the chest; reloading drops the support arm; turn_rate leans; fades out in AnimTuning.AIM_SUPPRESS states and when dead; amounts dict for debug |
+| soldier_factory | game/soldier_factory.gd (D26) | build_soldier(team, armor := {}) -> Node3D (SoldierBody on layer 20 with AnimController, anim_parkour and anim_aim; set_anim_state(dict) takes the player anim state contract); attach_to(node, team := "", armor := {}) follows node.get_anim_state() and uses node.attach_body(body, false) when present; static controller_of(soldier), aim_of(soldier); signal soldier_built(soldier, team) |
+| `anim_parkour` | parkour procedural layer on a soldier skeleton (SkeletonModifier3D): landing impact scaling, wall run lean by speed, falling arms by air_time, mantle and vault hand plants by two bone IK | game/anim_parkour.gd (godot-duet) |
+| `viewmodel_arms` | first person arms and carbine (fire, reload, equip, inspect; signals fired, reload_started, mag_out, mag_in, bolt_released, reload_finished) | game/viewmodel_arms.gd (godot-duet) |
+| `fp_body` | local first-person body: soldier body under the player, camera bob and head roll tied to the anim state | game/fp_body.gd (godot-duet) |
+| `anim_controllers` | AnimationTree state machines on soldier bodies (state, update(inputs), force_state, blend_weights) | game/anim_controller.gd (godot-duet) |
+| `soldier_bodies` | realistic code-built humanoid soldier bodies (Skeleton3D child "Skeleton3D", 19 SkeletonProfileHumanoid bones, swappable armor: set_armor(slot, id) for helmet, torso, arms, legs, signal armor_changed(slot, id), team strips) | game/soldier_body.gd, game/soldier_armor.gd, game/mesh_kit.gd (godot-duet) |
+| `duet_event_bridge` | relays range bot and health component hits and deaths as shot_hit and kill (also in game_events) | game/duet_event_bridge.gd (godot-duet) |
 | `leaderboard_mock` | offline server for leaderboard_client mock mode (handle, serve) | net/leaderboard_mock.gd (godot-duet) |
 | `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
+
+
+### Optional anim state keys (Duet, D28, Dec 13, 10:40 PM ET)
+
+The anim state contract (05-decisions.md) stays the required set. Duet's animation code also reads these optional keys
+when present, so a player, bot or remote player may add them; missing keys fall back as noted.
+
+| Key | Type | Read by | Meaning and fallback |
+| --- | --- | --- | --- |
+| state | String | anim_controller | Forces the state by name (remote players can send the sender's state); otherwise picked from the other keys |
+| vertical_speed | float | anim_controller | Rise or fall speed in m/s; falls back to vel_local.y |
+| mantle_height | float | anim_controller, anim_parkour | Ledge height above the feet; at or under VAULT_MAX_HEIGHT picks vault, also sets hand plant height |
+| ledge, ledge_hang | bool | anim_controller | Hanging on a ledge (ledge_hang state) |
+| slide_kick | bool | anim_controller | Slide kick (movement melee) while sliding |
+| wallrunning | bool | anim_controller | Set false to keep wallrun_side without the wall run state (default true) |
+| mantle | bool | anim_controller | Alias of mantling |
+| reloading, firing, aim_amount, turn_rate | bool, float | anim_aim | Already in the contract; anim_aim uses them on third person soldiers only |
 
 ## Game event signals
 
@@ -125,7 +152,7 @@ smallest fix needed to pass the gate during review. To change someone else's fil
 | Claude Code (godot-claude) | hub/hub_builder.gd, hub/hub_dressing.gd, hub/psx_props.gd, player/player.gd, player/abilities/slide.gd, wallrun.gd, mantle.gd, weapons/gun.gd, weapons/range_targets.gd, ui/wrist_tablet.gd, psx/psx_post.gd, plus files named in chunks c12 to c20 (HUD, pause menu, lighting, audio, range loop, boot flow) |
 | M1 Pro (godot-mac) | debug_menu.gd, debug/debug_toggles.gd, debug/debug_actions.gd, audio/audio_buses.gd, audio/footstep_audio.gd, ui/scoreboard.gd, game/match_timer.gd, props/ammo_pickup.gd, game/respawn_manager.gd, and every file named in G jobs (see job board) |
 | M5 Pro (godot-m5) | match/match_state.gd, match/match_results.gd, match/capture_zone.gd, match/killcam_stub.gd, combat/health_component.gd, combat/damage_numbers.gd, combat/damage_types.gd, data/weapon_stats.gd, data/recoil_pattern.gd, fx/tracer_spawner.gd, fx/camera_fov_kick.gd, fx/screen_shake.gd, systems/*.gd, audio/footstep_surfaces.gd, world/*.gd |
-| Claude Duet (godot-duet) | game/team_manager.gd, game/spawn_system.gd, game/mode_tdm.gd, game/ghost_replay.gd, game/ping_system.gd, ai/*.gd, save/*.gd, online/*.gd, tablet/*.gd, fx/team_light_rig.gd, fx/nanobot_assembly.gd, hub/neon_signs.gd, match/team_score_banner.gd, net/leaderboard_mock.gd, tests/duet/, godot/docs/duet-*.md, .duet/status.json |
+| Claude Duet (godot-duet) | game/team_manager.gd, game/spawn_system.gd, game/mode_tdm.gd, game/ghost_replay.gd, game/ping_system.gd, ai/*.gd, save/*.gd, online/*.gd, tablet/*.gd, fx/team_light_rig.gd, fx/nanobot_assembly.gd, hub/neon_signs.gd, match/team_score_banner.gd, net/leaderboard_mock.gd, game/soldier_body.gd, game/soldier_armor.gd, game/mesh_kit.gd, game/anim_*.gd, game/fp_body.gd, game/viewmodel_arms.gd, game/soldier_factory.gd, tests/duet/, godot/docs/duet-*.md, .duet/status.json |
 | Strata (local, PC) | s-job files, assigned per job (tests, perf overlay, tools). Listed in its job board section. |
 | KINETIC bot | docs/kb/ (except each worker's own job board section and question files), docs/HUB_BRIEF.md |
 
@@ -143,3 +170,23 @@ the KINETIC bot drops the duplicates from the queues.
 4. The auto-builder on the PC exports a Windows EXE on every godot-port commit to Ethan's desktop:
    `KINETIC Builds\KINETIC v0.2.0-dev.N\KINETIC.exe`, with a `KINETIC Latest` shortcut.
 5. Releases: tagged on GitHub with a Windows zip.
+
+## Additions, Dec 13, 2026 9:55 PM ET (KINETIC bot)
+
+Function keys: F1 what to test, F2 whats new, F3 perf overlay, F4 frame graph, F5 debug menu, F6 controls overlay, F7 PSX look,
+F8 movement trail, F9 feedback, F10 record input, F11 replay input, F12 anim debug viewer. Gameplay: T inspect (new), planned Shift sprint, Q gadget, G grenade.
+
+New ownership rows:
+
+| Owner (branch) | Files |
+| --- | --- |
+| Claude Code (godot-claude) | bots/*.gd (waypoint_builder, waypoint_graph, bot_agent, bot_brain, bot_parkour, bot_manager), hub/parkour_course.gd, hub/skyline_backdrop.gd, player/abilities/vault.gd, game/range_challenge.gd, tests/routes/*.json, tools/gate.ps1 |
+| Claude Duet (godot-duet) | game/ animation files (soldier model, anim controller, first person body, viewmodel arms, third person factory, anim_tuning.gd, anim_events.gd, anim_reactions.gd, weapon_models.gd, body_assembly.gd, anim_ledge.gd, anim_lod.gd, soldier_team_fx.gd, spectator_cam.gd), tests/duet/test_anim_*.gd |
+| M1 Pro (godot-mac) | ui/version_tag.gd, whats_new_popup.gd, test_checklist.gd, feedback_toast.gd, frame_graph.gd, speedometer.gd, range_timer_hud.gd, wallrun_arc.gd, reload_ring.gd, damage_indicator.gd, compass.gd, controls_overlay.gd, audio/ui_sounds.gd, debug/playtest_overlay.gd |
+| M5 Pro (godot-m5) | systems/ (two_bone_ik, spring_damper, locomotion_blend, footstep_phase, flow_meter, range_scoring, bot_callsigns, bot_aim_model, cover_scoring, bot_parkour_planner, perf_budget, feedback_schema), data/ (range_challenges, weapon_profiles), fx/ (muzzle_flash_fx, shell_eject), match/killstreak_tracker.gd, audio/ (movement_sfx, sfx_recipes, hit_feedback_sfx, reverb_zones), world/ (wallrun_strip_marker, storm_lightning, fog_mood_controller, steam_vent_fx, searchlight_sweep), debug/ (feedback_capture, frame_stats, playtest_runner, recording_hotkeys) |
+| Gaming PC (godot-strata) | debug/input_recorder.gd, debug/perf_overlay.gd, debug/movement_trail.gd, tests/unit/*.gd, tools/*.ps1 |
+
+New groups: `bot`, `bot_manager`, `bot_waypoint`, `waypoint_graph`, `soldier_factory`, `flow_meter`, `killstreaks`, `feedback_capture`, `frame_stats`,
+`playtest_runner`, `movement_sfx`, `hit_feedback_sfx`, `ui_sounds`, `reverb_zone` (Area3D with meta zone), `version_tag`, `whats_new`, `test_checklist`, `toast`, `spectator_cam`, `anim_lod`.
+
+Anim state contract and the extra game_events signals are in 05-decisions.md (2026-12-13, 9:55 PM ET entry).

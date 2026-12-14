@@ -1,6 +1,6 @@
 # Duet scripts: architecture
 
-Ten standalone GDScript pieces written by the duet worker on branch godot-duet. None of them edits an existing
+Standalone GDScript pieces written by the duet worker on branch godot-duet. None of them edits an existing
 file, and none needs another to exist. They meet the rest of the game only through groups and signals:
 
 - The player is a CharacterBody3D in group `player`.
@@ -245,3 +245,40 @@ Signals: `flicker_finished()`.
 With no team given it reads the parent's team. It follows `team_changed` from the `team_manager` group and
 flickers on the parent's own `damaged` or `took_damage` signal (range_bot.gd has `damaged`). Shadows are
 off on both lights to keep the cost low.
+
+## Animation and player models (D21 to D28)
+
+Realistic Mirror's Edge style soldiers built in code on one humanoid skeleton, with a state machine, procedural layers
+and a debug viewer. Every number lives in `scripts/game/anim_tuning.gd`. Optional model and clip files load from the
+git-ignored `res://assets/local/` folder when present; a clean clone runs on the code-built fallback.
+
+| File | Role |
+| --- | --- |
+| `game/mesh_kit.gd` | Static mesh builders (beveled boxes, lathes, ellipsoids) and PBR material presets with shared noise detail maps |
+| `game/soldier_body.gd` | The soldier: Skeleton3D with 19 SkeletonProfileHumanoid bones, code-built base body, team colours, armor slots, layer and first person helpers |
+| `game/soldier_armor.gd` | Armor kit: helmet, torso, arms, legs, two ids each, about 4k triangles per piece at most |
+| `game/anim_clips.gd`, `game/anim_clips_parkour.gd` | Procedural clips for the 15 states |
+| `game/anim_controller.gd` | AnimationTree state machine; `follow(node)` or `set_anim_state(dict)`; picks the state from the anim state contract |
+| `game/anim_parkour.gd` | SkeletonModifier3D: landing squash, wall run lean, falling arms, mantle and vault hand plants (two bone IK) |
+| `game/anim_aim.gd` | SkeletonModifier3D on third person soldiers: look pitch, carbine raise, fire kick, reload, turn lean |
+| `game/fp_body.gd` | First person body under the player on layer 19, head and helmet as shadow only, camera bob and roll |
+| `game/viewmodel_arms.gd` | Realistic first person arms and carbine |
+| `game/soldier_factory.gd` | Group `soldier_factory`: `build_soldier(team)` and `attach_to(node)` for bots and remote players (layer 20) |
+| `game/anim_debug_viewer.gd` | F12 viewer: orbit camera, state, team, armor, weapon, speed, scrub, aim, skeleton overlay |
+
+Wiring: `fp_body`, `viewmodel_arms`, `soldier_factory` and `anim_debug_viewer` are in main.gd PARTS. Groups:
+`soldier_bodies`, `anim_controllers`, `anim_parkour`, `anim_aim`, `fp_body`, `soldier_factory`, `anim_debug_viewer`.
+Signals: `team_changed`, `armor_changed(slot, id)` on soldiers, `state_changed(from, to)` on controllers,
+`soldier_built(soldier, team)` on the factory, `opened(soldier)` and `closed` on the viewer. The parkour layer listens
+for `landed(runner, impact_speed)` on group `game_events`.
+
+Inputs: the player anim state contract (docs/kb/05-decisions.md) plus the optional keys listed in
+docs/kb/02-architecture.md. Visual layers: 19 is the local first person body, 20 is every third person soldier.
+
+Notes for whoever reads bone poses: Skeleton3D restores the unmodified pose after each update, so read the drawn pose
+(after the modifiers) from the `<Bone>Part` BoneAttachment3D nodes, not from `get_bone_global_pose`.
+
+Tests: `tests/duet/test_soldier_body.gd`, `test_anim_controller.gd`, `test_fp_body.gd`, `test_viewmodel_arms.gd`,
+`test_anim_parkour.gd`, `test_soldier_factory.gd`, `test_anim_debug_viewer.gd` and the gate test
+`test_anim_all_states.gd`, which feeds every state to a first person body and to red, blue and neutral soldiers and
+checks each state plays with a sane, finite pose.

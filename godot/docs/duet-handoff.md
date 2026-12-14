@@ -75,8 +75,8 @@ Docs: D11 `godot/docs/duet-architecture.md`, D20 this file. Status for bots.erod
    nothing until D22 (team spawn markers) or a map builder adds them.
 4. **Tuning numbers:** Duet keeps numbers as `@export` defaults (matching tuning.gd where a value exists).
    Open question: docs/kb/questions/20261213-2130-duet-tuning-numbers.md.
-5. **Loadout slots:** D12 uses primary, secondary, tactical as the brief asked; the design spec says primary,
-   sidearm, blade. Open question: docs/kb/questions/20261213-2131-duet-loadout-slots.md.
+5. **Loadout slots:** answered by Ethan (05-decisions 2026-12-13 10:00 PM ET): four slots, primary, sidearm, blade,
+   tactical. page_loadout saves ids in that order; old three id loadouts load with the blade default (combat_knife; blades follow 00-vision.md: combat knife, katana, tactical axe).
 6. **Nanobot look:** D15 builds the mesh from flying particles and fades the real mesh in. The spec also mentions a
    wireframe outline stage; that is not in yet.
 7. **Map page layout:** with nothing in group `map_geometry`, page_map draws a sketch of the graybox hub from the
@@ -91,3 +91,7 @@ Docs: D11 `godot/docs/duet-architecture.md`, D20 this file. Status for bots.erod
 11. **Branch base:** D01 to D16 were written on an older godot-port (95acf02); the one-time kb merge (ffeb003)
     brought godot-duet up to the kb branch. The review pass skips merge commits, which is expected.
 12. **Gate:** Duet gates on Linux (import, its own test, smoke). The Windows gate.ps1 still runs in the PC review.
+13. **Animation guesses (D21 to D28):** code-built soldiers, armor and viewmodel are placeholders until Blender models
+    land in res://assets/local/models/; parkour hand plant heights are guesses when the anim state has no
+    mantle_height; the third person soldier holds no weapon until D31 weapon_models exists; the F12 viewer leaves
+    player input running while open; the first person body hides its arms (the viewmodel shows them).
