@@ -1,4 +1,4 @@
-# Job board
+﻿# Job board
 
 Single source of truth for every worker's queue. Grouped by worker. Each worker edits only its own section, so edits never conflict.
 The KINETIC bot keeps the Claude Code, Gaming PC (formerly Strata), M1 and M5 sections current and mirrors them into those workers' real queues.
