@@ -95,4 +95,10 @@ Cleanup in Blender through run-blender.ps1 (forward axis, scale, merge vertices,
 
 ## 7. Install record and test result
 
-Install and first test generation: IN PROGRESS (Dec 14 2026, 2:10 PM ET). The PC was unreachable from the box for the first part of the session; this section is updated with the real versions, download sizes, timings and the test result when it finishes.
+Install record (Dec 14 2026, 2:25 PM ET, KINETIC Art). Handed to a local worker for the last checks: brief at C:\Users\ethan\kinetic-refs\pipeline\briefs\hunyuan_install.md (copy: [../briefs/hunyuan_install.md](../briefs/hunyuan_install.md)).
+
+- Installed: Python 3.11.18 venv, torch 2.11.0+cu128 (sm_120 present, RTX 5080 seen), transformers 4.51.3, diffusers 0.33.1, huggingface_hub 0.30.2, tokenizers 0.21.1 (transformers 5.x fails to load the Hunyuan3D-2mv checkpoint). nvcc 12.8.93 from NVIDIA's public redist zips in hunyuan\cuda128 (no system install, no admin). MSVC 14.44 from the existing Visual Studio 2022 Community.
+- Weights (free, public Hugging Face, no token): Hunyuan3D-2mv shape fp16 about 4.9 GB (the pipeline also fetched the .ckpt twin, another 4.9 GB), Hunyuan3D-2 paint v2-0 and delight about 12 GB. Total hf-cache about 25 GB. Free disk on C: about 370 GB before the install.
+- Texture extensions: mesh_processor built; custom_rasterizer built after patching rasterizer.h (torch/types.h under __CUDACC__) because MSVC 14.44 plus nvcc 12.8 plus torch 2.11 gives C2872 'std' ambiguous in compiled_autograd.h. Patch and rebuild: hunyuan\patch-rast.ps1.
+- Server and watchdog: running, loopback only, below normal priority, no startup item. Watchdog: C:\Users\ethan\kinetic-refs\hunyuan\hy-watchdog.ps1 (helpers hy-lib.ps1, control hy-server.ps1).
+- Test generation: NOT finished. The first attempt failed in the shape loader (transformers 5.x); fixed by the pin. The retry (job 20261214-140424-a0d063, priority 10, Tencent example views, steps 30, octree 256, texture on) is queued and starts by itself when the GPU lock frees (a blender lane held it at 2:20 PM). Shape and texture timings and the render path are not measured yet; the worker brief records where they go. Nothing in this section is verified beyond the install and import checks above.
