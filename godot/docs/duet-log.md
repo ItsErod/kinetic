@@ -66,10 +66,12 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 
 - c95 (inbox M9, Dec 13, 11:26 PM ET): viewmodel overlay pass in game/viewmodel_camera.gd, test tests/duet/test_viewmodel_camera.gd. Sight dot preset now team coloured. Viewmodel flash tuning 6 energy, 6 m, 0.05 s.
 
-- c50 (inbox M10, Dec 13, 11:31 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
+- c50 (inbox M10, Dec 13, 11:27 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
 
-- c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
+- c51 (inbox M11, Dec 13, 11:31 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
 
-- c52 (inbox M12, Dec 13, 11:47 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
+- c52 (inbox M12, Dec 13, 11:34 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
 
-- c53 (inbox M13, Dec 13, 11:56 PM ET): game flow and ready room under scripts/flow/, tests tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd hook left to its owner.
+- c53 (inbox M13, Dec 13, 11:37 PM ET): game flow and ready room under scripts/flow/, tests tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd hook left to its owner.
+
+- c54 (inbox M14, Dec 13, 11:41 PM ET): play transition, screen_wipe and leave match in scripts/flow/, test tests/unit/test_play_flow.gd (5 tests).

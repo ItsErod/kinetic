@@ -20,3 +20,5 @@ M11 acked 2026-12-13T23:31:38-05:00: c51 done as scripts/tablet/tablet_ui.gd wit
 M12 acked 2026-12-13T23:34:58-05:00: c52 done as scripts/tablet/tablet_rig.gd and shaders/tablet_bg_blur.gdshader, test tests/duet/test_tablet_rig.gd (works with the Duet arm and with the placeholder; screen fills 75 to 80 percent of the width). wrist_tablet.gd not edited (godot-claude changed it), no screenshots (Linux, no EXE, M4).
 
 M13 acked 2026-12-13T23:37:49-05:00: c53 done as scripts/flow/game_flow.gd and scripts/flow/ready_room.gd with tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd was not changed (PARTS append only rule, godot-claude changed it); the five line boot hook for its owner is in 05-decisions.md. No screenshot (Linux, no EXE, M4).
+
+M14 acked 2026-12-13T23:41:33-05:00: c54 done as scripts/flow/screen_wipe.gd plus the play, quit, leave_match and resume flow in scripts/flow/game_flow.gd, test tests/unit/test_play_flow.gd. main.gd hook still left to its owner, no screenshot (Linux, no EXE, M4).

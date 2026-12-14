@@ -92,6 +92,8 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| game_flow play flow | godot/scripts/flow/game_flow.gd | handle_action(play, quit, leave_match, resume); play(), leave_match(), quit_game(); group match_reset nodes get reset_match() on leave; --autoplay user arg; fast and quit_enabled flags for tests | c54 (M14) |
+| screen_wipe | godot/scripts/flow/screen_wipe.gd | CanvasLayer 100; await flash_to_black(t), await fade_in(t), show_linking(on), set_progress(v), alpha(); signal finished(to_black) | c54 (M14) |
 | game_flow, ready_room | godot/scripts/flow/game_flow.gd, godot/scripts/flow/ready_room.gd | states BOOT, READY_ROOM, LOADING_HUB, HUB, MATCH; signal state_changed(old, new); boot(skip), build_hub(), enter_ready_room(); static should_skip_menu(), main_parts(); ready_room signal action_requested | c53 (M13) |
 | tablet_rig | godot/scripts/tablet/tablet_rig.gd (+ shaders/tablet_bg_blur.gdshader) | attach_to_camera, raise, lower, force_lower, set_raised_instant, is_raised, ready_room_mode; signals raise_finished, lower_finished; uses group tablet_arm when present | c52 (M12) |
 | tablet_device | godot/scripts/tablet/tablet_device.gd (+ tablet_math.gd, tablet_tuning.gd, shaders/tablet_screen.gdshader, page_status.gd) | 1280 x 800 SubViewport on a screen quad, UIRoot, forward_mouse(camera, event), set_model_path swap point, set_active, set_flash; signal screen_ready | c50 (M10) |
