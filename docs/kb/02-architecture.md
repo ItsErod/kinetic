@@ -198,3 +198,15 @@ New groups: `bot`, `bot_manager`, `bot_waypoint`, `waypoint_graph`, `soldier_fac
 `playtest_runner`, `movement_sfx`, `hit_feedback_sfx`, `ui_sounds`, `reverb_zone` (Area3D with meta zone), `version_tag`, `whats_new`, `test_checklist`, `toast`, `spectator_cam`, `anim_lod`.
 
 Anim state contract and the extra game_events signals are in 05-decisions.md (2026-12-13, 9:55 PM ET entry).
+
+## Tablet
+
+One tablet UI everywhere (ready room, hub, matches). Groups: tablet_ui (scripts/tablet/tablet_ui.gd, the shell with the
+page registry, menu stack, tabs and chrome), tablet_device (scripts/tablet/tablet_device.gd, the 3D device with its
+1280 x 800 viewport and mouse forwarding), tablet_rig (scripts/tablet/tablet_rig.gd, raise and lower), game_flow
+(scripts/flow/game_flow.gd). Shell signals: page_changed(id), action_requested(action_id, args) with play, resume, quit,
+leave_match, close_requested. Pages follow the TABLET PAGE CONTRACT in briefs/tablet.md.
+
+File ownership: tablet_ui, tablet_device, tablet_rig, ready_room and game_flow are Claude Code's. While Claude Code is
+paused (inbox M9 to M17) Duet builds them on godot-duet; Claude Code takes them back when it returns. page_*.gd files
+are shared: the worker that created a page owns it. Tablet tuning numbers: scripts/tablet/tablet_tuning.gd.

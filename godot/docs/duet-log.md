@@ -67,3 +67,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c95 (inbox M9, Dec 13, 11:26 PM ET): viewmodel overlay pass in game/viewmodel_camera.gd, test tests/duet/test_viewmodel_camera.gd. Sight dot preset now team coloured. Viewmodel flash tuning 6 energy, 6 m, 0.05 s.
 
 - c50 (inbox M10, Dec 13, 11:31 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
+
+- c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.

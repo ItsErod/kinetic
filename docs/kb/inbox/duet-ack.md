@@ -14,3 +14,5 @@ M8 acked 2026-12-13T23:11:04-05:00: read docs/kb/modeling-reference.md; Duet's c
 M9 acked 2026-12-13T23:24:51-05:00: done as c95 in game/viewmodel_camera.gd (overlay pass, fov 55, layer 18, clear world env copy, muzzle flash 6 energy 6 m 0.05 s, team sight dot). Did not edit gun.gd or hud.gd (godot-claude changed them; see questions/20261213-2324-duet-rerouted-shared-files.md). No screenshot: Linux sandbox, no EXE, M4 says no renders.
 
 M10 acked 2026-12-13T23:27:49-05:00: c50 done as new files scripts/tablet/tablet_math.gd, tablet_device.gd, tablet_tuning.gd, page_status.gd and shaders/tablet_screen.gdshader, test tests/duet/test_tablet_device.gd (click reaches a button inside the viewport). Did not rewrite wrist_tablet.gd (godot-claude changed it; Ethan rule), no screenshot (Linux, no EXE, M4).
+
+M11 acked 2026-12-13T23:31:38-05:00: c51 done as scripts/tablet/tablet_ui.gd with tests/unit/test_tablet_ui_shell.gd (8 checks, also runs inside the c50 device viewport). Input actions are added at run time, input_setup.gd not edited (shared file). Tablet section added to 02-architecture.md.
