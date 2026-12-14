@@ -10,6 +10,9 @@ const BUMP_STRENGTH := 2.0
 const GRAIN_LOW := Color(0.78, 0.78, 0.78)
 const MIN_FLOOR_LUMA := 0.26
 const MIN_ROUGHNESS := 0.30
+## SURFACES tints were tuned for the noise fallback. A real CC0 albedo already carries its colour,
+## so with a texture set the tint is pulled this far toward white (median luma target 0.30 to 0.40).
+const TEXTURED_TINT_LERP := 0.6
 const ALIASES := {
 	"concrete": "concrete_wall",
 	"steel": "metal_stained",
@@ -34,6 +37,17 @@ const SURFACES := {
 	"leather_worn": [1.0, Color(0.26, 0.21, 0.17), 0.55, 0.0, "leather"],
 	"glass_dirty": [1.0, Color(0.2, 0.2, 0.2, 0.35), 0.15, 0.0, ""],
 	"dirt": [4.0, Color(0.29, 0.25, 0.20), 0.95, 0.0, "dirt"],
+	# CC0 library rows (kb materials-library.md, KA-8). Folder = library key; tiles follow the code convention above.
+	"concrete_panel": [4.0, Color(0.36, 0.35, 0.33), 0.8, 0.0, "concrete_panel"],
+	"concrete_breach": [4.0, Color(0.30, 0.29, 0.27), 0.88, 0.0, "concrete_breach"],
+	"floor_diamond": [2.0, Color(0.22, 0.22, 0.22), 0.5, 0.8, "floor_diamond"],
+	"roof_membrane": [4.0, Color(0.14, 0.14, 0.14), 0.9, 0.0, "roof_membrane"],
+	"asphalt_wet": [4.0, Color(0.12, 0.12, 0.12), 0.35, 0.0, "asphalt_wet"],
+	"metal_rust_streaked": [2.0, Color(0.30, 0.25, 0.21), 0.8, 0.4, "metal_rust_streaked"],
+	"metal_rust_plate": [4.0, Color(0.27, 0.22, 0.18), 0.85, 0.4, "metal_rust_plate"],
+	"metal_rust_flaking": [2.0, Color(0.31, 0.25, 0.20), 0.75, 0.4, "metal_rust_flaking"],
+	# Climbable edge strip: flat dull amber, never emissive, no texture set.
+	"paint_amber_edge": [1.0, Color(0.40, 0.265, 0.06), 0.82, 0.0, ""],
 	"red": [1.0, Color(0.55, 0.12, 0.12), 0.6, 0.0, ""],
 	"blue": [1.0, Color(0.12, 0.25, 0.55), 0.6, 0.0, ""],
 }
@@ -61,8 +75,18 @@ static func get_material(name: String) -> Material:
 		key = DEFAULT_NAME
 	if not _cache.has(key):
 		var row: Array = SURFACES[key]
-		_cache[key] = _build(row[0], row[1], row[2], row[3], row[4])
+		var tint: Color = row[1]
+		if has_set(key):
+			tint = textured_tint(tint)
+		_cache[key] = _build(row[0], tint, row[2], row[3], row[4])
 	return _cache[key]
+
+
+## Tint used when a real texture set is present: lerped toward white, alpha kept.
+static func textured_tint(tint: Color) -> Color:
+	var lit := tint.lerp(Color.WHITE, TEXTURED_TINT_LERP)
+	lit.a = tint.a
+	return lit
 
 
 static func _texture(folder: String, suffix: String) -> Texture2D:
@@ -146,7 +170,16 @@ static func self_test() -> bool:
 			return false
 		if ALIASES.has(key) and mat != get_material(ALIASES[key]):
 			return false
+		var row_key: String = ALIASES.get(key, key)
+		var base_tint: Color = SURFACES[row_key][1]
+		var want: Color = textured_tint(base_tint) if has_set(key) else base_tint
+		if not mat.albedo_color.is_equal_approx(want):
+			return false
+		if mat.emission_enabled:
+			return false
 	var floor_mat := get_material("concrete_floor") as StandardMaterial3D
 	if (floor_mat.albedo_color * GRAIN_LOW).get_luminance() < MIN_FLOOR_LUMA:
+		return false
+	if textured_tint(Color(0.2, 0.2, 0.2)).get_luminance() <= Color(0.2, 0.2, 0.2).get_luminance():
 		return false
 	return get_material("") == get_material(DEFAULT_NAME) and not has_set("")
