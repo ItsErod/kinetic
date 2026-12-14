@@ -7,21 +7,43 @@ const AMBER := Color(1.0, 0.72, 0.35)
 const WOOD := Color(0.30, 0.23, 0.16)
 const PATROL_SEED := 8041
 const RECON_COUNT := 3
-const LEG_SECONDS := 22.0
+const Rooms = preload("res://scripts/hub/hub_rooms.gd")
+const Hub = preload("res://scripts/hub/hub_builder.gd")
+const ROOM_NAMES := ["Armory", "Briefing", "TeamLocker", "RangeLane"]
+const AIR_LIMIT := Hub.HALF - 1.5
+const CORNER := Hub.HALF - 2.0
+const EDGE_LENGTH := 10.0
+const OBSTACLE_HORIZON := 1.0
+const AIR_LAYER := 2
+const GROUND_LAYER := 1
+const RECON_RADIUS := 0.6
+const CARGO_RADIUS := 1.0
+const RECON_HEIGHT := 6.0
+const CARGO_HEIGHT := 5.0
+const RECON_SPEED := 3.5
+const CARGO_SPEED := 2.5
+const MAX_SPEED := 4.0
+const ARRIVAL := 0.2
+const SCAN_INTERVAL := 3
+const STOP_SECONDS := 2.0
 const HOVER_SECONDS := 4.0
-const EASE_TIME := 0.15
+const TURN_RATE := 5.0
 const BOB_HEIGHT := 0.08
 const BOB_HZ := 0.5
 const ROTOR_SPEED := 40.0
 const SCAN_SPEED := 0.85
 const SCAN_RADIUS := 2.2
-const BANK_GAIN := 0.045
-const MAX_BANK := 0.28
-const SAMPLE_TIME := 0.15
+const BANK_GAIN := 0.1
+const MAX_BANK := deg_to_rad(12.0)
 const SEARCH_ANGLE := 25.0
 const SEARCH_RANGE := 12.0
 const SEARCH_ENERGY := 3.0
-const CARGO_SECONDS := 40.0
+const NAV_TIMEOUT := 10.0
+const ROVER_RADIUS := 0.5
+const PATH_DISTANCE := 0.5
+const TARGET_DISTANCE := 0.6
+const TEST_DELTA := 1.0 / 60.0
+const TEST_SECONDS := 5.0
 const SWAY_SPEED := 1.8
 const SWAY_ANGLE := 0.075
 const ROVER_SPEED := 0.4
@@ -45,26 +67,35 @@ const HUM_DISTANCE := 25.0
 const HUM_UNIT := 4.0
 const CHUNK := 512
 
-# Every third knot is a scan stop. Intermediate altitudes vary by patrol.
+# Goals in hub XZ. The west stop clears Briefing and the return passes south of parkour.
 const PATROL := [
-	Vector3(40, 6.4, 13), Vector3(30, 6, 24), Vector3(15, 6, 28),
-	Vector3(0, 5.7, 29), Vector3(-19, 6, 25), Vector3(-35, 6, 5),
-	Vector3(-40, 5.8, -16), Vector3(-12, 6, -30), Vector3(22, 6, -12),
+	Vector2(40, 13), Vector2(30, 24), Vector2(15, 28),
+	Vector2(0, 27), Vector2(-19, 25), Vector2(-35, 5),
+	Vector2(-36, -16), Vector2(-12, 1), Vector2(12, 1),
+	Vector2(33.5, -26), Vector2(39, -15), Vector2(40, -2),
 ]
 const FREIGHT := [
-	Vector3(30, 5, 40), Vector3(42, 5, 34), Vector3(46, 5, 23),
-	Vector3(40, 5, 13), Vector3(31, 5, 18), Vector3(25, 5, 31),
+	Vector2(30, 40), Vector2(42, 34), Vector2(46, 23),
+	Vector2(39, 15), Vector2(31, 18), Vector2(25, 31),
 ]
-const PERIMETER := [
-	Vector3(59, 0, 59), Vector3(-59, 0, 59),
-	Vector3(-59, 0, -59), Vector3(59, 0, -59),
+const CORNERS := [
+	Vector3(CORNER, 0, CORNER), Vector3(-CORNER, 0, CORNER),
+	Vector3(-CORNER, 0, -CORNER), Vector3(CORNER, 0, -CORNER),
 ]
 
 class Patrol:
 	var body: Node3D
 	var gimbal: Node3D
 	var cone: MeshInstance3D
-	var path: Array[Vector3] = []
+	var agent: NavigationAgent3D
+	var goals: Array
+	var goal := 0
+	var height: float
+	var speed: float
+	var phase: float
+	var hover := 0.0
+	var previous_velocity := Vector3.ZERO
+	var bank := 0.0
 
 class Hum:
 	var player: AudioStreamPlayer3D
@@ -76,7 +107,12 @@ var _materials := {}
 var _rotors: Array[Node3D] = []
 var _patrols: Array[Patrol] = []
 var _hums: Array[Hum] = []
-var _cargo: Node3D
+var _rover_agent: NavigationAgent3D
+var _nav_wait := NAV_TIMEOUT
+var _corner := 0
+var _turn := 0.0
+var _turn_start := 0.0
+var _driving := false
 var _sling: Node3D
 var _rover: Node3D
 var _brush: Node3D
@@ -91,14 +127,24 @@ func _ready() -> void:
 	_rng.seed = PATROL_SEED
 	for i in RECON_COUNT:
 		_build_drone("recon")
-	_cargo = _build_drone("cargo")
+	_build_drone("cargo")
 	_rover = _build_drone("janitor")
+	_rover.position = CORNERS[0]
+	_rover.set_meta("nav_paused", true)
+	_rover_agent = _agent(_rover, ROVER_RADIUS, ROVER_SPEED, GROUND_LAYER)
+	_rover_agent.path_desired_distance = PATH_DISTANCE
+	_rover_agent.target_desired_distance = TARGET_DISTANCE
+	_rover_agent.velocity_computed.connect(_drive)
+	for room in ROOM_NAMES:
+		_outline(Rooms.KEEP_CLEAR[room], false)
+	_outline(Rect2(-AIR_LIMIT, -AIR_LIMIT, AIR_LIMIT * 2, AIR_LIMIT * 2), true)
 	_build_fan()
 	_build_vent(Vector3(-30, 0.2, -20))
 	_build_vent(Vector3(30, 0.2, 22))
 	_build_beacon()
 	_process(0.0)
-	print("AMBIENT_DRONES drones=%d machines=%d" % [_patrols.size() + 2, _vents.size() + 2])
+	print("AMBIENT_DRONES drones=%d machines=%d" % [_patrols.size() + 1, _vents.size() + 2])
+	print("DRONE_NAV goals=%d crossings=%d" % [PATROL.size() + FREIGHT.size(), _crossings()])
 
 
 func _pivot(parent: Node3D, label: String, pos: Vector3) -> Node3D:
@@ -179,10 +225,24 @@ func _build_drone(kind: String) -> Node3D:
 	var count := 6 if cargo else 4
 	for i in count:
 		_build_rotor(hull, TAU * (i + 0.5) / count)
+	var patrol := Patrol.new()
+	patrol.body = body
+	patrol.height = CARGO_HEIGHT if cargo else RECON_HEIGHT
+	patrol.speed = CARGO_SPEED if cargo else RECON_SPEED
+	patrol.goals = FREIGHT if cargo else PATROL
+	patrol.phase = _patrols.size()
+	var start := 0 if cargo else _patrols.size() * SCAN_INTERVAL
+	var point: Vector2 = patrol.goals[start]
+	body.position = Vector3(point.x, patrol.height, point.y)
+	patrol.goal = start + 1
+	body.basis = Basis.looking_at(_offset(patrol))
+	patrol.agent = _agent(body, CARGO_RADIUS if cargo else RECON_RADIUS, MAX_SPEED, AIR_LAYER)
+	patrol.agent.velocity_computed.connect(_fly.bind(patrol))
+	_patrols.append(patrol)
 	if cargo:
 		_build_sling(body)
 	else:
-		_build_camera(body)
+		_build_camera(patrol)
 	if DisplayServer.get_name() != "headless" and is_inside_tree():
 		_build_hum(body)
 	return body
@@ -217,14 +277,8 @@ func _spot(parent: Node3D, color: Color, energy: float, reach: float, angle: flo
 	return light
 
 
-func _build_camera(body: Node3D) -> void:
-	var patrol := Patrol.new()
-	patrol.body = body
-	patrol.path.assign(PATROL)
-	for i in patrol.path.size():
-		if i % 3 != 0:
-			patrol.path[i].y = _rng.randf_range(5.0, 6.6)
-	_patrols.append(patrol)
+func _build_camera(patrol: Patrol) -> void:
+	var body := patrol.body
 	patrol.gimbal = _pivot(body, "Gimbal", Vector3(0, -0.13, -0.15))
 	var ball := SphereMesh.new()
 	ball.radius = 0.088
@@ -361,43 +415,103 @@ func _fill_hum(hum: Hum) -> void:
 		available -= frames
 
 
-func _loop(path: Array, progress: float) -> Vector3:
-	var i := floori(progress)
-	var n := path.size()
-	var start: Vector3 = path[i % n]
-	return start.cubic_interpolate(path[(i + 1) % n], path[(i + n - 1) % n], path[(i + 2) % n], progress - i)
+func _agent(body: Node3D, radius: float, speed: float, layer: int) -> NavigationAgent3D:
+	body.add_to_group("nav_actor")
+	var agent := NavigationAgent3D.new()
+	agent.radius = radius
+	agent.max_speed = speed
+	agent.time_horizon_obstacles = OBSTACLE_HORIZON
+	agent.use_3d_avoidance = false
+	agent.avoidance_layers = layer
+	agent.avoidance_mask = layer
+	agent.avoidance_enabled = true
+	body.add_child(agent)
+	return agent
 
 
-func _flight(path: Array[Vector3], clock: float) -> Vector3:
-	var leg := floori(clock / LEG_SECONDS)
-	var elapsed := fposmod(clock, LEG_SECONDS) - HOVER_SECONDS
-	var t := maxf(0.0, elapsed / (LEG_SECONDS - HOVER_SECONDS))
-	# Integrate a trapezoidal speed profile to brake smoothly at each stop.
-	var distance := t - EASE_TIME * 0.5
-	if t < EASE_TIME:
-		distance = t * t / (2.0 * EASE_TIME)
-	elif t > 1.0 - EASE_TIME:
-		distance = 1.0 - EASE_TIME - (1.0 - t) * (1.0 - t) / (2.0 * EASE_TIME)
-	return _loop(path, 3.0 * (leg + distance / (1.0 - EASE_TIME)))
+func _outline(bounds: Rect2, inward: bool) -> void:
+	var low := bounds.position
+	var high := bounds.end
+	var points := PackedVector3Array([
+		Vector3(low.x, 0, low.y), Vector3(high.x, 0, low.y),
+		Vector3(high.x, 0, high.y), Vector3(low.x, 0, high.y),
+	])
+	if inward:
+		points.reverse()
+	# Keep nearby vertices along long walls so avoidance also sees their midpoints.
+	var edges := PackedVector3Array()
+	for i in points.size():
+		var steps := ceili(points[i - 1].distance_to(points[i]) / EDGE_LENGTH)
+		for j in steps:
+			edges.append(points[i - 1].lerp(points[i], float(j) / steps))
+	var obstacle := NavigationObstacle3D.new()
+	obstacle.vertices = edges
+	obstacle.height = Rooms.WALL_HEIGHT
+	obstacle.avoidance_layers = AIR_LAYER
+	obstacle.avoidance_enabled = true
+	add_child(obstacle)
+
+
+static func _crossings() -> int:
+	var count := 0
+	for goals: Array in [PATROL, FREIGHT]:
+		for i in goals.size():
+			for room in ROOM_NAMES:
+				var bounds: Rect2 = Rooms.KEEP_CLEAR[room]
+				var box := AABB(Vector3(bounds.position.x, 0, bounds.position.y),
+					Vector3(bounds.size.x, Rooms.WALL_HEIGHT, bounds.size.y))
+				var a: Vector2 = goals[i - 1]
+				var b: Vector2 = goals[i]
+				if box.intersects_segment(Vector3(a.x, RECON_HEIGHT, a.y), Vector3(b.x, RECON_HEIGHT, b.y)) != null:
+					count += 1
+					break
+	return count
+
+
+func _offset(patrol: Patrol) -> Vector3:
+	var point: Vector2 = patrol.goals[patrol.goal]
+	var pos := patrol.body.position
+	return Vector3(point.x - pos.x, 0, point.y - pos.z)
+
+
+func _desired(patrol: Patrol, delta: float) -> Vector3:
+	if patrol.hover > 0.0:
+		patrol.hover -= delta
+		if patrol.hover > 0.0:
+			return Vector3.ZERO
+		patrol.goal = (patrol.goal + 1) % patrol.goals.size()
+		patrol.body.set_meta("nav_paused", false)
+	var offset := _offset(patrol)
+	if offset.length() <= ARRIVAL:
+		patrol.hover = HOVER_SECONDS if patrol.goal % SCAN_INTERVAL == 0 else STOP_SECONDS
+		patrol.body.set_meta("nav_paused", true)
+		return Vector3.ZERO
+	return offset.normalized() * patrol.speed
+
+
+func _fly(safe: Vector3, patrol: Patrol) -> void:
+	_step_flight(patrol, safe, get_physics_process_delta_time())
+
+
+func _step_flight(patrol: Patrol, safe: Vector3, delta: float) -> void:
+	var body := patrol.body
+	var velocity := safe.slide(Vector3.UP)
+	body.position += velocity * delta
+	body.position.y = patrol.height + BOB_HEIGHT * sin(TAU * BOB_HZ * _time + patrol.phase)
+	var weight := minf(delta * TURN_RATE, 1.0)
+	if not velocity.is_zero_approx():
+		var yaw := atan2(-velocity.x, -velocity.z)
+		var lateral := body.basis.x.dot(velocity - patrol.previous_velocity)
+		patrol.bank = clampf(patrol.bank - lateral * BANK_GAIN, -MAX_BANK, MAX_BANK)
+		body.rotation.y = lerp_angle(body.rotation.y, yaw, weight)
+		patrol.previous_velocity = velocity
+	patrol.bank = lerpf(patrol.bank, 0.0, weight)
+	body.rotation.z = patrol.bank
 
 
 func _update_recon(patrol: Patrol, index: int) -> void:
-	var clock := _time + index * LEG_SECONDS
 	var body := patrol.body
-	var pos := _flight(patrol.path, clock)
-	var before := _flight(patrol.path, clock - SAMPLE_TIME)
-	var after := _flight(patrol.path, clock + SAMPLE_TIME)
-	var acceleration := (after - 2.0 * pos + before) / (SAMPLE_TIME * SAMPLE_TIME)
-	var heading := (after - before).slide(Vector3.UP)
-	if heading.length_squared() < 0.000001:
-		var knot := floori(clock / LEG_SECONDS) * 3 % patrol.path.size()
-		heading = (patrol.path[knot + 1] - patrol.path[knot - 1]).slide(Vector3.UP)
-	var yaw := Basis.looking_at(heading, Vector3.UP)
-	var local := yaw.inverse() * acceleration
-	var pitch := clampf(local.z * BANK_GAIN, -MAX_BANK, MAX_BANK)
-	var roll := clampf(-local.x * BANK_GAIN, -MAX_BANK, MAX_BANK)
-	body.basis = yaw * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
-	body.position = pos + Vector3.UP * BOB_HEIGHT * sin(TAU * BOB_HZ * _time + index)
+	var pos := body.position
 	var sweep := _time * SCAN_SPEED + index
 	var target := pos.slide(Vector3.UP) + Vector3(sin(sweep), 0, cos(sweep * 0.7)) * SCAN_RADIUS
 	var aim := body.transform.affine_inverse() * target - patrol.gimbal.position
@@ -407,31 +521,71 @@ func _update_recon(patrol: Patrol, index: int) -> void:
 	patrol.cone.position.z = -0.5 * reach
 
 
-func _update_rover() -> void:
-	var travel := PERIMETER[0].distance_to(PERIMETER[1]) / ROVER_SPEED
-	var side := travel + TURN_SECONDS
-	var clock := fposmod(_time, side * PERIMETER.size())
-	var i := floori(clock / side)
-	var elapsed := clock - i * side
-	var start: Vector3 = PERIMETER[i]
-	var finish: Vector3 = PERIMETER[(i + 1) % PERIMETER.size()]
-	_rover.position = start.move_toward(finish, ROVER_SPEED * elapsed)
-	var turn := smoothstep(travel, side, elapsed)
-	_rover.rotation.y = (1.0 - i - turn) * PI / 2.0
-	_brush.rotation.y = _time * BRUSH_SPEED
+func _physics_process(delta: float) -> void:
+	for patrol in _patrols:
+		patrol.agent.velocity = _desired(patrol, delta)
+		# With no path target, the agent skips forwarding its velocity to avoidance.
+		NavigationServer3D.agent_set_velocity(patrol.agent.get_rid(), patrol.agent.velocity)
+	if not _driving:
+		if _nav_wait <= 0.0:
+			return
+		_nav_wait -= delta
+		var nav := get_tree().get_first_node_in_group("hub_nav")
+		if nav == null or not nav.get_meta("level_ready", false):
+			return
+		var map := _rover_agent.get_navigation_map()
+		if not map.is_valid() or NavigationServer3D.map_get_iteration_id(map) == 0:
+			return
+		if not NavigationServer3D.map_get_closest_point_owner(map, _rover.global_position).is_valid():
+			return
+		_driving = true
+		_next_corner()
+	_update_rover(delta)
+
+
+func _next_corner() -> void:
+	_corner = (_corner + 1) % CORNERS.size()
+	var map := _rover_agent.get_navigation_map()
+	_rover_agent.target_position = NavigationServer3D.map_get_closest_point(map, to_global(CORNERS[_corner]))
+	_turn_start = _rover.rotation.y
+	_turn = TURN_SECONDS
+	_rover.set_meta("nav_paused", true)
+	_rover_agent.velocity = Vector3.ZERO
+
+
+func _update_rover(delta: float) -> void:
+	var next := _rover_agent.get_next_path_position()
+	var direction := (next - _rover.global_position).slide(Vector3.UP).normalized()
+	if _turn > 0.0:
+		_turn = maxf(_turn - delta, 0.0)
+		var yaw := atan2(-direction.x, -direction.z)
+		_rover.rotation.y = lerp_angle(_turn_start, yaw, smoothstep(0.0, TURN_SECONDS, TURN_SECONDS - _turn))
+		if _turn == 0.0:
+			_rover.set_meta("nav_paused", false)
+		return
+	if _rover_agent.is_navigation_finished():
+		_next_corner()
+	else:
+		_rover_agent.velocity = direction * ROVER_SPEED
+
+
+func _drive(safe: Vector3) -> void:
+	if not _driving or _turn > 0.0 or safe.is_zero_approx():
+		return
+	var delta := get_physics_process_delta_time()
+	var pos := _rover.global_position + safe.slide(Vector3.UP) * delta
+	_rover.global_position = NavigationServer3D.map_get_closest_point(_rover_agent.get_navigation_map(), pos)
+	_rover.rotation.y = lerp_angle(_rover.rotation.y, atan2(-safe.x, -safe.z), minf(delta * TURN_RATE, 1.0))
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	for i in _rotors.size():
 		_rotors[i].rotation.y = _time * ROTOR_SPEED * (1 if i % 2 == 0 else -1)
-	for i in _patrols.size():
+	for i in RECON_COUNT:
 		_update_recon(_patrols[i], i)
-	var progress := _time * FREIGHT.size() / CARGO_SECONDS
-	_cargo.position = _loop(FREIGHT, progress)
-	_cargo.basis = Basis.looking_at(_loop(FREIGHT, progress + 0.01) - _cargo.position)
 	_sling.rotation.z = SWAY_ANGLE * sin(_time * SWAY_SPEED)
-	_update_rover()
+	_brush.rotation.y = _time * BRUSH_SPEED
 	_fan.rotation.y = _time * FAN_SPEED
 	_beacon.rotation.y = _time * BEACON_SPEED
 	for i in _vents.size():
@@ -447,14 +601,15 @@ static func self_test() -> bool:
 	var part = load("res://scripts/hub/ambient_drones.gd").new()
 	root.add_child(part)
 	part._ready()
-	var ok: bool = part._patrols.size() == RECON_COUNT and part._rotors.size() == 18
-	ok = ok and part._vents.size() == 2 and part._rover.is_in_group("ambient_drone")
-	var yard: Vector3 = part._cargo.position
-	part._process(HOVER_SECONDS)
-	for i in RECON_COUNT:
-		var pos: Vector3 = part._patrols[i].body.position
-		ok = ok and pos.distance_to(PATROL[i * 3]) <= BOB_HEIGHT + 0.001
-	part._process(CARGO_SECONDS - HOVER_SECONDS)
-	ok = ok and part._cargo.position.is_equal_approx(yard)
+	var ok: bool = _crossings() == 0 and part._patrols.size() == RECON_COUNT + 1
+	ok = ok and part._rotors.size() == 18 and part._vents.size() == 2
+	ok = ok and part._rover.is_in_group("nav_actor")
+	var patrol: Patrol = part._patrols[0]
+	var initial: float = part._offset(patrol).length()
+	for frame in roundi(TEST_SECONDS / TEST_DELTA):
+		part._time += TEST_DELTA
+		part._step_flight(patrol, part._desired(patrol, TEST_DELTA), TEST_DELTA)
+		ok = ok and absf(patrol.body.position.y - RECON_HEIGHT) <= BOB_HEIGHT + 0.001
+	ok = ok and patrol.goal == 1 and part._offset(patrol).length() < initial
 	root.free()
 	return ok
