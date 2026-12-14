@@ -1,7 +1,7 @@
 # Render checks for the gate: playtest route, frame time and screenshot compare
 
 - From: KINETIC (pipeline), 2026-12-13 21:55 Toronto time
-- Status: open
+- Status: answered
 - Blocks: gate stages 3 to 5 (they are SKIPPED until this lands)
 
 ## Question
@@ -22,3 +22,9 @@ Three checks need game-side hooks:
 c41 (Claude Code) wires 1 and 2. Screenshot compare stays SKIPPED and nothing opens a window.
 
 ## Answers
+
+- 2026-12-13 21:58 Toronto time, KINETIC for Ethan: decided. Nothing may pop up. The screenshot compare runs on the
+  RTX 5080 in a hidden or off-screen window (a borderless or minimized window positioned off screen, never a visible
+  window, never taking focus). Game side (c41 or a follow-up): a capture mode that renders the hub camera to a PNG and
+  quits, and accepts `--position`/`--resolution` so the pipeline can place it off screen. Pipeline side:
+  gate-extra.ps1 runs it only that way and compares against the last good build. Status: answered.

@@ -1,10 +1,10 @@
 extends SceneTree
-## Headless self test for scripts/anim/anim_controller.gd and scripts/anim/anim_clips.gd.
+## Headless self test for scripts/game/anim_controller.gd and scripts/game/anim_clips.gd.
 ## Run: godot --headless --path godot -s res://tests/duet/test_anim_controller.gd (exits 0 on pass).
 
-const SoldierBody = preload("res://scripts/character/soldier_body.gd")
-const AnimController = preload("res://scripts/anim/anim_controller.gd")
-const AnimClips = preload("res://scripts/anim/anim_clips.gd")
+const SoldierBody = preload("res://scripts/game/soldier_body.gd")
+const AnimController = preload("res://scripts/game/anim_controller.gd")
+const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 
 var failures := 0
@@ -40,6 +40,16 @@ func _run() -> void:
 	check(AnimController.pick_state({"mantle": true, "mantle_height": 0.9}) == "vault", "low ledge vaults")
 	check(AnimController.pick_state({"mantle": true, "mantle_height": 1.8}) == "mantle", "high ledge mantles")
 	check(AnimController.pick_state({"ledge_hang": true, "on_floor": false}) == "ledge_hang", "ledge hang")
+	# Player anim state contract keys.
+	check(AnimController.pick_state({"speed": 5.0, "sprinting": true}) == "sprint", "contract sprinting")
+	check(AnimController.pick_state({"speed": 9.0, "sprinting": false}) == "walk", "contract not sprinting")
+	check(AnimController.pick_state({"on_floor": false, "vel_local": Vector3(0, 5, 0)}) == "jump", "contract vel_local rise")
+	check(AnimController.pick_state({"on_floor": false, "vel_local": Vector3(0, -5, 0)}) == "fall", "contract vel_local fall")
+	check(AnimController.pick_state({"mantling": true}) == "mantle", "contract mantling")
+	check(AnimController.pick_state({"vaulting": true, "mantling": false}) == "vault", "contract vaulting")
+	check(AnimController.pick_state({"on_floor": false, "wallrun_side": -1.0}) == "wallrun_left", "contract wallrun_side")
+	check(AnimController.pick_state({"on_floor": true, "wallrun_side": 0.0, "speed": 3.0}) == "walk", "wallrun_side 0")
+	check(AnimController.pick_state({"ledge": true}) == "ledge_hang", "optional ledge key")
 	check(AnimController.cycle_rate("walk", AnimTuning.WALK_CYCLE_SPEED) == 1.0, "walk rate 1 at cycle speed")
 	check(AnimController.cycle_rate("crouch", 0.0) == 0.0, "crouch holds still when stopped")
 	check(AnimController.map_bone("mixamorig:LeftForeArm") == "LeftLowerArm", "mixamo alias")
@@ -117,8 +127,27 @@ func _run() -> void:
 	var inp: Dictionary = AnimController.inputs_from(fake)
 	check(absf(float(inp["speed"]) - 5.0) < 0.01, "inputs speed")
 	check(bool(inp.get("sliding", false)), "inputs sliding")
+	check(inp.has("vel_local") and inp.has("sprinting") and float(inp["wallrun_side"]) == 0.0, "duck typed contract keys")
+	var contract := Node.new()
+	contract.set_script(_contract_script())
+	root.add_child(contract)
+	check(bool(AnimController.inputs_from(contract).get("sliding", false)), "get_anim_state is used when present")
+	contract.queue_free()
 	fake.set_meta("anim_state", "vault")
 	check(str(AnimController.inputs_from(fake).get("state", "")) == "vault", "meta forces a state")
+
+	# Pushed state (soldier_factory path) drives _process when nothing is followed.
+	ac.force_state("")
+	ac.set_anim_state({"speed": 9.0, "sprinting": true})
+	ac.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	await process_frame
+	await process_frame
+	check(ac.state == "sprint", "set_anim_state drives the controller, got " + ac.state)
+	check(body.call("set_anim_state", {"speed": 0.0}), "soldier body forwards set_anim_state")
+	await process_frame
+	await process_frame
+	check(ac.state == "idle", "body forwarded state, got " + ac.state)
+	ac.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
 	# External clip loader: a saved Animation with a mixamo style track path.
 	DirAccess.make_dir_recursive_absolute("user://anim_test")
@@ -136,7 +165,7 @@ func _run() -> void:
 	var walk: Animation = ac.get_animation_library("").get_animation("walk")
 	check(walk.get_track_count() == 1 and str(walk.track_get_path(0)) == "Skeleton3D:LeftUpperLeg", "loader remaps tracks")
 	check(walk.loop_mode == Animation.LOOP_LINEAR, "loaded cycle loops")
-	check(ac.states().size() == 13, "machine rebuilt with every state")
+	check(ac.states().size() == 15, "machine rebuilt with every state")
 	DirAccess.remove_absolute("user://anim_test/walk.tres")
 	body.queue_free()
 	fake.queue_free()
@@ -144,6 +173,13 @@ func _run() -> void:
 	if failures == 0:
 		print("PASS test_anim_controller")
 	quit(1 if failures > 0 else 0)
+
+
+func _contract_script() -> GDScript:
+	var g := GDScript.new()
+	g.source_code = "extends Node\nfunc get_anim_state() -> Dictionary:\n\treturn {\"sliding\": true, \"speed\": 8.0}\n"
+	g.reload()
+	return g
 
 
 func _slide_script() -> GDScript:

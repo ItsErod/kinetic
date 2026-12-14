@@ -1,5 +1,7 @@
 # KINETIC knowledge base
 
+**Read [00-vision.md](00-vision.md) first.** It is the north star: everything Ethan wants for KINETIC in one place.
+
 Shared brain for every agent working on KINETIC: the KINETIC bot (coordinator), Claude Code on Ethan's PC,
 Claude Duet (cloud), Strata (local model on the PC), and the local workers on the M1 Pro and M5 Pro.
 If something here disagrees with a brief, this folder wins unless Ethan says otherwise. Ask in questions/ if unsure.
@@ -10,13 +12,14 @@ Live worker status: https://bots.erod.dev
 
 ## Read order (before every job)
 
-1. [01-rules.md](01-rules.md): hard rules and GDScript style. Breaking these fails review.
-2. [02-architecture.md](02-architecture.md): godot/ layout, main.gd PARTS, groups, autoloads, who owns which files.
-3. [03-job-board.md](03-job-board.md): every job by worker and its status. Check it so you never redo or overlap a job.
-4. [04-design-specs.md](04-design-specs.md): look, movement, guns, HUD, wrist tablet, v0.2.0 features.
-5. [05-decisions.md](05-decisions.md): dated decision log. Newest at the bottom.
-6. [questions/](questions/README.md): open questions and blockers, and their answers.
-7. [duet-handoff.md](duet-handoff.md): notes for Claude Duet specifically.
+1. [00-vision.md](00-vision.md): the game vision and north star (pitch, feel, art and lighting, customization, roadmap). Read it first.
+2. [01-rules.md](01-rules.md): hard rules and GDScript style. Breaking these fails review.
+3. [02-architecture.md](02-architecture.md): godot/ layout, main.gd PARTS, groups, autoloads, who owns which files.
+4. [03-job-board.md](03-job-board.md): every job by worker and its status. Check it so you never redo or overlap a job.
+5. [04-design-specs.md](04-design-specs.md): look, movement, guns, HUD, wrist tablet, v0.2.0 features.
+6. [05-decisions.md](05-decisions.md): dated decision log. Newest at the bottom.
+7. [questions/](questions/README.md): open questions and blockers, and their answers.
+8. [duet-handoff.md](duet-handoff.md): notes for Claude Duet specifically.
 
 ## How to write back
 

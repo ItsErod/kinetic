@@ -246,14 +246,14 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 
 | Job | Title | Ethan priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| D21 | Code-built low-poly soldier on a humanoid Skeleton3D with team strips | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D22 | AnimationTree state machine with procedural clips and a loader for optional git-ignored clips | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D23 | Mirror's Edge style first-person body | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D24 | Viewmodel arms and carbine animations | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D25 | Parkour animations (slide, wall run, mantle, vault, land, jump) | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D26 | Third person for bots and remote players | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D27 | Anim debug viewer | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D28 | Headless anim test and KB updates | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
+| D21 | Code-built low-poly soldier on a humanoid Skeleton3D with team strips | P1 animations | done, realistic rework awaiting review (see godot/docs/duet-log.md) | Ethan pasted this job; spec in briefs/duet.md |
+| D22 | AnimationTree state machine with procedural clips and a loader for optional git-ignored clips | P1 animations | done, realistic rework awaiting review (see godot/docs/duet-log.md) | Ethan pasted this job; spec in briefs/duet.md |
+| D23 | Mirror's Edge style first-person body | P1 animations | done, realistic rework awaiting review (see godot/docs/duet-log.md) | Ethan pasted this job; spec in briefs/duet.md |
+| D24 | Viewmodel arms and carbine animations | P1 animations | done, realistic rework awaiting review (see godot/docs/duet-log.md) | Ethan pasted this job; spec in briefs/duet.md |
+| D25 | Parkour animations (slide, wall run, mantle, vault, land, jump) | P1 animations | done, awaiting review (45eb619) | Ethan pasted this job; spec in briefs/duet.md |
+| D26 | Third person for bots and remote players | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
+| D27 | Anim debug viewer | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
+| D28 | Headless anim test and KB updates | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
 | D29 | Hit reactions and death animations | P1 animations | queued | new file godot/scripts/game/anim_reactions.gd |
 | D30 | Anim event bus (footsteps, reloads, shells) | P1 animations | queued | new file godot/scripts/game/anim_events.gd |
 | D31 | Third person weapon models set | P1 animations | queued | new file godot/scripts/game/weapon_models.gd |
@@ -280,7 +280,7 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D09 | Ping system | done, awaiting review |
 | D10 | Team light rig | done, awaiting review |
 | D11 | Duet architecture doc | done, awaiting review |
-| D12 | Tablet loadout page | done, awaiting review (5f28560) |
+| D12 | Tablet loadout page | done, four slots per Ethan's 10:00 PM ET decision (fix commit after 5f28560) |
 | D13 | Tablet stats page | done, awaiting review (6375206) |
 | D14 | Tablet map page | done, awaiting review (a06371c) |
 | D15 | Nanobot assembly effect | done, awaiting review (2148b98) |
@@ -289,24 +289,23 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D18 | Team score banner | done, awaiting review (9bef50c) |
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
-| D21 | Player body model: code-built low-poly soldier on a humanoid Skeleton3D (Ethan priority batch) | queued |
-| D22 | Animation controller: AnimationTree state machine with code-built clips and an optional glb loader | queued |
-| D23 | First-person body awareness (Mirror's Edge style legs and torso) | queued |
-| D24 | Viewmodel arms and carbine animations | queued |
-| D25 | Parkour animations (slide, wallrun lean, hand plants, ledge hang, landing roll, slide kick) | queued |
-| D26 | Third-person bodies for bots and remote players with upper-body aim and fire | queued |
-| D27 | Animation debug viewer | queued |
-| D28 | Animation gate test and docs | queued |
-| D31 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | done, awaiting review |
-| D32 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued, after D21 to D28 |
-| D33 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued, after D21 to D28 |
-| D34 | Run submitter: best times to profile and leaderboard (online/run_submitter.gd) | queued, after D21 to D28 |
-| D35 | Ghost race against your best run (game/ghost_race.gd) | queued, after D21 to D28 |
-| D36 | Tablet leaderboard page (tablet/page_leaderboard.gd) | queued, after D21 to D28 |
-| D37 | Tablet profile page: callsign and team preference (tablet/page_profile.gd) | queued, after D21 to D28 |
-| D38 | Spawn protection shield and nanobot spawn effect (fx/spawn_protection_fx.gd) | queued, after D21 to D28 |
-| D39 | Duet end to end integration test (tests/duet/test_duet_integration.gd) | queued, after D21 to D28 |
-| D40 | Duet architecture doc update for D12 to D29 (godot/docs/duet-architecture.md) | queued, after D21 to D28 |
+
+D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 to D96 so they never collide with numbers the KINETIC bot hands out (inbox M2 took D37 and D38, inbox M4 took D39 to D41; renumbered Dec 13, 10:42 PM ET, the done event bridge job is D90). Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
+
+| Job | Title | Status |
+| --- | --- | --- |
+| D90 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd; first numbered D21, then D31) | done, awaiting review (882ffa3) |
+| D91 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd; was D32) | queued, after D36 |
+| D92 | Run submitter: best times to profile and leaderboard (game/run_submitter.gd; was D34) | queued, after D36 |
+| D93 | Ghost race against your best run (game/ghost_race.gd; was D35) | queued, after D36 |
+| D94 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
+| D95 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
+| D96 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
+| D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | done, awaiting review |
+| D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | in progress |
+| D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | queued, after D38 |
+| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | queued, after D39 |
+| D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | queued, after D40 |
 
 ## Unassigned ideas
 
