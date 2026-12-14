@@ -89,6 +89,7 @@ func _build_moonlight() -> void:
 
 func _build_floor() -> void:
 	var floor_body := _box(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.30, 0.30, 0.29))
+	floor_body.set_meta("surface", "concrete_floor")
 	var mesh_inst := floor_body.get_child(0) as MeshInstance3D
 	var mat := (mesh_inst.mesh as BoxMesh).material as StandardMaterial3D
 	mat.roughness = 0.7
