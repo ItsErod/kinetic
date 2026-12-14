@@ -97,6 +97,6 @@ See specs/render-photoreal-4k.md section 11b. Until the lead confirms, the Blend
 
 ## Lead decisions (Dec 14 2026 12:35 PM ET)
 - Raised budgets confirmed (render-photoreal-4k.md 11b).
-- Hub arcade piece removal (i06): HOLD until Ethan answers the lead's card.
+- Hub arcade piece removal (i06): UNBLOCKED. Ethan answered the lead's card at 12:35 PM ET: remove jump pads, updraft fans, crumble platforms, boost rings and data shards; keep the parkour course and ziplines. Removal must leave no references in gameplay scripts, tests or the replay gate (grep the class names, groups and scene paths; update or retire replay fixtures that use them).
 - SMG, shotgun and marksman get art jobs after the carbine, sidearm and knife land (briefs to follow).
 - Weapon switching is being built in Pipeline's guns slice; i04e must not duplicate it. i04 swap points coordinate with that job.
