@@ -1,0 +1,9 @@
+# Rerouted job tx03_set_gunmetal
+
+Rerouted from astra because it hit a usage limit (standing rule: limited workers hand their queue to the others). Work on branch godot-duet, same gate, same rules as the rest of your jobs. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+---
+
+Make texture set gunmetal with tx01's make_texture_set.py. Read docs/kb/briefs/textures.md (branch kb) first: it has the Blender wrapper command, output folder and set specs. Blender: ALWAYS use C:\Users\ethan\kinetic-refs\pipeline\blender\run-blender.ps1, never blender.exe directly, never a visible window, never the Godot editor. Library: godot/tools/blender/ on branch blender-pipeline (merge or cherry pick it into your branch first). Output only to C:\Users\ethan\kinetic-refs\assets\textures\<set>\ (outside the repo); never commit images. Match docs/kb/concept/ (locked images win). No em dashes. Dark parkerized steel, fine micro scratches, subtle edge wear, roughness 0.45 to 0.6, metallic 1, tile 0.25 m, for receivers and barrels (concept/locked_weapons.jpg). Run: powershell -NoProfile -ExecutionPolicy Bypass -File run-blender.ps1 -Script make_texture_set.py -Out <folder> -Res 2048 -ScriptArgs '--set','gunmetal'. Acceptance: gunmetal_albedo/normal/orm/height/preview.png and gunmetal.json in the textures folder, seam test pass.
+
+SPEC UPDATE Dec 14 2026 7:50 AM ET (docs/kb/specs/render-photoreal-4k.md on kb wins over the numbers above): bake this set at 4096 (FINAL_RES 4096) because gunmetal is a hero set, tile 0.5 m. Never use the em dash character. Plain ASCII. No neon, no magenta, cyan or purple light, no rain, no skyline: grim hazy overcast daytime, red and blue team light is the only saturated color (docs/kb/specs/render-photoreal-4k.md on kb, section 0).
