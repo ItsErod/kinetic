@@ -5,7 +5,7 @@ Owner: KINETIC Pipeline bot. Added Dec 14, 2026 at Ethan's request (via the KINE
 ## What happens on every build
 
 1. **Windows first, unchanged.** `hub-logs\builds\autobuild.ps1` (task KINETIC Auto Build) exports the Windows debug EXE to
-   `Desktop\KINETIC Builds\KINETIC v<version>` exactly as before. Right after it publishes, it only kicks the task
+   `Desktop\KINETIC Builds\KINETIC v<version>` exactly as before. It publishes only after the C24 replay gate passes (see checks.md), so a Mac build only ever follows a passing Windows replay. Right after it publishes, it only kicks the task
    **KINETIC Mac Build** (one `Start-ScheduledTask` call inside try/catch). Nothing Mac related can fail or slow the Windows build.
 2. **Mac export, separate.** `hub-logs\builds\macbuild.ps1` (task KINETIC Mac Build, every 3 minutes plus the kick, hidden via
    hidden.vbs, below normal priority) picks the newest Windows build, reads its Version and Commit from version.txt and exports
