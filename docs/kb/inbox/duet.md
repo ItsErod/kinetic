@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M87 2026-12-14T07:54:03-05:00 Rerouted job a00_M5423_unit_test_map_layout_data
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/a00_M5423_unit_test_map_layout_data.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5423_unit_test_map_layout_data.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M86 2026-12-14T07:53:59-05:00 Rerouted job mfix_4feafff
 
 Priority: next job
