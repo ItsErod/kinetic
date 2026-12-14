@@ -14,6 +14,8 @@ const BEAM_D := 0.6
 const SPAWN := Vector3.ZERO
 const SPAWN_CLEAR := 6.0
 const LANE := 10.0
+# Hub demo (Dec 14): no column inside a room footprint or in a room doorway (team locker door at x -40, armory at x 24..42, z -49..-31).
+const SKIP_XZ := [Vector2(-40.0, -40.0), Vector2(40.0, -40.0)]
 
 var _mat: Material
 var _red: Material
@@ -85,6 +87,8 @@ func _build() -> void:
 			if pos.distance_to(SPAWN) < SPAWN_CLEAR:
 				continue
 			if absf(x) < LANE:
+				continue
+			if Vector2(x, z) in SKIP_XZ:
 				continue
 			cols.append(pos)
 			_make_column(pos)
