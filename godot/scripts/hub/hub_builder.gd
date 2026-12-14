@@ -149,7 +149,7 @@ func _build_parkour_lane() -> void:
 
 func _build_range_lane() -> void:
 	# Firing line strip.
-	var firing := _box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(1, 0.8, 0.1), 2.0)
+	var firing := _box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(0.85, 0.78, 0.63), 0.0)
 	firing.set_meta("surface", "metal_painted")
 	for x in [-8.0, -4.0, 0.0, 4.0, 8.0]:
 		var marker := Marker3D.new()
