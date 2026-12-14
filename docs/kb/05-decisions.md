@@ -114,12 +114,12 @@ a later entry can replace an earlier one by saying so.
 - **M1 refill** adds 0 jobs: same ready folder first (~/kinetic-ready/m1), a shorter prompt, and the log now says why items were rejected. M1 also got a Godot 4.8 syntax cheat sheet appended to its RULES.md and M5's pitfalls list.
 - **Hand queued work**: M5 78 jobs (21 movement, perf and playtest logic scripts, 57 unit tests for untested scripts), M1 39 small scripts (minimal diegetic HUD widgets, fx, world, audio), plus 90 reserve test jobs for M5 and 30 reserve scripts for M1 in the ready folders.
 - **Strata base**: godot-strata now contains origin/godot-port (merge commit d97f092, the only conflict was godot/scripts/hub/stencil_decal.gd.uid, resolved with the godot-port version, no force push). Codex timeout for Strata model jobs raised from 15 to 35 minutes (refs/codex-timeout-min.txt).
-- **Releases**: ItsErod/kinetic has no tags and no GitHub releases yet. The v0.1.0 and v0.2.0 milestone releases with Windows zips still have to be created (not done here).
+- **Releases**: (Superseded Dec 14 2026, 8:04 AM ET: tags v0.1.0 and v0.2.0-preview.1 are published as GitHub releases. Every version is tagged and released with Windows and Mac zips; see the 10:25 AM entry below.)
 
 ## 2026-12-14, 7:55 AM ET (photoreal 4K look, no neon, grim hazy art direction, KINETIC bot; authorized by Ethan: "I meant moreso the 4k realistic graphics", "Drop the whole neon stuff", "Just make it a grim place like blade runner")
 
 - **Art direction (locked):** grim, hazy, brutalist military facility in the daytime under an overcast sky, the Blade Runner 2049 mood without the neon: dusty air, heavy concrete, stained and corroded steel, muted desaturated greys, browns and dull amber, thick grey or amber volumetric fog with depth falloff. The red and blue team lighting is the only saturated color. Fog is for mood, never for darkness.
-- **Hard rule: no neon.** No neon skyline or glowing window towers, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Practical industrial lights only. Rule 10 in 01-rules.md. The wrist tablet keeps thin cyan UI lines as a screen (pending Ethan if he wants it neutral).
+- **Hard rule: no neon.** No neon skyline or glowing window towers, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Practical industrial lights only. Rule 10 in 01-rules.md. The wrist tablet keeps thin cyan UI lines as a screen (pending Ethan if he wants it neutral). (Superseded by the 7:49 AM entry below: the tablet UI is tinted to the team color.)
 - **Overrides:** the rainy neon dusk, golden hour and purple synthwave grade in VISUAL_AND_RENDER_SPEC.md, visuals-overhaul.md, 00-vision.md and the c92 to c99 briefs are superseded. The rainy_neon_dusk preset variant (c127) is deleted, not kept.
 - **Render spec:** [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Forward+, SDFGI (not VoxelGI or LightmapGI), AgX tonemap with exposure 1.6, readable floor and weapon floors, procedural 32 cube grading LUT, wide soft bloom, no chromatic aberration, light sway only, DoF only when aiming. Two presets: Max Quality 4K (native or FSR 2 Quality, 60 to 120 fps) and Competitive (2560x1440, 240 fps average, 1 percent lows 144 or more).
 - **Why now:** Ethan on dev.545: "I feel like I can barely see anything". Quick jobs M5801, G801 to G804 and M5802 go to the front of the Mac queues for the first dev build after dev.546.
@@ -140,3 +140,58 @@ a later entry can replace an earlier one by saying so.
 - Fixes: dynamic floor, optional heavy work paused first, restore debounce of 5 minutes, memory sampler.
 - Astra (gpt-6-astra) had been out of workspace credits since about 04:37 and the driver logged it as "codex timeout". Fixed detection, queue handed to Duet.
 
+
+## 2026-12-14, 10:14 AM ET: round 8, the big blockers (Ethan, cards)
+
+- **Map 01** is a Barracks and Assembly wing. The Rooftop Yard becomes map 02. (Replaces "Rooftop Yard first PvP map" and the held map order.)
+- **Hub build target:** the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range). The arcade hub pieces (jump pads, updraft fans, crumble platforms, boost rings, data shards) are not the target.
+- **v0.2.0 tag gate:** the wrist tablet, nanobot live assembly and the gunsmith all working end to end. Replaces "tablet only" (Dec 13, 11:30 PM).
+- **Pace stays:** Titanfall pace, sprint 10.8 m/s, chain soft cap 17 m/s. "Mirror's Edge pace" is gone from 00-vision.
+- **v0.2.0 weapons:** carbine (M4 STANAG curved 30-round mag), sidearm (RMR-style red dot at the rear of the slide, low co-witness front sight), combat knife, plus the SMG. No grenade in v0.2.0.
+- **Team colors: still undecided.** The next build shows #E3262E / #2E7DFF (specs) side by side with #ff2a3a / #2a7bff (code) and Ethan picks. Both are noted as pending, neither is canon.
+- **Polygon budgets:** the 4K numbers win: soldier 30k to 40k tris, first person arms plus weapon 60k. The lighter numbers (soldier 8k to 20k, arms plus carbine 20k, under 350 tris) are removed.
+- **First bot match:** 6v6 team deathmatch on map 01, the player plus 11 bots.
+
+## 2026-12-14, 10:16 AM ET: round 9, look, releases and movement (Ethan, cards)
+
+- **Wear:** medium battle-worn on top of the clean look: scorch, chipped paint, debris near breaches.
+- **Release cadence:** one v0.2.0-preview GitHub release a week, with Windows and Mac zips, until v0.2.0.
+- **Gauntlet:** the v0.1.0 gauntlet comes back in Godot as the solo mode (PB ghost, splits, +2 s per miss).
+- **Ledge hang** is in v0.2.0 with one-handed shooting. Shooting while vaulting is allowed.
+- **Grapple** returns as the first gadget in v0.2.x.
+- **Path guidance:** subtle dull amber edge paint on climbable surfaces (never red or blue, never emissive).
+- **Nanobot assembly look:** a particle swarm that converges and hardens. Replaces the wireframe fill spec. No neon: grey nanites, the team color tint is the only saturated color.
+- **Gunsmith v0.2.0 depth:** optics, muzzle and magazine.
+
+## 2026-12-14, 10:18 AM ET: round 10, assets, bots, audio and story (Ethan, cards)
+
+- **Third-party assets:** CC0 only, still never committed to the repo.
+- **v0.2.0 animation scope:** first person arms and body plus third person locomotion for bots.
+- **First match bot difficulty:** medium, roughly Titanfall grunts.
+- **Leaderboard v0.2.0:** mock only until Steam login. api.kinetic.erod.dev stays a mock.
+- **Sound:** CC0 libraries (Freesound CC0, Sonniss GDC packs) with a credits file. Short spec started: specs/audio.md.
+- **ARGUS voice:** local TTS, cold and clinical.
+- **v0.2.0 story features:** tablet logs and codex.
+- **Season 0 launch maps:** map 01 (Barracks and Assembly wing), the Rooftop Yard and the Kill House.
+
+## 2026-12-14, 10:18 AM ET: process (KINETIC lead)
+
+- **KB ownership:** each bot owns its kb sections. KINETIC Pipeline: rules, machines and checks. KINETIC Art: specs, concepts and modeling. KINETIC lead: vision, design, decisions, story and releases. Anyone else sends changes to the owner (01-rules.md and README.md).
+- **Strata:** models first, then any sr_* job when idle. Replaces "Strata is models only" (Dec 13, 11:15 PM) and "Strata is NEVER a destination".
+
+## 2026-12-14, 10:21 AM ET: story canon (Ethan, cards)
+
+- **Sato:** Kenji Sato, 58. His left side is rebuilt with cybernetics. Quiet and dry. Still the hidden Halcyon survivor and a cybernetic arms dealer.
+- **Remnant leader:** Commander Aric Vale, the original Task Force Halcyon commanding officer, kept alive by nanites. White and faceless, Season 3.
+- **The 2064 Halcyon Incident:** a nanite breach in the Project KINETIC foundry dissolved everyone without an implant.
+- **Dax Renner:** saw his own copy during the breach and burned the foundry floor to escape; that is where his scars come from. This implies Renner was cloned and has Halcyon ties: hinted, never stated, matching the players-are-copies rule.
+- Written into lore/story-bible.md, lore/conflicts-and-open-questions.md (C16 to C19) and briefs/lore-characters-factions.md; the matching open questions are closed.
+
+## 2026-12-14, about 10:25 AM ET: stale kb items fixed (KINETIC bot, all already decided)
+
+- **Releases:** the 7:35 AM "no tags and no releases" note is superseded. Tags v0.1.0 and v0.2.0-preview.1 were published at 8:04 AM. Every version is tagged on GitHub with Windows zips, and Mac zips too.
+- **RAM floor wording:** about 3.5 GB free while Ethan is away and 10 GB while he is present on the RTX 5080 PC (not always 10 GB), in 01-rules Machines and the movement brief.
+- **01-rules additions:** never send external messages or emails without Ethan's approval; ask open questions (in cards) before proposing options; everything on the PC runs hidden at background priority with no focus steal or mouse grab, and the Godot editor is never opened (quiet EXE and headless only); a worker that hits a usage limit hands its jobs to other workers right away. "Do not use class_name" is removed (live code and checks use it).
+- **Escalation:** the three chains (01-rules M1, M5, Astra, Duet; escalation/README M1, M5, Strata, Claude; limit handoff Astra, Duet, Claude) are collapsed into one, the newest: M1, then M5, then Astra (or Strata for model jobs), then Duet. Limit handoffs use the same order. kinetic-escalate.py still needs the matching change (Pipeline).
+- **Art direction everywhere:** no neon, grim hazy Blade Runner 2049 overcast, red and blue team light as the only saturated color, tablet UI tinted to the team color (not cyan): 00-vision, 04-design-specs, concept/README, modeling-reference, story bible and map briefs.
+- **Animation cadence:** step cadence scales with ground speed, capped at 1.6x (specs/kimodo-anim-clips.md, k01 brief).
