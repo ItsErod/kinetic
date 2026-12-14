@@ -5,7 +5,7 @@ The north star for every agent on KINETIC, written for Claude Duet first. It mer
 into one place. When two sources disagree, the newest decision wins, and the older one is listed in
 [Superseded decisions](#16-superseded-decisions) at the bottom.
 
-- Written: 2026-12-13, 10:10 PM ET, by the KINETIC bot from Ethan's decisions.
+- Written: 2026-12-13, 10:10 PM ET, by the KINETIC bot from Ethan's decisions. Updated 2026-12-14, about 10:25 AM ET, with Ethan's card rounds 8, 9 and 10 and the story canon of 10:21 AM.
 - Precedence: Ethan's newest word > this doc > [04-design-specs.md](04-design-specs.md) > briefs. For dated detail, see
   [05-decisions.md](05-decisions.md). If anything here is unclear, open a file in [questions/](questions/README.md),
   pick a sensible default, note it, and keep working.
@@ -20,54 +20,60 @@ into one place. When two sources disagree, the newest decision wins, and the old
 
 KINETIC is a grounded near-future sci-fi military parkour arena shooter for Windows, built for an RTX 5080 first.
 You are a contractor fighting for one of two rival private military corps, red Kestrel Tactical or blue Bastion
-Security, inside Blackwater Ridge, a battle-tested military training facility under a grim, hazy overcast sky. Movement feels like
-Mirror's Edge: fast, grounded, readable, and all about flow (wall runs, slide hops, mantles, vaults). Guns feel tight and
+Security, inside Blackwater Ridge, a battle-tested military training facility under a grim, hazy overcast sky. Movement runs at
+Titanfall pace: fast, readable, and all about flow and chained momentum (wall runs, slides, vaults, mantles, wall climbs, ledge hangs). Guns feel tight and
 punchy, with the carbine tuned to feel like the M4 in Call of Duty. The look is Blade Runner 2049 meets Titanfall,
-built with clean, realistic, Mirror's Edge (2008) style models under realistic lighting, with bold illuminated red vs
+built with clean, realistic, medium battle-worn models under realistic lighting (grim, hazy overcast, no neon), with bold illuminated red vs
 blue team lighting so friend and enemy read instantly at speed. There is no music, only tactical spatial audio. Players
 customize everything: modular guns and modular soldiers that assemble live out of nanobots, all driven from a diegetic
 wrist tablet. The long game is a free to play, cosmetics only live service on Steam (early access in 2027).
 
 ## 2. Pillars
 
-1. **Flow movement.** Mirror's Edge style parkour is the core verb. Every system (guns, maps, bots, animation) must respect
+1. **Flow movement.** Titanfall paced parkour is the core verb. Every system (guns, maps, bots, animation) must respect
    momentum and readability at speed.
 2. **Guns that feel great.** Procedural gunplay (spring sway, non-looped recoil, camera impulse), satisfying feedback,
    fast functional reloads.
 3. **Readable at speed.** High-contrast red vs blue illuminated characters on neutral, mid-low value environments.
-4. **Realistic, clean look.** Realistic proportions and lighting, Mirror's Edge clean forms, Blade Runner 2049 atmosphere.
+4. **Realistic, clean look.** Realistic proportions and lighting, clean readable forms with medium battle wear, grim hazy Blade Runner 2049 overcast atmosphere, no neon.
 5. **Deep customization.** Modular guns, modular soldiers, camos and team colours, nanobot live assembly.
-6. **Diegetic everything.** Visor HUD, ammo on the weapon, all menus on the wrist tablet, the game never pauses.
+6. **Diegetic everything.** Ammo on the weapon, health and minimap on the wrist tablet, thin angular speed panels, all menus on the wrist tablet, the game never pauses.
 7. **Tactical audio, no music.** Sound is information.
 8. **Fast iteration.** A fresh playable build every time Ethan checks, with what to test and an F9 feedback key.
 
 ## 3. Feel targets
 
-### Movement (closest reference: Mirror's Edge)
+### Movement (Titanfall pace, confirmed Dec 14 2026)
 
-- Top speed: grounded, Mirror's Edge speed (not Titanfall or Ghostrunner blistering). Animation style can still be stylish
-  with Ghostrunner style flourishes.
-- First to nail: **wall run, slide hop, mantle and vault.** Then wall kick, ledge hang, grapple, ziplines.
+- Pace: Titanfall pace (Ethan, round 5, confirmed in round 8 on Dec 14 2026): sprint 10.8 m/s, momentum chain soft cap 17 m/s.
+  Tuning targets: [briefs/lore-movement-gunplay.md](briefs/lore-movement-gunplay.md).
+- v0.2.0 move set: **wall run, slide, vault, mantle, wall climb and ledge hang** (ledge hang with one-handed shooting, round 9, Dec 14 2026).
+  Later: wall kick, ziplines. The grapple returns as the first gadget in v0.2.x (round 9).
 - Wall run: hold Jump near a wall while airborne. Timed: holds altitude briefly, then dips off (Titanfall curve), camera
   roll away from the wall. Current tuning: WALL_RUN_HOLD 0.62 s, WALL_RUN_MAX 1.7 s, roll 12 degrees.
 - Wall kick: strong forward and outward boost, must alternate walls.
 - Slide: big initial burst plus slope boost; power slide speeds up on ramps; about 45 degree canted weapon when firing mid-slide.
-- Bhop and slide hop: allowed, with a capped speed gain. No other momentum rewards.
+- Momentum chaining: speed carries between slide, jump, wall run, vault and mantle and rises as moves chain, up to the 17 m/s soft
+  cap. Bhop and slide hop are allowed (whether pure bhop keeps its own lower cap is still open).
 - Air control: momentum locked, minimal mid-air steering.
 - Mantle and vault: configurable in settings. Default: auto vault low obstacles, tap Jump for high ledges. Modes: full auto
   mantle and tap jump only. Fast vault over cover.
-- Ledge hang (planned): auto grab, shimmy, one-handed shooting.
-- Grapple hook: hybrid (tap to zip, hold to swing and slingshot), attaches to any solid surface in range, glowing energy
-  cable with sparks. In PvP it is a tactical gadget (see loadout).
+- Ledge hang (v0.2.0, round 9): auto grab, shimmy, one-handed shooting.
+- Shooting while vaulting is allowed (round 9). No shooting during climbs and mantles or with the tablet up.
+- Path guidance (round 9): subtle dull amber edge paint on climbable surfaces. Never red or blue, never emissive.
+- Grapple hook: hybrid (tap to zip, hold to swing and slingshot), attaches to any solid surface in range, steel
+  cable (no glow, no neon). In PvP it is a tactical gadget (see loadout) and the first gadget to ship, in v0.2.x (round 9).
 - Double jump and silent movement exist only as gadgets.
 - Input feel: coyote time and jump buffer (0.1 s), buffering on wall kick, slide and grapple, animation canceling where it helps.
-- Camera: base FOV 90 to 100, velocity FOV kick, wall run roll, slide drop, vault dip. Mirror's Edge style visible body:
+- Camera: base FOV 90 to 100, velocity FOV kick, wall run roll, slide drop, vault dip. Visible body:
   the player sees their own arms and legs.
 - Fall damage only on extreme heights. Regenerating health.
 - All numbers live in godot/scripts/tuning.gd (integrator owned). Never hardcode them.
 
 ### Guns
 
+- **v0.2.0 weapons (round 8, Dec 14 2026):** carbine (M4 STANAG curved 30-round magazine), sidearm (RMR-style red dot at the rear of
+  the slide, low co-witness front sight), combat knife, and an SMG. No grenade in v0.2.0.
 - The **carbine should feel like the CoD M4**: snappy, controllable, punchy audio, crisp ADS.
 - Procedural motion (inspired by @ramijayd, balanced intensity): spring-damper sway behind mouse turns, figure-eight bob,
   non-looped recoil plus camera impulse, snappy ADS with subtle breathing drift, reload while parkouring without losing
@@ -83,12 +89,19 @@ wrist tablet. The long game is a free to play, cosmetics only live service on St
 ### Bots
 
 - Bots parkour too (wall run, slide, mantle), using the same anim state contract as the player.
+- First bot match (round 8, Dec 14 2026): 6v6 team deathmatch on map 01, the player plus 11 bots. Difficulty: medium, roughly
+  Titanfall grunts (round 10).
+- v0.2.0 animation scope (round 10): first person arms and body plus third person locomotion for bots.
 - First match is team deathmatch against bots. Later, bots fill empty match slots. Attrition mode has tactical AI grunt squads
   that move and flank.
 
 ## 4. Art and lighting direction
 
-### The current target (Ethan, 2026-12-13, 10:01 to 10:02 PM ET)
+### The current target (Ethan, 2026-12-13, 10:01 to 10:02 PM ET, updated Dec 14 2026)
+
+**Newest direction (Dec 14 2026):** grim, hazy Blade Runner 2049 overcast look, no neon, red and blue team light as the only
+saturated color, medium battle-worn wear (scorch, chipped paint, debris near breaches, round 9). The Mirror's Edge reference
+below now guides clean, readable forms only.
 
 **Realistic models in Mirror's Edge (2008) style, with realistic lighting.**
 Reference video: https://www.youtube.com/watch?v=2h_XtAsm158 ("Mirror's Edge - Part 1 [Full Playthrough]").
@@ -98,10 +111,10 @@ What that means in practice:
 - **Forms:** realistic proportions and real-world scale. Clean, uncluttered, readable shapes with chamfered or beveled edges
   that catch specular highlights. No chunky low poly, no PSX wobble, no cartoon proportions, no greebled noise.
 - **Colour:** neutral bases (concrete greys, off whites, gunmetal, desaturated steel) with **bold accent colour** used on
-  purpose. Red and blue are the team accents. Dull amber is the hazard accent; cyan is allowed only as thin wrist tablet UI lines, never as world light (Dec 14, no neon). Keep large surfaces calm.
+  purpose. Red and blue are the team accents. Dull amber is the hazard accent; no cyan anywhere; the wrist tablet UI is tinted to the local player's team color (Dec 14, 7:49 AM). Keep large surfaces calm.
 - **Materials:** physically based (metallic and roughness), real surface detail (concrete micro pitting, brushed and painted
-  steel, polymer weapon bodies, glass optics) with normal and roughness maps. Wear (chipped paint, scuffs, scorch, bullet
-  scars) stays tasteful and readable, so the battle-tested condition shows without breaking the clean look.
+  steel, polymer weapon bodies, glass optics) with normal and roughness maps. Wear is medium battle-worn (round 9, Dec 14 2026):
+  scorch, chipped paint, scuffs, bullet scars and debris near breaches, on top of the clean readable forms.
 - **Lighting:** realistic. PBR materials, global illumination with soft bounce light, real reflections (reflection probes
   plus screen-space reflections on wet floors, puddles and metal), soft shadows, ambient occlusion, volumetric fog and light
   shafts. Every light has a physical fixture. Physically based intensities with deliberate colour temperatures: cool
@@ -109,10 +122,11 @@ What that means in practice:
 - **Mood:** grim hazy overcast daytime by default, the Blade Runner 2049 mood without neon (Ethan, Dec 14 2026): dusty air, brutalist concrete, stained steel, muted greys, browns and dull amber, thick grey or amber volumetric fog. Full spec: docs/kb/specs/render-photoreal-4k.md. Red team lighting on the west side (negative X), blue on the east side (positive X).
   Each map later gets lighting and weather variants.
 - **Characters:** high-contrast emissive red vs blue on visors, shoulder and chest rig strips, and rim-lit armor accents.
-  Team colours in code: red #ff2a3a, blue #2a7bff (team_manager.gd). The Remnant (later season) is white.
+  Team colours are PENDING (round 8, Dec 14 2026): the next build shows #E3262E / #2E7DFF (specs and concepts) side by side
+  with #ff2a3a / #2a7bff (current code, team_manager.gd) and Ethan picks. Neither set is canon yet. The Remnant (later season) is white.
 - **Value hierarchy:** environments stay in controlled mid-low neutral values so team lights, holo targets and pickups pop.
-- **Post:** HDR, AgX or ACES filmic tone mapping with calibrated exposure, selective bloom on team lights, holos, tracers and
-  the grapple cable. TAA, SMAA or MSAA options. No forced motion blur or chromatic aberration.
+- **Post:** HDR, AgX or ACES filmic tone mapping with calibrated exposure, selective bloom on team lights, practical lamps and
+  tracers. TAA, SMAA or MSAA options. No forced motion blur or chromatic aberration.
 
 Godot 4.8 Forward+ toolkit for this (use what fits the frame budget): SDFGI or VoxelGI or baked LightmapGI for GI, SSIL and
 SSAO, ReflectionProbe plus SSR, volumetric fog, glow, WorldEnvironment with AgX, DirectionalLight3D shadows tuned so the
@@ -120,8 +134,8 @@ viewmodel stays crisp. Expose all of it through graphics presets.
 
 ### What the Blade Runner 2049 x Titanfall side still adds
 
-Monumental brutalist concrete, weathered steel, utilitarian military typography and facility signage, holographic accents,
-haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; Blade Runner supplies the atmosphere.
+Monumental brutalist concrete, weathered steel, utilitarian military typography and facility signage,
+haze and scale (no holographic or neon accents). Mirror's Edge supplies the clean forms and bold colour accents; Blade Runner supplies the atmosphere.
 
 ### Moodboards (on the KINETIC bot's box, /workspace/kinetic-moodboard/, described in words)
 
@@ -144,13 +158,16 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 - Operator look: Tarkov Black Division and CoD Shadow Company style layers (helmet, gas mask, plate carrier, comms,
   layered gear), but expressed in the clean Mirror's Edge style. Those Sketchfab models are game rips: **style reference
   only, never used or shipped.**
-- Kitbash and texture sources with checked licences are listed in MODEL_REFS.md. The PSX packs in that file belong to a
+- Third-party assets: CC0 only (round 10, Dec 14 2026), never committed to the repo. Kitbash and texture sources are listed in
+  MODEL_REFS.md; only the CC0 ones may be used. The PSX packs in that file belong to a
   superseded direction.
 
 ## 5. Audio
 
 - Pure tactical spatial soundscape. **No music** for now.
 - Gun and movement sounds come first in priority.
+- Sources (round 10, Dec 14 2026): CC0 libraries (Freesound CC0, Sonniss GDC packs) with a credits file. ARGUS voice: a local TTS
+  voice, cold and clinical (round 10). Spec: [specs/audio.md](specs/audio.md).
 - Guns: realistic, punchy, layered, with room reverb; suppressors change the sound; mechanical reload clicks, bolt rack, brass clinks.
 - Movement: footsteps with surface detection (concrete, steel grate), wall run scrape, slide whoosh, grapple zip. Normal
   footstep volume (silent movement is a gadget).
@@ -163,7 +180,8 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 ### Modes
 
-- **Now:** solo gauntlet and range (v0.1.0 scope), then **team deathmatch against bots** (first match).
+- **Now:** the v0.1.0 gauntlet rebuilt in Godot as the solo mode (PB ghost, splits, +2 s per miss, round 9) and the range, then
+  **team deathmatch against bots**: 6v6 on map 01, the player plus 11 medium bots (rounds 8 and 10).
 - TDM rules: 10 minute matches, 3 second respawn, nanobot assembly at the spawn point.
 - Planned by team size:
   - 1v1: duel (first to 5 rounds); async ghost race vs a friend's PB.
@@ -178,8 +196,11 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 ### Maps
 
-- First PvP map: **Rooftop Yard**: medium, built for 6v6, three lanes, a climbable construction crane, grey hazy city
-  skyline (no neon), falling off gives a short grapple save window then death.
+- **Map 01: Barracks and Assembly wing** (round 8, Dec 14 2026): large, mostly indoor, overcast, battle-worn 6v6 facility. Built first,
+  and the first bot match map.
+- **Map 02: Rooftop Yard**: medium, built for 6v6, three lanes, a climbable construction crane, a skyline of unlit brutalist
+  megastructures in the fog (no neon). No grapple in v0.2.0, so falling off is plain death.
+- **Season 0 launch maps (round 10):** map 01 (Barracks and Assembly wing), the Rooftop Yard and the Kill House.
 - Themes wanted: CQB kill house, rooftop yard, tall vertical tower, hangar with climbable parked mechs, flooded sublevel.
   3 to 4 maps for early access.
 - Destruction: breakable glass and small props only. Interactives: jump pads, moving platforms and lifts, power switches that
@@ -200,8 +221,10 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 - The game is built around a walkable facility hub. v0.1.0: spawn into a warmup hub with a firing range, connected to a
   25 to 40 second multi-route gauntlet through a walk-through launch gate.
-- Hub contents (v0.2.0 and on): gunsmith workbench, armor locker with a holo mirror, firing range lanes with a recoil wall and
-  DPS readout, a live leaderboard holo wall, and a parkour course. The range is **scored on fastest time**.
+- **Hub build target (round 8, Dec 14 2026):** the concept hub rooms: common hangar, lounge, armory, briefing room and shooting
+  range (concept/hub_*.jpg). The arcade hub pieces (jump pads, updraft fans, crumble platforms, boost rings, data shards) are not the target.
+- Hub contents (v0.2.0 and on): gunsmith workbench, armor locker with a mirror station, firing range lanes with a recoil wall and
+  DPS readout, a live leaderboard screen, and a parkour course. The range is **scored on fastest time**.
 - Story framing (draft): the hub is your corp's forward camp outside Blackwater Ridge. Sato, a neutral, heavily cybernetic
   arms dealer, trades there.
 - The wrist tablet still holds every menu, even in the hub.
@@ -223,6 +246,7 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 - Every gun is built from **socketed parts**: receiver, barrel, stock, grip, mag, handguard, optic, muzzle, underbarrel.
   Parts snap together at named attachment points (sockets), so any compatible part swaps without new art.
+- **v0.2.0 gunsmith depth (round 9, Dec 14 2026):** optics, muzzle and magazine. The other sockets come later.
 - Attachment set from the spec: optics (irons, holo, red dot, 2x sci-fi), muzzle and barrel (suppressor, compensator,
   extended), underbarrel (angled grip, vertical grip, laser), mags (fast, extended).
 - Finishes and skins: matte, carbon, digital, gold, military camo, foil and holographic print (no glow), animated, corp-branded faction skins.
@@ -243,7 +267,8 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 ### Nanobot live assembly
 
-- A wireframe outline that fills in to solid over about 1.5 s. Used on weapon and armor swaps, loadout changes and every
+- A particle swarm of grey nanites that converges on the body or weapon and hardens into solid (round 9, Dec 14 2026; replaces the
+  wireframe fill). No neon: the nanites are grey and the team color tint is the only saturated color. About 1.5 s as a starting value. Used on weapon and armor swaps, loadout changes and every
   spawn (players and bots). Story reason: the Blackwater Ridge nanobot foundry.
 
 ### How models get made
@@ -254,38 +279,38 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 ## 9. The wrist tablet
 
-- Diegetic, rugged, arm-mounted device that projects holograms. Opens and closes on **Tab** (rebindable).
-- The arm raises, the camera dips, and the hologram unfolds to fill about 75 to 80 percent of the screen, with the
+- Diegetic, rugged, arm-mounted device with a screen whose UI is tinted to the local player's team color (no cyan, no glow). Opens and closes on **Tab** (rebindable).
+- The arm raises, the camera dips, and the screen fills about 75 to 80 percent of the screen, with the
   background slightly blurred.
 - The game keeps running (no pause in any mode). Tablet up blocks shooting. Tabs across the top.
 - Every menu lives on it: main menu at boot (the game boots to the tablet in the world, Play puts it away and you are in),
   loadout and gunsmith, customization, scoreboard (the scoreboard only lives here), stats, map, settings (graphics presets,
   DLSS or upscaling, ray tracing toggle, FOV, frame cap, vsync, keybinds, audio, accessibility).
 - A loading screen shows at launch.
-- HUD: a helmet visor overlay (Fallout 4 power armor or Iron Man style) with curved edges, slight glass distortion, cracks and
-  glitches when damaged, a boot-up animation on spawn, and a live speed readout. Player-customizable HUD colours, helmet
-  frame toggle. Ammo stays diegetic on the weapon. F3 telemetry overlay for debug.
+- HUD (Ethan, Dec 13 2026, 10:55 PM): diegetic first, ammo counter on the gun, health and minimap on the forearm tablet, plus thin
+  angular panels for speed, the wallrun meter and the compass in the lower right. The visor HUD is retired. F3 telemetry overlay for debug.
 
 ## 10. Online
 
-- v0.2.0: online leaderboard plus ghosts at **api.kinetic.erod.dev** (Cloudflare Worker plus D1). Callsign for the demo.
-  The client always ships an offline mock so the game runs with no server.
+- v0.2.0: the leaderboard is a **mock only** until Steam login (round 10, Dec 14 2026). api.kinetic.erod.dev (Cloudflare Worker plus
+  D1) stays a mock for now. The client always ships the offline mock so the game runs with no server.
 - Later: authoritative dedicated server (kinetic-server role) with client prediction at 128 Hz, which can also run as a listen
   server for private matches. Quick play by mode, community server browser, private lobbies with join codes, parties.
   Regions NA East, NA West, Europe. Anti-cheat: server-side checks, player reports and replay review.
 - Never put endpoints' tokens or keys in files. Pushers read them from environment variables (see 05-decisions.md).
 
-## 11. Story (OPEN, not decided yet)
+## 11. Story (canon since Dec 14 2026, 12:30 AM ET)
 
-- Ethan plans a live service story over a couple of seasons plus a Season 0 backstory. **It is not final.** Treat everything
-  below as a draft: use names for signage, flavour and placeholder text, but do not build story systems or lock content.
-- Draft (STORY_BIBLE.md v1 on the KINETIC bot's box): year 2087, governments collapsed and private corps run territory.
+- Items tagged (canon) in [lore/story-bible.md](lore/story-bible.md) are locked (05-decisions, Dec 14 12:30 AM and 10:21 AM). Proposed
+  detail stays changeable.
+- v0.2.0 story features (round 10): tablet logs and codex.
+- Summary (story bible v2): year 2087, governments collapsed and private corps run territory.
   Blackwater Ridge was the secret training base of the fallen Northern Federal Republic. Inside is a working nanobot foundry
   from Project KINETIC (Keystone Initiative for Nanite-Engineered Tactical Infantry Cloning), which copied an elite unit,
   Task Force Halcyon. Kestrel Tactical (red, mercenary, commander Dax Renner) vs Bastion Security (blue, fortress mindset,
-  commander Elias Crane). The base AI ARGUS is secretly calling back the original owners, the Remnant (white, faceless leader).
-  Draft seasons: S0 Breach, S1 Foundry, S2 Sublevel, S3 Return. Tone: grim and serious.
-- Light lore through signage and environment is safe to build now.
+  commander Elias Crane). The base AI ARGUS is secretly calling back the original owners, the Remnant (white, led by the faceless
+  Commander Aric Vale). Seasons: S0 Breach, S1 Foundry, S2 Sublevel, S3 Return. Tone: grim and serious.
+- Delivery: environment, ARGUS, tablet logs and codex, trailers and in-match events.
 
 ## 12. Playtest and build experience
 
@@ -305,10 +330,11 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 | Stage | Scope | Status |
 | --- | --- | --- |
 | v0.1.0 | Parkour (wall run, wall kick, slide, hybrid grapple, configurable mantle), procedural gunplay with SMG, carbine, pistol and impulse grenade, warmup hub plus 25 to 40 s gauntlet, holo and ambush targets (+2.0 s per miss), PB ghost, live splits with green and red delta, instant R restart, diegetic HUD plus F3 telemetry. | Built first in Bevy (frozen), now being rebuilt in Godot 4.8. Not tagged yet. |
-| v0.2.0 | Wrist tablet on Tab, nanobot live assembly, full gunsmith (attachments, camos), graphics presets and keybinds, safe-zone stations (workbench, armor locker, range lanes, leaderboard holo wall), online leaderboard plus ghosts at api.kinetic.erod.dev, loading screen at launch. | In progress. Dev builds are v0.2.0-dev.N on Ethan's desktop. |
-| After v0.2.0 | Animations and realistic modular player models, TDM vs parkouring bots, Rooftop Yard, more weapons and modes, visor HUD, online PvP, Steam playtests, early access in 2027. | Planned. |
+| v0.2.0 | Wrist tablet on Tab, nanobot live assembly (particle swarm), gunsmith (optics, muzzle, magazine), weapons (carbine, sidearm, knife, SMG), gauntlet solo mode, ledge hang, graphics presets and keybinds, hub concept rooms with stations, leaderboard mock, tablet logs and codex, first person arms and body plus third person bot locomotion, loading screen at launch. **Tag gate (round 8, Dec 14 2026):** the wrist tablet, nanobot live assembly and the gunsmith all work end to end. | In progress. Dev builds are v0.2.0-dev.N on Ethan's desktop. |
+| After v0.2.0 | Animations and realistic modular player models, TDM vs parkouring bots on map 01, Rooftop Yard (map 02), grapple as the first gadget (v0.2.x), more weapons and modes, online PvP, Steam playtests, early access in 2027. | Planned. |
 
-- Releases happen at milestones, each tagged on GitHub with a Windows zip. The last 3 dev builds are kept.
+- Releases (round 9, Dec 14 2026): one v0.2.0-preview.N GitHub release a week until v0.2.0. Every version is tagged and released
+  with Windows and Mac zips. The last 3 dev builds are kept.
 - Morning goals Ethan wants to see: a fun movement loop, a range that feels good, a first match against bots, and the target
   art look.
 
@@ -318,11 +344,11 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
    swappable armor, the AnimationTree, the Mirror's Edge first-person body, viewmodel arms and carbine anims, parkour anims,
    third person for bots, debug viewer, tests (D21 to D28, then D29 to D36). **Update these from low poly to realistic
    Mirror's Edge style:** realistic proportions, clean forms, team accent strips, and modular armor sockets.
-2. **P2 Movement loop** like Mirror's Edge: wall run, slide hop, mantle, vault first.
+2. **P2 Movement loop** at Titanfall pace: wall run, slide hop, mantle, vault first.
 3. **P3 Range** that feels good, scored on fastest time.
 4. **P4 Carbine** that feels like the CoD M4.
 5. **P5 First match:** TDM against bots that parkour.
-6. **P6 Look:** the realistic Mirror's Edge style with realistic lighting, grim hazy overcast day, red west and blue east.
+6. **P6 Look:** realistic, medium battle-worn models, grim hazy overcast day, no neon, red west and blue east.
 7. **P7 Sound:** guns and movement first.
 8. **P8 to P11 Tester tools:** version tag, what's new and what to test, F9 feedback, frame stats upload, playtest bot.
 
@@ -343,15 +369,13 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
    for a code-built soldier. The Blender pipeline makes real meshes. Where generated meshes live (repo, git-ignored folder,
    or built at export) is settled by 06-blender.md. Until then, keep code-built placeholders and a loader that prefers a
    generated model when ResourceLoader.exists says it is there.
-2. **Budgets for realistic models.** Triangle counts and texture sizes per soldier, armor piece and weapon are not set yet.
-   D31's "under 350 triangles" is low poly era and no longer applies. Propose numbers in a question file (the min spec is
-   GTX 1660 at 90 fps on low, with ten bots on screen).
-3. **Path guidance colour.** Mirror's Edge uses red "runner vision" on climbable objects, but red is the enemy team colour
-   here. Pick a non-team colour (for example amber or white) if path highlighting is used, and confirm with Ethan.
-4. **Clean vs battle-tested.** How much wear sits on top of the clean Mirror's Edge look. Default: light, readable wear.
+2. **Budgets for realistic models.** Answered (round 8, Dec 14 2026): the 4K numbers in modeling-reference.md, soldier 30k to 40k
+   tris, first person arms plus weapon 60k.
+3. **Path guidance colour.** Answered (round 9): subtle dull amber edge paint on climbable surfaces.
+4. **Clean vs battle-tested.** Answered (round 9): medium battle-worn, scorch, chipped paint and debris near breaches.
 5. **The F7 PSX toggle.** Answered (Ethan, Dec 13, 10:20 PM): removed. The PSX and low poly view is gone completely, no toggle, no debug option.
-6. **Story.** Whole story and seasons are open (section 11).
-7. **Hub vs Rooftop Yard first.** The hub and range come first for testing; the Rooftop Yard is the first PvP map. Timing is open.
+6. **Story.** Answered: canon since Dec 14 2026 (section 11 and lore/).
+7. **Hub vs Rooftop Yard first.** Answered (round 8): the hub concept rooms and map 01 (Barracks and Assembly wing) first, Rooftop Yard is map 02.
 
 ## 17. Superseded decisions
 
@@ -362,7 +386,7 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 | The PSX look and F7 toggle (kept as a debug option, then "get rid of the poly view", 10:20 PM) | Removed entirely, no toggle. Job c90 deletes the post process, shader, props and the F7 action. |
 | Low poly with clean modern lighting (9:30 PM brainstorm, P6 in 05-decisions.md, "low-poly" in D21 and D31) | Same as above. |
 | Rust + Bevy stack, Bevy render spec details | Godot 4.8 GDScript in godot/ (Bevy frozen as reference). The render spec's intent carries over, its Bevy specifics do not. |
-| Blistering speed (Titanfall 2 or Ghostrunner) | Grounded Mirror's Edge top speed (round 10). |
+| Blistering speed (Titanfall 2 or Ghostrunner), then grounded Mirror's Edge top speed (round 10) | Titanfall pace: sprint 10.8 m/s, chain soft cap 17 m/s (round 5, confirmed round 8 on Dec 14 2026). |
 | Minimal HUD (round 9) | Helmet visor HUD, Fallout 4 or Iron Man style (2:51 PM). Ammo stays diegetic on the weapon. |
 | Loadout primary, sidearm, blade (round 8); then provisional primary, secondary, tactical (9:58 PM) | Four slots: primary, sidearm, blade, tactical (10:00 PM). |
 | v0.1.0 controls: CTRL slide, F grapple, Q reload, V speed | Round 17: C slide or crouch, hold Shift sprint, Q gadget, G grenade, T inspect, Tab tablet. Reload and grapple keys follow the current input map. |
@@ -370,4 +394,13 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 | Discord or Steam login for the leaderboard later | Steam login only (round 7). Callsign for the demo. |
 | 240+ fps lock target at 1440p or 4K ultra | Uncapped, as high as possible on the 5080 (round 20); 90 fps on low at minimum spec. |
 | Claude Code may go over the plan | Claude Code stays inside the plan, no overage. |
-| Release every version | Release at milestones; keep the last 3 dev builds. |
+| Release every version, then milestones only | One v0.2.0-preview release a week with Windows and Mac zips until v0.2.0 (round 9, Dec 14 2026); keep the last 3 dev builds. |
+| Rooftop Yard as the first PvP map | Map 01 is the Barracks and Assembly wing, Rooftop Yard is map 02 (round 8, Dec 14 2026). |
+| The live arcade hub (jump pads, updraft fans, crumble platforms, boost rings, data shards) | The concept hub rooms: hangar, lounge, armory, briefing room, range (round 8). |
+| v0.2.0 tagged when the tablet works end to end | Tablet plus nanobot live assembly plus gunsmith all working end to end (round 8). |
+| Nanobot wireframe fill | Grey nanite particle swarm that converges and hardens (round 9). |
+| Lighter player budgets (soldier 8k to 20k, arms plus carbine 20k) | 4K budgets: soldier 30k to 40k, arms plus weapon 60k (round 8). |
+| Story open, draft only | Canon since Dec 14 2026 12:30 AM, plus the 10:21 AM story answers. |
+| Light, readable wear | Medium battle-worn (round 9). |
+| Online leaderboard and ghosts in v0.2.0 | Mock only until Steam login (round 10). |
+| Sketchfab GLBs with CC BY credits (weekend list) | Third-party assets are CC0 only (round 10). |

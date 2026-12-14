@@ -6,7 +6,7 @@
 
 **Making models or textures? Read [modeling-reference.md](modeling-reference.md)** (locked references, budgets, realism rules, team trim mask).
 
-Render spec for the photoreal 4K look and the no neon rule: [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md).
+Render spec for the photoreal 4K look and the no neon rule: [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Audio: [specs/audio.md](specs/audio.md).
 
 Shared brain for every agent working on KINETIC: the KINETIC bot (coordinator), Claude Code on Ethan's PC,
 Claude Duet (cloud), Strata (local model on the PC), and the local workers on the M1 Pro and M5 Pro.
@@ -41,8 +41,9 @@ Live worker status: https://bots.erod.dev
   question file except to append an answer under its Answers heading.
 - Architecture: if you add a group, signal or autoload, add one line to the matching table in 02-architecture.md
   in the same commit as the code.
-- Commit KB edits on your own branch together with your work. They reach godot-port through the normal review
-  and merge by the integrator, so you never push to godot-port yourself.
+- The kb lives on its own branch, kb. Commit kb edits there with plain commits (the merge lane drops docs from godot-port).
+- Ownership (Dec 14 2026): KINETIC Pipeline owns rules, machines and checks; KINETIC Art owns specs, concepts and modeling;
+  the KINETIC lead owns vision, design, decisions, story and releases. Everyone else sends changes to the owner.
 - Plain English, short lines, no em dashes (the gate fails on them in godot/, and review rejects them here).
 
 ## Branches
