@@ -1,4 +1,6 @@
-> **SUPERSEDED Dec 14 2026 7:50 AM ET by docs/kb/specs/render-photoreal-4k.md.** The look is now a grim hazy overcast daytime with NO neon, no purple, no rain and no skyline. Use this page only for the diagnosis history; where it says rainy neon dusk, golden hour or purple fog, follow the new spec.
+> **SUPERSEDED, history only (Dec 14 2026).** Current direction: [../04-design-specs.md](../04-design-specs.md) and [../specs/render-photoreal-4k.md](../specs/render-photoreal-4k.md). Do not build any job from this page: every neon, dusk, rain, holo, skyline and purple item below is cancelled. Brightness target: median luminance 0.30 to 0.40.
+>
+> Original banner: **Superseded Dec 14 2026 7:50 AM ET by docs/kb/specs/render-photoreal-4k.md.** The look is now a grim hazy overcast daytime with NO neon, no purple, no rain and no skyline. Use this page only for the diagnosis history; where it says rainy neon dusk, golden hour or purple fog, follow the new spec.
 
 # Visuals overhaul (priority P0, Ethan Dec 13 2026, 10:16 PM)
 
