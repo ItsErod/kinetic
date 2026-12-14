@@ -51,6 +51,8 @@ var land_dip := 0.0
 var land_dip_vel := 0.0
 var eye_height := Tuning.EYE_STAND
 var _fov_written := Tuning.BASE_FOV
+# Extra fov added on top of the sprint kick by abilities (wall run widens it).
+var fov_offset := 0.0
 var _was_on_floor := true
 var _fall_speed := 0.0
 
@@ -270,7 +272,7 @@ func _update_fov(delta: float) -> void:
 	var u := 0.0
 	if span > 0.0001:
 		u = clampf((horizontal_speed() - Tuning.SPRINT_SPEED) / span, 0.0, 1.0)
-	var target_fov: float = base_fov + Tuning.SPRINT_FOV_KICK * u
+	var target_fov: float = base_fov + Tuning.SPRINT_FOV_KICK * u + fov_offset
 	var w: float = 1.0 - exp(-Tuning.FOV_SMOOTH * delta)
 	camera.fov = lerp(camera.fov, target_fov, w)
 	_fov_written = camera.fov

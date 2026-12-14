@@ -22,7 +22,7 @@ const JUMP_SPEED := 7.8
 const JUMP_BUFFER := 0.1
 const COYOTE_TIME := 0.1
 
-# Wall run (Titanfall curve: hold altitude, then dip off)
+# Wallrun feel (Mirror's Edge style: latch at speed, gentle hold, then dip off; kick chains wall to wall)
 const WALL_RUN_MIN_SPEED := 6.4
 const WALL_RUN_DETECT := 0.85
 const WALL_RUN_HOLD := 0.62
@@ -32,6 +32,23 @@ const WALL_KICK_OUT := 7.4
 const WALL_KICK_UP := 6.5
 const WALL_RELATCH := 0.45
 const WALL_RUN_CAMERA_ROLL_DEG := 12.0
+const WALLRUN_MAX_ENTRY_ANGLE_DEG := 70.0  # max angle between velocity and the wall plane to latch
+const WALLRUN_ENTRY_BOOST := 0.6  # m/s added to the projected speed on latch
+const WALLRUN_SPEED_DECAY := 0.7  # m/s lost per second along the wall
+const WALLRUN_MIN_RUN_SPEED := 4.0  # decay never takes the run below this
+const WALLRUN_STICK := 1.5  # m/s pushed into the wall to stay attached
+const WALLRUN_HOLD_VY := 0.0  # vertical speed the run eases toward during the hold
+const WALLRUN_VERTICAL_EASE := 7.0  # 1/s, how fast vertical speed eases to the hold
+const WALLRUN_DIP_GRAVITY_SCALE := 0.35  # gravity fraction after WALL_RUN_HOLD
+const WALLRUN_RAY_HEIGHT := 1.0  # detection ray height above the feet
+const WALLRUN_ROLL_IN_TIME := 0.12  # seconds to ease the camera roll in
+const WALLRUN_ROLL_OUT_TIME := 0.2  # seconds to ease the camera roll out
+const WALLRUN_FOV_KICK := 3.0  # degrees of extra fov while running
+const WALL_KICK_LOOK_BLEND := 0.25  # max blend of the kick direction toward the look direction
+const WALL_KICK_MIN_OUT_DOT := 0.25  # kick direction always leaves the wall at least this much
+const WALLRUN_DROP_PUSH := 1.0  # m/s away from the wall when letting go
+const WALLRUN_LETGO_DOT := 0.5  # steering away from the wall past this lets go
+const WALLRUN_SAME_WALL_NORMAL_DOT := 0.7  # same collider with a normal this close counts as the same wall
 
 # Slide
 const SLIDE_BURST := 5.8

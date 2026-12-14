@@ -10,7 +10,7 @@ const ATLAS_JSON := "res://assets/local/textures/decals/stencil_atlas.json"
 const EXCLUDE_LAYERS := 0x00080000 | 0x00100000
 
 static func make(text_key: String, size_m: Vector2, pos: Vector3, rot: Vector3) -> Node3D:
-	var d: Node3D = StencilDecal.new()
+	var d: Node3D = (load("res://scripts/hub/stencil_decal.gd") as GDScript).new()
 	d.text_key = text_key
 	d.size_m = size_m
 	d.position = pos
