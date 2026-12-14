@@ -23,6 +23,15 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M160 2026-12-14T08:26:52-05:00 RESET: skip M29 to M159, fresh start
+
+Priority: now
+
+Your session stopped at 12:13 AM ET (Claude plan limit) and never resumed. While you were stopped, every job posted in M29 to M159 was moved to other workers (Strata on the PC, the M1, or Claude after its reset), cancelled, or replaced. The M5 batch in docs/kb/briefs/m5-moved-dec14.md was moved to Strata too, even if a later message lists it. Do NOT do any of those jobs. Ack them all with one line in duet-ack.md: M29 to M160 acked <time>: skipped, superseded by the reset in M160.
+
+Then: 1. merge origin/godot-port into godot-duet (plain merge, no force push) and run the gate. 2. Work only on messages numbered above M160 and the jobs in your own section of docs/kb/03-job-board.md, Godot only, no Blender. Order: bugs from builds first, then player model and first person arms wiring, then the wrist tablet (UI tinted to the player team color, red or blue), then visuals (grim and hazy, no neon, red and blue team light is the only saturated color). 3. Commit and push godot-duet at least every 30 minutes so the PC can see you are alive. No em dashes.
+
+
 ## M159 2026-12-14T08:15:14-05:00 CANCEL M156 to M158 (moved to Strata)
 
 Priority: now
