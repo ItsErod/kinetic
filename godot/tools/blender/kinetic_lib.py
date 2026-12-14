@@ -674,17 +674,18 @@ def _studio(center, d):
     sc.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes.get('Background')
-    bg.inputs['Color'].default_value = (0.25, 0.25, 0.25, 1)
-    bg.inputs['Strength'].default_value = 0.7
+    # neutral mid grey studio: world and floor share the same grey so the horizon disappears
+    bg.inputs['Color'].default_value = (0.18, 0.18, 0.18, 1)
+    bg.inputs['Strength'].default_value = 1.0
     made = []
     bm = bmesh.new()
-    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=d * 6)
+    bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=d * 60)
     fl = _link('KIN_prev_floor', bm, (center[0], center[1], center[2] - d * 0.5))
     fm = bpy.data.materials.new('KIN_prev_floor_m')
     fm.use_nodes = True
     pb = fm.node_tree.nodes['Principled BSDF']
-    pb.inputs['Base Color'].default_value = (0.4, 0.4, 0.4, 1)
-    pb.inputs['Roughness'].default_value = 0.85
+    pb.inputs['Base Color'].default_value = (0.18, 0.18, 0.18, 1)
+    pb.inputs['Roughness'].default_value = 0.9
     fl.data.materials.append(fm)
     made.append(fl)
 
@@ -698,9 +699,9 @@ def _studio(center, d):
         lo.rotation_euler = (Vector(center) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
         made.append(lo)
     cx, cy, cz = center
-    area('key', (cx + d * 1.6, cy - d * 1.8, cz + d * 1.6), 900 * d * d + 60, d * 1.5)
-    area('fill', (cx - d * 2.0, cy - d * 1.2, cz + d * 0.6), 300 * d * d + 25, d * 2.0)
-    area('rim', (cx - d * 0.4, cy + d * 2.2, cz + d * 1.4), 700 * d * d + 45, d * 1.2)
+    area('key', (cx + d * 1.6, cy - d * 1.8, cz + d * 1.6), 300 * d * d + 20, d * 1.5)
+    area('fill', (cx - d * 2.0, cy - d * 1.2, cz + d * 0.6), 100 * d * d + 8, d * 2.0)
+    area('rim', (cx - d * 0.4, cy + d * 2.2, cz + d * 1.4), 250 * d * d + 15, d * 1.2)
     return made
 
 
@@ -721,9 +722,20 @@ def render_preview(objs, pid, kit, preview_dir, entry, agent, size=1024, thumb=2
     cd.lens = 70
     cam = bpy.data.objects.new('KIN_prev_cam', cd)
     sc.collection.objects.link(cam)
-    dist = diag * 1.45 * cd.lens / cd.sensor_width + diag * 0.2
-    cam.location = center + Vector((0.75, -0.9, 0.55)).normalized() * dist
-    cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    # 3/4 hero view; solve the distance so the part fills about 70% of the frame (fill=0.7)
+    fill = 0.7
+    fwd = Vector((-0.75, 0.9, -0.45)).normalized()
+    cam.rotation_euler = fwd.to_track_quat('-Z', 'Y').to_euler()
+    rot = cam.rotation_euler.to_matrix()
+    right, up = rot @ Vector((1, 0, 0)), rot @ Vector((0, 1, 0))
+    t = (cd.sensor_width / 2) / cd.lens
+    dist = 0.0
+    for p in pts:
+        v = p - center
+        x, y, z = v.dot(right), v.dot(up), v.dot(-fwd)
+        dist = max(dist, abs(x) / (fill * t) + z, abs(y) / (fill * t) + z)
+    dist = max(dist, diag * 0.6)
+    cam.location = center - fwd * dist
     sc.camera = cam
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = 48
@@ -731,7 +743,10 @@ def render_preview(objs, pid, kit, preview_dir, entry, agent, size=1024, thumb=2
     sc.render.resolution_x = sc.render.resolution_y = size
     sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = 'PNG'
-    sc.view_settings.view_transform = 'Standard'
+    try:
+        sc.view_settings.view_transform = 'AgX'
+    except Exception:
+        sc.view_settings.view_transform = 'Filmic'
     pdir = os.path.join(preview_dir, kit)
     os.makedirs(pdir, exist_ok=True)
     full = os.path.join(pdir, pid + '.png')
