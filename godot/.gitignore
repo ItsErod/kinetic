@@ -16,3 +16,6 @@ assets/thirdparty/
 
 # Generated per build by tools/gen_build_info.ps1, dev copy stays local
 build_info.json
+
+# Local generated and CC0 asset mirrors (material library textures, Kimodo clips). Synced per checkout, never committed.
+assets/local/
