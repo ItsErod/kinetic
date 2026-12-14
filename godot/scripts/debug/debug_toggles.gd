@@ -1,21 +1,6 @@
 extends RefCounted
 
 func build(box: VBoxContainer, menu: Node) -> void:
-	var psx_toggle = CheckButton.new()
-	psx_toggle.text = "PSX look (F7)"
-	psx_toggle.tooltip_text = "Fire the same path as F7: create InputEventAction with action \"psx_toggle\" and pressed true, Input.parse_input_event(it), then the same with pressed false. Only if InputMap.has_action(\"psx_toggle\")."
-	psx_toggle.connect("toggled", func(on: bool):
-		if not InputMap.has_action("psx_toggle"):
-			return
-		var ev := InputEventAction.new()
-		ev.action = "psx_toggle"
-		ev.pressed = true
-		Input.parse_input_event(ev)
-		ev.pressed = false
-		Input.parse_input_event(ev)
-	)
-	box.add_child(psx_toggle)
-
 	var noclip = CheckButton.new()
 	noclip.text = "Noclip"
 	noclip.tooltip_text = "If player has method set_noclip, call it. Else if player has property \"noclip\", set it. Else disable the button and add \" (n/a)\" to its text."

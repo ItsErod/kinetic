@@ -60,10 +60,11 @@ func _process(delta: float) -> void:
 	step_tablets()
 	for id in _tracks.keys():
 		var t: Dictionary = _tracks[id]
-		var ctrl := t["ctrl"] as Node
-		if ctrl == null or not is_instance_valid(ctrl):
+		var ctrl_v: Variant = t["ctrl"]
+		if ctrl_v == null or not is_instance_valid(ctrl_v):
 			_tracks.erase(id)
 			continue
+		var ctrl := ctrl_v as Node
 		step_controller(ctrl, delta)
 
 

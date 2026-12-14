@@ -26,7 +26,6 @@ var is_open := false
 var mouse_sensitivity: float = Tuning.MOUSE_SENSITIVITY
 var fov := 95.0
 var master_volume_db := 0.0
-var psx := true
 
 var _root: Control = null
 var _sens_slider: HSlider = null
@@ -35,7 +34,6 @@ var _fov_slider: HSlider = null
 var _fov_label: Label = null
 var _vol_slider: HSlider = null
 var _vol_label: Label = null
-var _psx_check: CheckBox = null
 var _resume_button: Button = null
 
 
@@ -57,9 +55,6 @@ func _read_current_defaults() -> void:
 	var cam := _get_camera()
 	if cam != null:
 		fov = cam.fov
-	var post := _get_psx_post()
-	if post != null and "enabled" in post:
-		psx = bool(post.enabled)
 	if AudioServer.bus_count > 0:
 		master_volume_db = AudioServer.get_bus_volume_db(0)
 
@@ -104,7 +99,6 @@ func _apply_all() -> void:
 	_apply_sensitivity()
 	_apply_fov()
 	_apply_volume()
-	_apply_psx()
 
 
 func _apply_sensitivity() -> void:
@@ -125,15 +119,6 @@ func _apply_volume() -> void:
 		AudioServer.set_bus_mute(0, master_volume_db <= VOL_MIN_DB + 0.01)
 
 
-func _apply_psx() -> void:
-	var post := _get_psx_post()
-	if post == null or not post.has_method("set_enabled"):
-		return
-	if "enabled" in post and bool(post.enabled) == psx:
-		return
-	post.set_enabled(psx)
-
-
 func _get_camera() -> Camera3D:
 	var tree := get_tree()
 	if tree == null:
@@ -141,16 +126,6 @@ func _get_camera() -> Camera3D:
 	for c in tree.get_nodes_in_group("player_camera"):
 		if c is Camera3D:
 			return c as Camera3D
-	return null
-
-
-func _get_psx_post() -> Node:
-	var tree := get_tree()
-	if tree == null:
-		return null
-	var nodes := tree.get_nodes_in_group("psx_post")
-	if nodes.size() > 0:
-		return nodes[0]
 	return null
 
 
@@ -164,7 +139,6 @@ func _load_settings() -> void:
 	mouse_sensitivity = clampf(float(cfg.get_value(SECTION, "mouse_sensitivity", mouse_sensitivity)), base * SENS_MIN_MULT, base * SENS_MAX_MULT)
 	fov = clampf(float(cfg.get_value(SECTION, "fov", fov)), FOV_MIN, FOV_MAX)
 	master_volume_db = clampf(float(cfg.get_value(SECTION, "master_volume_db", master_volume_db)), VOL_MIN_DB, VOL_MAX_DB)
-	psx = bool(cfg.get_value(SECTION, "psx", psx))
 
 
 func _save_settings() -> void:
@@ -172,7 +146,6 @@ func _save_settings() -> void:
 	cfg.set_value(SECTION, "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value(SECTION, "fov", fov)
 	cfg.set_value(SECTION, "master_volume_db", master_volume_db)
-	cfg.set_value(SECTION, "psx", psx)
 	var err := cfg.save(SETTINGS_PATH)
 	if err != OK:
 		push_warning("KINETIC: could not save settings (" + str(err) + ")")
@@ -207,11 +180,6 @@ func _on_vol_changed(v: float) -> void:
 	_update_labels()
 
 
-func _on_psx_toggled(on: bool) -> void:
-	psx = on
-	_apply_psx()
-
-
 func _sync_widgets() -> void:
 	var base: float = Tuning.MOUSE_SENSITIVITY
 	if _sens_slider != null:
@@ -220,8 +188,6 @@ func _sync_widgets() -> void:
 		_fov_slider.set_value_no_signal(fov)
 	if _vol_slider != null:
 		_vol_slider.set_value_no_signal(master_volume_db)
-	if _psx_check != null:
-		_psx_check.set_pressed_no_signal(psx)
 	_update_labels()
 
 
@@ -246,7 +212,7 @@ func _build_ui() -> void:
 	_root.name = "PauseRoot"
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_root)
 
 	var dim := ColorRect.new()
@@ -262,7 +228,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(420, 0)
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PANEL_COLOR
 	sb.border_color = Color(0.2, 0.22, 0.26, 1.0)
@@ -325,15 +291,6 @@ func _build_ui() -> void:
 	_vol_label = vol_row[2]
 	_vol_slider.value_changed.connect(_on_vol_changed)
 
-	_psx_check = CheckBox.new()
-	_psx_check.text = "PSX LOOK"
-	_psx_check.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_psx_check.add_theme_font_size_override("font_size", 16)
-	_psx_check.add_theme_color_override("font_color", TEXT_COLOR)
-	_psx_check.add_theme_color_override("font_pressed_color", TEXT_COLOR)
-	_psx_check.add_theme_color_override("font_hover_color", BLUE)
-	_psx_check.toggled.connect(_on_psx_toggled)
-	vb.add_child(_psx_check)
 
 	var quit := _make_button("QUIT", RED)
 	quit.pressed.connect(_on_quit)
@@ -347,7 +304,7 @@ func _build_ui() -> void:
 func _make_label(text: String, fs: int, col: Color) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
@@ -360,7 +317,7 @@ func _make_button(text: String, accent: Color) -> Button:
 	var btn := Button.new()
 	btn.text = text
 	btn.custom_minimum_size = Vector2(0, 36)
-	btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	btn.add_theme_font_size_override("font_size", 18)
 	btn.add_theme_color_override("font_color", TEXT_COLOR)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
@@ -400,7 +357,7 @@ func _make_slider_row(title: String, min_v: float, max_v: float, step_v: float) 
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.custom_minimum_size = Vector2(160, 20)
-	slider.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	slider.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.14, 0.15, 0.18, 1.0)
 	track.content_margin_top = 3

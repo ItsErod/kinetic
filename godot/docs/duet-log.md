@@ -38,7 +38,7 @@ One line per job: job, status, wiring.
 - D27 (Dec 13): game/anim_debug_viewer.gd on F12 with test tests/duet/test_anim_debug_viewer.gd. Guess: the viewer leaves player input running while open (only right drag, wheel and Page Up/Down are taken).
 - Inbox M3 (Dec 13): concept book in docs/kb/concept-book/ (six pages, links only). Inbox M2: D37 and D38 tablet jobs queued after D28.
 - D28 (Dec 13): gate test tests/duet/test_anim_all_states.gd, animation section in godot/docs/duet-architecture.md, optional anim state keys in docs/kb/02-architecture.md, handoff item 13.
-- Inbox M4 and M5 (Dec 13): PSX and nearest wording removed from Duet files, D39 to D41 queued, own jobs moved to D90 to D96, concept book points at docs/kb/concept/.
+- Inbox M4 and M5 (Dec 13): Retro rendering and nearest filtering wording removed from Duet files, D39 to D41 queued, own jobs moved to D90 to D96, concept book points at docs/kb/concept/.
 - D37 (Dec 13): game/tablet_arm.gd, wrist tablet arm for c52, test tests/duet/test_tablet_arm.gd, question 20261213-2245-duet-tablet-arm.md.
 
 ## D38 tablet pages (2026-12-13T22:52:08-05:00)
@@ -66,8 +66,16 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 
 - c95 (inbox M9, Dec 13, 11:26 PM ET): viewmodel overlay pass in game/viewmodel_camera.gd, test tests/duet/test_viewmodel_camera.gd. Sight dot preset now team coloured. Viewmodel flash tuning 6 energy, 6 m, 0.05 s.
 
-- c50 (inbox M10, Dec 13, 11:31 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
+- c50 (inbox M10, Dec 13, 11:27 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
 
-- c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
+- c51 (inbox M11, Dec 13, 11:31 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
 
-- c52 (inbox M12, Dec 13, 11:47 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
+- c52 (inbox M12, Dec 13, 11:34 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
+
+- c53 (inbox M13, Dec 13, 11:37 PM ET): game flow and ready room under scripts/flow/, tests tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd hook left to its owner.
+
+- c54 (inbox M14, Dec 13, 11:41 PM ET): play transition, screen_wipe and leave match in scripts/flow/, test tests/unit/test_play_flow.gd (5 tests).
+
+- c55 (inbox M15, Dec 13, 11:44 PM ET): in game tablet part scripts/tablet/tablet_ingame.gd, test tests/unit/test_tablet_ingame.gd (5 tests). Not in PARTS until wrist_tablet.gd is swapped by its owner.
+
+- c56 (inbox M16, Dec 13, 11:46 PM ET): page_registry.gd, tablet_messages_feed.gd (PARTS line), settings at boot and --tablet-tour in game_flow; tests tests/unit/test_tablet_page_wiring.gd and tests/duet/test_tablet_tour.gd.

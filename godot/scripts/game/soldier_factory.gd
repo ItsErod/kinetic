@@ -13,6 +13,7 @@ const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 const AnimController = preload("res://scripts/game/anim_controller.gd")
 const AnimAim = preload("res://scripts/game/anim_aim.gd")
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const SoldierTeamFx = preload("res://scripts/game/soldier_team_fx.gd")
 const WEAPON_MODELS := "res://scripts/game/weapon_models.gd"
 
 signal soldier_built(soldier: Node3D, team: String)
@@ -50,6 +51,11 @@ func build_soldier(team: String, armor: Dictionary = {}) -> Node3D:
 	body.call("set_visual_layer", AnimTuning.BODY_LAYER_THIRD_PERSON)
 	# After the layer, so weapon_models.gd copies the soldier's layer onto the weapon.
 	_add_weapon(body, default_weapon)
+	# D35: team glow, hit flash, death dim and fade, nearest six team lights.
+	var fx: Node3D = SoldierTeamFx.new()
+	fx.set("team", team)
+	body.add_child(fx)
+	body.set_meta("team_fx", fx)
 	body.set_meta("third_person", true)
 	built += 1
 	soldier_built.emit(body, team)

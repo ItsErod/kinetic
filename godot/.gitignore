@@ -13,3 +13,6 @@ assets/thirdparty/
 *.fbx
 *.blend
 *.blend1
+
+# Generated per build by tools/gen_build_info.ps1, dev copy stays local
+build_info.json

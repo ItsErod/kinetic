@@ -1,5 +1,5 @@
 extends CanvasLayer
-## PSX styled HUD: crosshair, ammo, health and armor, hit markers and a kill feed hook.
+## HUD: crosshair, ammo, health and armor, hit markers and a kill feed hook.
 
 const PANEL_COLOR := Color(0.06, 0.07, 0.09, 0.85)
 const TEXT_COLOR := Color(0.92, 0.9, 0.86)
@@ -56,13 +56,13 @@ func _ready() -> void:
 	root.name = "HudRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(root)
 
 	crosshair = Crosshair.new()
 	crosshair.set_anchors_preset(Control.PRESET_FULL_RECT)
 	crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	crosshair.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	crosshair.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(crosshair)
 
 	# Ammo panel, bottom right.
@@ -105,7 +105,7 @@ func _ready() -> void:
 func _make_panel() -> Panel:
 	var p := Panel.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PANEL_COLOR
 	sb.border_color = Color(0.2, 0.22, 0.26, 0.9)
@@ -117,7 +117,7 @@ func _make_panel() -> Panel:
 func _make_label(fs: int) -> Label:
 	var l := Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_color_override("font_color", TEXT_COLOR)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
@@ -132,14 +132,14 @@ func _make_bar(parent: Control, pos: Vector2, col: Color) -> ColorRect:
 	bg.position = pos
 	bg.size = Vector2(BAR_W, 10)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(bg)
 	var fg := ColorRect.new()
 	fg.color = col
 	fg.position = pos
 	fg.size = Vector2(BAR_W, 10)
 	fg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	parent.add_child(fg)
 	return fg
 

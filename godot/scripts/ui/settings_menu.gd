@@ -19,7 +19,6 @@ var label_sfx_volume := Label.new()
 var slider_sfx_volume := HSlider.new()
 var check_fullscreen := CheckButton.new()
 var check_vsync := CheckButton.new()
-var check_psx_look := CheckButton.new()
 var button_apply_close := Button.new()
 var button_reset_defaults := Button.new()
 
@@ -100,11 +99,6 @@ func _ready() -> void:
 	check_vsync.toggled.connect(_on_check_vsync_pressed_changed)
 	panel.add_child(check_vsync)
 	
-	# PSX Look
-	check_psx_look.text = "PSX Look"
-	check_psx_look.button_pressed = load_value("psx_look", true)
-	check_psx_look.toggled.connect(_on_check_psx_look_pressed_changed)
-	panel.add_child(check_psx_look)
 	
 	# Buttons
 	button_apply_close.text = "Apply and Close"
@@ -125,10 +119,6 @@ func _on_slider_mouse_sensitivity_value_changed(value: float) -> void:
 	var player = get_tree().get_first_node_in_group("player")
 	if player != null and "mouse_sensitivity" in player:
 		player.mouse_sensitivity = value
-	
-	var psx_post = get_tree().get_first_node_in_group("psx_post")
-	if psx_post != null and psx_post.has_method("set_enabled"):
-		psx_post.set_enabled(value > 1.0)
 	
 	settings_file.set_value(SECTION, "mouse_sensitivity", value)
 
@@ -170,13 +160,6 @@ func _on_check_vsync_pressed_changed(pressed: bool) -> void:
 	DisplayServer.window_set_vsync_mode((DisplayServer.VSYNC_ENABLED if pressed else DisplayServer.VSYNC_DISABLED))
 	settings_file.set_value(SECTION, "vsync", pressed)
 
-func _on_check_psx_look_pressed_changed(pressed: bool) -> void:
-	check_psx_look.text = ("PSX Look (On)" if pressed else "PSX Look (Off)")
-	var player = get_tree().get_first_node_in_group("player")
-	if player != null and "psx_look" in player:
-		player.psx_look = pressed
-	settings_file.set_value(SECTION, "psx_look", pressed)
-
 func _on_button_apply_close_pressed() -> void:
 	emit_signal("closed")
 	queue_free()
@@ -189,7 +172,6 @@ func _on_button_reset_defaults_pressed() -> void:
 	slider_sfx_volume.value = 1.0
 	check_fullscreen.button_pressed = false
 	check_vsync.button_pressed = false
-	check_psx_look.button_pressed = true
 	
 	settings_file.erase_section(SECTION)
 	
@@ -201,7 +183,6 @@ func _on_button_reset_defaults_pressed() -> void:
 	_on_slider_sfx_volume_value_changed(1.0)
 	_on_check_fullscreen_pressed_changed(false)
 	_on_check_vsync_pressed_changed(false)
-	_on_check_psx_look_pressed_changed(true)
 
 func load_value(key: String, default_value: Variant) -> Variant:
 	var value: Variant = default_value

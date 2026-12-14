@@ -1,7 +1,7 @@
 extends SceneTree
 ## Windowed capture run by the driver after the chunks: runs main.tscn, walks forward,
 ## saves two screenshots and an fps summary.
-## Usage: Godot_v4.8-stable_win64.exe --path godot --script res://tests/capture.gd -- --out=C:/some/dir --psx=1
+## Usage: Godot_v4.8-stable_win64.exe --path godot --script res://tests/capture.gd -- --out=C:/some/dir
 
 var frame := 0
 var out := ""

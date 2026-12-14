@@ -1,9 +1,9 @@
 extends SceneTree
 ## Headless self test for D41 (inbox M4): the realistic look rules for Duet's visuals.
-##   1. No retro look in the code: no nearest filtering, dithering, PSX or low poly rules in godot/scripts/game and
+##   1. No retro look in the code: no nearest filtering, screen-door shading or low poly rules in godot/scripts/game and
 ##      in Duet's tablet pages.
 ##   2. At run time, every material on a third person soldier, the first person viewmodel and the tablet arm is a
-##      realistic Duet preset (duet_materials.gd), filtered linear with mipmaps and anisotropy, with no dither fade.
+##      realistic Duet preset (duet_materials.gd), filtered linear with mipmaps and anisotropy, with solid or alpha fading.
 ## Checks values only: no rendering, no screenshots.
 ## Run: godot --headless --path godot -s res://tests/duet/test_visual_rules.gd (exits 0 on pass).
 
@@ -105,11 +105,11 @@ func check_materials(label: String, root: Node) -> void:
 				check(sm.has_meta("duet_kind"), label + " material is a Duet preset")
 				check(sm.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC,
 					label + " " + str(sm.get_meta("duet_kind", "?")) + " filters linear with mipmaps")
-				check(sm.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-					and sm.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_OBJECT_DITHER, label + " has no dither fade")
+				check(sm.distance_fade_mode in [BaseMaterial3D.DISTANCE_FADE_DISABLED,
+					BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA], label + " uses solid or alpha fading")
 			elif chain is ShaderMaterial:
 				var code := (chain as ShaderMaterial).shader.code.to_lower()
-				check(not code.contains("dith" + "er"), label + " shader has no dithering")
+				check(not code.contains("dith" + "er"), label + " shader has no screen-door shading")
 			chain = chain.next_pass
 
 
