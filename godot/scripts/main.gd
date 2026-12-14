@@ -8,6 +8,12 @@ const InputSetup = preload("res://scripts/input_setup.gd")
 const PARTS := [
 	"res://scripts/hub/hub_builder.gd",
 	"res://scripts/hub/lighting_pass.gd",
+	"res://scripts/visual/overcast_sun_rig.gd",
+	"res://scripts/visual/area_lights.gd",
+	"res://scripts/visual/volumetric_fog_zones.gd",
+	"res://scripts/visual/light_shafts.gd",
+	"res://scripts/visual/ambient_dust.gd",
+	"res://scripts/visual/reflection_rig.gd",
 	"res://scripts/visual/gi_rig.gd",
 	"res://scripts/hub/hub_dressing.gd",
 	"res://scripts/hub/hub_rooms.gd",
