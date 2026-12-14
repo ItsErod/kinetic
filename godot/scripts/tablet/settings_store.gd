@@ -120,9 +120,9 @@ static func _apply_quality(root: Viewport, q: int) -> void:
 	root.scaling_3d_scale = 0.7 if q == 0 else 1.0
 
 
-static func self_test() -> bool:
+static func self_test(test_path: String = "user://settings_store_self_test.cfg") -> bool:
 	var keep := path
-	path = "user://settings_store_self_test.cfg"
+	path = test_path
 	set_value("fov", 101.0)
 	set_value("invert_y", true)
 	var ok: bool = is_equal_approx(float(get_value("fov")), 101.0) and get_value("invert_y") == true
