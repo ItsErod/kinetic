@@ -29,6 +29,7 @@ const PARTS := [
 	"res://scripts/visual/gi_rig.gd",
 	"res://scripts/hub/hub_dressing.gd",
 	"res://scripts/hub/hub_rooms.gd",
+	"res://scripts/world/ridge_silhouette.gd",
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/hub/hub_ziplines.gd",
 	"res://scripts/weapons/range_targets.gd",
