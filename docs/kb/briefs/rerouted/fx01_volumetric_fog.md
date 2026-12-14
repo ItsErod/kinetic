@@ -1,0 +1,11 @@
+# Rerouted job fx01_volumetric_fog
+
+Rerouted from astra because it hit a usage limit (standing rule: limited workers hand their queue to the others). Work on branch godot-duet, same gate, same rules as the rest of your jobs. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+---
+
+Volumetric fog for the facility (Ethan's top 3 effects). Enable Environment volumetric fog with low density (about 0.015), anisotropy 0.4, GI inject off, length 48, and add FogVolume nodes in corridors and the atrium for light shafts from skylights and window slits. Keep it inside the 240 fps budget: volumetric fog volume size 96 x 64, depth 64, temporal reprojection on. Provide godot/scripts/render/fog_setup.gd with quality presets (low off, medium, high) and a menu hook so the playtest can pick low, and a unit test of the preset table. Commit message starts with fx01.
+Rules for every job: GDScript for Godot 4.8 under godot/ only, one commit starting with the job id, keep the gate passing (headless script check and import), add a unit test under godot/tests/unit when it makes sense, never open the Godot editor or launch the game on the main desktop (headless commands only), automated runs must use QuietMode (no mouse capture, no focus, no warp). Never use the em dash character anywhere. Read docs/kb/05-decisions.md on the kb branch first for Ethan's decisions (Dec 13 and 14, 2026).
+
+
+SPEC UPDATE Dec 14 2026 7:50 AM ET (docs/kb/specs/render-photoreal-4k.md on kb wins over the numbers above): use section 4: depth fog plus volumetric fog with grey and dull amber colors only (fog albedo (0.66,0.63,0.58), density 0.018 Max Quality and 0.014 Competitive, length 90 and 64, volume 128x96 Max and 64x48 Competitive, anisotropy 0.45 and 0.40, ground haze height 1.5 m). Fog is for mood, never for darkness: fog albedo luminance at least 0.55. No purple or blue tint. FogVolume nodes in corridors and under skylights for shafts. Quality presets low, medium, high stay, and map high to Max Quality and medium to Competitive. Never use the em dash character. Plain ASCII. No neon, no magenta, cyan or purple light, no rain, no skyline: grim hazy overcast daytime, red and blue team light is the only saturated color (docs/kb/specs/render-photoreal-4k.md on kb, section 0).
