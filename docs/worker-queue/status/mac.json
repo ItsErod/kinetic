@@ -3,7 +3,7 @@
   "state": "working",
   "current_task": "T014",
   "task_started_at": "2026-12-13T18:32:15-05:00",
-  "last_heartbeat": "2026-12-13T19:03:46-05:00",
+  "last_heartbeat": "2026-12-13T19:09:00-05:00",
   "model": "kinetic-coder (qwen3:8b, 32k ctx)",
   "tasks_done_today": 5,
   "can_push": true
