@@ -195,3 +195,11 @@ a later entry can replace an earlier one by saying so.
 - **Escalation:** the three chains (01-rules M1, M5, Astra, Duet; escalation/README M1, M5, Strata, Claude; limit handoff Astra, Duet, Claude) are collapsed into one, the newest: M1, then M5, then Astra (or Strata for model jobs), then Duet. Limit handoffs use the same order. kinetic-escalate.py still needs the matching change (Pipeline).
 - **Art direction everywhere:** no neon, grim hazy Blade Runner 2049 overcast, red and blue team light as the only saturated color, tablet UI tinted to the team color (not cyan): 00-vision, 04-design-specs, concept/README, modeling-reference, story bible and map briefs.
 - **Animation cadence:** step cadence scales with ground speed, capped at 1.6x (specs/kimodo-anim-clips.md, k01 brief).
+
+## 2026-12-14, about 10:30 AM ET: lead decisions and doc cleanup (KINETIC lead, asked by Ethan)
+
+- **Camps swapped:** the Kestrel camp (seized NFR motor pool) is on the west road and the Bastion camp (walled compound around the old gatehouse) is on the east slope, so red sits west and blue east, matching the map lighting. Updated in the story bible, lore-maps, loading and hub text, and the tablet logs.
+- **Brightness target unified:** the median of per-shot mean luminance sits between 0.30 and 0.40 everywhere (render spec readability floor and look audit, the look pass, checks.md C22 notes). The gate fail limits stay as the safety floor and ceiling. The BRIGHT dict in kinetic_gates.py still needs the matching target (Pipeline).
+- **Performance:** "uncapped" is gone from 00-vision; the target is 240 fps on the 5080 (Competitive preset, round 6) plus a 60 to 120 fps Max Quality 4K preset.
+- **Docs:** 00-vision section 15 now describes the current workers, merge lane and bots; duet-handoff.md is rewritten for the merge lane and the grim overcast look; visuals-overhaul.md is history only with pointers to 04-design-specs and the render spec; README branch table refreshed from git ls-remote.
+- **Concept images:** alt_C_neon_night.jpg and the retired holo HUD 5 (hud_5_hybrid_holo.jpg) moved to concept/superseded/ with a note.
