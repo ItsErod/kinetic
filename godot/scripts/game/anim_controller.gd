@@ -477,6 +477,14 @@ func load_external_clips(dir: String) -> Array[String]:
 			lib.remove_animation(s)
 		lib.add_animation(s, anim)
 		out.append(s)
+	for s in EXTRA_CLIPS:
+		var extra := _load_one(dir, s)
+		if extra == null:
+			continue
+		if lib.has_animation(s):
+			lib.remove_animation(s)
+		lib.add_animation(s, extra)
+		out.append(s)
 	external_loaded = out
 	if out.size() > 0:
 		_build_machine()
