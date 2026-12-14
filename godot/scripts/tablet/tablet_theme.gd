@@ -7,7 +7,7 @@ const TEXT: Color = Color(0.92, 0.94, 0.96)
 const MUTED: Color = Color(0.55, 0.6, 0.66)
 const RED: Color = Color(1.0, 0.25, 0.2)
 const BLUE: Color = Color(0.25, 0.55, 1.0)
-const CYAN: Color = Color(0.3, 0.9, 1.0)
+static var CYAN: Color = Color(0.92, 0.94, 0.96)
 const AMBER: Color = Color(1.0, 0.75, 0.2)
 
 const FS_TITLE: int = 40
@@ -99,6 +99,14 @@ static func make_row_label(text: String, size: int = FS_HEADING, color: Color = 
 
 static func scanline_alpha() -> float:
 	return 0.08
+
+static func set_team(team: String) -> void:
+	if team == "red":
+		CYAN = Color(0.93, 0.33, 0.32)
+	elif team == "blue":
+		CYAN = Color(0.38, 0.62, 1.0)
+	else:
+		CYAN = Color(0.92, 0.94, 0.96)
 
 static func self_test() -> bool:
 	var t := build_theme()

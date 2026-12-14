@@ -1,5 +1,6 @@
 extends Control
 ## KINETIC wrist tablet page: a top-down hub map drawn in code with the player arrow and objective markers.
+## Wiring: page_registry.gd registers it with the tablet UI (tablet_ui.gd register_page); no PARTS line.
 ## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors,
 ## fills_viewport is true, and lays the map square and the legend out from its own size. It joins group "tablet_pages".
 ## North (up on the map) is world -Z, east (right) is world +X. Mouse: the wheel zooms, a left click toggles follow.

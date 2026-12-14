@@ -8,13 +8,13 @@ Every agent follows these. Review rejects work that breaks them.
    Use commas, colons, periods or plain hyphens.
 2. No third-party asset files in the repo. Packs live in `godot/assets/thirdparty/`, which is git-ignored.
    They are only packed into exported builds. Code that loads them checks `ResourceLoader.exists()` first so a
-   fresh clone still runs on graybox geometry. Never create .glb, .gltf, .fbx or .blend files.
+   fresh clone still runs on graybox geometry. Never commit .glb, .gltf, .fbx or .blend files.
 3. The SM-237 model and the DissonantVoid assets must never go near AI tools: do not open, list, describe,
    upload or reference them. Do not list or open anything under godot/assets/thirdparty unless a task names the path.
 4. The training dummy model file (a Sketchfab GLB) stays git-ignored and out of marketing art.
 5. No force-push, ever. No history rewrites on shared branches.
 6. No secrets in files: no passwords, tokens, API keys or credentials in code, docs, logs or commits.
-7. Every version is tagged (v0.1.0, v0.2.0, ...) and released on GitHub with a Windows zip build.
+7. Every tagged version ships a Windows zip and a macOS zip (see pipeline-macos-builds.md). There is one v0.2.0-preview.N release a week (Ethan, Dec 14 2026).
 8. Do not copy credentials between machines. Do not touch other agents' worktrees.
 9. No files over 5 MB.
 

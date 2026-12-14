@@ -30,8 +30,12 @@ jobs:
       - name: Check
         run: cargo check --workspace --locked
 
+  # Bevy (v0.1.x) package. The Bevy crates are frozen, so tags other than v0.1.x
+  # (for example Godot builds such as v0.2.0-preview.1) must never get a Bevy zip.
+  # Godot release zips come from the PC Auto Build; see docs/RELEASING.md.
   package-windows:
-    name: Windows x86_64 package
+    name: Windows x86_64 package (Bevy)
+    if: ${{ !startsWith(github.ref, 'refs/tags/') || startsWith(github.ref, 'refs/tags/v0.1.') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +58,7 @@ jobs:
           name: kinetic-0.1.0-windows-x86_64
           path: kinetic-0.1.0-windows-x86_64.zip
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v0.1.')
         uses: softprops/action-gh-release@v2
         with:
           files: kinetic-0.1.0-windows-x86_64.zip

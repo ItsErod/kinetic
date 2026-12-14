@@ -113,11 +113,17 @@ static func apply_key(tree: SceneTree, key: String, value: Variant) -> void:
 
 
 ## Low: no MSAA and 0.7 scaling. Medium: MSAA 2x. High: MSAA 4x. Ultra: MSAA 4x plus FXAA.
+## A running quality_presets part then applies the matching preset, which sets its own AA on top.
 static func _apply_quality(root: Viewport, q: int) -> void:
 	q = clampi(q, 0, 3)
 	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]
 	root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 3 else Viewport.SCREEN_SPACE_AA_DISABLED
 	root.scaling_3d_scale = 0.7 if q == 0 else 1.0
+	# c98: the full preset (GI, fog, shadows, AA) lives in visual/quality_presets.gd when that part is running.
+	if root.is_inside_tree():
+		for n in root.get_tree().get_nodes_in_group("quality_presets"):
+			if n.has_method("apply"):
+				n.call("apply", ["Low", "Medium", "High", "Ultra"][q])
 
 
 static func self_test(test_path: String = "user://settings_store_self_test.cfg") -> bool:

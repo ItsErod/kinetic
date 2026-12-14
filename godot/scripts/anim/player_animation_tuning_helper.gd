@@ -1,0 +1,43 @@
+extends Node3D
+
+## Player Animation Tuning Helper
+## A helper script for tuning player animations. Contains exported variables for adjusting animation parameters.
+## Groups animations by type (e.g., movement, combat). Includes methods for applying and resetting tuning settings.
+
+@export var walk_speed: float = 6.0
+@export var run_speed: float = 12.0
+@export var jump_height: float = 5.0
+@export var crouch_speed: float = 3.0
+
+@onready var player: CharacterBody3D = $Player
+
+func _ready() -> void:
+	if player == null:
+		push_error("KINETIC: Player node not found.")
+		return
+	
+	# Connect signals if needed
+	if player.has_method("animation_finished"):
+		player.animation_finished.connect(_on_animation_finished)
+	
+	apply_tuning()
+
+func apply_tuning() -> void:
+	if player.has_method("set_walk_speed"):
+		player.set_walk_speed(walk_speed)
+	if player.has_method("set_run_speed"):
+		player.set_run_speed(run_speed)
+	if player.has_method("set_jump_height"):
+		player.set_jump_height(jump_height)
+	if player.has_method("set_crouch_speed"):
+		player.set_crouch_speed(crouch_speed)
+
+func reset_tuning() -> void:
+	walk_speed = 6.0
+	run_speed = 12.0
+	jump_height = 5.0
+	crouch_speed = 3.0
+	apply_tuning()
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	print("Animation finished: ", animation_name)

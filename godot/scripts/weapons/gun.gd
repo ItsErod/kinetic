@@ -18,10 +18,21 @@ const INSPECT_IN_TIME := 0.35
 const INSPECT_OUT_TIME := 0.4
 const INSPECT_CANCEL_TIME := 0.12
 
+const WEAPON_PROFILES_PATH := "res://scripts/data/weapon_profiles.gd"
+const WEAPON_STATS_PATH := "res://scripts/data/weapon_stats.gd"
+
 signal weapon_fired(shooter)
 signal reload_started(shooter)
 signal reload_finished(shooter)
 signal inspect_started(shooter)
+## Hit confirm (also a game_events signal): a shot hit a damageable target.
+signal shot_hit(shooter, target, headshot)
+## Trigger pulled on an empty mag (dry fire click hook).
+signal dry_fired(shooter)
+## Emitted once per mag when the ammo count reaches the low ammo mark.
+signal ammo_low(shooter, ammo_left)
+## Empty reloads end with a bolt release.
+signal bolt_released(shooter)
 
 var camera: Camera3D
 var player: Node
@@ -69,6 +80,28 @@ var _inspect_tween: Tween
 var _ads_time := DEFAULT_ADS_TIME
 var _inspect_time := DEFAULT_INSPECT_TIME
 
+# Carbine M4 stats, resolved in _ready from the M5 data files or tuning.gd.
+var rpm: float = Tuning.GUN_RPM
+var mag_size: int = Tuning.GUN_MAG
+var damage: float = Tuning.GUN_DAMAGE
+var headshot_mult: float = Tuning.GUN_HEADSHOT_MULT
+var reload_tactical: float = Tuning.GUN_RELOAD
+var reload_empty: float = Tuning.GUN_RELOAD_EMPTY
+var ads_fov_mult: float = Tuning.ADS_FOV_MULT
+var hip_spread_deg: float = Tuning.HIP_SPREAD_DEG
+var ads_spread_deg: float = Tuning.ADS_SPREAD_DEG
+## Length of the reload in progress (tactical or empty), for HUD rings.
+var reload_duration: float = Tuning.GUN_RELOAD
+
+# Feel state
+var _bloom_peak := 0.0
+var _fov_punch := 0.0
+var _low_ammo_sent := false
+var sprint_amount := 0.0
+var _land_pos := 0.0
+var _land_vel := 0.0
+var _landed_source: Object
+
 # Procedural reload pose (tweened).
 var reload_pos := Vector3.ZERO
 var reload_rot := Vector3.ZERO
@@ -89,6 +122,8 @@ func _ready() -> void:
 	var consts: Dictionary = (Tuning as Script).get_script_constant_map()
 	_ads_time = maxf(float(consts.get("ADS_TIME", DEFAULT_ADS_TIME)), 0.001)
 	_inspect_time = maxf(float(consts.get("INSPECT_TIME", DEFAULT_INSPECT_TIME)), 0.1)
+	_load_carbine_stats()
+	ammo = mag_size
 	camera = get_tree().get_first_node_in_group("player_camera") as Camera3D
 	player = get_tree().get_first_node_in_group("player")
 	if camera == null:
@@ -99,6 +134,54 @@ func _ready() -> void:
 	camera.add_child.call_deferred(viewmodel)
 	RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 	RenderingServer.frame_post_draw.connect(_on_post_draw)
+
+
+## Carbine numbers: weapon_profiles.gd "carbine" first, then weapon_stats.gd for anything the
+## profile lacks, else the tuning.gd "Carbine M4" values already in the vars.
+func _load_carbine_stats() -> void:
+	var prof: Dictionary = {}
+	if ResourceLoader.exists(WEAPON_PROFILES_PATH):
+		var scr = load(WEAPON_PROFILES_PATH)
+		if scr is Script:
+			var cm: Dictionary = (scr as Script).get_script_constant_map()
+			var all = cm.get("PROFILES", {})
+			if all is Dictionary and (all as Dictionary).get("carbine") is Dictionary:
+				prof = all["carbine"]
+	var ws: Object = null
+	if ResourceLoader.exists(WEAPON_STATS_PATH):
+		var wscr = load(WEAPON_STATS_PATH)
+		if wscr is Script and (wscr as Script).can_instantiate():
+			ws = (wscr as Script).new()
+			if ws != null and ws.has_method("validate") and not (ws.call("validate") as Array).is_empty():
+				ws = null
+	rpm = _stat(prof, "rpm", ws, "", rpm)
+	mag_size = int(_stat(prof, "magazine_size", ws, "", float(mag_size)))
+	damage = _stat(prof, "damage", ws, "", damage)
+	headshot_mult = _stat(prof, "headshot_multiplier", ws, "headshot_mult", headshot_mult)
+	reload_tactical = _stat(prof, "reload_tactical", ws, "", reload_tactical)
+	reload_empty = _stat(prof, "reload_empty", ws, "", reload_empty)
+	_ads_time = maxf(_stat(prof, "ads_time", ws, "", _ads_time), 0.001)
+	ads_fov_mult = _stat(prof, "ads_fov_multiplier", ws, "", ads_fov_mult)
+	hip_spread_deg = _stat(prof, "hip_spread", ws, "", hip_spread_deg)
+	ads_spread_deg = _stat(prof, "ads_spread", ws, "", ads_spread_deg)
+	rpm = maxf(rpm, 1.0)
+	mag_size = maxi(mag_size, 1)
+	reload_tactical = maxf(reload_tactical, 0.1)
+	reload_empty = maxf(reload_empty, reload_tactical)
+	reload_duration = reload_tactical
+
+
+## One stat: profile key, then a WeaponStats property (only for keys whose defaults are not the
+## older generic carbine, so the M4 targets in tuning.gd are not overridden), then the fallback.
+func _stat(prof: Dictionary, key: String, ws: Object, ws_key: String, fallback: float) -> float:
+	var v = prof.get(key)
+	if v is float or v is int:
+		return float(v)
+	if ws != null and ws_key != "" and ws_key in ws:
+		var w = ws.get(ws_key)
+		if w is float or w is int:
+			return float(w)
+	return fallback
 
 
 func _exit_tree() -> void:
@@ -236,21 +319,46 @@ func _process(delta: float) -> void:
 	if disabled or camera == null or not is_instance_valid(camera):
 		return
 
-	cooldown = max(cooldown - delta, 0.0)
+	# Cooldown keeps its remainder while the trigger is held so the cadence matches rpm.
+	cooldown -= delta
 	since_shot += delta
+	_connect_landed()
 
 	if Input.is_action_just_pressed("reload"):
 		_start_reload()
 
-	if Input.is_action_pressed("fire") and cooldown <= 0.0 and ammo > 0 and not reloading:
+	var firing := Input.is_action_pressed("fire")
+	if firing and cooldown <= 0.0 and ammo > 0 and not reloading:
 		_fire()
+	elif ammo <= 0 and not reloading and Input.is_action_just_pressed("fire"):
+		dry_fired.emit(_get_shooter())
+	if not firing or ammo <= 0 or reloading:
+		cooldown = maxf(cooldown, 0.0)
 
-	# ADS blend
+	# ADS blend: aim_amount ramps linearly over the ADS time, ads is its eased curve.
 	var ads_target := 0.0
 	if Input.is_action_pressed("aim") and not reloading:
 		ads_target = 1.0
-	ads = lerp(ads, ads_target, clamp(Tuning.ADS_SPEED * delta, 0.0, 1.0))
 	aim_amount = move_toward(aim_amount, ads_target, delta / _ads_time)
+	ads = smoothstep(0.0, 1.0, aim_amount)
+
+	# Shot fov punch returns linearly
+	_fov_punch = move_toward(_fov_punch, 0.0, Tuning.SHOT_FOV_PUNCH_DEG * delta / maxf(Tuning.SHOT_FOV_RETURN, 0.001))
+
+	# Sprint pose: lowered and tilted while fast on the ground and not aiming
+	var sprint_target := 0.0
+	var p := _get_shooter()
+	if p != null and p.has_method("horizontal_speed") and not reloading and ads_target <= 0.0 and not firing:
+		if float(p.call("horizontal_speed")) > Tuning.GUN_SPRINT_POSE_SPEED:
+			if not (p is CharacterBody3D) or (p as CharacterBody3D).is_on_floor():
+				sprint_target = 1.0
+	sprint_amount = move_toward(sprint_amount, sprint_target, Tuning.GUN_SPRINT_POSE_RATE * delta)
+	var sprint_k := smoothstep(0.0, 1.0, sprint_amount)
+
+	# Landing weight spring
+	var land_acc := -Tuning.GUN_LAND_DIP_STIFFNESS * _land_pos - Tuning.GUN_LAND_DIP_DAMPING * _land_vel
+	_land_vel += land_acc * delta
+	_land_pos += _land_vel * delta
 
 	# Weapon inspect
 	if InputMap.has_action("inspect") and Input.is_action_just_pressed("inspect"):
@@ -296,21 +404,42 @@ func _process(delta: float) -> void:
 	var sway_mult: float = lerp(1.0, Tuning.ADS_SWAY_MULT, ads)
 
 	var base := VIEW_BASE.lerp(Tuning.ADS_VIEW_POS, ads)
-	viewmodel.position = base + kick_pos + Vector3(sway.x, sway.y, 0.0) * sway_mult + reload_pos + inspect_pos
+	var sprint_pos: Vector3 = Tuning.GUN_SPRINT_POSE_POS * sprint_k
+	var sprint_rot: Vector3 = Tuning.GUN_SPRINT_POSE_ROT_DEG * sprint_k
+	viewmodel.position = base + kick_pos + Vector3(sway.x, sway.y, 0.0) * sway_mult + reload_pos + inspect_pos \
+		+ sprint_pos + Vector3(0.0, _land_pos, 0.0)
 	viewmodel.rotation = Vector3(
-		kick_pos.z * Tuning.VIEW_KICK_PITCH + deg_to_rad(reload_rot.x + inspect_rot.x),
-		deg_to_rad(reload_rot.y + inspect_rot.y),
-		deg_to_rad(reload_rot.z + inspect_rot.z))
+		kick_pos.z * Tuning.VIEW_KICK_PITCH + deg_to_rad(reload_rot.x + inspect_rot.x + sprint_rot.x) + _land_pos * 1.5,
+		deg_to_rad(reload_rot.y + inspect_rot.y + sprint_rot.y),
+		deg_to_rad(reload_rot.z + inspect_rot.z + sprint_rot.z))
+
+
+## Hooks the player's landed(runner, impact_speed) signal once the player exists.
+func _connect_landed() -> void:
+	var p := _get_shooter()
+	if p == null or p == _landed_source or not p.has_signal("landed"):
+		return
+	_landed_source = p
+	if not p.is_connected("landed", _on_landed):
+		p.connect("landed", _on_landed)
+
+
+## Landing weight: the viewmodel dips briefly, more for harder landings. Public so other
+## landing sources (anim events) can call it.
+func _on_landed(_runner = null, impact_speed = 6.0) -> void:
+	var s: float = float(impact_speed) if (impact_speed is float or impact_speed is int) else 6.0
+	var dip: float = minf(absf(s) * Tuning.GUN_LAND_DIP_SCALE, Tuning.GUN_LAND_DIP_MAX)
+	_land_vel -= dip * sqrt(Tuning.GUN_LAND_DIP_STIFFNESS)
 
 
 func _on_pre_draw() -> void:
 	if _fov_applied or camera == null or not is_instance_valid(camera):
 		return
-	var mult: float = lerp(1.0, Tuning.ADS_FOV_MULT, ads)
-	if absf(mult - 1.0) < 0.0005:
+	var mult: float = lerp(1.0, ads_fov_mult, ads)
+	if absf(mult - 1.0) < 0.0005 and _fov_punch < 0.001:
 		return
 	_fov_raw = camera.fov
-	camera.fov = _fov_raw * mult
+	camera.fov = clampf(_fov_raw * mult + _fov_punch, 1.0, 179.0)
 	_fov_applied = true
 
 
@@ -323,16 +452,29 @@ func _on_post_draw() -> void:
 
 
 func _start_reload() -> void:
-	if reloading or ammo >= Tuning.GUN_MAG:
+	if reloading or ammo >= mag_size:
 		return
 	reloading = true
+	var empty := ammo <= 0
+	reload_duration = reload_empty if empty else reload_tactical
 	_cancel_inspect()
-	_play_reload_anim()
+	_play_reload_anim(reload_duration)
 	reload_started.emit(_get_shooter())
-	await get_tree().create_timer(Tuning.GUN_RELOAD).timeout
+	if empty:
+		var bolt_at: float = reload_duration * clampf(Tuning.GUN_BOLT_RELEASE_AT, 0.0, 1.0)
+		await get_tree().create_timer(bolt_at).timeout
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		kick_vel.z -= Tuning.GUN_BOLT_KICK
+		kick_vel.y += Tuning.GUN_BOLT_KICK * 0.3
+		bolt_released.emit(_get_shooter())
+		await get_tree().create_timer(maxf(reload_duration - bolt_at, 0.01)).timeout
+	else:
+		await get_tree().create_timer(reload_duration).timeout
 	if not is_instance_valid(self):
 		return
-	ammo = Tuning.GUN_MAG
+	ammo = mag_size
+	_low_ammo_sent = false
 	reloading = false
 	reload_finished.emit(_get_shooter())
 
@@ -382,12 +524,11 @@ func _cancel_inspect() -> void:
 	tw.parallel().tween_property(self, "inspect_rot", Vector3.ZERO, INSPECT_CANCEL_TIME)
 
 
-func _play_reload_anim() -> void:
+func _play_reload_anim(total: float = Tuning.GUN_RELOAD) -> void:
 	if disabled or magazine == null:
 		return
 	if _reload_tween != null and _reload_tween.is_valid():
 		_reload_tween.kill()
-	var total: float = Tuning.GUN_RELOAD
 	var t_down: float = total * Tuning.RELOAD_PHASE_DOWN
 	var t_out: float = total * Tuning.RELOAD_PHASE_MAG_OUT
 	var t_in: float = total * Tuning.RELOAD_PHASE_MAG_IN
@@ -410,12 +551,28 @@ func _play_reload_anim() -> void:
 
 
 func _fire() -> void:
-	cooldown = 60.0 / Tuning.GUN_RPM
+	cooldown = maxf(cooldown, -0.05) + 60.0 / rpm
 	ammo -= 1
 	_cancel_inspect()
+	if ammo <= Tuning.GUN_LOW_AMMO and not _low_ammo_sent:
+		_low_ammo_sent = true
+		ammo_low.emit(_get_shooter(), ammo)
 
+	# Spread: perfect first shot after idle, else the hip cone plus bloom (tightens with ADS).
+	var first_shot := since_shot >= Tuning.FIRST_SHOT_IDLE
+	var bloom := current_bloom()
+	var spread_deg := 0.0
+	if not first_shot:
+		spread_deg = lerpf(hip_spread_deg + bloom, ads_spread_deg, ads)
+	_bloom_peak = minf(bloom + Tuning.HIP_BLOOM_PER_SHOT_DEG, Tuning.HIP_BLOOM_MAX_DEG)
+
+	var dir := -camera.global_basis.z
+	if spread_deg > 0.0:
+		var r := deg_to_rad(spread_deg) * sqrt(randf())
+		var a := randf() * TAU
+		dir = (dir + camera.global_basis.x * (tan(r) * cos(a)) + camera.global_basis.y * (tan(r) * sin(a))).normalized()
 	var from := camera.global_position
-	var to := from - camera.global_basis.z * Tuning.GUN_RANGE
+	var to := from + dir * Tuning.GUN_RANGE
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	if player != null and player is CollisionObject3D:
 		query.exclude = [(player as CollisionObject3D).get_rid()]
@@ -426,8 +583,10 @@ func _fire() -> void:
 		var point: Vector3 = hit.position
 		var normal: Vector3 = hit.normal
 		end_point = point
-		if collider != null and collider.has_method("hit"):
-			collider.hit(Tuning.GUN_DAMAGE, point)
+		if collider != null and is_instance_valid(collider) and collider.has_method("hit"):
+			var headshot := _is_headshot(collider, hit)
+			collider.hit(damage * (headshot_mult if headshot else 1.0), point)
+			shot_hit.emit(_get_shooter(), collider, headshot)
 		_place_decal(point, normal, collider)
 		_spawn_sparks(point, normal)
 
@@ -460,7 +619,51 @@ func _fire() -> void:
 	recoil_yaw -= deg_to_rad(kick.x + randf_range(-jitter, jitter)) * mult
 	kick_vel.z += Tuning.VIEW_KICK_BACK * mult
 	kick_vel.x += randf_range(-Tuning.VIEW_KICK_SIDE, Tuning.VIEW_KICK_SIDE) * mult
+	kick_vel.y += Tuning.VIEW_KICK_UP * mult
+	_fov_punch = Tuning.SHOT_FOV_PUNCH_DEG
 	weapon_fired.emit(_get_shooter())
+
+
+## Current hip bloom in degrees; falls to zero HIP_BLOOM_RECOVER seconds after the last shot.
+func current_bloom() -> float:
+	var t: float = clampf(since_shot / maxf(Tuning.HIP_BLOOM_RECOVER, 0.001), 0.0, 1.0)
+	return _bloom_peak * (1.0 - t)
+
+
+## Current total spread cone in degrees (0 when the next shot is a perfect first shot).
+func current_spread_deg() -> float:
+	if since_shot >= Tuning.FIRST_SHOT_IDLE:
+		return 0.0
+	return lerpf(hip_spread_deg + current_bloom(), ads_spread_deg, ads)
+
+
+## Headshot when the hit collider (or its shape owner) is tagged as a head: meta "headshot" or
+## "head", group "head" or "headshot", or a name containing "head".
+func _is_headshot(collider: Object, hit: Dictionary) -> bool:
+	var nodes: Array = [collider]
+	if collider is CollisionObject3D and hit.has("shape"):
+		var co := collider as CollisionObject3D
+		var owner_id := co.shape_find_owner(int(hit["shape"]))
+		if owner_id >= 0:
+			var so = co.shape_owner_get_owner(owner_id)
+			if so is Node and so != collider:
+				nodes.append(so)
+	for n in nodes:
+		if n == null or not is_instance_valid(n):
+			continue
+		if n.has_meta("headshot") and bool(n.get_meta("headshot")):
+			return true
+		if n.has_meta("head") and bool(n.get_meta("head")):
+			return true
+		if n is Node:
+			var node := n as Node
+			if node.is_in_group("head") or node.is_in_group("headshot"):
+				return true
+			if node != collider and String(node.name).to_lower().contains("head"):
+				return true
+	if collider is Node and String((collider as Node).name).to_lower().contains("head"):
+		return true
+	return false
 
 
 func _effect_parent() -> Node:

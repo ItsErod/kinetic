@@ -541,8 +541,8 @@ func _build_materials() -> void:
 	dot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dot.emission = Color(1.0, 0.25, 0.2)
 	_mats = {
-		"metal": MeshKit.pbr("gunmetal", Color(0.16, 0.165, 0.17)),
-		"polymer": MeshKit.pbr("polymer", Color(0.15, 0.15, 0.145)),
+		"metal": MeshKit.pbr("gunmetal", Color(0.34, 0.35, 0.36)),
+		"polymer": MeshKit.pbr("polymer", Color(0.30, 0.30, 0.29)),
 		"tan": MeshKit.pbr("polymer", Color(0.36, 0.33, 0.27)),
 		"sleeve": MeshKit.pbr("fabric", Color(0.24, 0.25, 0.25)),
 		"glove": MeshKit.pbr("rubber", Color(0.07, 0.07, 0.075)),

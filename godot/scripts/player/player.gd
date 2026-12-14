@@ -17,8 +17,13 @@ signal mantled(runner)
 signal vault_started(runner)
 signal died(runner, killer)
 signal respawned(runner)
+## Every hit that lands. from_position is the attacker position, or Vector3.ZERO when unknown.
+signal damage_taken(amount, from_position)
+
+const HEALTH_COMPONENT_PATH := "res://scripts/combat/health_component.gd"
 
 const ABILITY_PATHS := [
+	"res://scripts/player/abilities/vault.gd",
 	"res://scripts/player/abilities/mantle.gd",
 	"res://scripts/player/abilities/wallrun.gd",
 	"res://scripts/player/abilities/slide.gd",
@@ -29,6 +34,7 @@ var capsule: CapsuleShape3D
 var head := Node3D.new()
 var camera: Camera3D
 var abilities: Array = []
+var zipline_ride: Node = null
 
 # Body attachment (code-made soldier / first person body live under BodyRoot).
 var body_root: Node3D
@@ -51,6 +57,8 @@ var land_dip := 0.0
 var land_dip_vel := 0.0
 var eye_height := Tuning.EYE_STAND
 var _fov_written := Tuning.BASE_FOV
+# Extra fov added on top of the sprint kick by abilities (wall run widens it).
+var fov_offset := 0.0
 var _was_on_floor := true
 var _fall_speed := 0.0
 
@@ -61,10 +69,25 @@ var turn_rate := 0.0
 var _impact_speed := 0.0
 var _last_yaw := 0.0
 
+# Player health (mirrors the HealthComponent child when present)
+var health: float = Tuning.PLAYER_MAX_HEALTH
+var max_health: float = Tuning.PLAYER_MAX_HEALTH
+var armor: float = Tuning.PLAYER_MAX_ARMOR
+var dead := false
+var killer: Node = null
+var health_component: Node = null
+var _since_hit := 1000.0
+var _dead_time := 0.0
+var _death_pitch := 0.0
+var _death_roll := 0.0
+var _death_eye := Tuning.EYE_STAND
+
 
 func _ready() -> void:
 	add_to_group("player")
 	add_to_group("game_events")
+	add_to_group("damageable")
+	_setup_health()
 
 	capsule = CapsuleShape3D.new()
 	capsule.radius = Tuning.RADIUS
@@ -114,10 +137,13 @@ func _ready() -> void:
 			if ability is Node:
 				add_child(ability)
 			abilities.append(ability)
+	if ResourceLoader.exists("res://scripts/player/abilities/zipline_ride.gd"):
+		zipline_ride = load("res://scripts/player/abilities/zipline_ride.gd").new()
+		add_child(zipline_ride)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if QuietMode.is_quiet():
+	if QuietMode.is_quiet() or dead:
 		return
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
@@ -270,13 +296,18 @@ func _update_fov(delta: float) -> void:
 	var u := 0.0
 	if span > 0.0001:
 		u = clampf((horizontal_speed() - Tuning.SPRINT_SPEED) / span, 0.0, 1.0)
-	var target_fov: float = base_fov + Tuning.SPRINT_FOV_KICK * u
+	var target_fov: float = base_fov + Tuning.SPRINT_FOV_KICK * u + fov_offset
 	var w: float = 1.0 - exp(-Tuning.FOV_SMOOTH * delta)
 	camera.fov = lerp(camera.fov, target_fov, w)
 	_fov_written = camera.fov
 
 
 func _physics_process(delta: float) -> void:
+	if dead:
+		_dead_process(delta)
+		return
+	_regen(delta)
+
 	# Timers
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer = Tuning.JUMP_BUFFER
@@ -294,8 +325,10 @@ func _physics_process(delta: float) -> void:
 	wish_dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.ZERO
 	wish_input = Vector2(input_x, input_z)
 
-	var handled := false
+	var handled: bool = zipline_ride != null and zipline_ride.physics(self, delta)
 	for a in abilities:
+		if handled:
+			break
 		if a != null and a.has_method("physics") and a.physics(self, delta):
 			handled = true
 			break
@@ -308,6 +341,8 @@ func _physics_process(delta: float) -> void:
 	if on_floor_now and not _was_on_floor:
 		apply_land_dip(_fall_speed)
 		landed.emit(self, _impact_speed)
+		if _impact_speed > Tuning.PLAYER_FALL_DAMAGE_SPEED:
+			take_damage((_impact_speed - Tuning.PLAYER_FALL_DAMAGE_SPEED) * Tuning.PLAYER_FALL_DAMAGE_PER_MS, global_position)
 	if not on_floor_now:
 		_fall_speed = max(-velocity.y, 0.0)
 		_impact_speed = absf(velocity.y)
@@ -329,6 +364,192 @@ func _physics_process(delta: float) -> void:
 	if _third_person_debug:
 		head.position.y += Tuning.BODY_DEBUG_CAM_UP
 	_update_fov(delta)
+
+
+# ---------------------------------------------------------------- Player health
+
+func _setup_health() -> void:
+	max_health = Tuning.PLAYER_MAX_HEALTH
+	health = max_health
+	armor = Tuning.PLAYER_MAX_ARMOR
+	if not ResourceLoader.exists(HEALTH_COMPONENT_PATH):
+		return
+	var script = load(HEALTH_COMPONENT_PATH)
+	if script == null:
+		return
+	var hc = script.new()
+	if not (hc is Node):
+		return
+	hc.name = "Health"
+	if "max_health" in hc:
+		hc.set("max_health", Tuning.PLAYER_MAX_HEALTH)
+	if "max_armor" in hc:
+		hc.set("max_armor", Tuning.PLAYER_MAX_ARMOR)
+	if "armor_absorb" in hc:
+		hc.set("armor_absorb", Tuning.PLAYER_ARMOR_ABSORB)
+	if "regen_delay" in hc:
+		hc.set("regen_delay", INF)  # the player drives its own regen (25 hp/s after 5 s)
+	health_component = hc
+	add_child(hc)
+	_sync_health()
+
+
+func _sync_health() -> void:
+	if health_component == null or not is_instance_valid(health_component):
+		return
+	if "health" in health_component:
+		health = float(health_component.get("health"))
+	if "max_health" in health_component:
+		max_health = float(health_component.get("max_health"))
+	if "armor" in health_component:
+		armor = float(health_component.get("armor"))
+
+
+func _spawn_system() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group("spawn_system")
+
+
+## Applies a hit and returns the damage actually taken (health plus armor lost).
+func take_damage(amount: float, hit_pos: Vector3 = Vector3.ZERO, headshot: bool = false, attacker: Node = null) -> float:
+	if dead or amount <= 0.0:
+		return 0.0
+	var ss := _spawn_system()
+	if ss != null and ss.has_method("damage_scale"):
+		amount *= float(ss.damage_scale(self))
+		if amount <= 0.0:
+			return 0.0
+	var before := health + armor
+	if health_component != null and is_instance_valid(health_component) and health_component.has_method("take_damage"):
+		health_component.take_damage(amount, attacker, hit_pos, headshot)
+		_sync_health()
+	else:
+		var remaining := amount
+		if armor > 0.0:
+			var absorbed := minf(armor, remaining * Tuning.PLAYER_ARMOR_ABSORB)
+			armor -= absorbed
+			remaining -= absorbed
+		health = maxf(health - remaining, 0.0)
+	var applied := maxf(before - (health + armor), 0.0)
+	_since_hit = 0.0
+	var from_position := Vector3.ZERO
+	if attacker is Node3D and is_instance_valid(attacker):
+		from_position = (attacker as Node3D).global_position
+	damage_taken.emit(applied, from_position)
+	if health <= 0.0:
+		_die(attacker)
+	return applied
+
+
+func _regen(delta: float) -> void:
+	_since_hit += delta
+	if _since_hit < Tuning.PLAYER_REGEN_DELAY or health >= max_health:
+		return
+	var amount := Tuning.PLAYER_REGEN_RATE * delta
+	if health_component != null and is_instance_valid(health_component) and health_component.has_method("heal"):
+		health_component.heal(amount)
+		_sync_health()
+	else:
+		health = minf(health + amount, max_health)
+
+
+func _die(by: Node) -> void:
+	if dead:
+		return
+	dead = true
+	health = 0.0
+	killer = by
+	_dead_time = 0.0
+	_death_pitch = head.rotation.x
+	_death_roll = camera.rotation.z if camera != null else 0.0
+	_death_eye = eye_height
+	wish_dir = Vector3.ZERO
+	wish_input = Vector2.ZERO
+	jump_buffer = 0.0
+	camera_roll = 0.0
+	set_meta("dead", true)
+	died.emit(self, by)
+
+
+## Dead: no input, gravity plus friction to a stop, camera tips to the floor, then respawn.
+func _dead_process(delta: float) -> void:
+	_dead_time += delta
+	if not is_on_floor():
+		velocity.y -= Tuning.GRAVITY * delta
+	else:
+		var speed := horizontal_speed()
+		if speed > 0.0001:
+			var keep: float = maxf(speed - speed * Tuning.PLAYER_DEATH_FRICTION * delta - Tuning.PLAYER_DEATH_FRICTION * delta, 0.0) / speed
+			velocity.x *= keep
+			velocity.z *= keep
+	move_and_slide()
+
+	var t := smoothstep(0.0, 1.0, clampf(_dead_time / Tuning.PLAYER_DEATH_TILT_TIME, 0.0, 1.0))
+	head.rotation.x = lerpf(_death_pitch, deg_to_rad(Tuning.PLAYER_DEATH_TILT_PITCH), t)
+	if camera != null:
+		camera.rotation.z = lerpf(_death_roll, deg_to_rad(Tuning.PLAYER_DEATH_TILT_ROLL), t)
+	eye_height = lerpf(_death_eye, Tuning.PLAYER_DEATH_EYE, t)
+	head.position.y = eye_height
+	if _third_person_debug:
+		head.position.y += Tuning.BODY_DEBUG_CAM_UP
+
+	if _dead_time >= Tuning.RESPAWN_DELAY:
+		respawn()
+
+
+func respawn() -> void:
+	var team := ""
+	if has_meta("team"):
+		team = str(get_meta("team"))
+	var placed := false
+	var ss := _spawn_system()
+	if ss != null:
+		if ss.has_method("spawn"):
+			placed = ss.spawn(self, team) != null
+		elif ss.has_method("respawn_point"):
+			placed = _place_at(ss.respawn_point(team))
+		elif ss.has_method("pick_spawn"):
+			placed = _place_at(ss.pick_spawn(team, self))
+	if not placed and is_inside_tree():
+		var spawns := get_tree().get_nodes_in_group("player_spawn")
+		if spawns.size() > 0:
+			_place_at(spawns[0])
+	velocity = Vector3.ZERO
+
+	if health_component != null and is_instance_valid(health_component) and health_component.has_method("reset"):
+		health_component.reset()
+		_sync_health()
+	else:
+		health = max_health
+		armor = Tuning.PLAYER_MAX_ARMOR
+	dead = false
+	killer = null
+	_since_hit = 1000.0
+	_dead_time = 0.0
+	set_meta("dead", false)
+
+	set_crouched(false)
+	head.rotation.x = 0.0
+	camera_roll = 0.0
+	if camera != null:
+		camera.rotation.z = 0.0
+	eye_height = target_eye
+	head.position.y = eye_height
+	_was_on_floor = true
+	_fall_speed = 0.0
+	_impact_speed = 0.0
+	air_time = 0.0
+	_last_yaw = rotation.y
+	respawned.emit(self)
+
+
+func _place_at(point: Variant) -> bool:
+	if not (point is Node3D) or not is_instance_valid(point):
+		return false
+	var p := point as Node3D
+	global_transform = Transform3D(Basis(Vector3.UP, p.global_rotation.y), p.global_position)
+	return true
 
 
 func _accelerate(wish_speed: float, accel: float, delta: float) -> void:
@@ -401,7 +622,9 @@ func get_anim_state() -> Dictionary:
 	var mt := _ability_with("active")
 	if mt != null and bool(mt.get("active")):
 		mantling = true
-		if "t" in mt and Tuning.MANTLE_DURATION > 0.0:
+		if "mantle_t" in mt:
+			mantle_t = clampf(float(mt.get("mantle_t")), 0.0, 1.0)
+		elif "t" in mt and Tuning.MANTLE_DURATION > 0.0:
 			mantle_t = clampf(float(mt.get("t")) / Tuning.MANTLE_DURATION, 0.0, 1.0)
 
 	var sliding := _ability_bool("sliding")
@@ -437,14 +660,7 @@ func get_anim_state() -> Dictionary:
 		if "inspecting" in gun:
 			inspecting = bool(gun.get("inspecting"))
 
-	var health_ratio := 1.0
-	var dead := false
-	if "health" in self and "max_health" in self:
-		var mh := float(get("max_health"))
-		if mh > 0.0:
-			health_ratio = clampf(float(get("health")) / mh, 0.0, 1.0)
-	if "dead" in self:
-		dead = bool(get("dead"))
+	var health_ratio := clampf(health / max_health, 0.0, 1.0) if max_health > 0.0 else 0.0
 
 	var team := ""
 	if has_meta("team"):

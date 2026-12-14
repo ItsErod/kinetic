@@ -202,15 +202,15 @@ static func apply(m: StandardMaterial3D, kind: String, team: String = "") -> boo
 			m.roughness_texture = _noise_rough()
 			_add_wear(m, 0.3)
 		"metal", "cerakote":
-			m.albedo_color = FABRIC
-			m.metallic = 0.35
-			m.roughness = 0.52
+			m.albedo_color = Color(0.40, 0.41, 0.42)
+			m.metallic = 0.12
+			m.roughness = 0.55
 			m.roughness_texture = _noise_rough()
 			_add_wear(m, 0.45)
 			m.uv1_scale = Vector3(4, 4, 4)
 		"weapon_polymer":
-			m.albedo_color = Color("#151618")
-			m.roughness = 0.7
+			m.albedo_color = Color(0.24, 0.25, 0.26)
+			m.roughness = 0.62
 			m.roughness_texture = _noise_rough()
 			_add_wear(m, 0.4)
 			m.uv1_scale = Vector3(4, 4, 4)

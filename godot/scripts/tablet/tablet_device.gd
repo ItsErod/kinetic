@@ -41,6 +41,8 @@ var frame_visible := true
 var _screen_size := TabletTuning.SCREEN_M
 var _screen_mat: ShaderMaterial
 var _cursor_px := Vector2(-1, -1)
+## Actions whose keys are not forwarded to the screen while active (set by the in game tablet, c55).
+var skip_actions: PackedStringArray = PackedStringArray()
 var _active := false
 
 
@@ -265,11 +267,23 @@ func is_active() -> bool:
 	return _active
 
 
+## True when the event matches one of skip_actions (c55: movement keys stay with the player while the tablet is up).
+func is_skipped(event: InputEvent) -> bool:
+	if not (event is InputEventKey):
+		return false
+	for a in skip_actions:
+		if InputMap.has_action(a) and event.is_action(a, true):
+			return true
+	return false
+
+
 func _input(event: InputEvent) -> void:
 	if not _active or viewport == null:
 		return
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion \
 			or event is InputEventAction:
+		if is_skipped(event):
+			return
 		viewport.push_input(event)
 
 

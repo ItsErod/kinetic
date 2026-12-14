@@ -21,7 +21,6 @@ func _ready() -> void:
 	_build_parkour_lane()
 	_build_range_lane()
 	_build_player_spawn()
-	_build_rain()
 
 
 func _box(size: Vector3, pos: Vector3, color: Color, emission: float = 0.0, group: String = "") -> StaticBody3D:
@@ -56,21 +55,24 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.04, 0.03, 0.10)
-	sky_mat.sky_horizon_color = Color(0.35, 0.10, 0.22)
-	sky_mat.ground_bottom_color = Color(0.02, 0.02, 0.03)
-	sky_mat.ground_horizon_color = Color(0.15, 0.06, 0.12)
+	sky_mat.sky_top_color = Color(0.36, 0.39, 0.42)
+	sky_mat.sky_horizon_color = Color(0.55, 0.57, 0.58)
+	sky_mat.ground_bottom_color = Color(0.22, 0.21, 0.20)
+	sky_mat.ground_horizon_color = Color(0.42, 0.42, 0.41)
 	sky.sky_material = sky_mat
 	env.sky = sky
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.glow_enabled = true
 	env.ssr_enabled = true
 	env.ssao_enabled = true
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.25, 0.15, 0.32)
-	env.fog_density = 0.015
+	env.fog_light_color = Color(0.58, 0.55, 0.50)
+	env.fog_density = 0.004
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.03
+	env.volumetric_fog_density = 0.014
+	env.tonemap_exposure = 1.5
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_energy = 1.0
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -78,19 +80,19 @@ func _build_environment() -> void:
 
 func _build_moonlight() -> void:
 	var moon := DirectionalLight3D.new()
-	moon.light_color = Color(0.55, 0.6, 0.9)
-	moon.light_energy = 0.25
+	moon.light_color = Color(0.80, 0.84, 0.90)
+	moon.light_energy = 0.9
 	moon.shadow_enabled = true
-	moon.rotation_degrees = Vector3(-50, 30, 0)
+	moon.rotation_degrees = Vector3(-62, 35, 0)
 	add_child(moon)
 
 
 func _build_floor() -> void:
-	var floor_body := _box(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.08, 0.08, 0.1))
+	var floor_body := _box(Vector3(120, 1, 120), Vector3(0, -0.5, 0), Color(0.30, 0.30, 0.29))
 	var mesh_inst := floor_body.get_child(0) as MeshInstance3D
 	var mat := (mesh_inst.mesh as BoxMesh).material as StandardMaterial3D
-	mat.roughness = 0.12
-	mat.metallic = 0.4
+	mat.roughness = 0.7
+	mat.metallic = 0.0
 
 
 func _build_perimeter() -> void:
@@ -124,14 +126,7 @@ func _omni(pos: Vector3, color: Color) -> void:
 
 
 func _build_neon_strips() -> void:
-	# North wall (negative Z) and south wall (positive Z) accents.
-	_box(Vector3(30, 0.2, 0.2), Vector3(-20, 6.0, -HALF + 0.1), MAGENTA, 4.0)
-	_box(Vector3(30, 0.2, 0.2), Vector3(20, 6.0, -HALF + 0.1), CYAN, 4.0)
-	_box(Vector3(30, 0.2, 0.2), Vector3(-20, 6.0, HALF - 0.1), CYAN, 4.0)
-	_box(Vector3(30, 0.2, 0.2), Vector3(20, 6.0, HALF - 0.1), MAGENTA, 4.0)
-	# Vertical accents on side walls.
-	_box(Vector3(0.2, 6, 0.2), Vector3(-HALF + 0.1, 3.0, -40), MAGENTA, 4.0)
-	_box(Vector3(0.2, 6, 0.2), Vector3(HALF - 0.1, 3.0, 40), CYAN, 4.0)
+	pass
 
 
 func _build_parkour_lane() -> void:
@@ -168,26 +163,4 @@ func _build_player_spawn() -> void:
 
 
 func _build_rain() -> void:
-	var rain := GPUParticles3D.new()
-	rain.amount = 6000
-	rain.lifetime = 1.2
-	rain.position = Vector3(0, 22, 0)
-	rain.visibility_aabb = AABB(Vector3(-60, -30, -60), Vector3(120, 60, 120))
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(60, 1, 60)
-	pm.direction = Vector3(0, -1, 0)
-	pm.initial_velocity_min = 25.0
-	pm.initial_velocity_max = 30.0
-	pm.gravity = Vector3(0, -9.8, 0)
-	rain.process_material = pm
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.02, 0.6)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.6, 0.7, 1.0, 0.35)
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	quad.material = mat
-	rain.draw_pass_1 = quad
-	add_child(rain)
+	pass
