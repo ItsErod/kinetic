@@ -63,7 +63,7 @@ func _tune_environment(root: Node) -> void:
 	env.fog_aerial_perspective = 0.35
 	env.fog_sky_affect = 0.7
 	env.volumetric_fog_length = 96.0
-	env.volumetric_fog_anisotropy = 0.3
+	env.volumetric_fog_anisotropy = 0.35
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Tuning.LIGHT_AMBIENT_COLOR
 	env.ambient_light_energy = Tuning.LIGHT_AMBIENT_ENERGY
