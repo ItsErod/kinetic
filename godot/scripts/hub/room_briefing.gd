@@ -59,6 +59,13 @@ func _ready() -> void:
 	print("ROOM_BRIEFING chairs=%d lights=%d" % [_chairs, _lights])
 
 
+## Tints the thin wall stripe to the local team ("red" or "blue"), like room_team_locker.gd.
+func set_team(team: String) -> void:
+	var tint := BLUE if team.to_lower() == "blue" else RED
+	if _materials.has("stripe"):
+		_materials["stripe"].albedo_color = tint
+
+
 func _palette() -> void:
 	_finish("concrete_wall", Color(0.37, 0.37, 0.36))
 	_finish("concrete_floor", Color(0.32, 0.32, 0.31))
