@@ -448,3 +448,17 @@ const GLASS_SHARD_COUNT := 14
 const GLASS_SHARD_IMPULSE := 3.5
 const GLASS_SHARD_LIFETIME := 3.0  # seconds
 const GLASS_RESPAWN_TIME := 20.0  # seconds
+
+# Data shards (props/data_shard.gd, hub/hub_data_shards.gd, ui/shard_counter.gd)
+const SHARD_COUNT_TARGET := 12
+const SHARD_SPIN_DEG_PER_S := 90.0
+const SHARD_BOB_AMPLITUDE := 0.15
+const SHARD_BOB_HZ := 0.6
+const SHARD_TRIGGER_RADIUS := 0.7
+const SHARD_LIGHT_RANGE := 2.5
+const SHARD_LIGHT_ENERGY := 0.8
+const SHARD_POP_TIME := 0.25
+const SHARD_LORE_SHOW_TIME := 3.5
+const SHARD_COUNTER_IDLE_ALPHA := 0.35
+const SHARD_EMISSION := Color(0.3, 0.95, 1.0)
+const SHARD_GOLD := Color(1.0, 0.82, 0.3)
