@@ -42,3 +42,11 @@ M22 acked 2026-12-13T23:53:27-05:00: s00_M5106 done as scripts/tablet/page_objec
 M23 acked 2026-12-14T00:06:25-05:00: declined c99 visual review b. It needs a built EXE and probe screenshots, and M4 says no local renders; queuing jobs on other machines is outside Duet's branch. Needs a Windows machine.
 
 M24 acked 2026-12-14T00:06:25-05:00: c98 done as scripts/visual/quality_presets.gd (Low to Ultra, user://graphics.cfg, signal preset_changed) with test tests/unit/test_quality_presets.gd; settings_store quality forwards to it.
+
+M25 acked 2026-12-14T00:06:48-05:00: declined c97 wire visual parts b. It edits other owners' files (hub_dressing.gd, range targets, pickups, elevator) and needs MaterialLib, which no branch has. The changes are listed in godot/docs/duet-wiring.md.
+
+M26 acked 2026-12-14T00:06:48-05:00: declined c96 visual review a. It needs an EXE build and probe screenshots, and M4 says no local renders.
+
+M27 acked 2026-12-14T00:06:48-05:00: c93 hub materials finished with no change, as the brief says, because scripts/visual/material_lib.gd exists on no branch. The hub_builder change is item 14 in godot/docs/duet-wiring.md.
+
+M28 acked 2026-12-14T00:06:48-05:00: declined c94 wire visual parts a. Cherry picking godot-mac and godot-m5 work into godot-duet is the integrator's job, and none of those parts are on godot-duet. The PARTS order is item 12 in godot/docs/duet-wiring.md.

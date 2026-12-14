@@ -321,6 +321,12 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | s00_M5104 | Rerouted (inbox M20): controls settings page | done, awaiting review |
 | s00_M5105 | Rerouted (inbox M21): leaderboards page | done, awaiting review |
 | s00_M5106 | Rerouted (inbox M22): objectives page | done, awaiting review |
+| c99 | Rerouted (inbox M23): visual review b | declined (needs an EXE build and probe screenshots; M4 says no local renders) |
+| c98 | Rerouted (inbox M24): graphics quality presets Low to Ultra (visual/quality_presets.gd) | done, awaiting review |
+| c97 | Rerouted (inbox M25): wire visual parts b | declined (edits other owners' files and needs MaterialLib, which no branch has); listed in godot/docs/duet-wiring.md |
+| c96 | Rerouted (inbox M26): visual review a | declined (needs an EXE build and probe screenshots; M4 says no local renders) |
+| c93 | Rerouted (inbox M27): hub materials | finished with no change, as its brief says, because visual/material_lib.gd exists on no branch yet |
+| c94 | Rerouted (inbox M28): review, cherry pick and wire visual parts a | declined (cherry picking godot-mac and godot-m5 work is the integrator's job); order listed in godot/docs/duet-wiring.md |
 
 ## Unassigned ideas
 
