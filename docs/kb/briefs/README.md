@@ -10,3 +10,4 @@ The same text is what each worker's real queue contains. If a brief and the boar
 - [duet.md](duet.md): D21 to D36, Claude Duet
 
 Standing rules for every job are in ../01-rules.md. Never use the em dash. No asset files in the repo.
+- [tablet.md](tablet.md): the wrist tablet as the game shell (spec, page contract and every tablet job for Claude Code, Gaming PC, M1, M5 and Duet)

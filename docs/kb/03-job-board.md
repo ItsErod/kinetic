@@ -80,6 +80,14 @@ Duet owns the animation system itself. Claude only exposes the data (anim state 
 | c40 | Version tag, whats new and what to test wiring | P8 build info | queued | brief: c40_build_info_wiring; main file godot/scripts/main.gd |
 | c41 | Wire F9 feedback, frame stats, playtest bot and gate stages | P9 P10 P11 | queued | brief: c41_feedback_perf_playtest_wiring; main file godot/tools/gate.ps1 |
 | c42 | Wire Duet's animation parts (pass C) and final check | P1 animations | queued | brief: c42_duet_anim_wiring_c; main file godot/scripts/main.gd |
+| c50 | Tablet device: 3D screen, SubViewport and raycast input | P8 tablet (Ethan top 2) | queued | brief: c50_tablet_device, see briefs/tablet.md |
+| c51 | TabletUI shell: menu stack, page registry, navigation | P8 tablet (Ethan top 2) | queued | brief: c51_tablet_ui_shell, see briefs/tablet.md |
+| c52 | Tablet rig: forearm, wrist socket, raise and lower, sway | P8 tablet (Ethan top 2) | queued | brief: c52_tablet_rig, see briefs/tablet.md |
+| c53 | Ready room boot scene and game flow | P8 tablet (Ethan top 2) | queued | brief: c53_ready_room_boot, see briefs/tablet.md |
+| c54 | Play transition into the hub, and return to menu | P8 tablet (Ethan top 2) | queued | brief: c54_play_transition_hub, see briefs/tablet.md |
+| c55 | In game tablet: Tab opens the tablet with match tabs | P8 tablet (Ethan top 2) | queued | brief: c55_tablet_ingame, see briefs/tablet.md |
+| c56 | Wire every tablet page into the registry and flows | P8 tablet (Ethan top 2) | queued | brief: c56_tablet_page_wiring, see briefs/tablet.md |
+| c57 | Visor HUD: Fallout 4 power armor and Iron Man style, customizable colours | P8 tablet (Ethan top 2) | queued | brief: c57_visor_hud, see briefs/tablet.md |
 
 ## Gaming PC (formerly Strata, local model on the PC, branch godot-strata)
 
@@ -117,6 +125,11 @@ The driver reads briefs\s*.md once when it starts, so s13 and up are picked up t
 | s27 | Unit test: bot helper maths | P5 team deathmatch | queued | godot/tests/unit/test_bot_helpers.gd |
 | s28 | Unit test: animation maths helpers | P1 animations | queued | godot/tests/unit/test_anim_math.gd |
 | s29 | Unit test: synth recipes | P7 sound | queued | godot/tests/unit/test_sfx_recipes.gd |
+| s00_tab1 | Unit test: tablet math | P8 tablet (Ethan top 2) | queued | godot/tests/unit/test_tablet_math.gd, brief briefs\s00_tab1_test_tablet_math.md |
+| s00_tab2 | Unit test: tablet menu stack | P8 tablet (Ethan top 2) | queued | godot/tests/unit/test_tablet_menu_stack.gd, brief briefs\s00_tab2_test_menu_stack.md |
+| s00_tab3 | Unit test: every tablet page follows the contract | P8 tablet (Ethan top 2) | queued | godot/tests/unit/test_tablet_pages_contract.gd, brief briefs\s00_tab3_test_page_contract.md |
+| s00_tab4 | Data: tablet facility logs | P8 tablet (Ethan top 2) | queued | godot/scripts/tablet/tablet_log_data.gd, brief briefs\s00_tab4_tablet_log_data.md |
+| s00_tab5 | Doc: how to write a tablet page | P8 tablet (Ethan top 2) | queued | godot/docs/tablet-pages.md, brief briefs\s00_tab5_doc_tablet_pages.md |
 
 ## M1 Pro (qwen2.5-coder 14b, branch godot-mac)
 
@@ -171,6 +184,14 @@ New jobs G032 to G041 run first (priority 4), G042 to G045 wait in the backlog f
 | G043 | Objective compass | P5 team deathmatch | queued | in backlog folder, promoted when the queue is empty) |
 | G044 | Playtest overlay | P11 playtest bot | queued | in backlog folder, promoted when the queue is empty) |
 | G045 | Controls overlay | P8 build info | queued | in backlog folder, promoted when the queue is empty) |
+| G101 | Tablet page: main menu | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_main_menu.gd, queue priority 1 |
+| G102 | Tablet page: settings hub | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_settings.gd, queue priority 1 |
+| G103 | Tablet page: graphics settings | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_settings_graphics.gd, queue priority 1 |
+| G104 | Tablet page: audio settings | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_settings_audio.gd, queue priority 1 |
+| G105 | Tablet page: placeholder | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_placeholder.gd, queue priority 1 |
+| G106 | Tablet page: profile | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_profile.gd, queue priority 1 |
+| G107 | Tablet page: messages | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_messages.gd, queue priority 1 |
+| G108 | Tablet page: HUD colours | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_settings_hud.gd, queue priority 1 |
 
 ## M5 Pro (qwen3.8 27b, branch godot-m5)
 
@@ -234,6 +255,15 @@ The M5 worker asks its model for 10 more jobs when its queue is empty (priority 
 | M5053 | Playtest bot runner | P11 playtest bot | queued | file godot/scripts/debug/playtest_runner.gd |
 | M5054 | Recording hotkeys | P11 playtest bot | queued | file godot/scripts/debug/recording_hotkeys.gd |
 | M5055 | Feedback schema | P9 feedback | queued | file godot/scripts/systems/feedback_schema.gd |
+| M5101 | Tablet theme helper | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/tablet_theme.gd, queue priority 1 |
+| M5102 | Settings store and applier | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/settings_store.gd, queue priority 1 |
+| M5103 | Tablet slot card widget | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/slot_card.gd, queue priority 1 |
+| M5104 | Tablet page: controls settings | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_settings_controls.gd, queue priority 1 |
+| M5105 | Tablet page: leaderboards | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_leaderboards.gd, queue priority 1 |
+| M5106 | Tablet page: objectives | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_objectives.gd, queue priority 1 |
+| M5107 | Tablet page: scoreboard | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_scoreboard.gd, queue priority 1 |
+| M5108 | Tablet page: logs | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_logs.gd, queue priority 1 |
+| M5109 | Tablet page: customize placeholder | P8 tablet (Ethan top 2) | queued | file godot/scripts/tablet/page_customize.gd, queue priority 1 |
 
 ## Claude Duet, animation queue D21 to D36 (added by the KINETIC bot, Dec 13, 9:55 PM ET)
 
@@ -262,6 +292,8 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 | D34 | Animation level of detail for bot crowds | P5 team deathmatch | queued | new file godot/scripts/game/anim_lod.gd |
 | D35 | Soldier damage flash, team rim light and death fade | P6 look | queued | new file godot/scripts/game/soldier_team_fx.gd |
 | D36 | Killer follow camera on death | P5 team deathmatch | queued | new file godot/scripts/game/spectator_cam.gd |
+| D37 | Tablet arm: raised left forearm, wrist socket, raise and lower, sway | P8 tablet (Ethan top 2) | queued | new file godot/scripts/game/tablet_arm.gd; spec in briefs/tablet.md; sent by inbox, run next |
+| D38 | Loadout page with four slots, and loadout, stats, map pages at 1280 x 800 | P8 tablet (Ethan top 2) | queued | edit godot/scripts/tablet/page_loadout.gd, page_stats.gd, page_map.gd; spec in briefs/tablet.md |
 
 ## Claude Duet (cloud, branch godot-duet)
 
