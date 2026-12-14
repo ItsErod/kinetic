@@ -21,7 +21,6 @@ const DuetMaterials = preload("res://scripts/game/duet_materials.gd")
 const REGISTRY_PATH := "res://scripts/tablet/page_registry.gd"
 const MAIN_MENU_PATH := "res://scripts/tablet/page_main_menu.gd"
 const WEAPON_MODELS_PATH := "res://scripts/game/weapon_models.gd"
-const SKYLINE_PATH := "res://scripts/hub/skyline_backdrop.gd"
 
 const ROOM := Vector3(8.0, 3.0, 4.0)           ## width (x), height (y), depth (z)
 const CAMERA_FOV := 75.0
@@ -239,18 +238,6 @@ func _build_room() -> void:
 
 ## Instances skyline_backdrop.gd behind the window when that part exists. Returns true when it did.
 func _skyline(room: Node3D) -> bool:
-	if not ResourceLoader.exists(SKYLINE_PATH):
-		return false
-	var s: Variant = load(SKYLINE_PATH)
-	if not (s is Script) or not (s as Script).can_instantiate():
-		return false
-	var n: Variant = (s as Script).new()
-	if n is Node3D:
-		(n as Node3D).position = Vector3(0, 0, -ROOM.z * 0.5 - 2.0)
-		room.add_child(n)
-		return true
-	if n is Node:
-		(n as Node).free()
 	return false
 
 
