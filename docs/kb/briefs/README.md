@@ -15,3 +15,14 @@ Standing rules for every job are in ../01-rules.md. Never use the em dash. No as
 ## Gaming PC worker (Strata) is models only (Dec 13 2026, 11:15 PM ET)
 
 Briefs sm001 to sm048 are the Strata model queue (one Blender script per asset). Every other kind of brief goes to Astra, M1, M5 or Duet. See 01-rules.md, section Gaming PC worker.
+
+## Lore and card answer briefs (Dec 14 2026, overnight pass)
+
+Applies Ethan's card answers (story, maps, movement, look). Read [../lore/README.md](../lore/README.md) first. Job ids sm101 and up (Gaming PC), c110 to c133 (Astra, Claude), M5401 to M5423 (M5), G401 to G412 (M1), D51 to D56 (Duet). Statuses are in the last section of ../03-job-board.md.
+
+- [lore-maps.md](lore-maps.md): map 01 (large indoor overcast 6v6), Rooftop Yard (held), camps, lighting presets, layout data
+- [lore-strata-models.md](lore-strata-models.md): Strata level pieces, camp pieces, texture sets and decals (sm101 to sm136)
+- [lore-environment-props.md](lore-environment-props.md): environmental storytelling props, signs, screens, Sato's stall, wiring
+- [lore-characters-factions.md](lore-characters-factions.md): faction and character visual spec, gear variants, NPCs (feeds pm01 to pm07)
+- [lore-copy-text.md](lore-copy-text.md): ARGUS lines, tablet logs, loading text, codex, tablet pages
+- [lore-movement-gunplay.md](lore-movement-gunplay.md): Titanfall pace targets, momentum chain, wall climb, recoil and TTK, playtest

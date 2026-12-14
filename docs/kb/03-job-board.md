@@ -395,3 +395,133 @@ Anyone may append a line here. The KINETIC bot assigns them.
 
 - Ledge hang and shimmy (design round 4 and 6).
 - F3 perf and speedrun telemetry overlay.
+
+## Lore and card answers jobs (added Dec 14, 2026, 12:23 AM ET by a KINETIC helper, appended, nothing else in this file was changed)
+
+Source: Ethan's card answers (story rounds 1 to 8, rounds 22 and 23, tonight's rounds 5 and 6). Everything is in [lore/](lore/README.md). Full brief text for every job is in the lore-*.md files in [briefs/](briefs/README.md). Tonight's answers win over older ones, see [lore/conflicts-and-open-questions.md](lore/conflicts-and-open-questions.md).
+
+Queue priority for all of these is 3: bugs from builds (mfix_, tfix_, F9 feedback, probe and gate failures) stay ahead of everything, then the player model and first person arms (pm01 to pm07, queue priority 1), then the wrist tablet (c50 to c57, D37, D38, queue priority 1 to 2), then these lore jobs, then generic refills. Run order inside a worker: its own section top to bottom unless a Depends on line says otherwise. Rows with HOLD wait for Ethan's answer to question 1 in the conflicts file. Another helper is changing the queue tooling, so these rows are appended only. To mirror them into live queues, load each brief in order from the lore-*.md file named in the Notes column.
+
+Ethan priority tags used here: P0 visuals, P1 animations, P2 movement, P4 carbine, P5 team deathmatch, P6 look, P7 sound, P8 tablet or build info, P10 frame stats, P11 playtest or docs, each tagged (lore).
+
+### Gaming PC (Strata, models only) (34 jobs)
+
+| Job | Title | Ethan priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| sm101_corridor_wall_panel | Corridor wall panel, 3 variants | P0 visuals (lore, map 01) | queued | file godot/tools/blender/models/corridor_wall_panel.py; brief: briefs/lore-strata-models.md |
+| sm102_corridor_blast_door | Blast door and frame, open and closed | P0 visuals (lore, map 01) | queued | file godot/tools/blender/models/corridor_blast_door.py; brief: briefs/lore-strata-models.md |
+| sm103_corridor_ceiling_light | Caged ceiling light fixture, working and broken | P0 visuals (lore, map 01) | queued | file godot/tools/blender/models/corridor_ceiling_light.py; brief: briefs/lore-strata-models.md |
+| sm104_wall_breach_section | Wall section with a blast breach | P2 movement (lore, map 01) | queued | file godot/tools/blender/models/wall_breach_section.py; brief: briefs/lore-strata-models.md |
+| sm105_skylight_bay | Skylight bay for overcast daylight | P0 visuals (lore, map 01) | queued | file godot/tools/blender/models/skylight_bay.py; brief: briefs/lore-strata-models.md |
+| sm106_vault_cover_low | Low vault cover, 1.0 m | P2 movement (lore, map 01) | queued | file godot/tools/blender/models/vault_cover_low.py; brief: briefs/lore-strata-models.md |
+| sm107_mantle_ledge_block | Mantle ledge block, 1.8 m | P2 movement (lore, map 01) | queued | file godot/tools/blender/models/mantle_ledge_block.py; brief: briefs/lore-strata-models.md |
+| sm108_wallrun_lane_panel | Wall run lane panel | P2 movement (lore, map 01) | queued | file godot/tools/blender/models/wallrun_lane_panel.py; brief: briefs/lore-strata-models.md |
+| sm109_wallclimb_surface | Climbable wall surface (wall climb) | P2 movement (lore, map 01) | queued | file godot/tools/blender/models/wallclimb_surface.py; brief: briefs/lore-strata-models.md |
+| sm120_kestrel_camp_bay_piece | Kestrel camp: motor pool bay piece | P0 visuals (lore, hub) | queued | file godot/tools/blender/models/kestrel_camp_bay.py; brief: briefs/lore-strata-models.md |
+| sm121_bastion_camp_wall_segment | Bastion camp: wall and watch post piece | P0 visuals (lore, hub) | queued | file godot/tools/blender/models/bastion_camp_wall.py; brief: briefs/lore-strata-models.md |
+| sm130_set_scorched_concrete | Texture set: scorched concrete | P0 visuals (lore) | queued | file godot/tools/blender/models/sets/scorched_concrete_set.py; brief: briefs/lore-strata-models.md; after tx01 (make_texture_set.py) merged, otherwise standalone bake |
+| sm131_set_peeling_painted_steel | Texture set: peeling painted steel | P0 visuals (lore) | queued | file godot/tools/blender/models/sets/peeling_painted_steel_set.py; brief: briefs/lore-strata-models.md; after tx01 |
+| sm132_decal_scorch_atlas | Decal atlas: scorch and blast marks | P0 visuals (lore) | queued | file godot/tools/blender/models/decals/scorch_atlas.py; brief: briefs/lore-strata-models.md |
+| sm133_decal_stencil_atlas | Decal atlas: facility stencil text | P0 visuals (lore) | queued | file godot/tools/blender/models/decals/stencil_atlas.py; brief: briefs/lore-strata-models.md |
+| sm134_decal_nfr_insignia | Decals: NFR insignia and overpaints | P0 visuals (lore) | queued | file godot/tools/blender/models/decals/nfr_insignia.py; brief: briefs/lore-strata-models.md |
+| sm135_decal_propaganda_posters | Decals: corp propaganda posters | P0 visuals (lore) | queued | file godot/tools/blender/models/decals/propaganda_posters.py; brief: briefs/lore-strata-models.md |
+| sm136_decal_grime_and_marks | Decal atlas: bullet pits, grime, tally marks | P0 visuals (lore) | queued | file godot/tools/blender/models/decals/grime_marks_atlas.py; brief: briefs/lore-strata-models.md |
+| sm110_assembly_cradle | Recruit assembly cradle | P0 visuals (lore) | queued | file godot/tools/blender/models/assembly_cradle.py; brief: briefs/lore-environment-props.md |
+| sm111_assembly_bay_sign | Hanging 'Recruit Assembly Bay' sign housing | P0 visuals (lore) | queued | file godot/tools/blender/models/assembly_bay_sign.py; brief: briefs/lore-environment-props.md |
+| sm112_sealed_foundry_hatch | Sealed foundry hatch (Season 0 finale prop) | P0 visuals (lore) | queued | file godot/tools/blender/models/sealed_foundry_hatch.py; brief: briefs/lore-environment-props.md |
+| sm113_facility_screen_wall | Wall mounted facility screen | P0 visuals (lore) | queued | file godot/tools/blender/models/facility_screen_wall.py; brief: briefs/lore-environment-props.md |
+| sm114_pa_speaker_grille | PA speaker (ARGUS voice source) | P0 visuals (lore) | queued | file godot/tools/blender/models/pa_speaker.py; brief: briefs/lore-environment-props.md |
+| sm115_argus_terminal | ARGUS terminal | P0 visuals (lore) | queued | file godot/tools/blender/models/argus_terminal.py; brief: briefs/lore-environment-props.md |
+| sm116_training_drone | Training drone | P0 visuals (lore) | queued | file godot/tools/blender/models/training_drone.py; brief: briefs/lore-environment-props.md |
+| sm117_kestrel_barricade | Kestrel barricade set | P0 visuals (lore) | queued | file godot/tools/blender/models/kestrel_barricade.py; brief: briefs/lore-environment-props.md |
+| sm118_bastion_shield_barrier | Bastion shield barrier | P0 visuals (lore) | queued | file godot/tools/blender/models/bastion_shield_barrier.py; brief: briefs/lore-environment-props.md |
+| sm119_sato_stall | Sato's stall (hero prop) | P0 visuals (lore) | queued | file godot/tools/blender/models/sato_stall.py; brief: briefs/lore-environment-props.md |
+| sm140_sato_cyber_arm | Sato cybernetic arm module | P1 animations (lore) | queued | file godot/tools/blender/models/sato_cyber_arm.py; brief: briefs/lore-characters-factions.md; after pm01 base body merged, pm02 rig for bone names |
+| sm141_sato_face_plate | Sato half face plate and eye module | P1 animations (lore) | queued | file godot/tools/blender/models/sato_face_plate.py; brief: briefs/lore-characters-factions.md; after pm01 |
+| sm142_renner_scar_decal | Renner scar decal set | P1 animations (lore) | queued | file godot/tools/blender/models/decals/renner_scars.py; brief: briefs/lore-characters-factions.md |
+| sm143_remnant_patch_set | Remnant patches and insignia pieces | P1 animations (lore) | queued | file godot/tools/blender/models/remnant_patches.py; brief: briefs/lore-characters-factions.md |
+| sm144_remnant_mismatched_plates | Remnant mismatched armor plates | P1 animations (lore) | queued | file godot/tools/blender/models/remnant_plates.py; brief: briefs/lore-characters-factions.md; after pm03 gear script merged for socket names |
+| sm145_corp_patches | Kestrel and Bastion shoulder patches | P1 animations (lore) | queued | file godot/tools/blender/models/corp_patches.py; brief: briefs/lore-characters-factions.md |
+
+### Astra and Claude Code (heavy lane) (20 jobs)
+
+| Job | Title | Ethan priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| c110_pm08_kestrel_gear | Kestrel gear variant for the soldier | P1 animations (lore) | queued | file godot/tools/blender/make_gear_kestrel.py; brief: briefs/lore-characters-factions.md; after pm03 make_player_gear.py merged |
+| c111_pm09_bastion_gear | Bastion gear variant for the soldier | P1 animations (lore) | queued | file godot/tools/blender/make_gear_bastion.py; brief: briefs/lore-characters-factions.md; after pm03 |
+| c112_pm10_remnant_gear | Remnant gear set (white, worn, patched) | P1 animations (lore) | queued | file godot/tools/blender/make_gear_remnant.py; brief: briefs/lore-characters-factions.md; after pm03, sm143, sm144 if present |
+| c113_pm11_npc_renner | NPC: Commander Dax Renner | P1 animations (lore) | queued | file godot/tools/blender/make_npc_renner.py; brief: briefs/lore-characters-factions.md; after c110, sm142 |
+| c114_pm12_npc_crane | NPC: Commander Elias Crane | P1 animations (lore) | queued | file godot/tools/blender/make_npc_crane.py; brief: briefs/lore-characters-factions.md; after c111 |
+| c115_pm13_npc_sato | NPC: Sato, the arms dealer | P1 animations (lore) | queued | file godot/tools/blender/make_npc_sato.py; brief: briefs/lore-characters-factions.md; after pm01, sm140, sm141 |
+| c120_move_titanfall_pace | Titanfall pace retune of base movement | P2 movement (lore) | queued | file godot/scripts/tuning.gd; brief: briefs/lore-movement-gunplay.md |
+| c121_move_momentum_chain | Momentum chain: speed carries and builds across moves | P2 movement (lore) | queued | file godot/scripts/player/abilities/momentum_chain.gd; brief: briefs/lore-movement-gunplay.md; after c120 |
+| c122_move_wall_climb | Wall climb ability | P2 movement (lore) | queued | file godot/scripts/player/abilities/wallclimb.gd; brief: briefs/lore-movement-gunplay.md; after c120 |
+| c123_move_shoot_rules | Shooting allowed during moves except climbs and mantles | P4 carbine (lore) | queued | file godot/scripts/weapons/gun.gd; brief: briefs/lore-movement-gunplay.md; after c122 |
+| c124_move_fall_damage | Fall damage only on huge drops | P2 movement (lore) | queued | file godot/scripts/player/player.gd; brief: briefs/lore-movement-gunplay.md; after c120 |
+| c125_gun_recoil_ttk | Light arcade recoil and medium TTK retune | P4 carbine (lore) | queued | file godot/scripts/tuning.gd; brief: briefs/lore-movement-gunplay.md; after c120 |
+| c126_playtest_move_chain | Playtest route for the movement chain | P11 playtest bot (lore) | queued | file godot/tests/routes/movement_chain_route.json; brief: briefs/lore-movement-gunplay.md; after c121, c122 |
+| c127_look_overcast_preset | World look preset: overcast daytime, indoor facility | P0 visuals (lore, map 01) | queued | file godot/scripts/visual/world_look_overcast.gd; brief: briefs/lore-maps.md |
+| c128_team_side_lighting | Team side lighting: each team's side lit in its colour | P0 visuals (lore, map 01) | queued | file godot/scripts/visual/team_side_lights.gd; brief: briefs/lore-maps.md |
+| c129_scoreboard_tablet_only | Scoreboard lives only in the wrist tablet | P8 tablet (lore) | queued | file godot/scripts/ui/scoreboard_policy.gd; brief: briefs/lore-environment-props.md |
+| c130_lore_wiring_a | Wire lore data into the tablet and loading screen | P8 tablet (lore) | queued | file godot/scripts/main.gd; brief: briefs/lore-environment-props.md; after M5401 to M5409, G401, D51, D52 |
+| c131_lore_wiring_b | Wire ARGUS announcer, glitch event and facility screens | P5 team deathmatch (lore) | queued | file godot/scripts/main.gd; brief: briefs/lore-environment-props.md; after M5411, M5412, G403, G404, G410 |
+| c132_map01_builder | Map 01 greybox builder from the layout data | P5 team deathmatch (lore, map 01) | queued | file godot/scripts/maps/map01_builder.gd; brief: briefs/lore-maps.md; after M5415 layout data |
+| c133_rooftop_yard_builder | Rooftop Yard greybox builder (after Ethan confirms map order) | P5 team deathmatch (lore) | queued (HOLD) | file godot/scripts/maps/rooftop_yard_builder.gd; brief: briefs/lore-maps.md; after M5416 layout data and Ethan's answer to question 1 |
+
+### M5 Pro (23 jobs)
+
+| Job | Title | Ethan priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| M5401_lore_argus_lines | ARGUS lines data | P7 sound (lore) | queued | file godot/scripts/data/lore/argus_lines.gd; brief: briefs/lore-copy-text.md |
+| M5402_lore_logs_kestrel | Kestrel tablet logs data | P8 tablet (lore) | queued | file godot/scripts/data/lore/logs_kestrel.gd; brief: briefs/lore-copy-text.md |
+| M5403_lore_logs_bastion | Bastion tablet logs data | P8 tablet (lore) | queued | file godot/scripts/data/lore/logs_bastion.gd; brief: briefs/lore-copy-text.md |
+| M5404_lore_logs_nfr | NFR archive logs data | P8 tablet (lore) | queued | file godot/scripts/data/lore/logs_nfr.gd; brief: briefs/lore-copy-text.md |
+| M5405_lore_loading_text | Loading screen text data | P8 build info (lore) | queued | file godot/scripts/data/lore/loading_text.gd; brief: briefs/lore-copy-text.md |
+| M5406_lore_hub_signage | Hub signage text data | P6 look (lore) | queued | file godot/scripts/data/lore/hub_signage.gd; brief: briefs/lore-copy-text.md |
+| M5407_lore_facility_screens | Facility screen text data | P6 look (lore) | queued | file godot/scripts/data/lore/facility_screens.gd; brief: briefs/lore-copy-text.md |
+| M5408_lore_prop_text | Environment prop text data | P6 look (lore) | queued | file godot/scripts/data/lore/prop_text.gd; brief: briefs/lore-environment-props.md |
+| M5409_lore_codex | Lore codex data (glossary and public character entries) | P8 tablet (lore) | queued | file godot/scripts/data/lore/lore_codex.gd; brief: briefs/lore-copy-text.md |
+| M5410_lore_corp_data | Corp data: names, colours, slogans, commanders | P6 look (lore) | queued | file godot/scripts/data/lore/corp_data.gd; brief: briefs/lore-characters-factions.md |
+| M5411_argus_announcer | ARGUS announcer: event to line selector | P7 sound (lore) | queued | file godot/scripts/systems/argus_announcer.gd; brief: briefs/lore-copy-text.md; after M5401 |
+| M5412_argus_glitch_event | Season 0 ARGUS glitch event scheduler | P5 team deathmatch (lore) | queued | file godot/scripts/systems/argus_glitch_event.gd; brief: briefs/lore-copy-text.md; after M5401 |
+| M5413_move_targets_data | Movement targets data (Titanfall pace) | P2 movement (lore) | queued | file godot/scripts/data/movement_targets.gd; brief: briefs/lore-movement-gunplay.md |
+| M5414_gunplay_ttk_math | TTK math helper | P4 carbine (lore) | queued | file godot/scripts/systems/ttk_math.gd; brief: briefs/lore-movement-gunplay.md |
+| M5415_map01_layout_data | Map 01 layout data | P5 team deathmatch (lore, map 01) | queued | file godot/scripts/data/maps/map01_layout.gd; brief: briefs/lore-maps.md |
+| M5416_rooftop_yard_layout_data | Rooftop Yard layout data (low priority) | P5 team deathmatch (lore) | queued (HOLD) | file godot/scripts/data/maps/rooftop_yard_layout.gd; brief: briefs/lore-maps.md |
+| M5417_team_side_light_config | Team side light config data | P0 visuals (lore, map 01) | queued | file godot/scripts/data/team_side_light_config.gd; brief: briefs/lore-maps.md |
+| M5418_perf_target_240 | Perf budget target for 240 fps on the 5080 | P10 frame stats (lore) | queued | file godot/scripts/data/perf_targets.gd; brief: briefs/lore-movement-gunplay.md |
+| M5419_test_lore_data | Unit test: lore data files | P11 docs (lore) | queued | file godot/tests/unit/test_lore_data.gd; brief: briefs/lore-copy-text.md; after M5401 to M5410 |
+| M5420_test_argus_announcer | Unit test: ARGUS announcer rules | P11 docs (lore) | queued | file godot/tests/unit/test_argus_announcer.gd; brief: briefs/lore-copy-text.md; after M5411 |
+| M5421_test_lore_spoiler_guard | Unit test: Season 0 spoiler guard and em dash guard | P11 docs (lore) | queued | file godot/tests/unit/test_lore_spoiler_guard.gd; brief: briefs/lore-copy-text.md; after M5401 to M5409 |
+| M5422_test_movement_targets | Unit test: movement targets and TTK math | P2 movement (lore) | queued | file godot/tests/unit/test_movement_targets.gd; brief: briefs/lore-movement-gunplay.md; after M5413, M5414 |
+| M5423_test_map_layout_data | Unit test: map layout data | P11 docs (lore, map 01) | queued | file godot/tests/unit/test_map_layout_data.gd; brief: briefs/lore-maps.md; after M5415 |
+
+### M1 Pro (12 jobs)
+
+| Job | Title | Ethan priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| G401_loading_lore_label | Loading screen lore label | P8 build info (lore) | queued | file godot/scripts/ui/loading_lore_label.gd; brief: briefs/lore-copy-text.md; after M5405 |
+| G402_hub_signage_label3d | Hub signage Label3D helper | P6 look (lore) | queued | file godot/scripts/hub/hub_signage_label.gd; brief: briefs/lore-environment-props.md; after M5406 |
+| G403_facility_screen_node | Facility screen node (scoreboard and propaganda) | P6 look (lore) | queued | file godot/scripts/hub/facility_screen.gd; brief: briefs/lore-environment-props.md; after M5407 |
+| G404_pa_announcement_player | PA announcement player | P7 sound (lore) | queued | file godot/scripts/audio/pa_player.gd; brief: briefs/lore-copy-text.md; after M5401, M5411 |
+| G405_argus_waveform_widget | ARGUS audio waveform widget | P8 tablet (lore) | queued | file godot/scripts/ui/argus_waveform.gd; brief: briefs/lore-copy-text.md |
+| G406_codex_entry_card | Codex entry card widget | P8 tablet (lore) | queued | file godot/scripts/tablet/codex_entry_card.gd; brief: briefs/lore-copy-text.md |
+| G407_stencil_decal_label | Stencil text decal node | P6 look (lore) | queued | file godot/scripts/hub/stencil_decal.gd; brief: briefs/lore-environment-props.md |
+| G408_assembly_bay_sign | Assembly bay sign node | P6 look (lore) | queued | file godot/scripts/hub/assembly_bay_sign.gd; brief: briefs/lore-environment-props.md; after M5408 |
+| G409_name_plate_scratched | Scratched name plate node | P6 look (lore) | queued | file godot/scripts/hub/name_plate_scratched.gd; brief: briefs/lore-environment-props.md; after M5408 |
+| G410_glitch_overlay_fx | Glitch overlay effect | P5 team deathmatch (lore) | queued | file godot/scripts/fx/glitch_overlay.gd; brief: briefs/lore-copy-text.md |
+| G411_log_row_widget | Tablet log row widget | P8 tablet (lore) | queued | file godot/scripts/tablet/log_row.gd; brief: briefs/lore-copy-text.md |
+| G412_poster_wall | Poster wall node | P6 look (lore) | queued | file godot/scripts/hub/poster_wall.gd; brief: briefs/lore-environment-props.md |
+
+### Claude Duet (6 jobs)
+
+| Job | Title | Ethan priority | Status | Notes |
+| --- | --- | --- | --- | --- |
+| D51_tablet_logs_collections | Tablet logs page with three collections | P8 tablet (lore) | queued | file godot/scripts/tablet/page_logs.gd; brief: briefs/lore-copy-text.md; after M5108 page_logs merged, M5402 to M5404, G411 |
+| D52_tablet_codex_page | Tablet codex page | P8 tablet (lore) | queued | file godot/scripts/tablet/page_codex.gd; brief: briefs/lore-copy-text.md; after M5409, G406 |
+| D53_tablet_corp_select | Tablet corp select page (sign with Kestrel or Bastion) | P8 tablet (lore) | queued | file godot/scripts/tablet/page_corp_select.gd; brief: briefs/lore-characters-factions.md; after M5410, D05 profile_store |
+| D54_tablet_argus_strip | ARGUS waveform strip on the tablet header | P8 tablet (lore) | queued | file godot/scripts/tablet/argus_strip.gd; brief: briefs/lore-copy-text.md; after G405 |
+| D55_hub_camp_dressing | Hub camp variant by corp | P6 look (lore) | queued | file godot/scripts/game/hub_camp_variant.gd; brief: briefs/lore-environment-props.md; after M5406, M5410 |
+| D56_npc_hub_idle | Hub NPC idle behaviour (Sato at the stall) | P1 animations (lore) | queued | file godot/scripts/game/npc_idle.gd; brief: briefs/lore-environment-props.md; after c115 npc_sato.glb optional |
+
+Totals: 95 jobs (Gaming PC (Strata, models only) 34, Astra and Claude Code (heavy lane) 20, M5 Pro 23, M1 Pro 12, Claude Duet 6).
