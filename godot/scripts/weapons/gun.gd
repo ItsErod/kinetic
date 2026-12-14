@@ -1,10 +1,12 @@
 extends Node3D
-## Carbine: hitscan fire, magazine and reload, procedural camera recoil and viewmodel kick.
+## Carbine: hitscan fire, magazine and reload, patterned camera recoil, ADS,
+## muzzle flash, tracers, impact decals and sparks, procedural reload animation.
 
 const Tuning = preload("res://scripts/tuning.gd")
 
 const VIEW_BASE := Vector3(0.22, -0.2, -0.45)
 const BARREL_TIP := Vector3(0.0, 0.02, -0.47)
+const MAG_BASE := Vector3(0.0, -0.11, -0.06)
 
 var camera: Camera3D
 var player: Node
@@ -12,6 +14,8 @@ var disabled := false
 
 var viewmodel := Node3D.new()
 var muzzle_light := OmniLight3D.new()
+var muzzle_quad := MeshInstance3D.new()
+var magazine: MeshInstance3D
 var flash_time := 0.0
 
 var ammo := Tuning.GUN_MAG
@@ -22,10 +26,31 @@ var recoil_pitch := 0.0
 var recoil_yaw := 0.0
 var kick_pos := Vector3.ZERO
 var kick_vel := Vector3.ZERO
+var shot_index := 0
+var since_shot := 999.0
 
 var sway := Vector2.ZERO
 var last_look := Vector2.ZERO
 var have_last_look := false
+
+# ADS blend 0..1 and the fov multiplier applied only while the frame is drawn,
+# so the player's own fov logic never sees the ADS change.
+var ads := 0.0
+var _fov_raw := 0.0
+var _fov_applied := false
+
+# Procedural reload pose (tweened).
+var reload_pos := Vector3.ZERO
+var reload_rot := Vector3.ZERO
+var _reload_tween: Tween
+
+# Impact decals (ring pool) and shared effect resources.
+var _decals: Array = []
+var _decal_next := 0
+var _decal_mesh: QuadMesh
+var _decal_mat: StandardMaterial3D
+var _spark_process: ParticleProcessMaterial
+var _spark_mesh: BoxMesh
 
 
 func _ready() -> void:
@@ -36,7 +61,18 @@ func _ready() -> void:
 		disabled = true
 		return
 	_build_viewmodel()
+	_build_effect_resources()
 	camera.add_child.call_deferred(viewmodel)
+	RenderingServer.frame_pre_draw.connect(_on_pre_draw)
+	RenderingServer.frame_post_draw.connect(_on_post_draw)
+
+
+func _exit_tree() -> void:
+	_on_post_draw()
+	if RenderingServer.frame_pre_draw.is_connected(_on_pre_draw):
+		RenderingServer.frame_pre_draw.disconnect(_on_pre_draw)
+	if RenderingServer.frame_post_draw.is_connected(_on_post_draw):
+		RenderingServer.frame_post_draw.disconnect(_on_post_draw)
 
 
 func _build_viewmodel() -> void:
@@ -56,20 +92,40 @@ func _build_viewmodel() -> void:
 
 	_add_piece(Vector3(0.07, 0.1, 0.42), Vector3(0.0, 0.0, 0.0), metal)       # receiver
 	_add_piece(Vector3(0.03, 0.03, 0.25), Vector3(0.0, 0.02, -0.335), metal)  # barrel
-	_add_piece(Vector3(0.05, 0.14, 0.07), Vector3(0.0, -0.11, -0.06), metal)  # magazine
+	magazine = _add_piece(Vector3(0.05, 0.14, 0.07), MAG_BASE, metal)        # magazine
 	_add_piece(Vector3(0.06, 0.08, 0.16), Vector3(0.0, -0.02, 0.29), metal)   # stock
 	_add_piece(Vector3(0.072, 0.012, 0.3), Vector3(0.0, 0.03, -0.02), strip)  # emissive strip
 
 	muzzle_light.name = "MuzzleFlash"
 	muzzle_light.position = BARREL_TIP
-	muzzle_light.light_color = Color(1.0, 0.6, 0.2)
+	muzzle_light.light_color = Tuning.MUZZLE_FLASH_COLOR
 	muzzle_light.light_energy = 0.0
-	muzzle_light.omni_range = 4.0
+	muzzle_light.omni_range = Tuning.MUZZLE_FLASH_RANGE
 	muzzle_light.shadow_enabled = false
 	viewmodel.add_child(muzzle_light)
 
+	var qm := QuadMesh.new()
+	qm.size = Vector2(Tuning.MUZZLE_QUAD_SIZE, Tuning.MUZZLE_QUAD_SIZE)
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	fm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	fm.albedo_color = Tuning.MUZZLE_FLASH_COLOR
+	fm.emission_enabled = true
+	fm.emission = Tuning.MUZZLE_FLASH_COLOR
+	fm.emission_energy_multiplier = Tuning.MUZZLE_QUAD_EMISSION
+	fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	muzzle_quad.name = "MuzzleQuad"
+	muzzle_quad.mesh = qm
+	muzzle_quad.material_override = fm
+	muzzle_quad.position = BARREL_TIP
+	muzzle_quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	muzzle_quad.visible = false
+	viewmodel.add_child(muzzle_quad)
 
-func _add_piece(size: Vector3, pos: Vector3, mat: Material) -> void:
+
+func _add_piece(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var mi := MeshInstance3D.new()
@@ -78,6 +134,34 @@ func _add_piece(size: Vector3, pos: Vector3, mat: Material) -> void:
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	viewmodel.add_child(mi)
+	return mi
+
+
+func _build_effect_resources() -> void:
+	_decal_mesh = QuadMesh.new()
+	_decal_mesh.size = Vector2(Tuning.DECAL_SIZE, Tuning.DECAL_SIZE)
+	_decal_mat = StandardMaterial3D.new()
+	_decal_mat.albedo_color = Tuning.DECAL_COLOR
+	_decal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_decal_mat.roughness = 1.0
+	_decal_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+
+	_spark_process = ParticleProcessMaterial.new()
+	_spark_process.direction = Vector3(0.0, 0.0, 1.0)
+	_spark_process.spread = Tuning.SPARK_SPREAD_DEG
+	_spark_process.initial_velocity_min = Tuning.SPARK_SPEED_MIN
+	_spark_process.initial_velocity_max = Tuning.SPARK_SPEED_MAX
+	_spark_process.gravity = Vector3(0.0, -Tuning.SPARK_GRAVITY, 0.0)
+
+	_spark_mesh = BoxMesh.new()
+	_spark_mesh.size = Vector3(Tuning.SPARK_SIZE, Tuning.SPARK_SIZE, Tuning.SPARK_SIZE)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.albedo_color = Tuning.SPARK_COLOR
+	sm.emission_enabled = true
+	sm.emission = Tuning.SPARK_COLOR
+	sm.emission_energy_multiplier = Tuning.SPARK_EMISSION
+	_spark_mesh.material = sm
 
 
 func _process(delta: float) -> void:
@@ -85,6 +169,7 @@ func _process(delta: float) -> void:
 		return
 
 	cooldown = max(cooldown - delta, 0.0)
+	since_shot += delta
 
 	if Input.is_action_just_pressed("reload"):
 		_start_reload()
@@ -92,20 +177,28 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("fire") and cooldown <= 0.0 and ammo > 0 and not reloading:
 		_fire()
 
+	# ADS blend
+	var ads_target := 0.0
+	if Input.is_action_pressed("aim") and not reloading:
+		ads_target = 1.0
+	ads = lerp(ads, ads_target, clamp(Tuning.ADS_SPEED * delta, 0.0, 1.0))
+
 	# Muzzle flash
 	if flash_time > 0.0:
 		flash_time -= delta
 		if flash_time <= 0.0:
 			muzzle_light.light_energy = 0.0
+			muzzle_quad.visible = false
 
-	# Camera recoil (camera is a child of the head, so this adds to aim)
+	# Camera recoil (camera is a child of the head, so this adds to aim), spring return
 	camera.rotation.x = recoil_pitch
 	camera.rotation.y = recoil_yaw
-	recoil_pitch = lerp(recoil_pitch, 0.0, clamp(Tuning.RECOIL_RETURN * delta, 0.0, 1.0))
-	recoil_yaw = lerp(recoil_yaw, 0.0, clamp(Tuning.RECOIL_RETURN * delta, 0.0, 1.0))
+	var ret: float = clamp(Tuning.RECOIL_RETURN * delta, 0.0, 1.0)
+	recoil_pitch = lerp(recoil_pitch, 0.0, ret)
+	recoil_yaw = lerp(recoil_yaw, 0.0, ret)
 
 	# Viewmodel kick spring-damper
-	var accel := -300.0 * kick_pos - 25.0 * kick_vel
+	var accel := -Tuning.VIEW_KICK_STIFFNESS * kick_pos - Tuning.VIEW_KICK_DAMPING * kick_vel
 	kick_vel += accel * delta
 	kick_pos += kick_vel * delta
 
@@ -118,25 +211,77 @@ func _process(delta: float) -> void:
 	if have_last_look:
 		var d := look - last_look
 		d.x = wrapf(d.x, -PI, PI)
-		sway += Vector2(-d.x, d.y) * 0.6
+		sway += Vector2(-d.x, d.y) * Tuning.VIEW_SWAY_SCALE
 	last_look = look
 	have_last_look = true
-	sway = sway.limit_length(0.04)
-	sway = sway.lerp(Vector2.ZERO, clamp(8.0 * delta, 0.0, 1.0))
+	sway = sway.limit_length(Tuning.VIEW_SWAY_MAX)
+	sway = sway.lerp(Vector2.ZERO, clamp(Tuning.VIEW_SWAY_RETURN * delta, 0.0, 1.0))
+	var sway_mult: float = lerp(1.0, Tuning.ADS_SWAY_MULT, ads)
 
-	viewmodel.position = VIEW_BASE + kick_pos + Vector3(sway.x, sway.y, 0.0)
-	viewmodel.rotation.x = kick_pos.z * 2.0
+	var base := VIEW_BASE.lerp(Tuning.ADS_VIEW_POS, ads)
+	viewmodel.position = base + kick_pos + Vector3(sway.x, sway.y, 0.0) * sway_mult + reload_pos
+	viewmodel.rotation = Vector3(
+		kick_pos.z * Tuning.VIEW_KICK_PITCH + deg_to_rad(reload_rot.x),
+		deg_to_rad(reload_rot.y),
+		deg_to_rad(reload_rot.z))
+
+
+func _on_pre_draw() -> void:
+	if _fov_applied or camera == null or not is_instance_valid(camera):
+		return
+	var mult: float = lerp(1.0, Tuning.ADS_FOV_MULT, ads)
+	if absf(mult - 1.0) < 0.0005:
+		return
+	_fov_raw = camera.fov
+	camera.fov = _fov_raw * mult
+	_fov_applied = true
+
+
+func _on_post_draw() -> void:
+	if not _fov_applied:
+		return
+	_fov_applied = false
+	if camera != null and is_instance_valid(camera):
+		camera.fov = _fov_raw
 
 
 func _start_reload() -> void:
 	if reloading or ammo >= Tuning.GUN_MAG:
 		return
 	reloading = true
+	_play_reload_anim()
 	await get_tree().create_timer(Tuning.GUN_RELOAD).timeout
 	if not is_instance_valid(self):
 		return
 	ammo = Tuning.GUN_MAG
 	reloading = false
+
+
+func _play_reload_anim() -> void:
+	if disabled or magazine == null:
+		return
+	if _reload_tween != null and _reload_tween.is_valid():
+		_reload_tween.kill()
+	var total: float = Tuning.GUN_RELOAD
+	var t_down: float = total * Tuning.RELOAD_PHASE_DOWN
+	var t_out: float = total * Tuning.RELOAD_PHASE_MAG_OUT
+	var t_in: float = total * Tuning.RELOAD_PHASE_MAG_IN
+	var t_up: float = max(total - t_down - t_out - t_in, 0.01)
+	var mag_low := MAG_BASE + Vector3(0.0, -Tuning.RELOAD_MAG_DROP, 0.0)
+
+	var tw := create_tween()
+	_reload_tween = tw
+	tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Down and tilted
+	tw.tween_property(self, "reload_pos", Tuning.RELOAD_DIP, t_down)
+	tw.parallel().tween_property(self, "reload_rot", Tuning.RELOAD_TILT_DEG, t_down)
+	# Magazine drops out
+	tw.tween_property(magazine, "position", mag_low, t_out).set_ease(Tween.EASE_IN)
+	# Fresh magazine comes back up
+	tw.tween_property(magazine, "position", MAG_BASE, t_in).set_ease(Tween.EASE_OUT)
+	# Viewmodel returns
+	tw.tween_property(self, "reload_pos", Vector3.ZERO, t_up)
+	tw.parallel().tween_property(self, "reload_rot", Vector3.ZERO, t_up)
 
 
 func _fire() -> void:
@@ -149,42 +294,153 @@ func _fire() -> void:
 	if player != null and player is CollisionObject3D:
 		query.exclude = [(player as CollisionObject3D).get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var end_point := to
 	if not hit.is_empty():
 		var collider = hit.get("collider")
 		var point: Vector3 = hit.position
+		var normal: Vector3 = hit.normal
+		end_point = point
 		if collider != null and collider.has_method("hit"):
 			collider.hit(Tuning.GUN_DAMAGE, point)
-		_spawn_spark(point)
+		_place_decal(point, normal, collider)
+		_spawn_sparks(point, normal)
+
+	# Tracer from the muzzle
+	var muzzle_pos := from
+	if viewmodel.is_inside_tree():
+		muzzle_pos = muzzle_light.global_position
+	_spawn_tracer(muzzle_pos, end_point)
 
 	# Muzzle flash
-	muzzle_light.light_energy = 4.0
-	flash_time = 0.04
+	muzzle_light.light_energy = Tuning.MUZZLE_FLASH_ENERGY
+	muzzle_quad.visible = true
+	muzzle_quad.rotation.z = randf() * TAU
+	flash_time = Tuning.MUZZLE_FLASH_TIME
 
-	# Recoil
-	recoil_pitch += deg_to_rad(Tuning.RECOIL_PITCH_DEG)
-	recoil_yaw += deg_to_rad(randf_range(-Tuning.RECOIL_YAW_DEG, Tuning.RECOIL_YAW_DEG))
-	kick_vel.z += 1.2
-	kick_vel.x += randf_range(-0.2, 0.2)
+	# Recoil pattern
+	if since_shot > Tuning.RECOIL_RESET_TIME:
+		shot_index = 0
+	since_shot = 0.0
+	var pattern: Array = Tuning.RECOIL_PATTERN
+	var idx := shot_index
+	if idx >= pattern.size():
+		var loop_from: int = clampi(Tuning.RECOIL_PATTERN_LOOP_FROM, 0, pattern.size() - 1)
+		idx = loop_from + (idx - loop_from) % (pattern.size() - loop_from)
+	var kick: Vector2 = pattern[idx]
+	shot_index += 1
+	var mult: float = lerp(1.0, Tuning.ADS_RECOIL_MULT, ads)
+	var jitter := Tuning.RECOIL_JITTER_DEG
+	recoil_pitch += deg_to_rad(kick.y + randf_range(-jitter, jitter)) * mult
+	recoil_yaw -= deg_to_rad(kick.x + randf_range(-jitter, jitter)) * mult
+	kick_vel.z += Tuning.VIEW_KICK_BACK * mult
+	kick_vel.x += randf_range(-Tuning.VIEW_KICK_SIDE, Tuning.VIEW_KICK_SIDE) * mult
 
 
-func _spawn_spark(point: Vector3) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.05, 0.05, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.9, 0.2)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.85, 0.2)
-	mat.emission_energy_multiplier = 4.0
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var spark := MeshInstance3D.new()
-	spark.mesh = mesh
-	spark.material_override = mat
-	spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _effect_parent() -> Node:
 	var parent: Node = get_tree().current_scene
 	if parent == null:
 		parent = get_parent()
+	return parent
+
+
+func _basis_facing(dir: Vector3) -> Basis:
+	# Basis whose +Z points along dir.
+	var z := dir.normalized()
+	var up := Vector3.UP
+	if absf(z.dot(up)) > 0.98:
+		up = Vector3.RIGHT
+	var x := up.cross(z).normalized()
+	var y := z.cross(x)
+	return Basis(x, y, z)
+
+
+func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	var parent := _effect_parent()
 	if parent == null:
 		return
-	parent.add_child(spark)
-	spark.global_position = point
-	get_tree().create_timer(0.08).timeout.connect(spark.queue_free)
+	var dir := to - from
+	var length := dir.length()
+	if length < 0.05:
+		return
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(Tuning.TRACER_WIDTH, Tuning.TRACER_WIDTH, length)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Tuning.TRACER_COLOR
+	mat.emission_enabled = true
+	mat.emission = Tuning.TRACER_COLOR
+	mat.emission_energy_multiplier = Tuning.TRACER_EMISSION
+	var tracer := MeshInstance3D.new()
+	tracer.mesh = mesh
+	tracer.material_override = mat
+	tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(tracer)
+	tracer.global_transform = Transform3D(_basis_facing(dir), from + dir * 0.5)
+	var faded := Tuning.TRACER_COLOR
+	faded.a = 0.0
+	var tw := tracer.create_tween()
+	tw.tween_property(mat, "albedo_color", faded, Tuning.TRACER_FADE)
+	tw.parallel().tween_property(mat, "emission_energy_multiplier", 0.0, Tuning.TRACER_FADE)
+	tw.tween_callback(tracer.queue_free)
+
+
+func _place_decal(point: Vector3, normal: Vector3, collider) -> void:
+	var parent: Node = null
+	if collider is Node3D and is_instance_valid(collider):
+		parent = collider
+	else:
+		parent = _effect_parent()
+	if parent == null or _decal_mesh == null:
+		return
+	if normal.length_squared() < 0.0001:
+		normal = Vector3.UP
+
+	var decal: MeshInstance3D = null
+	if _decals.size() < Tuning.DECAL_POOL_SIZE:
+		decal = MeshInstance3D.new()
+		decal.mesh = _decal_mesh
+		decal.material_override = _decal_mat
+		decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(decal)
+		_decals.append(decal)
+	else:
+		# Reuse the oldest; replace it if its parent was freed.
+		var i := _decal_next % _decals.size()
+		_decal_next = (i + 1) % _decals.size()
+		decal = _decals[i] if is_instance_valid(_decals[i]) else null
+		if decal == null:
+			decal = MeshInstance3D.new()
+			decal.mesh = _decal_mesh
+			decal.material_override = _decal_mat
+			decal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_decals[i] = decal
+			parent.add_child(decal)
+		elif decal.get_parent() != parent:
+			if decal.get_parent() != null:
+				decal.get_parent().remove_child(decal)
+			parent.add_child(decal)
+	if not decal.is_inside_tree():
+		return
+	var b := _basis_facing(normal).rotated(normal.normalized(), randf() * TAU)
+	decal.global_transform = Transform3D(b, point + normal.normalized() * Tuning.DECAL_OFFSET)
+
+
+func _spawn_sparks(point: Vector3, normal: Vector3) -> void:
+	var parent := _effect_parent()
+	if parent == null or _spark_process == null:
+		return
+	if normal.length_squared() < 0.0001:
+		normal = Vector3.UP
+	var p := GPUParticles3D.new()
+	p.one_shot = true
+	p.amount = Tuning.SPARK_AMOUNT
+	p.lifetime = Tuning.SPARK_LIFETIME
+	p.explosiveness = 1.0
+	p.process_material = _spark_process
+	p.draw_pass_1 = _spark_mesh
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(p)
+	p.global_transform = Transform3D(_basis_facing(normal), point + normal.normalized() * Tuning.DECAL_OFFSET)
+	p.emitting = true
+	get_tree().create_timer(Tuning.SPARK_LIFETIME + Tuning.SPARK_CLEANUP_MARGIN).timeout.connect(p.queue_free)

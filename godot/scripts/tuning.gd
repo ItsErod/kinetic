@@ -100,3 +100,58 @@ const CAMERA_ROLL_RATE := 10.0
 const BASE_FOV := 95.0
 const SPRINT_FOV_KICK := 8.0
 const FOV_SMOOTH := 6.0
+
+# Carbine feel
+# Recoil pattern per shot index, in degrees: x = yaw (positive kicks right), y = pitch (positive kicks up).
+const RECOIL_PATTERN := [
+	Vector2(0.0, 1.1), Vector2(0.05, 1.05), Vector2(-0.05, 1.0), Vector2(0.1, 0.95),
+	Vector2(0.2, 0.85), Vector2(0.3, 0.75), Vector2(0.35, 0.65), Vector2(0.25, 0.55),
+	Vector2(-0.1, 0.5), Vector2(-0.3, 0.5), Vector2(-0.4, 0.45), Vector2(-0.3, 0.45),
+	Vector2(0.1, 0.4), Vector2(0.3, 0.4), Vector2(0.35, 0.4), Vector2(0.1, 0.4),
+]
+const RECOIL_PATTERN_LOOP_FROM := 8
+const RECOIL_RESET_TIME := 0.3
+const RECOIL_JITTER_DEG := 0.05
+const VIEW_KICK_STIFFNESS := 300.0
+const VIEW_KICK_DAMPING := 25.0
+const VIEW_KICK_BACK := 1.2
+const VIEW_KICK_SIDE := 0.2
+const VIEW_KICK_PITCH := 2.0
+const VIEW_SWAY_SCALE := 0.6
+const VIEW_SWAY_MAX := 0.04
+const VIEW_SWAY_RETURN := 8.0
+const ADS_FOV_MULT := 0.75
+const ADS_RECOIL_MULT := 0.55
+const ADS_SPEED := 14.0
+const ADS_VIEW_POS := Vector3(0.0, -0.115, -0.36)
+const ADS_SWAY_MULT := 0.3
+const MUZZLE_FLASH_COLOR := Color(1.0, 0.55, 0.15)
+const MUZZLE_FLASH_ENERGY := 6.0
+const MUZZLE_FLASH_RANGE := 5.0
+const MUZZLE_FLASH_TIME := 0.045
+const MUZZLE_QUAD_SIZE := 0.14
+const MUZZLE_QUAD_EMISSION := 8.0
+const TRACER_COLOR := Color(1.0, 0.75, 0.35)
+const TRACER_WIDTH := 0.012
+const TRACER_EMISSION := 6.0
+const TRACER_FADE := 0.05
+const DECAL_POOL_SIZE := 32
+const DECAL_SIZE := 0.11
+const DECAL_OFFSET := 0.006
+const DECAL_COLOR := Color(0.03, 0.03, 0.03, 0.9)
+const SPARK_AMOUNT := 14
+const SPARK_LIFETIME := 0.25
+const SPARK_SPEED_MIN := 3.0
+const SPARK_SPEED_MAX := 7.0
+const SPARK_SPREAD_DEG := 40.0
+const SPARK_GRAVITY := 12.0
+const SPARK_SIZE := 0.02
+const SPARK_EMISSION := 6.0
+const SPARK_COLOR := Color(1.0, 0.8, 0.3)
+const RELOAD_DIP := Vector3(0.02, -0.12, 0.04)
+const RELOAD_TILT_DEG := Vector3(-18.0, 10.0, 32.0)
+const RELOAD_MAG_DROP := 0.25
+const RELOAD_PHASE_DOWN := 0.2
+const RELOAD_PHASE_MAG_OUT := 0.25
+const RELOAD_PHASE_MAG_IN := 0.3
+const SPARK_CLEANUP_MARGIN := 0.3
