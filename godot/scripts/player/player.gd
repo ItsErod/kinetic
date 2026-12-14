@@ -22,6 +22,7 @@ var crouched := false
 var coyote := 0.0
 var jump_buffer := 0.0
 var target_eye := Tuning.EYE_STAND
+var mouse_sensitivity := Tuning.MOUSE_SENSITIVITY
 
 
 func _ready() -> void:
@@ -69,17 +70,12 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * Tuning.MOUSE_SENSITIVITY)
+		rotate_y(-motion.relative.x * mouse_sensitivity)
 		head.rotation.x = clamp(
-			head.rotation.x - motion.relative.y * Tuning.MOUSE_SENSITIVITY,
+			head.rotation.x - motion.relative.y * mouse_sensitivity,
 			deg_to_rad(-89.0),
 			deg_to_rad(89.0)
 		)
-	elif event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func horizontal_speed() -> float:
