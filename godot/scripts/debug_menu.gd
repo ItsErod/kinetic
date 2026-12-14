@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
+
 const LAYER = 100
 const PROCESS_MODE = Node.PROCESS_MODE_ALWAYS
 
@@ -96,9 +98,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		visible = not visible
 		if visible:
 			_input_mode = Input.get_mouse_mode()
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		else:
-			Input.set_mouse_mode(_input_mode)
+			QuietMode.set_mouse_mode(_input_mode)
 
 func _process(delta: float) -> void:
 	if not visible or readout_label == null:

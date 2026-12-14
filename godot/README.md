@@ -34,6 +34,8 @@ Start with the PSX look off: `-- --psx=0`.
 
 ## Gate
 
+All GDScript mouse mode changes must use `QuietMode.set_mouse_mode(...)`: outside `scripts/debug/quiet_mode.gd`, the gate rejects direct `Input.mouse_mode` assignments, other `set_mouse_mode(...)` calls, and any `warp_mouse` reference.
+
     powershell -NoProfile -ExecutionPolicy Bypass -File godot/tools/gate.ps1
 
 It checks forbidden content and that no third-party or model file is tracked, files under 5 MB, then runs

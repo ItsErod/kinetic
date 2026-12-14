@@ -34,6 +34,7 @@ const PARTS := [
 
 
 func _ready() -> void:
+	preload("res://scripts/debug/quiet_mode.gd").apply_window()
 	InputSetup.ensure()
 	for path in PARTS:
 		if not ResourceLoader.exists(path):

@@ -7,6 +7,7 @@ extends CanvasLayer
 ## Needs nothing else in the scene; with a node in group "player" the stage is set in front of it.
 
 const SoldierFactory = preload("res://scripts/game/soldier_factory.gd")
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
 const SoldierArmor = preload("res://scripts/game/soldier_armor.gd")
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 const WEAPON_MODELS := "res://scripts/game/weapon_models.gd"
@@ -108,7 +109,7 @@ func open() -> void:
 	is_open = true
 	_prev_camera = get_viewport().get_camera_3d() if is_inside_tree() else null
 	_prev_mouse = Input.get_mouse_mode()
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_stage = Node3D.new()
 	_stage.name = "AnimViewerStage"
 	add_child(_stage)
@@ -155,7 +156,7 @@ func close() -> void:
 	if _prev_camera != null and is_instance_valid(_prev_camera) and _prev_camera.is_inside_tree():
 		_prev_camera.current = true
 	_prev_camera = null
-	Input.set_mouse_mode(_prev_mouse)
+	QuietMode.set_mouse_mode(_prev_mouse)
 	_panel.visible = false
 	closed.emit()
 

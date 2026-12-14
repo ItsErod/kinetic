@@ -3,6 +3,7 @@ extends CanvasLayer
 ## In headless mode it frees immediately so the smoke test stays fast.
 
 const FILL_TIME := 1.6
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
 const FADE_TIME := 0.4
 const TIPS_PATH := "res://scripts/ui/loading_tips.gd"
 const FALLBACK_TIPS := [
@@ -33,7 +34,7 @@ func _ready() -> void:
 	_prev_mouse_mode = Input.mouse_mode
 	if _prev_mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		_prev_mouse_mode = Input.MOUSE_MODE_CAPTURED
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_build()
 
 
@@ -152,5 +153,5 @@ func _fade_out() -> void:
 
 func _finish() -> void:
 	if is_inside_tree():
-		Input.mouse_mode = _prev_mouse_mode
+		QuietMode.set_mouse_mode(_prev_mouse_mode)
 	queue_free()

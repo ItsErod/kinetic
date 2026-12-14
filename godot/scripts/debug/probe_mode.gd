@@ -35,7 +35,9 @@ var _route_prefix := ""
 
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
+	preload("res://scripts/debug/quiet_mode.gd").apply_window()
+	var args := OS.get_cmdline_args()
+	args.append_array(OS.get_cmdline_user_args())
 	if not args.has("--probe"):
 		set_process(false)
 		queue_free()
