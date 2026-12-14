@@ -22,6 +22,66 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+## M172 2026-12-14T12:06:30-05:00 Next job: a00_M5840_test_animation_blending
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5840_test_animation_blending.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5840_test_animation_blending.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M171 2026-12-14T12:06:30-05:00 Next job: a00_M5839_test_player_parkour_animation_blending
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5839_test_player_parkour_animation_blending.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5839_test_player_parkour_animation_blending.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M170 2026-12-14T12:06:30-05:00 Next job: a00_M5838_test_player_animation_state_machine
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5838_test_player_animation_state_machine.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5838_test_player_animation_state_machine.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M169 2026-12-14T12:06:30-05:00 Next job: a00_M5837_test_player_animation_blending
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5837_test_player_animation_blending.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5837_test_player_animation_blending.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M168 2026-12-14T12:06:30-05:00 Next job: a00_M5836_test_anim_clips
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5836_test_anim_clips.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5836_test_anim_clips.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M167 2026-12-14T12:06:30-05:00 Next job: a00_M5835_test_pathfinding_data
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5835_test_pathfinding_data.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5835_test_pathfinding_data.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M166 2026-12-14T12:06:30-05:00 Next job: a00_M5834_test_nav_helper
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5834_test_nav_helper.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5834_test_nav_helper.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M165 2026-12-14T12:06:30-05:00 Next job: a00_M5833_test_bot_pathfinding_debug_viewer
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5833_test_bot_pathfinding_debug_viewer.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5833_test_bot_pathfinding_debug_viewer.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M164 2026-12-14T12:06:30-05:00 Next job: a00_M5832_test_bot_pathfinding_debug_tool
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5832_test_bot_pathfinding_debug_tool.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5832_test_bot_pathfinding_debug_tool.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M163 2026-12-14T12:06:30-05:00 Next job: a00_M5830_test_bot_feedback
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/a00_M5830_test_bot_feedback.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_M5830_test_bot_feedback.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
 
 ## M162 2026-12-14T11:04:37-05:00 HOLD anim_controller.gd until the k01 PC edit jobs land
 
