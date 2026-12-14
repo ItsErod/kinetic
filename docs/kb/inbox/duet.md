@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M124 2026-12-14T07:56:24-05:00 Rerouted job tune03_slide_wallrun
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/tune03_slide_wallrun.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/tune03_slide_wallrun.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M123 2026-12-14T07:58:00-05:00 PRIORITY 0: D59 hub_builder, D60 lighting_pass, D61 retire neon scripts
 
 Priority: now
