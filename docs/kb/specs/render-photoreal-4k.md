@@ -28,7 +28,7 @@ Wrist tablet and HUD UI (Ethan, Dec 14, 7:49 AM ET): the thin cyan UI lines are 
 
 Rooftop Yard skyline (Ethan, Dec 14, 7:49 AM ET): the only allowed skyline anywhere. Huge brutalist megastructures (stacked and cantilevered concrete slabs, 120 to 420 m tall, 260 to 900 m out) that fade into the grey fog. Silhouettes and haze depth only: no lights, no windows, no signage, no aircraft warning lights, no emission. Low poly (box meshes or CSG, under 2000 triangles total), one matte concrete material with fog enabled, no shadows, node group "megastructure_skyline" (never "skyline" or "neon"). Jobs: M5822 (megastructure_skyline.gd), G821 (test), Duet D58 (wire into the Rooftop Yard builder and a probe shot).
 
-Palette (linear-ish sRGB targets for large surfaces): concrete greys #888B8A #AAADAE #545553, warm smog browns #413D36 #716C67, dull amber #B07A38 (practical lamps only), stained steel #4A4E4D, rust #6B4A33. Team colors: red #E3262E, blue #2E7DFF. Anything above 0.35 HSV saturation must be a team color.
+Palette (linear-ish sRGB targets for large surfaces): concrete greys #888B8A #AAADAE #545553, warm smog browns #413D36 #716C67, dull amber #B07A38 (practical lamps only), stained steel #4A4E4D, rust #6B4A33. Team colors: PENDING (round 8, Dec 14 2026): red #E3262E, blue #2E7DFF here vs #ff2a3a / #2a7bff in code; Ethan picks from a side by side in the next build. Anything above 0.35 HSV saturation must be a team color.
 
 ## 1. Pipeline basics
 
@@ -169,7 +169,7 @@ Light rules for every worker: (1) every light has a physical fixture; (2) team k
 
 ## 11. Poly budgets, LODs and level pieces
 
-Updated budgets (replace the Budgets table in modeling-reference.md, which now mirrors this list):
+Updated budgets (replace the Budgets table in modeling-reference.md, which now mirrors this list). Confirmed by Ethan on Dec 14 2026 (round 8):
 
 | Asset | LOD0 triangles | Textures |
 | --- | --- | --- |

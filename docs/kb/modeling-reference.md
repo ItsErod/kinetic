@@ -11,6 +11,8 @@ Ethan, Dec 13 2026: "I want them to look less like AI". The locked concepts are 
 
 - Grounded and real: real special forces gear with light armor, real brutalist concrete and real industrial facilities.
 - Matte, believable materials with honest wear: scuffed edges, dust in crevices, chipped paint, faded fabric. No glossy CGI plastic.
+- Wear level (Ethan, Dec 14 2026, round 9): medium battle-worn on top of the clean look: scorch, chipped paint, debris near breaches.
+- Third-party sources: CC0 only (round 10).
 - Restrained, desaturated palette. The only strong colour is the red or blue team accent.
 - At most one thin emissive accent per item (a visor slit, a status LED, one trim line). No glowing strips everywhere. No neon: no magenta, cyan or purple emissive on anything (Ethan, Dec 14 2026).
 - Clean, readable silhouettes in the Mirror's Edge 2008 manner. No greeble for its own sake, no overdetailed panel lines.
@@ -20,7 +22,7 @@ Ethan, Dec 13 2026: "I want them to look less like AI". The locked concepts are 
 
 ## Budgets
 
-Updated Dec 14 2026 for 4K fidelity (the numbers in docs/kb/specs/render-photoreal-4k.md section 11 win if they ever differ).
+Updated Dec 14 2026 for 4K fidelity and confirmed by Ethan in round 8 (soldier 30k to 40k, FP arms plus weapon 60k; the older lighter numbers are gone) (the numbers in docs/kb/specs/render-photoreal-4k.md section 11 win if they ever differ).
 
 | Asset | LOD0 triangles | Textures |
 | --- | --- | --- |
@@ -50,7 +52,7 @@ Texture files follow [briefs/textures.md](briefs/textures.md): <name>_albedo.png
 - Emissive accent: a separate material named team_emissive, only on the one thin accent, coloured by the engine.
 - Trim areas on the soldier (from the turnaround's plain white bands): both shoulder bands, the band around the helmet,
   the plate carrier edge, and the forearm sleeve band under the tablet.
-- Team colours: red #E3262E, blue #2E7DFF. Neutral base: charcoal fatigues about #3B3C39, carrier about #4E4C44.
+- Team colours: PENDING (round 8, Dec 14 2026): #E3262E / #2E7DFF (specs) vs #ff2a3a / #2a7bff (code); Ethan picks from a side by side in the next build. Models ship neutral either way. Neutral base: charcoal fatigues about #3B3C39, carrier about #4E4C44.
 
 ## Locked concepts for modeling
 
@@ -87,7 +89,7 @@ These override the weapon concepts where they differ. Reason: Ethan asked for th
 
 | Concept | Defines |
 | --- | --- |
-| [locked_tablet_menu.jpg](concept/locked_tablet_menu.jpg) | Tablet hardware and the main menu UI language (thin cyan lines). |
+| [locked_tablet_menu.jpg](concept/locked_tablet_menu.jpg) | Tablet hardware and the main menu UI language (the image shows cyan lines; build the UI tinted to the team color, Dec 14). |
 | [tablet_loadout.jpg](concept/tablet_loadout.jpg) | Loadout page layout on the tablet screen. |
 | [tablet_customize.jpg](concept/tablet_customize.jpg) | Customize page with camo and team trim swatches. |
 | [tablet_tab_overlay.jpg](concept/tablet_tab_overlay.jpg) | In game Tab overlay with map and scores. |

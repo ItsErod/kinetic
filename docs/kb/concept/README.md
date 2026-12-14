@@ -1,4 +1,4 @@
-> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu keeps its thin cyan UI lines because it is a screen, never a world light. Numbers: docs/kb/specs/render-photoreal-4k.md.
+> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu UI is tinted to the local player's team color (Ethan, Dec 14, 7:49 AM), not cyan. Red and blue team light is the only saturated color. Wear is medium battle-worn: scorch, chipped paint, debris near breaches (round 9). Team color hex values are pending Ethan's side by side pick (round 8). Numbers: docs/kb/specs/render-photoreal-4k.md.
 
 # KINETIC concept page
 
@@ -29,7 +29,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 | --- | --- |
 | ![Arena](locked_arena.jpg) | **Arena.** Stacked concrete blocks, catwalks, red left and blue right, sector stencils, haze. Palette `#0B0E15` `#3D4050` `#5D6E86` red `#E3262E` blue `#2E7DFF`. |
 | ![Soldiers](locked_soldiers.jpg) | **Soldiers.** Dark layered armor, team trim, forearm tablets. Palette `#2C2C31` `#454A56` red `#E3262E` blue `#2E7DFF`. Realism pass: lighter, plausible special forces gear, fewer glowing strips. |
-| ![Tablet menu](locked_tablet_menu.jpg) | **Tablet menu.** PLAY, LOADOUT, CUSTOMIZE, PROFILE, LEADERBOARDS, SETTINGS, QUIT in thin cyan lines. Palette `#131414` `#485359` cyan `#3FD4FF`. |
+| ![Tablet menu](locked_tablet_menu.jpg) | **Tablet menu.** PLAY, LOADOUT, CUSTOMIZE, PROFILE, LEADERBOARDS, SETTINGS, QUIT (the image shows thin cyan lines; build it tinted to the team color instead, Dec 14). Palette `#131414` `#485359`, accent is the team color. |
 | ![Weapons](locked_weapons.jpg) | **Weapons.** Carbine with holo sight and a red status strip, combat knife, worn steel table. Palette `#0A0D10` `#333B47` red `#E3262E`. |
 
 ## Hub

@@ -1,3 +1,5 @@
+> **Dec 14 2026:** the code-built low-poly soldier and weapons and the under 350 triangles budgets in this file (D21, D31 and the weapon builder) are superseded. The player is the realistic Blender model (briefs/player-model.md) with the 4K budgets in modeling-reference.md (soldier 30k to 40k, FP arms plus weapon 60k).
+
 # Claude Duet briefs D21 to D36
 
 Inbox: before every job and about every 5 minutes during long jobs, run `git fetch origin` and read `git show origin/kb:docs/kb/inbox/duet.md`. Act on new messages and ack them in docs/kb/inbox/duet-ack.md on godot-duet (protocol: docs/kb/inbox/README.md).

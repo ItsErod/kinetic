@@ -9,7 +9,7 @@ Ethan's order (Dec 13, 2026): the FIRST Blender job is his player model, with fi
 - NO neon at all. No glowing signs, no neon strip lights, no cyan or pink glow trim.
 - Grim, hazy Blade Runner 2049 style military facility: overcast, dusty haze, brutalist concrete, stained steel. Muted, desaturated palette.
 - Worn, battle-tested gear: matte technical fabric, scuffed plates, faded straps, dirt and edge wear. Nothing glossy or clean.
-- Red (#E3262E) and blue (#2E7DFF) team lighting are the ONLY saturated colours. Show them as thin illuminated team-colour accents on the suit (shoulder bands, helmet band, carrier edge, forearm sleeve) through the COLOR_0 red channel mask and the team_emissive material, nothing else glowing.
+- Red and blue team lighting (hex values pending Ethan's side by side pick, round 8) are the ONLY saturated colours. Show them as thin illuminated team-colour accents on the suit (shoulder bands, helmet band, carrier edge, forearm sleeve) through the COLOR_0 red channel mask and the team_emissive material, nothing else glowing.
 - First person arms need a LEFT wrist tablet (rugged, strapped to the left forearm, material slot tablet_screen, ScreenAnchor at the screen centre). The tablet UI is tinted to the player's team colour in game (Ethan's pick), so the screen itself stays neutral in the model.
 - The rig and the FP arms must support the coming animation pass (full pass: walk, run, parkour moves, wall run with one hand on the wall, wrist tablet raise, reload and inspect later): give each hand a hand_ik_target bone or empty so a hand can be pinned to a wall plane, keep clean shoulder and forearm deformation for a straight arm pressed to a wall at the side, and make the left forearm and wrist rotate freely to bring tablet_mount up into the camera view for the tablet raise.
 
@@ -63,7 +63,7 @@ Model references (Dec 13, 11:05 PM ET, candidate): docs/kb/concept/player_turnar
 
 ## Budgets
 
-Full soldier 8k to 20k tris. FP arms plus carbine up to 20k tris. Body texture 2048, 1024 per armor piece. LODs at about 50 and 15 percent.
+Ethan's 4K numbers (Dec 14 2026, round 8; see modeling-reference.md): full soldier 30k to 40k tris, FP arms plus current weapon at most 60k (arms with tablet cradle up to 25k). Body texture 2048, 1024 per armor piece. LODs at about 50 and 15 percent.
 
 ## Jobs and acceptance
 
