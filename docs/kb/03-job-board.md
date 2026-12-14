@@ -140,8 +140,8 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
 | D21 | Player body model: code-built low-poly soldier on a humanoid Skeleton3D (Ethan priority batch) | done, awaiting review (3cd1843) |
-| D22 | Animation controller: AnimationTree state machine with code-built clips and an optional glb loader | done, awaiting review |
-| D23 | First-person body awareness (Mirror's Edge style legs and torso) | queued |
+| D22 | Animation controller: AnimationTree state machine with code-built clips and an optional glb loader | done, awaiting review (3fc8d74) |
+| D23 | First-person body awareness (Mirror's Edge style legs and torso) | in progress |
 | D24 | Viewmodel arms and carbine animations | queued |
 | D25 | Parkour animations (slide, wallrun lean, hand plants, ledge hang, landing roll, slide kick) | queued |
 | D26 | Third-person bodies for bots and remote players with upper-body aim and fire | queued |
