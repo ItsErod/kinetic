@@ -1,5 +1,5 @@
-## Autoload or child of a world node; scans group "neon" every second.
-class_name NeonFlickerManager
+## Autoload or child of a world node; scans group "practical_lights" every second.
+class_name PracticalFlickerManager
 extends Node
 
 signal blackout_started
@@ -7,7 +7,7 @@ signal blackout_ended
 
 enum Profile { STEADY, BUZZ, FAULTY, DYING }
 
-const NEON_GROUP := "neon"
+const PRACTICAL_GROUP := "practical_lights"
 const SCAN_INTERVAL := 1.0
 
 var _lights: Array = []
@@ -19,7 +19,7 @@ var _scan_timer: float = 0.0
 var _noise: FastNoiseLite
 
 func _ready() -> void:
-	add_to_group("neon_flicker")
+	add_to_group("practical_flicker")
 	_noise = FastNoiseLite.new()
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 0.8
@@ -42,11 +42,11 @@ func _process(delta: float) -> void:
 		var energy: float = _compute_energy(light, base, profile)
 		if in_blackout:
 			energy = 0.0
-		light.energy = energy * _global_scale
+		light.energy = min(energy * _global_scale, _base_energy.get(light, 1.0))
 
 func _scan() -> void:
 	var seen: Dictionary = {}
-	for node in get_tree().get_nodes_in_group(NEON_GROUP):
+	for node in get_tree().get_nodes_in_group(PRACTICAL_GROUP):
 		if node is OmniLight3D or node is SpotLight3D:
 			seen[node] = true
 			if not _base_energy.has(node):
