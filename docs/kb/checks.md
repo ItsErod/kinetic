@@ -64,6 +64,8 @@ A shot fails when any of these is true: mean luminance under 0.16, more than 30 
 
 **Look target (KINETIC lead decision, Dec 14 2026):** the median of per-shot mean luminance should sit between 0.30 and 0.40 on every build, the same number as the render spec and the look pass. The fail limits above stay as the safety floor and ceiling; a median outside 0.30 to 0.40 should be reported as off target. kinetic_gates.py has it as `median_target_lo` 0.30 and `median_target_hi` 0.40 in the BRIGHT dict (Dec 14 2026): a median outside the band adds a "WARN ... (off target)" line to the summary and a `warnings` list, never a fail on its own, and probe-report.py writes it as a note. Tune them in the `BRIGHT` dict in `kinetic_gates.py`.
 
+**Per zone update (Ethan, Dec 14 2026, 1:59 PM ET, hub look v2):** in the hub the band is per zone: yard 0.30 to 0.40, interiors 0.12 to 0.25 (with emissive highlight and team-light checks), range 0.18 to 0.30, door shots 0.18 to 0.35. See specs/hub-look-v2.md section 6 and 05-decisions.md.
+
 Numbers for dev.545 (1280x720 probe PNGs) against those limits:
 
 | Shot | Mean luma | Near black | Readable |

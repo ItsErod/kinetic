@@ -2,12 +2,18 @@
 
 Written Dec 14 2026, 1:45 PM ET by KINETIC Art for KINETIC Pipeline's gauntlet loop (an improver makes a change, a blind vision judge compares the in-game shot with reference stills, and the change is kept only if the judge prefers it). Lighting and the armory go first. Source of the cameras: briefs/i08_hub_demo.md section 1.2 (DEMO_SHOTS). Art direction: grim, hazy overcast day in a battle-tested military facility, no neon; the only saturated colour is red or blue team light plus small team accents on soldier armor (Ethan, Dec 14 2026, 12:59 PM ET).
 
+Look v2 (Ethan, Dec 14 2026, 1:59 PM ET; revised here 2:20 PM ET by KINETIC Art): the yard is a wet, foggy, flat grey overcast with mirror puddles and a few hot warm practicals with strong bloom; the armory, locker and briefing are low key rooms lit mainly by red or blue team emissives on polished floors; team signs by the doors reflect on the wet ground. Full spec and numbers: specs/hub-look-v2.md. This doc now judges against that look: per zone luma bands, warm practicals allowed in the yard, team emissives expected indoors.
+
 ## 0. Where the references live (never in the repo)
 
 - Box: /workspace/kinetic-review/refs/<area>/ with SOURCES.md (image URL, page and a one line "judge for" note per file).
 - Ethan's PC: C:\Users\ethan\kinetic-refs\refs\judge\<area>\ with the same SOURCES.md.
 - Areas: lighting, armory, range, locker, briefing, yard_course, tech_workshop. 37 stills in total (4 to 6 per area).
 - They are publisher press and store screenshots (CoD Modern Warfare 2019, Battlefield 2042, The Division 1 and 2) and Blade Runner 2049 film stills. Internal judging only: never commit them, never put them in a build, a kb page, a canvas or a post. This doc names them by filename only.
+- Look v2 sets (Pipeline is adding them to the judge refs; source on the box: /workspace/kinetic-look-refs/, same never-in-the-repo rule, and never used as input to any AI generator). Two new areas:
+  - look_yard: rager_2.jpg, rager_8.jpg, rager_15.jpg, rager_27.jpg. A first person wet street shooter: flat pale grey sky with no sun, cool grey fog turning everything past about 100 to 150 m into a flat silhouette, a desaturated cool grade, a mirror wet street reflecting fires and facades (rager_15 is the key still), hot burning cars and warm sodium lamps with big bloom halos (rager_27, rager_2), an olive armored vehicle and striped barriers as clutter (rager_8). Judge for: fog falloff, flat sky, wet reflections, warm practicals with bloom, clutter density. NOT for: the European city architecture, the HUD, the enemies, the red shop and hotel neon signs (those would fail in our shots).
+  - look_interior: n3o_1.jpg, n3o_15.jpg, n3o_38.jpg. A dense dark corridor: near black walls and ceiling, a huge red screen lighting the floor and people next to it (n3o_1), small hard emissive strips and signs receding into dark with coloured pools on a polished floor (n3o_38), chrome and gunmetal catching sharp highlights in deep shadow (n3o_15). Judge for: low exposure, emissives as the main light, colour spill and reflections on floors and metal, bloom, tight density. NOT for: lanterns, food stalls, kanji and ad signs, robots, and every hue that is not team red or team blue (all of those fail in our shots).
+  - Mapping: look_yard joins y01, y02, y04, y05, y06, y09 and d01; look_interior joins a02, a04, l02, l03, b02, b03 (light only, never props); the door shots a01, r03, l01 and b01 use both (yard outside, team sign and wet reflection at the door).
 - No public still shows an exact match for every room (no official armory with weapons on display, no indoor rifle range), so those sets use the closest rooms for light, wear, storage and clutter. The judge scores how the shot reads against the whole set for that camera, never "copy this one image".
 
 ## 1. Capture settings (both sides of every comparison)
@@ -23,10 +29,19 @@ Written Dec 14 2026, 1:45 PM ET by KINETIC Art for KINETIC Pipeline's gauntlet l
 
 Checked by script where possible (LOOK_AUDIT, DRESSING_COVERAGE, demo_layout keep out), by the judge otherwise:
 
-1. Any neon or cyan, or any green, magenta or purple emissive (signage, strips, screens, holograms, UI on props). Team red and blue are allowed only as team light and small soldier accents. Dull amber paint and white or warm white practicals are allowed; amber lamps must be dull (never orange glow).
+1. Saturated colour other than team red or team blue, except hot warm practicals in the yard (floodlamps, burning barrels, a flare: warm orange to sodium white, with bloom). Team red and blue are allowed as team light, team emissives (screens, LED trim, signage) and small soldier accents; indoors they are expected to be the main light. Still a hard fail anywhere: any magenta, green, cyan or purple emissive (signage, strips, screens, holograms, UI on props); any ad sign, billboard or shop sign; cyberpunk props (lanterns, food stalls, noodle bars, kanji or brand signage); warm saturated light inside the armory, locker or briefing (more than 1 percent warm saturated pixels in an interior shot); a red flare or red warm light in the yard that reads as team red. Dull amber paint and neutral white practicals stay allowed everywhere.
 2. Flat untextured grey surfaces: any wall, floor, ceiling or prop face larger than about 1 m square with one flat colour and no material (no albedo variation, no normal detail, no wear). The old code boxes count.
 3. Floating lights: a glow, light cone or light pool with no visible fixture or mount, a fixture that is lit with no light on its surroundings, or a lamp hanging in air with no cable or bracket.
-4. Median luma outside 0.30 to 0.40 (Rec.709 luma of the PNG, 0 to 1, from LOOK_AUDIT), or p5 luma under 0.05. Many reference stills are darker than this on purpose (film grade); the judge must never reward a shot for being darker than the gate.
+4. Luma outside the band for the shot's zone (Rec.709 luma of the PNG, 0 to 1, from LOOK_AUDIT with the zone field of i02m; spec: hub-look-v2.md section 6):
+
+| Zone | Shots | Median luma | p5 luma | Highlight check |
+| --- | --- | --- | --- | --- |
+| yard | y01 to y09, d01 | 0.30 to 0.40 | at least 0.05 | y04 and y05 (warm practicals in frame): at least 0.3 percent of pixels at luma 0.85 or more |
+| interior | a02, a03, a04, l02, l03, b02, b03 | 0.12 to 0.25 | at least 0.015 | 0.3 to 8 percent of pixels at luma 0.85 or more (emissives and bloom present) and team pixels (saturation 0.5 or more, value 0.35 or more, hue within 0.07 of 0.986 or 0.597) between 2 and 30 percent |
+| range | r01, r02 | 0.18 to 0.30 | at least 0.03 | team pixels under 2 percent |
+| door | a01, r03, l01, b01 | 0.18 to 0.35 | at least 0.02 | team pixels at least 0.5 percent once i08s (door signs) lands |
+
+   An interior with no emissive highlight or no team light fails even inside the band (a dark grey room is not the look). The judge must never reward a shot for being darker than its zone band, and never reward an interior for being brighter than 0.25 by flat fill.
 5. Parkour lanes blocked by props: anything inside parkour course B (x 45 to 59, z -14 to 53.5), lane A (x -8 to 8, z -55 to -5), the mantle boxes and slide ramp at z 10 and 20, the catwalk decks and stairs, the zipline cable corridors (1.5 m around each cable) or a door gap narrower than 1.6 m. Script check: demo_layout keep out prints 0 hits.
 6. Missing or error content in frame: a magenta missing texture, an error mesh, a capsule or ghost stand in, dummies.glb, a missing node placeholder, z fighting decals or visible clipping through walls.
 
@@ -36,9 +51,14 @@ Checked by script where possible (LOOK_AUDIT, DRESSING_COVERAGE, demo_layout kee
 - R2 Fog depth: haze builds with distance, far planes lose contrast and shift toward the fog colour, light shafts only where a source and dust justify them.
 - R3 Material wear: PBR surfaces with grime, chipped paint, scuffs, stains, rust at joints, wet patches outdoors; wear sits where use and weather put it.
 - R4 Prop density and storytelling: rooms are full but readable; props say what the room is for and that it was used today.
-- R5 Colour discipline: grey, concrete, olive and gunmetal base; red or blue team light as the only saturation; no neon.
+- R5 Colour discipline: grey, concrete, olive and gunmetal base; red or blue team light as the only cool saturation; hot warm practicals only in the yard; no neon of any other hue.
 - R6 Scale cues: doors, people, stairs, railings, vehicles and repeating fixtures make size readable.
 - R7 Lived-in signs: people or their traces (cups, jackets, open lockers, papers, tools left out, cables run by hand).
+- R8 Wet ground reflections (yard and door shots): the ground is a dark wet film with mirror puddles that reflect the walls, the sky and the warm practicals (SSR, no holes or smears at the puddle edges); walls stay matte. Score 1 if the ground is dry or uniformly shiny plastic.
+- R9 Fog falloff by 150 m (yard): a mid grey wall keeps most of its contrast at 30 m, is a pale silhouette at about 100 m and is gone by 150 m; the fog is cool grey (never warm, purple or blue tinted), the sky is flat with no sun disc and no hard sun shadows.
+- R10 Team emissive bounce (interiors): team screens, LED trim and signs visibly light the room: coloured pools and streaks on the polished floor and on metal edges, the rest in dark cool shadow; every emissive sits on a fixture; bloom around the emissives without washing the frame.
+
+R8 and R9 score only yard and door shots, R10 only interior and door shots; mark them n/a elsewhere.
 
 The judge returns: preferred side (A or B), a 1 to 5 score per rubric line for each side, any hard fail with the reason, and one sentence on the biggest difference. Keep the change only if the candidate is preferred, has no hard fail and does not lose more than 1 point on any line.
 
@@ -63,7 +83,8 @@ Rubric notes:
 3. Interiors: the key comes from the room's fixtures and the door openings; floors show pooled light under fixtures and falloff between them (lighting_06).
 4. Bounce: SDFGI or baked GI visible as warm or grey fill on walls next to lit floors; team light bounce appears only near team fixtures.
 5. No flat ambient: corners and under counters are darker than open floor.
-6. Colour: overall grey to grey green; the only saturated pixels are team light.
+6. Colour: overall cool grey; outdoors the only saturated pixels are team light and the warm practicals; indoors team emissives dominate (look v2).
+7. Look v2: y01 scores R8 (puddles reflecting the walls and a flood) and R9 (far walls and towers fade by 150 m); a02 scores R10 (team screen and rack backlights on the polished floor).
 
 ### 4.2 Armory, runs first
 
@@ -81,12 +102,12 @@ Reference mapping:
 - a04: armory_01_mw2019_13.jpg, armory_02_bfea_14.jpg, armory_03_mw2019_Hackney_15_Tire.jpg
 
 Rubric notes:
-1. Light: a dull amber work lamp over the table and white caged lamps; light pools on the racks, falloff to darker corners; no flat fill (armory_03, armory_05).
+1. Light (look v2): low key; the team screen over the cage, the team rack backlights and the team trim are the main light; a neutral 4300 K lamp over the table and dim white caged lamps; team pools on the polished floor, dark corners, no flat fill (armory_03, armory_05, n3o_38 for floor pools).
 2. Weapons: the four weapons read as real objects (textured receivers, worn edges, the carbine's curved STANAG magazine, the pistol's rear RMR), not grey boxes (armory_01, armory_02).
 3. Storage density: racks full, ammo cans stacked, parts bins, pegboard tools, the cage counter with a hatch; every wall has something (armory_04, armory_05).
 4. Storytelling: a field stripped carbine on the mat, a half assembled pistol on the bench, a clipboard at the counter.
 5. Wear: scuffed floor paint, chipped rack paint, oil stains under the bench.
-6. Colour: gunmetal, olive and sand skins are muted; no glowing labels; team colour only if a team light is in frame.
+6. Colour: gunmetal, olive and sand skins are muted; no glowing labels except team signs; team light is expected (look v2), no warm saturated light indoors.
 7. Lived in: the armorer behind the counter, a jacket on a hook, a mug on the bench.
 
 Area hard fail add-ons: weapons on display that are flat code boxes; any gun with a coloured glow other than a team strip.
@@ -123,6 +144,8 @@ Rubric notes:
 | l02 | lockers and bench | (-43, 1.7, 6) | (-55, 1.3, 18) | 55 | overcast day, fixed | demo_l02 |
 | l03 | mannequin and mirror | (-46, 1.6, 13) | (-53, 1.2, 15) | 38 | overcast day, fixed | demo_l03 |
 
+Position check (KINETIC Art, Dec 14 2026, 2:20 PM ET): in code the locker is at hub_rooms.gd KEEP_CLEAR TeamLocker Rect2(-58, -50, 18, 18) (x -58..-40, z -50..-32, room_team_locker.gd STATION (-44, 0, -41)), not at z 4..22. The cameras above were written from the i08 table and look at an empty spot. Proposed replacements (Pipeline confirms the door gap with one probe frame before judging): l01 (-34, 1.7, -41) to (-50, 1.5, -41); l02 (-43, 1.7, -48) to (-55, 1.3, -36); l03 (-46, 1.6, -41) to (-53, 1.2, -39). The briefing (Rect2(-58, -26, 18, 20)) matches its cameras.
+
 Take each locker shot twice, local team red and local team blue (demo_l0N_red.png and demo_l0N_blue.png); judge both, a candidate fails if either side fails.
 
 Reference mapping:
@@ -131,7 +154,7 @@ Reference mapping:
 - l03: locker_05_br2049_030.jpg, locker_04_br2049_023.jpg
 
 Rubric notes:
-1. Light: white fluorescent key, plus one team coloured ceiling wash strip whose bounce tints the mannequin and the floor near it; the rest of the room stays neutral.
+1. Light (look v2): low key; team LED trim, the team wash strip and the team tinted kiosk are the main light, bouncing on the polished floor and the locker doors; a dim white fluorescent and the white station spot on the mannequin are the only neutral light.
 2. Locker banks: dented doors, a few open with gear inside, number plates, repetition that reads as a bank (locker_01, locker_04).
 3. Wear: scuffed floor, tile grime near the drain, chipped paint on benches (locker_03).
 4. Props: bags, boots under benches, towels, helmets on the shelf, a roster sheet.
@@ -152,7 +175,7 @@ Reference mapping:
 - b03: briefing_05_mw2019_Gun_Runner_10c.jpg, briefing_01_mw2019_Shoot_House_5_Office.jpg
 
 Rubric notes:
-1. Light: dim room, the overcast slats through the blinds and a dusty projector beam are the key; the wall screen glows neutral grey with a thin team header, never white or cyan (briefing_01, briefing_04).
+1. Light (look v2): dim room; the big team screen on the north wall is the key (team tinted map UI, never white or cyan), with team trim at the ceiling edge, the white projector beam and the overcast slats as secondary light (briefing_01, briefing_04, n3o_1 for the screen spill).
 2. Fog: a faint dust haze only where the projector beam and window slats are.
 3. Props: twelve chairs in rows, the map table with red and blue tokens, a whiteboard, cups, clipboards, cable bundles on the ceiling (briefing_05).
 4. Wear: worn carpet or floor paint, marked whiteboard, scuffed chairs.
@@ -176,7 +199,7 @@ Reference mapping:
 - y09: yard_course_06_mw2019_Gun_Runner_4.jpg, yard_course_03_mw2019_Gun_Runner_3a.jpg, yard_course_04_mw2019_Gun_Runner_18.jpg, lighting_03_br2049_004.jpg
 
 Rubric notes:
-1. Light: flat overcast with soft contact shadows; wet patches pick up the sky (yard_course_01).
+1. Light: flat overcast with soft contact shadows; the wet ground and puddles mirror the sky, walls and warm floodlamps (yard_course_01, rager_15, rager_27).
 2. Fog and ridge: haze grows across the 120 m yard; the ridge or tree line is two or three pale grey layers with no detail, near layer darker, far layer barely there (yard_course_06, lighting_03).
 3. Wear: oil and water stains on concrete, rust streaks under pipes, chipped barrier paint, debris near walls.
 4. Props: containers, the parked vehicles, barriers, sandbags, cable runs, pallets; dense at the edges, the movement space open.
@@ -207,8 +230,8 @@ Rubric notes:
 
 ## 5. Order for the gauntlet
 
-1. Lighting (y01, r01, then a02 once i08a2 lands).
-2. Armory (a01, a02, a04), after i08a2.
+1. Lighting (y01, r01, then a02 once i08a2 lands). Look v2 steps i02g to i02m run here (i02 brief).
+2. Armory (a01, a02, a04), after i08a2. Look v2 steps i08t1, i08s, i08u run here (i08 section 5).
 3. Range (r01, r02, r03).
 4. Yard and course (y02, y06, y09 once i08o lands).
 5. Locker and briefing (after room_locker and room_briefing land).
