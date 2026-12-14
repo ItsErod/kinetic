@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
+
 const MENU_LAYER := 50
 
 const PAUSE_GROUP_NAME := "pause_menu"
@@ -94,11 +96,11 @@ func toggle_pause() -> void:
 	tree.paused = not tree.paused
 	if tree.paused:
 		original_mouse_mode = Input.mouse_mode
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		if dim_rect != null:
 			dim_rect.visible = true
 	else:
-		Input.mouse_mode = original_mouse_mode
+		QuietMode.set_mouse_mode(original_mouse_mode)
 		if dim_rect != null:
 			dim_rect.visible = false
 

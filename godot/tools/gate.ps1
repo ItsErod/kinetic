@@ -24,6 +24,13 @@ foreach ($f in $files) {
     $t = [IO.File]::ReadAllText($f.FullName)
     if ($t.Contains($dash)) { $fail += "em dash in $rel" }
     if ($t -match $bad1 -or $t -match $bad2) { $fail += "forbidden reference in $rel" }
+    if ($f.Extension -eq '.gd' -and $f.FullName -ne (Join-Path $proj 'scripts\debug\quiet_mode.gd')) {
+      # The approved wrapper is allowed; raw setters, assignments and warps are not.
+      $mouseCheck = $t -creplace '\bQuietMode\.set_mouse_mode\s*\(', ''
+      if ($mouseCheck -cmatch '\bInput\s*\.\s*mouse_mode\s*=(?!=)|\bset_mouse_mode\s*\(|warp_mouse') {
+        $fail += "unsafe mouse access in ${rel}: use QuietMode.set_mouse_mode"
+      }
+    }
   }
 }
 

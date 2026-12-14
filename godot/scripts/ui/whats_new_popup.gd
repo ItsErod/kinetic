@@ -1,4 +1,7 @@
 extends CanvasLayer
+
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
+
 @export var changes_path = "res://build_info.json"
 @export var config_path = "user://whats_new.cfg"
 
@@ -54,7 +57,7 @@ func open() -> void:
 		return
 
 	original_mouse_mode = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 	panel = Panel.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -107,7 +110,7 @@ func close() -> void:
 		return
 	panel.queue_free()
 	panel = null
-	Input.mouse_mode = original_mouse_mode
+	QuietMode.set_mouse_mode(original_mouse_mode)
 	remove_from_group("whats_new")
 	config_file.set_value("seen", "version", str(build_info.get("version", "")))
 	config_file.save(config_path)

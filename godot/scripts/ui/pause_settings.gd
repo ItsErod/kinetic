@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Settings persist to user://settings.cfg and are applied on _ready.
 
 const Tuning = preload("res://scripts/tuning.gd")
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
 
 const SETTINGS_PATH := "user://settings.cfg"
 const SECTION := "settings"
@@ -81,11 +82,11 @@ func set_open(on: bool) -> void:
 	if tree != null:
 		tree.paused = on
 	if on:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		if _resume_button != null and DisplayServer.get_name() != "headless":
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		if _resume_button != null and not QuietMode.is_quiet():
 			_resume_button.grab_focus()
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 		_save_settings()
 
 
