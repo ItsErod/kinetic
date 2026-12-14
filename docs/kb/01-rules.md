@@ -6,7 +6,7 @@ Every agent follows these. Review rejects work that breaks them.
 
 1. Never use the em dash character anywhere: code, comments, strings, docs, commit messages, UI copy.
    Use commas, colons, periods or plain hyphens.
-2. No third-party asset files in the repo. Packs live in `godot/assets/thirdparty/`, which is git-ignored.
+2. No third-party asset files in the repo. Third-party assets are CC0 only (Ethan, Dec 14 2026). Packs live in `godot/assets/thirdparty/`, which is git-ignored.
    They are only packed into exported builds. Code that loads them checks `ResourceLoader.exists()` first so a
    fresh clone still runs on graybox geometry. Never create .glb, .gltf, .fbx or .blend files.
 3. The SM-237 model and the DissonantVoid assets must never go near AI tools: do not open, list, describe,
@@ -14,17 +14,23 @@ Every agent follows these. Review rejects work that breaks them.
 4. The training dummy model file (a Sketchfab GLB) stays git-ignored and out of marketing art.
 5. No force-push, ever. No history rewrites on shared branches.
 6. No secrets in files: no passwords, tokens, API keys or credentials in code, docs, logs or commits.
-7. Every version is tagged (v0.1.0, v0.2.0, ...) and released on GitHub with a Windows zip build and, from v0.2.x on, a macOS zip (see pipeline-macos-builds.md).
+7. Every version is tagged (v0.1.0, v0.2.0, ...) and released on GitHub with a Windows zip build and, from v0.2.x on, a macOS zip (see pipeline-macos-builds.md). Every version gets Windows and Mac zips. Until v0.2.0 there is one v0.2.0-preview.N
+   release a week (Ethan, Dec 14 2026).
 8. Do not copy credentials between machines. Do not touch other agents' worktrees.
 9. No files over 5 MB.
 10. No neon (Ethan, Dec 14 2026, 7:31 AM ET). No neon skyline, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Overcast daytime, grounded concrete and steel, practical industrial lighting, and the red and blue team light as the only saturated color. Full list and numbers: docs/kb/specs/render-photoreal-4k.md section 0.
+11. Never send external messages or emails (Slack, email, posts) without Ethan's explicit approval.
+12. When brainstorming or scoping, ask Ethan open questions first (in cards) before proposing options.
+13. Everything on Ethan's PC runs hidden at background priority: no visible windows, no focus steal, no mouse grab or confine.
+    Never open the Godot editor or engine to look at the game: only the quiet built EXE and headless Godot (see below).
+14. When any worker hits a usage, rate or plan limit, its queued jobs move to the other workers right away (see Limit handoff).
 
 ## Code rules (Godot)
 
 - GDScript only. Godot 4.8 syntax: @export, @onready, typed funcs, `move_and_slide()` with no arguments,
   `deg_to_rad`, `StandardMaterial3D`, `PhysicsRayQueryParameters3D.create()`, `create_tween()`.
   Never Godot 3 names (KinematicBody, Spatial, SpatialMaterial, rad2deg, yield, onready var, export var, instance()).
-- Indent with tabs. Do not use `class_name`; load other scripts with `preload`.
+- Indent with tabs. `class_name` is allowed (live code uses it and checks.md relies on the class cache); `preload` is fine too.
 - Only use `:=` when the right side has a known type; otherwise write `var x = ...` or give an explicit type.
 - Parts build their nodes in code inside `_ready()`. Do not create or edit any .tscn file. Only the integrator
   (Claude Code on the PC) edits scenes, `main.gd` PARTS, `project.godot` and autoloads.
@@ -73,7 +79,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Full gate after each batch: godot/tools/gate.ps1 plus the pipeline checks (headless boot of the main scene for
   600 frames, the scripted playtest route when `godot/tests/playtest_route.gd` exists and prints PLAYTEST OK, and a
   frame time budget of 16.7 ms p95 read from a `FRAMETIME p95_ms=<n>` line in that playtest output).
-- (Updated Dec 13 2026 11:30 PM: see Who does what below.) Failed jobs escalate to a stronger worker: M1, then M5, then Astra, then Duet.
+- (Updated Dec 13 2026 11:30 PM: see Who does what below.) Failed jobs escalate along the single chain: M1, then M5, then Astra (or Strata for model jobs), then Duet.
 - Local model queues refill themselves: under 5 open jobs, the worker adds 10 small jobs aimed at P1 to P11 and logs
   them in docs/kb/refill/<machine>.md.
 - Claude Code stays inside Ethan's plan. No extra usage, no API keys. When the plan limit hits, its jobs move to the other workers (see Limit handoff below) and it resumes at the reset.
@@ -83,7 +89,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Claude Duet reads docs/kb/inbox/duet.md on origin/kb (`git fetch origin` then `git show origin/kb:docs/kb/inbox/duet.md`)
   before every job and about every 5 minutes during long jobs, acts on new messages by priority, and acks each one in
   docs/kb/inbox/duet-ack.md on godot-duet. Protocol: [inbox/README.md](inbox/README.md). Only the KINETIC bot writes the inbox.
-- Escalation handoffs live in docs/kb/escalation/ (see its README): a job failing twice moves up M1, M5, Gaming PC, Claude.
+- Escalation handoffs live in docs/kb/escalation/ (see its README): a job failing twice moves up the single chain: M1, then M5, then Astra (or Strata for model jobs), then Duet.
 
 ## Never open the engine or editor (Ethan, Dec 13 2026)
 
@@ -94,7 +100,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 
 ## Visuals are priority zero (Ethan, Dec 13 2026, 10:16 PM)
 
-- Ethan: "the game still looks like shit, we NEED TO FOCUS ON VISUALS". Every worker runs the visuals jobs first (see briefs/visuals-overhaul.md). Target: realistic Mirror's Edge style with real PBR materials and GI lighting.
+- Ethan: "the game still looks like shit, we NEED TO FOCUS ON VISUALS". Every worker runs the visuals jobs first (see briefs/visuals-overhaul.md). Target (updated Dec 14 2026): grim, hazy Blade Runner 2049 overcast look with no neon, real PBR materials, GI lighting and medium battle wear (specs/render-photoreal-4k.md).
 - The PSX and low poly look is removed completely (Ethan, 10:20 PM: "get rid of the poly view, I don't like it"). No PSX post process, no F7 toggle, no render style option, no low resolution upscale, no nearest filtering, no dither, no vertex snap, no low poly props. The gate fails if psx_post, psx_toggle or RenderStyle appear in godot/ text files.
 - Looking at the game means the quiet EXE only (see "Never open the engine or editor" above): the dev.N build launched hidden and muted with --probe --probe-out=<dir>. Never the engine, never the editor, never a visible window.
 - Visual parts (godot/scripts/visual/, godot/scripts/hub/) keep their tuning consts at the top of their own file, not in tuning.gd (contested file, see the split rule above).
@@ -104,7 +110,7 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 
 - When any coding worker hits a usage, rate or plan limit (Claude Code, Astra, or any other cloud agent), its queued jobs move to the other workers at once. Nobody waits for the reset.
 - The driver detects the limit text and the FIRST not-ready or not-logged-in answer (not only a clear limit message), writes limits\<worker>.limit (reset time, reason) and starts reroute.ps1 hidden. reroute.ps1 backs up the queue (queue.txt.bak-reroute), copies the pending jobs to other workers by fit, skips files owned by another worker, marks them moved, and the worker resumes normal work at the reset time.
-- Destinations: heavy and Blender jobs go to Astra, then Duet, then Claude. Tablet jobs go to Duet first. Small Godot jobs go to Astra, then Duet. The Gaming PC local worker (Strata) is NEVER a destination: it makes models only. Workers that are paused, limited, or the wrong type (models only, Godot only, Blender only) are skipped.
+- Destinations: heavy and Blender jobs go to Astra, then Duet, then Claude. Tablet jobs go to Duet first. Small Godot jobs go to Astra, then Duet. The order follows the single escalation chain. The Gaming PC local worker (Strata) is not a limit handoff destination: it does models first and its own sr_* briefs when idle. Workers that are paused, limited, or the wrong type (models only, Godot only, Blender only) are skipped.
 - Duet is a cloud sandbox with no PC shell: it cannot run Blender or any PC tool, so it only gets Godot-only jobs.
 - Plan only, never buy extra usage, no API keys.
 
@@ -112,14 +118,14 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 
 - ANY worker branch may merge into godot-port. The merge lane (PC task "KINETIC Merge Lane", merge-lane.ps1, single instance with a lock, hidden) takes every new commit from godot-claude, godot-astra, godot-duet, godot-m5, godot-mac and godot-strata, cherry-picks it (keeping only files under godot/, never docs, status files or model files), runs the gate and keeps it only if the gate passes. It pushes plain fast-forward pushes to godot-port, never a force push. A commit whose cherry-pick or gate fails is retried after other commits land (dependencies), and if it still fails it becomes a fix job at the FRONT of Astra's queue (mfix_<sha7>).
 - The merge gate is the headless script check (parse) plus the headless import, with the file hygiene checks. Unit tests are NOT a merge gate: they run after each merge and a failing run becomes a tfix_ job for Astra. A smoke test only failure (no parse error) does not block a merge.
-- Auto Build makes a new dev build (hidden, headless export) after every godot-port move. GitHub releases happen at milestones only, never nightly and never per build (every release still has a version tag and a Windows zip).
-- v0.2.0 is tagged when the wrist tablet menu works end to end, not before. Nobody tags it automatically.
+- Auto Build makes a new dev build (hidden, headless export) after every godot-port move. GitHub releases: one v0.2.0-preview.N release a week until v0.2.0 (Ethan, Dec 14 2026), never nightly and never per build; every release has a version tag plus Windows and Mac zips.
+- v0.2.0 is tagged when the wrist tablet, nanobot live assembly and the gunsmith all work end to end (Ethan, Dec 14 2026), not before. Nobody tags it automatically.
 
 ## Who does what (Ethan, Dec 13 2026, 11:30 PM to 11:33 PM ET)
 
 - Astra (Codex, GPT 6.3 Astra, own worktree and branch godot-astra) is a permanent peer. While Claude Code is at its limit Astra does everything Claude used to do: heavy jobs, Claude's queue, merge fixes and reviews. After Claude resets, Astra stays a full peer and Claude Code takes the hardest jobs only.
-- Job handout: every worker keeps its own queue. An idle worker takes the next suitable job from the longest queue, respecting each worker's allowed paths (M1: godot/scripts/*.gd only, M5: godot/scripts and godot/tests, Strata: Blender model scripts only, Duet: Godot only) and never giving Strata anything but model jobs.
-- A job that fails twice moves to a stronger worker: M1, then M5, then Astra (or Strata for models), then Duet, skipping workers that are paused, limited or the wrong type. Path errors (bad path) go to a worker that is allowed to edit that path, not to a stronger model. Infrastructure errors (HTTP 400, timeouts, push failures) are retried in place and never escalated.
+- Job handout: every worker keeps its own queue. An idle worker takes the next suitable job from the longest queue, respecting each worker's allowed paths (M1: godot/scripts/*.gd only, M5: godot/scripts and godot/tests, Strata: Blender model scripts only, Duet: Godot only) and giving Strata model jobs first and sr_* jobs only when it is idle.
+- A job that fails twice moves to a stronger worker along the single chain (also in escalation/README.md): M1, then M5, then Astra (or Strata for model jobs), then Duet, skipping workers that are paused, limited or the wrong type. Path errors (bad path) go to a worker that is allowed to edit that path, not to a stronger model. Infrastructure errors (HTTP 400, timeouts, push failures) are retried in place and never escalated.
 - Local model jobs may take up to about an hour: timeouts are 3600 seconds and a brief is sized for one file of 50 to 200 lines.
 - Duet keeps a nonstop inbox: the Duet feeder task tops it up from Astra's queue tail when fewer than 4 messages are outstanding, and posts standing orders when nothing is left to feed.
 - Zero idle on every machine is the top priority. Queues refill themselves from the kb briefs and the job board (no waiting on Ethan); workers may refactor old code if the gate still passes and nothing breaks; workers write plenty of unit tests.
@@ -128,21 +134,22 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 
 1. Bugs found in builds (F9 feedback, probe failures, gate failures, mfix_ and tfix_ jobs): top priority, ahead of new features, in every queue.
 2. Player model and first person arms (pm01 to pm07). Astra and Claude after its reset do the hard rigging and wiring, the Gaming PC does the Blender model and texture jobs.
-3. Wrist tablet menu. v0.2.0 is tagged when it works end to end.
+3. Wrist tablet menu, nanobot live assembly and gunsmith. v0.2.0 is tagged when all three work end to end.
 4. Visuals P0, movement, range, carbine, the rest of the job board.
 
 ## Machines (Ethan, Dec 13 2026)
 
-- Gaming PC: pause heavy work (Strata, Blender, the model runner, Astra local runs, Auto Build) while ANY app is fullscreen in the foreground (detected by game-watch.ps1, read only, no focus steal, no mouse access) or a heavy game runs; resume automatically when it exits (gaming.flag). The merge lane is light and keeps running. RAM: leave about 10 GB free for Firefox and Windows (PC only, the Macs are unrestricted).
+- Gaming PC: pause heavy work (Strata, Blender, the model runner, Astra local runs, Auto Build) while ANY app is fullscreen in the foreground (detected by game-watch.ps1, read only, no focus steal, no mouse access) or a heavy game runs; resume automatically when it exits (gaming.flag). The merge lane is light and keeps running. RAM: about 3.5 GB free while Ethan is away and 10 GB while he is present (see RAM floor below; PC only, the Macs are unrestricted).
 - M1 Pro Mac (always on at work): maximum load, 24/7.
 - M5 Pro Mac: pauses while Ethan is using it (macOS HIDIdleTime under 3 minutes means he is active) and resumes by itself once idle. Override flag: ~/m5-ignore-idle.flag.
-- Gaming PC local worker (Strata): MODELS ONLY, see the next section.
+- Dec 14 2026, 10:05 AM ET: Ethan stopped all M5 jobs (laptop too slow). Do not restart anything on the M5 until he says so.
+- Gaming PC local worker (Strata): models first, then sr_* jobs when idle, see the next section.
 
-## Gaming PC worker (Strata): models, textures and level pieces only (Ethan, Dec 13 2026)
+## Gaming PC worker (Strata): models first, then sr_* jobs when idle (Ethan, Dec 13 2026; updated Dec 14 2026)
 
-- Strata writes Blender Python scripts (godot/tools/blender/models/<name>.py), one asset per brief (briefs sm001 to sm048). It never gets GDScript or tooling jobs. All Blender runs only through run-blender.ps1 in the background, by the model runner task, which builds scripts into the git-ignored C:\Users\ethan\kinetic-refs\assets\models\<name>\ (GLB, LODs, json, preview). Never commit GLB, PNG, JPG or blend files.
+- Strata writes Blender Python scripts (godot/tools/blender/models/<name>.py), one asset per brief (briefs sm001 to sm048). When no model brief is waiting it takes sr_* briefs (non-model jobs written for Strata) so it never idles. All Blender runs only through run-blender.ps1 in the background, by the model runner task, which builds scripts into the git-ignored C:\Users\ethan\kinetic-refs\assets\models\<name>\ (GLB, LODs, json, preview). Never commit GLB, PNG, JPG or blend files.
 - The model runner needs 14 GB free RAM to start a build and stops Blender if free RAM drops under 6 GB. Order: weapons, hub props, arena block kit (concrete pieces, catwalks, stairs, railings), then textures.
-- Refill rule: Strata only ever gets sm* model briefs (and sm000fix_ repair briefs). Escalated or rerouted non-model jobs go to Astra, never to Strata.
+- Refill rule: Strata gets sm* model briefs (and sm000fix_ repair briefs) first, then sr_* briefs only when no model brief is waiting. Escalated or rerouted heavy non-model jobs still go to Astra.
 
 
 ## RAM floor and optional heavy work (Dec 14, Ethan)
@@ -168,3 +175,6 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Dec 14 8:20 AM: all 80 open M5 jobs moved. Scripts to M1 (G901 to G919), 60 tests, the shader and two escalated scripts to Duet or Claude after the 11:30 reset (docs/kb/briefs/m5-moved-dec14.md). M5829 dropped as a duplicate of G509.
 - Next plug-in checklist: (1) let LM Studio finish the qwen2.5-coder-14b download (lms get qwen/qwen2.5-coder-14b --mlx -y), (2) on the M1 run rm ~/m5-away.flag, (3) check ~/kinetic-m5-worker/logs/worker.log shows "on AC power, working" and one job DONE with no Metal out of memory. Qwen3-14B MLX 4bit also downloaded nearly fully as a fallback.
 
+## Knowledge base ownership (Dec 14 2026, KINETIC lead)
+- Each bot owns its kb sections. KINETIC Pipeline: 01-rules.md, machines, checks.md, gates/, escalation/, refill/. KINETIC Art: specs/, concept/, modeling-reference.md and the art briefs. KINETIC lead: 00-vision.md, 04-design-specs.md, 05-decisions.md, lore/ and releases.
+- Anyone else sends changes to the owner instead of editing. Workers keep writing their own job board rows, escalation handoffs and question files as before.

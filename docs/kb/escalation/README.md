@@ -1,6 +1,12 @@
 # Escalation handoffs
 
-Chain: **M1, then M5, then Gaming PC (Strata), then Claude Code.** A job that fails or loops twice on one machine is handed to the next machine up. Claude Code is the top. If Claude gives up after 3 rounds, a question file is opened for Duet and Ethan.
+Chain (the only one; matches 01-rules Who does what, collapsed Dec 14 2026): **M1, then M5, then Astra (or Strata for model jobs), then Duet.** A job that fails or loops twice on one
+worker is handed to the next worker up, skipping workers that are paused, stopped, limited or the wrong type (the M5 is skipped while
+~/m5-away.flag exists on the M1 or while Ethan has it stopped). Limit handoffs use the same order. If the last worker gives up, a
+question file is opened in docs/kb/questions/ for the KINETIC bot and Ethan.
+
+Older hop files here named m5-to-strata, strata-taken and strata-to-claude come from the earlier chain (M1, M5, Strata, Claude) and
+stay as history. kinetic-escalate.py still needs updating to the new chain (KINETIC Pipeline owns that change).
 
 ## Files (this folder, written once, never edited)
 
@@ -15,13 +21,15 @@ Chain: **M1, then M5, then Gaming PC (Strata), then Claude Code.** A job that fa
 
 - M1: status failed with 2 attempts.
 - M5: status failed after its own retry (about 3 to 4 model tries).
-- Gaming PC: both tries failed (a `.fail` marker next to its brief).
-- Claude Code: gave up after 3 rounds, which opens docs/kb/questions/<time>-kinetic-escalation-<job>.md.
+- Astra or Strata: both tries failed (a `.fail` marker next to its brief).
+- Duet: gave up, which opens docs/kb/questions/<time>-kinetic-escalation-<job>.md.
 
 ## How the receiving side takes it
 
 - M5 adds a priority 1 job to its queue (id continues M5xxx, field `origin` keeps the original id).
-- Gaming PC writes a brief named `s00_<JOB>_<slug>.md` (sorts first, so it runs next).
-- Claude Code gets `c90_<JOB>_<slug>.md` at the top of its queue.
+- Astra gets the job at the front of its queue (`a00_<JOB>_<slug>.md`).
+- Strata (model jobs only) writes a brief named `s00_<JOB>_<slug>.md` (sorts first, so it runs next).
+- Duet gets it through the Duet feeder or the KINETIC bot's inbox.
+- Claude Code takes the hardest jobs only (01-rules Who does what), not a chain step.
 
 The pipeline script is `kinetic-escalate.py` (macOS launchd `dev.erod.kinetic-escalate` every 2 minutes on M1 and M5, hidden task "KINETIC Escalate" on the PC). Workers do not need to be edited and keep running while it works.
