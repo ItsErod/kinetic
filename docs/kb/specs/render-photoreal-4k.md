@@ -235,9 +235,9 @@ Phase C (build-probe.ps1 --playtest) runs on the hidden desktop at 1280x720, so 
 - M5202 wet_surface_material.gd and G204 puddle_decals.gd stay; the wet shader and grime decal jobs extend them.
 - c98 quality_presets.gd stays and gains the two new presets.
 
-## 11b. PROPOSED raised budgets (KINETIC Art, Dec 14 2026, 12:50 PM ET; pending the KINETIC lead)
+## 11b. Raised budgets (KINETIC Art, Dec 14 2026; CONFIRMED by the KINETIC lead at 12:35 PM ET)
 
-Ethan said at 12:24 PM that FPS is no longer a constraint (DLSS 4 is planned) and that guns, characters and the world look bad. These numbers are PROPOSED, not decided. They replace the 4K level numbers in section 11 only after the lead confirms. Until then the Blender scripts keep one BUDGET constant per asset, so a decision is a one line change, and LOD1 and LOD2 stay at 50 and 15 percent (plus 5 percent LOD3 for far bots and big props).
+Ethan said at 12:24 PM that FPS is no longer a constraint (DLSS 4 is planned) and that guns, characters and the world look bad. The lead confirmed these numbers at 12:35 PM ET on Dec 14 2026; they replace the 4K level numbers in section 11. The Blender scripts keep one BUDGET constant per asset, so a decision is a one line change, and LOD1 and LOD2 stay at 50 and 15 percent (plus 5 percent LOD3 for far bots and big props).
 
 | Asset | Section 11 (current) | PROPOSED LOD0 | Textures (proposed) |
 | --- | --- | --- | --- |

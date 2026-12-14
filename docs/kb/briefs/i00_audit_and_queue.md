@@ -50,6 +50,8 @@ Re-queue PC033 (the tablet_team_tint.gd body) as a Claude job in one step, becau
 
 ## Recommended queue order for Pipeline (A, B and C first)
 
+Lead order (Dec 14 2026 12:35 PM ET): the cheapest big wins go first. i00b (wire the unloaded look scripts) and i02a (gi_rig.gd, SDFGI on) jump to the front of Wave 0, right after the i00a merge.
+
 Wave 0, now, in parallel (small, unblock everything):
 1. i00a merge godot-duet into godot-port.
 2. i00c shot harness (two PC edits), then capture the BASELINE shots on the current build.
@@ -73,7 +75,7 @@ Wave 3, rooms and maps:
 
 Blender and GPU note: texture bakes, prop models and weapon sessions all need the GPU lock; run them one at a time, never while the Strata job holds the lock (wait up to 50 minutes as the launch scripts do).
 
-## Proposed raised budgets (PROPOSED, pending KINETIC lead; Ethan said FPS is no longer a limit)
+## Raised budgets (CONFIRMED by the KINETIC lead, Dec 14 2026 12:35 PM ET; Ethan said FPS is no longer a limit)
 
 See specs/render-photoreal-4k.md section 11b. Until the lead confirms, the Blender scripts keep a single BUDGET constant per asset so a raise is a one-line change; LOD1 and LOD2 stay at 50 and 15 percent.
 
@@ -91,3 +93,10 @@ See specs/render-photoreal-4k.md section 11b. Until the lead confirms, the Blend
 - Art direction: grim hazy overcast, Blade Runner 2049 meets Titanfall, battle-worn. NO neon. Red and blue team light are the only saturated colors. Median luma stays 0.30 to 0.40 and the neon gate stays at 0 percent. FPS is no longer a constraint (Ethan, Dec 14 2026, 12:24 PM ET, DLSS 4 planned): spend the budget on quality, but keep the headless boot and the probe run under their time limits.
 - Acceptance shots: built dev EXE, hidden, muted, 1920x1080, copied to /workspace/kinetic-review/<job>/ as dev<N>-<shot>.png. Every visual job shows BEFORE and AFTER from the same camera positions (the fixed shot list from i00c; the BEFORE set is the dev609 set in /workspace/kinetic-review/grim-v1/ plus the baseline Pipeline captures with i00c before any i01 to i03 step merges).
 - Lane key: PC = PC edit lane (gpt-oss 20b, edits ONE existing file with SEARCH/REPLACE blocks, cannot create files or touch tests/, project.godot, .tscn; keep every step to one or two small edits; multi-edit jobs fail there). Claude = Claude Code heavy lane (multi-file, new files, long sessions, Blender through run-blender.ps1). Duet = Claude Duet inbox (owns scripts/game/*). M5 and M1 = new small files only (M5 skips files that exist on another branch). Strata = Blender models only, slow (about 3.6 tokens per second), use for long model lists that are not urgent.
+
+
+## Lead decisions (Dec 14 2026 12:35 PM ET)
+- Raised budgets confirmed (render-photoreal-4k.md 11b).
+- Hub arcade piece removal (i06): HOLD until Ethan answers the lead's card.
+- SMG, shotgun and marksman get art jobs after the carbine, sidearm and knife land (briefs to follow).
+- Weapon switching is being built in Pipeline's guns slice; i04e must not duplicate it. i04 swap points coordinate with that job.
