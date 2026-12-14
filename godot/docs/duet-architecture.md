@@ -8,7 +8,7 @@ file, and none needs another to exist. They meet the rest of the game only throu
   a `team` property, or membership in group `team_red` or `team_blue`. `team_manager.gd` writes the meta
   and the group, so everything else can read teams without it.
 - Game events are signals on any node in group `game_events`. Each script connects only to the signal
-  names it knows and ignores the rest. Handlers take loose optional arguments, so an emitter may send
+  names it knows and ignores the rest, and also picks up `game_events` nodes added after it. Handlers take loose optional arguments, so an emitter may send
   fewer arguments than listed. When the first argument (the actor) is null, the event is the local player's.
 
 Event signal names the duet scripts listen for:
@@ -37,7 +37,8 @@ Wiring: autoload named `TeamManager`, or a child of main. Joins group `team_mana
 Public API:
 - Constants `RED`, `BLUE`, `TEAMS`, `COLOR_RED` (#ff2a3a), `COLOR_BLUE` (#2a7bff).
 - Static `is_valid_team(team)`, `other_team(team)`, `color_for(team)`.
-- `assign(member, team = "") -> String`: an empty or invalid team picks the smaller team (red on a tie).
+- `assign(member, team = "") -> String`: an empty or invalid team picks the smaller team (red on a tie) for a
+  new member and keeps the current team for an existing one.
 - `switch_team(member) -> String`, `remove(member)`, `clear()`.
 - `team_of(member)`, `members_of(team)`, `count(team)`, `smaller_team()`, `is_balanced()`.
 - `rebalance() -> Array[Node]`: moves the newest joiners from the bigger team until the gap is within

@@ -103,6 +103,14 @@ func _initialize() -> void:
 	events.weapon_fired.emit(player)
 	check(not ss.is_protected(player), "firing ends protection")
 
+	# A game_events node added later (joining its group in _ready) is picked up too.
+	var late := _LateBus.new()
+	root.add_child(late)
+	await process_frame
+	ss.spawn(player)
+	late.weapon_fired.emit(player)
+	check(not ss.is_protected(player), "late game_events node connected")
+
 	# Team with no points falls back to the other team's points.
 	var blue_bot := _body("blue", Vector3(0, 0, 0))
 	b_point.remove_from_group("spawn_blue")
@@ -131,3 +139,11 @@ func _initialize() -> void:
 class _EventBus:
 	extends Node
 	signal weapon_fired(shooter: Node)
+
+
+class _LateBus:
+	extends Node
+	signal weapon_fired(shooter: Node)
+
+	func _ready() -> void:
+		add_to_group("game_events")

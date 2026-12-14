@@ -44,6 +44,10 @@ func _initialize() -> void:
 		tm.assign(b)
 	check(tm.count("red") == 3 and tm.count("blue") == 3, "auto assign alternates to balance")
 	check(tm.assign(player, "red") == "red", "same team assign is a no-op")
+	var red_count: int = tm.count("red")
+	tm.assign(player, "red")
+	tm.assign(bots[4])
+	check(tm.team_of(bots[4]) == "blue" and tm.count("red") == red_count, "auto assign keeps an existing member's team")
 
 	# Force imbalance: put three bots on red explicitly.
 	tm.auto_balance = false
