@@ -92,6 +92,8 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| tablet_messages_feed | godot/scripts/tablet/tablet_messages_feed.gd | listens to group game_events kill(killer, victim, headshot) or died; calls add_message(sender, text, kind) on group tablet_messages; keeps 30 lines and replays them to a new page | c56 (M16) |
+| page_registry | godot/scripts/tablet/page_registry.gd | static PAGE_IDS (17), path_for(id), available(), register_all(ui) -> int; ready_room.register_pages and the in game tablet use it | c56 (M16) |
 | tablet_ingame, tablet_up | godot/scripts/tablet/tablet_ingame.gd | tablet action toggles a TabletRig plus TabletUI ingame; raise(), lower(), toggle(), is_up(); signal toggled(up); group tablet_up while up; player metas tablet_up, tablet_move_scale; static move_scale(tree), fire_blocked(tree); sfx play_ui(tablet_raise, tablet_lower, tablet_page) | c55 (M15) |
 | game_flow play flow | godot/scripts/flow/game_flow.gd | handle_action(play, quit, leave_match, resume); play(), leave_match(), quit_game(); group match_reset nodes get reset_match() on leave; --autoplay user arg; fast and quit_enabled flags for tests | c54 (M14) |
 | screen_wipe | godot/scripts/flow/screen_wipe.gd | CanvasLayer 100; await flash_to_black(t), await fade_in(t), show_linking(on), set_progress(v), alpha(); signal finished(to_black) | c54 (M14) |

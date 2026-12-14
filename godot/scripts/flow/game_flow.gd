@@ -17,6 +17,8 @@ const ScreenWipe = preload("res://scripts/flow/screen_wipe.gd")
 const TabletRig = preload("res://scripts/tablet/tablet_rig.gd")
 const TabletTuning = preload("res://scripts/tablet/tablet_tuning.gd")
 const MAIN_PATH := "res://scripts/main.gd"
+const SETTINGS_STORE_PATH := "res://scripts/tablet/settings_store.gd"
+const PageRegistry = preload("res://scripts/tablet/page_registry.gd")
 const SKIP_ENV := "KINETIC_SKIP_MENU"
 
 const BOOT := "BOOT"
@@ -51,6 +53,9 @@ func _ready() -> void:
 	# --autoplay presses Play shortly after the ready room shows (handy for runs without a mouse).
 	if OS.get_cmdline_user_args().has("--autoplay"):
 		state_changed.connect(_autoplay)
+	# --tablet-tour opens every page in the ready room for TOUR_FRAMES frames and prints TABLET TOUR OK (c56).
+	if OS.get_cmdline_user_args().has("--tablet-tour"):
+		state_changed.connect(_tour_on_ready_room)
 
 
 ## True when the menu is skipped: --hub in the user args, a headless display, or KINETIC_SKIP_MENU set (not "0").
@@ -90,6 +95,7 @@ func set_state(s: String) -> void:
 
 
 func boot(skip: bool = should_skip_menu()) -> void:
+	apply_saved_settings()
 	if skip:
 		set_state(LOADING_HUB)
 		build_hub()
@@ -287,3 +293,42 @@ func _autoplay(_old: String, new: String) -> void:
 		state_changed.disconnect(_autoplay)
 		await _wait(TabletTuning.AUTOPLAY_DELAY)
 		await play()
+
+
+## Applies saved settings at launch, before the ready room: settings_store.gd apply_all(tree) when it exists (c56).
+func apply_saved_settings() -> bool:
+	if not ResourceLoader.exists(SETTINGS_STORE_PATH) or not is_inside_tree():
+		return false
+	var s: Variant = load(SETTINGS_STORE_PATH)
+	if not (s is Script):
+		return false
+	for m in (s as Script).get_script_method_list():
+		if str(m["name"]) == "apply_all":
+			(s as Script).call("apply_all", get_tree())
+			return true
+	return false
+
+
+## Opens every registered page on the ready room tablet in turn, frames frames each (0 means no waiting, for tests).
+## Prints TABLET TOUR OK and returns the ids shown.
+func tablet_tour(frames: int = TabletTuning.TOUR_FRAMES) -> Array[String]:
+	var shown: Array[String] = []
+	if ready_room == null or not is_instance_valid(ready_room):
+		return shown
+	var ui: Control = ready_room.get("ui")
+	if ui == null:
+		return shown
+	for id in PageRegistry.available():
+		ui.call("reset_to", id)
+		shown.append(id)
+		for i in frames:
+			await get_tree().process_frame
+	ui.call("reset_to", "main_menu")
+	print("TABLET TOUR OK (%d pages)" % shown.size())
+	return shown
+
+
+func _tour_on_ready_room(_old: String, new: String) -> void:
+	if new == READY_ROOM:
+		state_changed.disconnect(_tour_on_ready_room)
+		await tablet_tour()
