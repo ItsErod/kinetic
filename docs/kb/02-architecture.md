@@ -93,6 +93,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| `fp_body` | local first-person body: soldier body under the player, camera bob and head roll tied to the anim state | character/fp_body.gd (godot-duet) |
 | `anim_controllers` | AnimationTree state machines on soldier bodies (state, update(inputs), force_state, blend_weights) | anim/anim_controller.gd (godot-duet) |
 | `soldier_bodies` | code-built humanoid soldier bodies (Skeleton3D child "Skeleton3D", 19 SkeletonProfileHumanoid bones, team strips) | character/soldier_body.gd (godot-duet) |
 | `duet_event_bridge` | relays range bot and health component hits and deaths as shot_hit and kill (also in game_events) | game/duet_event_bridge.gd (godot-duet) |

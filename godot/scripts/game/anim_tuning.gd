@@ -46,8 +46,8 @@ const LEN := {
 }
 ## Hips (pelvis bone) height per state at rest. Standing rest is 0.95.
 const HIPS_STAND := 0.95
-const HIPS_CROUCH := 0.68
-const HIPS_SLIDE := 0.42
+const HIPS_CROUCH := 0.53
+const HIPS_SLIDE := 0.34
 const HIPS_LAND := 0.78
 ## Walk and sprint leg swing (thigh forward and back) and knee bend.
 const WALK_THIGH := 24.0
@@ -65,3 +65,32 @@ const CARRY_L_UPPER := Vector3(52, 0, 26)
 const CARRY_L_LOWER := Vector3(44, 0, 0)
 ## Wallrun body lean toward the wall.
 const WALLRUN_LEAN := 18.0
+
+# --- First-person body (character/fp_body.gd) ---
+
+## The local body sits this far behind the camera (meters, +Z), so looking down shows the chest, legs and feet
+## out in front instead of the inside of the neck.
+const FP_BODY_BACK := 0.16
+## Eye point relative to the head bone (head bone space, meters).
+const FP_EYE_OFFSET := Vector3(0, 0.09, -0.07)
+## How far the body may move up or down to put its head at the camera. Past this the feet would leave the floor
+## or sink into it, so the rest of the gap pushes the body back instead.
+const FP_MAX_SHIFT_Y := 0.14
+const FP_DROP_TO_BACK := 0.55
+const FP_MAX_BACK := 0.6
+## Sideways shift limit when the head leans (wallrun).
+const FP_MAX_SHIFT_X := 0.3
+## Smoothing rate for the body offset and the camera effects (per second).
+const FP_SMOOTH := 14.0
+## Bones that only cast shadows for the local player (head and neck hold the camera, the viewmodel arms
+## replace the body's arms).
+const FP_SHADOW_ONLY: Array[String] = ["Head", "Neck", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
+	"RightLowerArm", "RightHand"]
+## Camera bob amplitude per state (meters, vertical; sideways is half). Two vertical bobs per clip cycle.
+const FP_BOB := {"walk": 0.022, "sprint": 0.042, "crouch": 0.012, "wallrun_left": 0.028, "wallrun_right": 0.028}
+## Camera roll per state (degrees, positive rolls right), on top of the player's own wallrun roll.
+const FP_TILT := {"slide": 4.0, "vault": 7.0, "mantle": -3.0, "roll": 0.0, "slide_kick": 6.0, "ledge_hang": 0.0}
+## Landing dip (meters down) per m/s of fall speed, its limit and recovery rate.
+const FP_LAND_DIP := 0.008
+const FP_LAND_DIP_MAX := 0.12
+const FP_LAND_RECOVER := 7.0

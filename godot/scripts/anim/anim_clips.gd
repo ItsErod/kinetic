@@ -91,7 +91,7 @@ static func leg(side: String, thigh: float, knee: float) -> Dictionary:
 	return {
 		side + "UpperLeg": Vector3(thigh, 0, 0),
 		side + "LowerLeg": Vector3(-knee, 0, 0),
-		side + "Foot": Vector3(-(thigh - knee) * 0.7, 0, 0),
+		side + "Foot": Vector3(-(thigh - knee) * 0.85, 0, 0),
 	}
 
 
@@ -141,10 +141,10 @@ static func clip_sprint() -> Animation:
 
 
 static func crouch_base() -> Dictionary:
-	var p := merge(carry(), merge(leg("Left", 62, 100), leg("Right", 62, 100)))
-	p["Spine"] = Vector3(-14, 0, 0)
-	p["Chest"] = Vector3(-6, 0, 0)
-	p["Head"] = Vector3(18, 0, 0)
+	var p := merge(carry(), merge(leg("Left", 80, 125), leg("Right", 80, 125)))
+	p["Spine"] = Vector3(-24, 0, 0)
+	p["Chest"] = Vector3(-10, 0, 0)
+	p["Head"] = Vector3(30, 0, 0)
 	p["hips_y"] = AnimTuning.HIPS_CROUCH
 	return p
 
@@ -152,18 +152,19 @@ static func crouch_base() -> Dictionary:
 static func clip_crouch() -> Animation:
 	var l: float = AnimTuning.LEN["crouch"]
 	var base := crouch_base()
-	var a := merge(base, merge(leg("Right", 74, 96), leg("Left", 46, 108)))
-	var b := merge(base, merge(leg("Right", 58, 112), leg("Left", 64, 92)))
+	var a := merge(base, merge(leg("Right", 90, 118), leg("Left", 66, 132)))
+	var b := merge(base, merge(leg("Right", 76, 130), leg("Left", 84, 118)))
 	b["hips_y"] = AnimTuning.HIPS_CROUCH + 0.015
 	return make_clip(l, true, [[0.0, a], [l * 0.25, b], [l * 0.5, mirror(a)], [l * 0.75, mirror(b)]])
 
 
 static func slide_pose() -> Dictionary:
-	var p := merge(carry(), merge(leg("Right", 84, 8), leg("Left", 32, 118)))
-	p["Hips"] = Vector3(22, 0, 0)
-	p["Spine"] = Vector3(8, 0, 0)
+	# Leg angles are relative to the reclined pelvis (Hips X below), so the lead leg ends up near level.
+	var p := merge(carry(), merge(leg("Right", 50, 8), leg("Left", -2, 140)))
+	p["Hips"] = Vector3(34, 0, 0)
+	p["Spine"] = Vector3(12, 0, 0)
 	p["Chest"] = Vector3(6, 0, 0)
-	p["Head"] = Vector3(-30, 0, 0)
+	p["Head"] = Vector3(-46, 0, 0)
 	p["LeftFoot"] = Vector3(40, 0, 0)
 	p["hips_y"] = AnimTuning.HIPS_SLIDE
 	return p
