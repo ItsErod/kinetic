@@ -160,3 +160,10 @@ const SPARK_CLEANUP_MARGIN := 0.3
 const ANIM_SPRINT_MIN_SPEED := 5.5
 const ANIM_FIRING_WINDOW := 0.12
 const ANIM_AIM_THRESHOLD := 0.5
+
+# Player body (render layers are 1-based layer numbers, as in the editor)
+const BODY_LAYER_WORLD := 1
+const BODY_LAYER_FIRST_PERSON := 19
+const BODY_LAYER_THIRD_PERSON := 20
+const BODY_DEBUG_CAM_BACK := 3.0
+const BODY_DEBUG_CAM_UP := 0.4

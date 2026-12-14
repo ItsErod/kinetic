@@ -29,6 +29,13 @@ var head := Node3D.new()
 var camera: Camera3D
 var abilities: Array = []
 
+# Body attachment (code-made soldier / first person body live under BodyRoot).
+var body_root: Node3D
+var head_socket: Node3D
+var _body: Node3D = null
+var _body_first_person := false
+var _third_person_debug := false
+
 var wish_dir := Vector3.ZERO
 var camera_roll := 0.0
 var crouched := false
@@ -78,6 +85,15 @@ func _ready() -> void:
 	camera.add_to_group("player_camera")
 	head.add_child(camera)
 	camera.current = true
+	_apply_camera_cull_mask()
+
+	body_root = Node3D.new()
+	body_root.name = "BodyRoot"
+	add_child(body_root)
+
+	head_socket = Node3D.new()
+	head_socket.name = "HeadSocket"
+	head.add_child(head_socket)
 
 	var spawns := get_tree().get_nodes_in_group("player_spawn")
 	if spawns.size() > 0 and spawns[0] is Node3D:
@@ -134,6 +150,80 @@ func set_crouched(on: bool) -> void:
 	if shape_node != null:
 		shape_node.position.y = capsule.height / 2.0
 	target_eye = Tuning.EYE_SLIDE if on else Tuning.EYE_STAND
+
+
+static func _layer_bit(layer: int) -> int:
+	return 1 << (layer - 1)
+
+
+## Player camera sees everything except the third person body layer,
+## unless the third person debug view is on.
+func _apply_camera_cull_mask() -> void:
+	if camera == null:
+		return
+	var all_layers: int = (1 << 20) - 1
+	var mask: int = all_layers & ~_layer_bit(Tuning.BODY_LAYER_THIRD_PERSON)
+	if _third_person_debug:
+		mask = all_layers
+	camera.cull_mask = mask
+
+
+func _set_layers_recursive(node: Node, layers: int) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = layers
+	for child in node.get_children():
+		_set_layers_recursive(child, layers)
+
+
+## Attaches a body visual under BodyRoot. first_person bodies render only to the
+## player camera (layer 19), third person bodies to every other camera (layer 20).
+func attach_body(node: Node3D, first_person: bool) -> void:
+	if node == null:
+		return
+	if _body != null and _body != node:
+		detach_body()
+	if body_root == null:
+		return
+	var parent := node.get_parent()
+	if parent != body_root:
+		if parent != null:
+			parent.remove_child(node)
+		body_root.add_child(node)
+	_body = node
+	_body_first_person = first_person
+	var layer: int = Tuning.BODY_LAYER_FIRST_PERSON if first_person else Tuning.BODY_LAYER_THIRD_PERSON
+	_set_layers_recursive(node, _layer_bit(layer))
+
+
+## Removes and frees the attached body, if any.
+func detach_body() -> void:
+	if _body == null:
+		return
+	if is_instance_valid(_body):
+		var parent := _body.get_parent()
+		if parent != null:
+			parent.remove_child(_body)
+		_body.queue_free()
+	_body = null
+	_body_first_person = false
+
+
+func get_body() -> Node3D:
+	if _body != null and not is_instance_valid(_body):
+		_body = null
+	return _body
+
+
+## Debug view for the anim viewer: camera pulled back and up, third person body visible.
+func set_third_person_debug(on: bool) -> void:
+	_third_person_debug = on
+	if camera != null:
+		if on:
+			# The raise is applied to head.position.y in _physics_process (camera y is owned by the bob fx).
+			camera.position = Vector3(0.0, 0.0, Tuning.BODY_DEBUG_CAM_BACK)
+		else:
+			camera.position = Vector3.ZERO
+	_apply_camera_cull_mask()
 
 
 ## Lets a settings menu change the base fov; the sprint kick is added on top.
@@ -233,6 +323,8 @@ func _physics_process(delta: float) -> void:
 	_update_land_dip(delta)
 	eye_height = lerp(eye_height, target_eye, clamp(Tuning.EYE_LERP_RATE * delta, 0.0, 1.0))
 	head.position.y = eye_height - land_dip
+	if _third_person_debug:
+		head.position.y += Tuning.BODY_DEBUG_CAM_UP
 	_update_fov(delta)
 
 
