@@ -86,11 +86,11 @@ const MANTLE_SPEED_MIN := 5.0         # entry speed that counts as a moving mant
 const MANTLE_CAM_TILT := 6.0          # forward camera tilt during a moving mantle (degrees)
 
 # Carbine
-const GUN_RPM := 720.0
+const GUN_RPM := 800.0
 const GUN_DAMAGE := 25.0
 const GUN_RANGE := 200.0
 const GUN_MAG := 30
-const GUN_RELOAD := 1.8
+const GUN_RELOAD := 2.0  # tactical reload (rounds left in the mag)
 const RECOIL_PITCH_DEG := 0.9
 const RECOIL_YAW_DEG := 0.35
 const RECOIL_RETURN := 9.0
@@ -159,7 +159,7 @@ const VIEW_KICK_PITCH := 2.0
 const VIEW_SWAY_SCALE := 0.6
 const VIEW_SWAY_MAX := 0.04
 const VIEW_SWAY_RETURN := 8.0
-const ADS_FOV_MULT := 0.75
+const ADS_FOV_MULT := 0.8
 const ADS_RECOIL_MULT := 0.55
 const ADS_SPEED := 14.0
 const ADS_VIEW_POS := Vector3(0.0, -0.115, -0.36)
@@ -194,6 +194,31 @@ const RELOAD_PHASE_DOWN := 0.2
 const RELOAD_PHASE_MAG_OUT := 0.25
 const RELOAD_PHASE_MAG_IN := 0.3
 const SPARK_CLEANUP_MARGIN := 0.3
+
+# Carbine M4 (feel pass 2: snappy, controllable, a little kick). weapon_profiles.gd "carbine" wins when present.
+const GUN_RELOAD_EMPTY := 2.5          # empty reload, ends with a bolt release (s)
+const GUN_BOLT_RELEASE_AT := 0.85      # fraction of the empty reload where the bolt slams home
+const GUN_BOLT_KICK := 0.6             # viewmodel kick velocity on bolt release
+const GUN_HEADSHOT_MULT := 2.0
+const ADS_TIME := 0.16                 # seconds from hip to full ADS
+const HIP_SPREAD_DEG := 1.2            # hip cone (degrees, full angle radius) before bloom
+const ADS_SPREAD_DEG := 0.1            # ADS cone (degrees)
+const HIP_BLOOM_PER_SHOT_DEG := 0.35   # bloom added per shot
+const HIP_BLOOM_MAX_DEG := 3.0         # bloom cap
+const HIP_BLOOM_RECOVER := 0.25        # seconds for bloom to fall back to zero after the last shot
+const FIRST_SHOT_IDLE := 0.3           # idle time after which the next shot has no spread (s)
+const SHOT_FOV_PUNCH_DEG := 0.6        # camera fov punch per shot (degrees)
+const SHOT_FOV_RETURN := 0.08          # seconds for the punch to return
+const VIEW_KICK_UP := 0.15             # small upward viewmodel kick velocity per shot
+const GUN_LOW_AMMO := 8                # ammo_low fires once when the mag reaches this
+const GUN_SPRINT_POSE_SPEED := 5.5     # horizontal speed (m/s) above which the sprint pose blends in
+const GUN_SPRINT_POSE_POS := Vector3(-0.05, -0.07, 0.04)
+const GUN_SPRINT_POSE_ROT_DEG := Vector3(-12.0, 28.0, 14.0)
+const GUN_SPRINT_POSE_RATE := 10.0     # 1/s blend rate in and out of the sprint pose
+const GUN_LAND_DIP_SCALE := 0.006      # viewmodel dip (m) per m/s of landing impact
+const GUN_LAND_DIP_MAX := 0.06
+const GUN_LAND_DIP_STIFFNESS := 160.0  # spring back after a landing dip
+const GUN_LAND_DIP_DAMPING := 16.0
 
 # Anim state (player anim contract read by the animation system and bots)
 const ANIM_SPRINT_MIN_SPEED := 5.5
