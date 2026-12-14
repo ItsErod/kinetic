@@ -462,3 +462,19 @@ const SHARD_LORE_SHOW_TIME := 3.5
 const SHARD_COUNTER_IDLE_ALPHA := 0.35
 const SHARD_EMISSION := Color(0.3, 0.95, 1.0)
 const SHARD_GOLD := Color(1.0, 0.82, 0.3)
+
+# Updraft fans (props/updraft_fan.gd, hub/hub_updraft_fans.gd)
+# Lift per frame is (GRAVITY + UPDRAFT_ACCEL) * strength, so the column cancels gravity at full strength
+# and pushes up by UPDRAFT_ACCEL; with the top falloff, bodies settle and hover about 60% up the column.
+const UPDRAFT_ACCEL := 32.0  # m/s^2 upward at the base
+const UPDRAFT_MAX_RISE_SPEED := 9.0
+const UPDRAFT_TOP_FALLOFF := 0.15  # strength multiplier at the column top
+const UPDRAFT_FALL_DAMP := 0.85  # per-physics-frame multiplier on downward velocity
+const UPDRAFT_AIR_CONTROL_MULT := 1.4
+const UPDRAFT_DEFAULT_HEIGHT := 9.0
+const UPDRAFT_DEFAULT_RADIUS := 1.3
+const UPDRAFT_BLADE_SPIN_RPS := 6.0
+const UPDRAFT_ENTER_SHAKE := 0.12
+const UPDRAFT_FOV_KICK := 4.0
+const UPDRAFT_COLUMN_ALPHA := 0.08
+const UPDRAFT_SCROLL_SPEED := 1.6
