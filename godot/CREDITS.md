@@ -13,3 +13,7 @@
 
 Attribution is retained for local packs that may still ship in exported builds. The hub no longer loads these packs.
 Third-party files are not stored in this repository. See assets/README.md.
+
+## Hunyuan3D
+
+Some 3D models were generated with Tencent Hunyuan3D 2.0 and are machine-generated. Tencent is not affiliated with and does not endorse KINETIC. Tencent Hunyuan 3D 2.0 is licensed under the Tencent Hunyuan 3D 2.0 Community License Agreement.
