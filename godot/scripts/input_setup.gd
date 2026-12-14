@@ -11,6 +11,7 @@ static func ensure() -> void:
 	_key("crouch", KEY_C)
 	_key("walk", KEY_ALT)
 	_key("reload", KEY_R)
+	_key("inspect", KEY_T)
 	_key("tablet", KEY_TAB)
 	_key("psx_toggle", KEY_F7)
 	_mouse("fire", MOUSE_BUTTON_LEFT)

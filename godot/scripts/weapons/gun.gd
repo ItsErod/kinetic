@@ -7,12 +7,31 @@ const Tuning = preload("res://scripts/tuning.gd")
 const VIEW_BASE := Vector3(0.22, -0.2, -0.45)
 const BARREL_TIP := Vector3(0.0, 0.02, -0.47)
 const MAG_BASE := Vector3(0.0, -0.11, -0.06)
+const GRIP_POS := Vector3(0.0, -0.07, 0.1)
+
+# Fallbacks used when tuning.gd does not define these yet.
+const DEFAULT_ADS_TIME := 0.16
+const DEFAULT_INSPECT_TIME := 2.4
+const INSPECT_ROLL_DEG := 40.0
+const INSPECT_LIFT := Vector3(-0.04, 0.06, 0.03)
+const INSPECT_IN_TIME := 0.35
+const INSPECT_OUT_TIME := 0.4
+const INSPECT_CANCEL_TIME := 0.12
+
+signal weapon_fired(shooter)
+signal reload_started(shooter)
+signal reload_finished(shooter)
+signal inspect_started(shooter)
 
 var camera: Camera3D
 var player: Node
 var disabled := false
 
 var viewmodel := Node3D.new()
+var procedural_carbine := Node3D.new()
+var weapon_socket := Node3D.new()
+var muzzle_marker := Marker3D.new()
+var _procedural_visible := true
 var muzzle_light := OmniLight3D.new()
 var muzzle_quad := MeshInstance3D.new()
 var magazine: MeshInstance3D
@@ -39,6 +58,17 @@ var ads := 0.0
 var _fov_raw := 0.0
 var _fov_applied := false
 
+# Public animation hooks: aim_amount is a 0..1 ADS blend smoothed over ADS_TIME,
+# inspecting is true while the weapon inspect plays.
+var aim_amount := 0.0
+var inspecting := false
+var inspect_pos := Vector3.ZERO
+var inspect_rot := Vector3.ZERO
+var _inspect_left := 0.0
+var _inspect_tween: Tween
+var _ads_time := DEFAULT_ADS_TIME
+var _inspect_time := DEFAULT_INSPECT_TIME
+
 # Procedural reload pose (tweened).
 var reload_pos := Vector3.ZERO
 var reload_rot := Vector3.ZERO
@@ -55,6 +85,10 @@ var _spark_mesh: BoxMesh
 
 func _ready() -> void:
 	add_to_group("gun")
+	add_to_group("game_events")
+	var consts: Dictionary = (Tuning as Script).get_script_constant_map()
+	_ads_time = maxf(float(consts.get("ADS_TIME", DEFAULT_ADS_TIME)), 0.001)
+	_inspect_time = maxf(float(consts.get("INSPECT_TIME", DEFAULT_INSPECT_TIME)), 0.1)
 	camera = get_tree().get_first_node_in_group("player_camera") as Camera3D
 	player = get_tree().get_first_node_in_group("player")
 	if camera == null:
@@ -78,6 +112,15 @@ func _exit_tree() -> void:
 func _build_viewmodel() -> void:
 	viewmodel.name = "Viewmodel"
 	viewmodel.position = VIEW_BASE
+
+	procedural_carbine.name = "ProceduralCarbine"
+	viewmodel.add_child(procedural_carbine)
+	weapon_socket.name = "WeaponSocket"
+	weapon_socket.position = GRIP_POS
+	viewmodel.add_child(weapon_socket)
+	muzzle_marker.name = "Muzzle"
+	muzzle_marker.position = BARREL_TIP
+	viewmodel.add_child(muzzle_marker)
 
 	var metal := StandardMaterial3D.new()
 	metal.albedo_color = Color(0.12, 0.12, 0.13)
@@ -133,8 +176,33 @@ func _add_piece(size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	mi.material_override = mat
 	mi.position = pos
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	viewmodel.add_child(mi)
+	procedural_carbine.add_child(mi)
 	return mi
+
+
+## Hide or show the built-in carbine meshes and muzzle flash pieces, so an
+## external arms and weapon model can replace them. Recoil still drives viewmodel.
+func set_procedural_visible(on: bool) -> void:
+	_procedural_visible = on
+	procedural_carbine.visible = on
+	muzzle_light.visible = on
+	if not on:
+		muzzle_quad.visible = false
+	elif flash_time > 0.0:
+		muzzle_quad.visible = true
+
+
+## Marker3D at the barrel tip (child of the viewmodel).
+func get_muzzle_marker() -> Node3D:
+	return muzzle_marker
+
+
+func _get_shooter() -> Node:
+	if player != null and is_instance_valid(player):
+		return player
+	if is_inside_tree():
+		player = get_tree().get_first_node_in_group("player")
+	return player
 
 
 func _build_effect_resources() -> void:
@@ -182,6 +250,15 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed("aim") and not reloading:
 		ads_target = 1.0
 	ads = lerp(ads, ads_target, clamp(Tuning.ADS_SPEED * delta, 0.0, 1.0))
+	aim_amount = move_toward(aim_amount, ads_target, delta / _ads_time)
+
+	# Weapon inspect
+	if InputMap.has_action("inspect") and Input.is_action_just_pressed("inspect"):
+		_start_inspect()
+	if inspecting:
+		_inspect_left -= delta
+		if _inspect_left <= 0.0:
+			inspecting = false
 
 	# Muzzle flash
 	if flash_time > 0.0:
@@ -219,11 +296,11 @@ func _process(delta: float) -> void:
 	var sway_mult: float = lerp(1.0, Tuning.ADS_SWAY_MULT, ads)
 
 	var base := VIEW_BASE.lerp(Tuning.ADS_VIEW_POS, ads)
-	viewmodel.position = base + kick_pos + Vector3(sway.x, sway.y, 0.0) * sway_mult + reload_pos
+	viewmodel.position = base + kick_pos + Vector3(sway.x, sway.y, 0.0) * sway_mult + reload_pos + inspect_pos
 	viewmodel.rotation = Vector3(
-		kick_pos.z * Tuning.VIEW_KICK_PITCH + deg_to_rad(reload_rot.x),
-		deg_to_rad(reload_rot.y),
-		deg_to_rad(reload_rot.z))
+		kick_pos.z * Tuning.VIEW_KICK_PITCH + deg_to_rad(reload_rot.x + inspect_rot.x),
+		deg_to_rad(reload_rot.y + inspect_rot.y),
+		deg_to_rad(reload_rot.z + inspect_rot.z))
 
 
 func _on_pre_draw() -> void:
@@ -249,12 +326,60 @@ func _start_reload() -> void:
 	if reloading or ammo >= Tuning.GUN_MAG:
 		return
 	reloading = true
+	_cancel_inspect()
 	_play_reload_anim()
+	reload_started.emit(_get_shooter())
 	await get_tree().create_timer(Tuning.GUN_RELOAD).timeout
 	if not is_instance_valid(self):
 		return
 	ammo = Tuning.GUN_MAG
 	reloading = false
+	reload_finished.emit(_get_shooter())
+
+
+func _start_inspect() -> void:
+	if disabled or inspecting or reloading:
+		return
+	if Input.is_action_pressed("fire") or Input.is_action_pressed("aim"):
+		return
+	if cooldown > 0.0 or aim_amount > 0.05:
+		return
+	inspecting = true
+	_inspect_left = _inspect_time
+	if _inspect_tween != null and _inspect_tween.is_valid():
+		_inspect_tween.kill()
+	var hold: float = maxf(_inspect_time - INSPECT_IN_TIME - INSPECT_OUT_TIME, 0.01)
+	var tw := create_tween()
+	_inspect_tween = tw
+	tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Lift and roll the weapon toward the player
+	tw.tween_property(self, "inspect_pos", INSPECT_LIFT, INSPECT_IN_TIME)
+	tw.parallel().tween_property(self, "inspect_rot", Vector3(8.0, 12.0, INSPECT_ROLL_DEG), INSPECT_IN_TIME)
+	# Slow turn while holding it up
+	tw.tween_property(self, "inspect_rot", Vector3(4.0, -6.0, INSPECT_ROLL_DEG * 0.85), hold)
+	# Back to the ready pose
+	tw.tween_property(self, "inspect_pos", Vector3.ZERO, INSPECT_OUT_TIME)
+	tw.parallel().tween_property(self, "inspect_rot", Vector3.ZERO, INSPECT_OUT_TIME)
+	inspect_started.emit(_get_shooter())
+
+
+func _cancel_inspect() -> void:
+	if not inspecting and inspect_pos == Vector3.ZERO and inspect_rot == Vector3.ZERO:
+		return
+	inspecting = false
+	_inspect_left = 0.0
+	if _inspect_tween != null and _inspect_tween.is_valid():
+		_inspect_tween.kill()
+	_inspect_tween = null
+	if not is_inside_tree():
+		inspect_pos = Vector3.ZERO
+		inspect_rot = Vector3.ZERO
+		return
+	var tw := create_tween()
+	_inspect_tween = tw
+	tw.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "inspect_pos", Vector3.ZERO, INSPECT_CANCEL_TIME)
+	tw.parallel().tween_property(self, "inspect_rot", Vector3.ZERO, INSPECT_CANCEL_TIME)
 
 
 func _play_reload_anim() -> void:
@@ -287,6 +412,7 @@ func _play_reload_anim() -> void:
 func _fire() -> void:
 	cooldown = 60.0 / Tuning.GUN_RPM
 	ammo -= 1
+	_cancel_inspect()
 
 	var from := camera.global_position
 	var to := from - camera.global_basis.z * Tuning.GUN_RANGE
@@ -313,7 +439,7 @@ func _fire() -> void:
 
 	# Muzzle flash
 	muzzle_light.light_energy = Tuning.MUZZLE_FLASH_ENERGY
-	muzzle_quad.visible = true
+	muzzle_quad.visible = _procedural_visible
 	muzzle_quad.rotation.z = randf() * TAU
 	flash_time = Tuning.MUZZLE_FLASH_TIME
 
@@ -334,6 +460,7 @@ func _fire() -> void:
 	recoil_yaw -= deg_to_rad(kick.x + randf_range(-jitter, jitter)) * mult
 	kick_vel.z += Tuning.VIEW_KICK_BACK * mult
 	kick_vel.x += randf_range(-Tuning.VIEW_KICK_SIDE, Tuning.VIEW_KICK_SIDE) * mult
+	weapon_fired.emit(_get_shooter())
 
 
 func _effect_parent() -> Node:
