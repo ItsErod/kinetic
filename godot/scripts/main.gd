@@ -12,6 +12,7 @@ const PARTS := [
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/weapons/range_targets.gd",
 	"res://scripts/player/player.gd",
+	"res://scripts/audio/hit_feedback_sfx.gd",
 	"res://scripts/weapons/gun.gd",
 	"res://scripts/ui/wrist_tablet.gd",
 	"res://scripts/ui/scoreboard.gd",
@@ -38,6 +39,7 @@ const PARTS := [
 	"res://scripts/bots/waypoint_builder.gd",
 	"res://scripts/bots/bot_manager.gd",
 	"res://scripts/match/tdm_match_flow.gd",
+	"res://scripts/audio/ui_sounds.gd",
 ]
 
 
