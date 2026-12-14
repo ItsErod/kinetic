@@ -126,3 +126,27 @@ Rig metres, handle hand point 2.15 m above the feet (about 0.25 m over the head)
 ### Optional clips for the hub demo (round 4, k03, see briefs/i08_hub_demo.md section 3.2)
 
 idle_low_ready, idle_lean_wall, idle_arms_crossed, idle_talk (a and b), idle_listen_nod, bench_work, crouch_work, sit_bench_rest, point_brief, range_stance, drink_mug. All need constraints (hands on the rifle, hands on a bench) because Kimodo alone floats.
+
+## sprint_hand: hand authored fast sprint loop (Dec 14, 2026)
+
+Status: built, validated, deployed as an extra clip at kinetic-refs\assets\anims\kimodo\godot\glb\sprint_hand.glb (in probes.json and the README). sprint.glb is not replaced; the lead decides the swap.
+
+- Authored speed: 5.875 m/s of root travel (0.667 s loop, 20 frames at 30 fps, two steps of 1.96 m). Use CLIP_SPEED["sprint"] = 5.875 if it replaces sprint, so 9.4 m/s plays at exactly the 1.6x cap and the feet match the ground at top speed. The blend points then become walk 1.5, run 2.3, sprint 5.875.
+- Method: keyframed curves on the 19 bone soldier_body rig, not Kimodo (Kimodo glides above about 5.6 m/s). Planted stance of 4 frames per foot with a toe pivot at the front edge of the boot sole (two bone IK), flight phase (12 of 20 frames both feet off the ground), heel recovery to the hips and knee drive to hip height, 18 degree trunk lean, pelvis yaw 7 degrees with the chest counter rotating so the rifle stays steady, rifle at low ready in both hands (rigid 0.31 m hand gap, arm IK in chest space), hips 0.742 to 0.812 m. Round 3 fix twist continuity applied (knee hinge reference, sign continuity).
+- Floor: the boot sole (soldier_body.gd rubber box, 0.057 m under the ankle) sits on y = 0. The older clips sink the sole about 4 cm into the floor (sprint.glb -4.7 cm, walk.glb -4.3 cm); worth a hips offset pass on them.
+
+| Check (clip_check.py at 9.4 m/s, 1.6x) | sprint.glb (current) | sprint_hand.glb |
+| --- | --- | --- |
+| Planted foot slide per contact, left / right | 35.9 / 4.8 cm | 0.36 / 0.36 cm |
+| Planted sole speed in game time, median | 2.88 / 2.32 m/s | 0.04 / 0.04 m/s |
+| sf_eval style ankle slide at the authored speed (old metric, target at or below 0.45 / 0.19) | 0.77 / 1.18 m/s at 3.8 m/s on the rig clip | 0.09 / 0.09 m/s |
+| Lowest boot sole point (negative = through the floor) | -4.7 cm | -0.05 cm |
+| Hips height range | 0.789 to 0.826 m | 0.742 to 0.812 m (7 cm bounce) |
+| Loop: closing key residual / seam step vs largest step | 0.04 / 29.3 vs 29.6 degrees | 0.03 / 32.7 vs 32.7 degrees (seam is an ordinary step) |
+| kimodo_validate.gd | ok | ok, 19 clips fails=0 deltaFlags=0, max step 32.7 degrees |
+
+Blender 5.3.1 import of the glb matches the probe positions to 2.5e-7 m; the .blend for hand edits is kinetic-refs\sprint_hand\sprint_hand.blend. Previews (side, quarter, foot contact trace against sprint.glb) and the authoring scripts (sh_author.py, sh_build.py, sh_previews.py) are on the box at /workspace/kinetic-review/anims/sprint_hand/.
+
+### clip_check.py (every clip, including the k04 zipline clips)
+
+docs/kb/tools/clip_check.py, also beside the glb README on the PC. `python3 clip_check.py <clip.glb> [--speed 9.4] [--rate 1.6] [--json out.json]` reports per foot contacts, planted slide in cm per contact and in game m/s, lowest boot sole point, mean planted sole height (float), hips height range, and the loop seam (closing key residual, seam step against the largest interior step). Use --speed 0 for standing or hanging clips (zipline_ride), where the contact fields are empty and the floor and seam fields still apply.
