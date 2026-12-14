@@ -25,6 +25,11 @@ pub struct Config {
     pub m1_host: String,
     pub xeon_host: String,
     pub autostart: bool,
+    pub pc_host: String,
+    pub local_machine: String,
+    pub hub_url_win: String,
+    pub hub_url_mac: String,
+    pub hub_token_file: String,
 }
 
 impl Default for Config {
@@ -50,6 +55,15 @@ impl Default for Config {
             m1_host: "erod@ethans-macbook-pro".to_string(),
             xeon_host: "erod@kinetic-worker-a0e5.tailce0fe0.ts.net".to_string(),
             autostart: true,
+            pc_host: "ethan@desktop-6mubulu".to_string(),
+            local_machine: "m5".to_string(),
+            hub_url_win: "http://127.0.0.1:8787".to_string(),
+            hub_url_mac: "https://desktop-6mubulu.tailce0fe0.ts.net".to_string(),
+            hub_token_file: if cfg!(windows) {
+                r"%APPDATA%\KineticWorkerMonitor\hub-token.txt".to_string()
+            } else {
+                "~/.kinetic-worker-monitor/hub-token.txt".to_string()
+            },
         }
     }
 }
@@ -75,4 +89,13 @@ pub fn load() -> Config {
     cfg.remote_refresh_ms = cfg.remote_refresh_ms.max(1000);
     cfg.hidden_refresh_ms = cfg.hidden_refresh_ms.max(1000);
     cfg
+}
+
+/// Returns the hub URL for the current platform.
+pub fn hub_url(&self) -> &str {
+    if cfg!(target_os = "macos") {
+        &self.hub_url_mac
+    } else {
+        &self.hub_url_win
+    }
 }
