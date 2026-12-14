@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M131 2026-12-14T07:56:55-05:00 Rerouted job mv_s00_tab5_doc_tablet_pages
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/mv_s00_tab5_doc_tablet_pages.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/mv_s00_tab5_doc_tablet_pages.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M130 2026-12-14T07:56:51-05:00 Rerouted job mv_s001_tx08b_team_blue_trim
 
 Priority: next job
