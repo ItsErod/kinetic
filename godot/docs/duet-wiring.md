@@ -64,12 +64,23 @@ Each row: the file, the exact change, the job that needs it, and how to check it
     group "anim_lod" node and `spawn_in(soldier)` on the group "body_assembly" node; on despawn `unregister(soldier)`.
     Check: test_anim_lod stats in a ten bot match stay under the 1.5 ms budget; bots build in out of light at respawn.
 
-## Visual parts (c97, second wiring pass, declined by Duet)
+## Visual parts (c94 and c97, declined by Duet)
 
 12. **scripts/main.gd PARTS** (c97). The visual parts live on godot-mac (ambient_dust, facility_stencils,
     floor_markings, hazard_stripes, lens_fx, light_shafts, panel_light, puddle_decals, team_trim) and godot-m5
     (ao_blob_decals, area_lights, camera_look, decal_grime, reflection_rig, volumetric_fog_zones, plus the material
-    helpers). Add a PARTS line only for the ones that are Node parts, after their branches merge.
+    helpers). Add a PARTS line only for the ones that are Node parts, after their branches merge. Order from the c94
+    brief: visual/world_look.gd (already), visual/area_lights.gd, visual/reflection_rig.gd, visual/decal_grime.gd,
+    visual/floor_markings.gd, visual/puddle_decals.gd, visual/ao_blob_decals.gd, visual/ambient_dust.gd,
+    visual/volumetric_fog_zones.gd, hub/hub_columns.gd, hub/hub_catwalks.gd, hub/hub_pipes_trays.gd,
+    hub/hub_doorways.gd, hub/hub_cover_props.gd, visual/hazard_stripes.gd, visual/facility_stencils.gd,
+    visual/lens_fx.gd, visual/light_shafts.gd. Check the p95 frame time after each batch (16.7 ms or less).
+    visual/quality_presets.gd (c98) is already in Duet's PARTS.
 13. **Hub files** (c97): MaterialLib materials on range targets (white and orange rings on dark), ammo pickups, the
     hub_dressing.gd props, the elevator and the sliding door; visual/team_trim.gd on spawn pads and zone edges.
     Check: probe screenshots of the range show readable targets; no flat grey surface over 2 square metres.
+14. **scripts/hub/hub_builder.gd** (c93). Once visual/material_lib.gd exists: `_box()` takes a `kind: String` and
+    uses MaterialLib with world triplanar UVs at 1 per 2 m; floor concrete_floor (drop the roughness 0.12 metallic 0.4
+    mirror floor), perimeter concrete_wall, wallrun walls metal_painted light grey, ramp rubber, neon strips
+    emissive_red or emissive_blue with a matching low light. Keep every collision shape and group name. Check: smoke
+    test passes; probe hub shots show textured concrete and metal and no mirror floor.
