@@ -83,3 +83,10 @@ For KB and docs files, check for em dashes yourself before committing, for examp
   before every job and about every 5 minutes during long jobs, acts on new messages by priority, and acks each one in
   docs/kb/inbox/duet-ack.md on godot-duet. Protocol: [inbox/README.md](inbox/README.md). Only the KINETIC bot writes the inbox.
 - Escalation handoffs live in docs/kb/escalation/ (see its README): a job failing twice moves up M1, M5, Gaming PC, Claude.
+
+## Never open the engine or editor (Ethan, Dec 13 2026)
+
+- Nobody and no script opens the Godot engine or editor on the PC to look at the game. Information about the game comes only from launching the built game EXE (the dev.N build in Desktop\KINETIC Builds).
+- That launch is always quiet: hidden or off screen (the pipeline uses its own private desktop, see pipeline\hidden-desktop.ps1), started through hidden.vbs or the hidden desktop launcher, no visible window, no taskbar flash, no focus steal, audio muted (--audio-driver Dummy).
+- Headless Godot (--headless) is allowed only for build, import, gate and test steps, never for looking at the game.
+- A job that needs screenshots or frame stats uses the probe mode of the build (--probe --probe-out=<dir>) or movie maker capture on the EXE, not the editor.
