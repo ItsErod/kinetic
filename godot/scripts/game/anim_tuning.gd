@@ -38,7 +38,7 @@ const CROUCH_CYCLE_SPEED := 2.6
 const CYCLE_RATE_MIN := 0.55
 const CYCLE_RATE_MAX := 1.6
 ## Root travel speed (m/s) of the authored Kimodo walk, run and sprint loops (k01 cadence, lead decision Dec 14 2026).
-const CLIP_SPEED := {"walk": 1.5, "run": 2.3, "sprint": 4.0}
+const CLIP_SPEED := {"walk": 1.5, "run": 2.3, "sprint": 5.875}
 ## Vertical speed above which an airborne body counts as still rising (jump), below which it falls.
 const JUMP_RISE_SPEED := 0.5
 ## Time on the land clip before locomotion takes over.
