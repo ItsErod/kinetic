@@ -1,0 +1,21 @@
+{
+ "refresh_ms": 2000,
+ "remote_refresh_ms": 6000,
+ "hidden_refresh_ms": 15000,
+ "pc_root": "C:\\Users\\ethan\\kinetic-refs",
+ "claude_dir": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\godot\\claude",
+ "astra_dir": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\godot\\astra",
+ "limits_dir": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\godot\\limits",
+ "pcedit_status": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\pcedit\\status.json",
+ "autobuild_dir": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\builds",
+ "hunyuan_jobs": "C:\\Users\\ethan\\kinetic-refs\\hunyuan\\jobs",
+ "gallery_dir": "C:\\Users\\ethan\\kinetic-refs\\gallery",
+ "strata_progress": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\strata\\progress.log",
+ "gpu_flag": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\gpu-busy.flag",
+ "m5_disabled_flag": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\godot\\m5-disabled.flag",
+ "actions_log": "C:\\Users\\ethan\\kinetic-refs\\hub-logs\\godot\\worker-monitor-actions.log",
+ "ssh_exe": "C:\\Windows\\System32\\OpenSSH\\ssh.exe",
+ "m1_host": "erod@ethans-macbook-pro",
+ "xeon_host": "erod@kinetic-worker-a0e5.tailce0fe0.ts.net",
+ "autostart": true
+}

@@ -1,0 +1,130 @@
+{
+ "machine": {
+  "id": "pc",
+  "name": "PC",
+  "state": "busy",
+  "state_reason": "GPU: autobuild",
+  "current": {
+   "id": "rf_h08_weapon_display_variants",
+   "title": "Weapon display variants",
+   "kind": "CODE",
+   "lane": "claude",
+   "state": "running",
+   "progress": 0.4,
+   "started_at": "2026-12-14 17:10:52",
+   "can": {
+    "pause": false,
+    "resume": false,
+    "cancel": false,
+    "up": false,
+    "down": false,
+    "start": false
+   }
+  },
+  "jobs": [
+   {
+    "id": "rf_h08_weapon_display_variants",
+    "title": "Weapon display variants",
+    "kind": "CODE",
+    "lane": "claude",
+    "state": "running",
+    "progress": 0.4,
+    "started_at": "2026-12-14 17:10:52",
+    "can": {
+     "pause": false,
+     "resume": false,
+     "cancel": false,
+     "up": false,
+     "down": false,
+     "start": false
+    }
+   },
+   {
+    "id": "v0.2.0-dev.860",
+    "title": "Auto Build v0.2.0-dev.860",
+    "kind": "TEST",
+    "lane": "autobuild",
+    "state": "running",
+    "progress": null,
+    "started_at": "2026-12-14 17:10:45",
+    "can": {
+     "pause": false,
+     "resume": false,
+     "cancel": false,
+     "up": false,
+     "down": false,
+     "start": false
+    }
+   },
+   {
+    "id": "rf_i01i_hero_materials",
+    "title": "Hero materials",
+    "kind": "CODE",
+    "lane": "claude",
+    "state": "queued",
+    "progress": null,
+    "started_at": null,
+    "can": {
+     "pause": true,
+     "resume": false,
+     "cancel": true,
+     "up": true,
+     "down": true,
+     "start": true
+    }
+   },
+   {
+    "id": "a04_hunyuan_batch1",
+    "title": "Hunyuan batch 1",
+    "kind": "MODEL",
+    "lane": "claude",
+    "state": "queued",
+    "progress": null,
+    "started_at": null,
+    "can": {
+     "pause": true,
+     "resume": false,
+     "cancel": true,
+     "up": true,
+     "down": true,
+     "start": true
+    }
+   }
+  ],
+  "queued": 112,
+  "hw": {
+   "cpu": 38,
+   "gpu": 71,
+   "vram_used_mb": 9200,
+   "vram_total_mb": 16303,
+   "ram_used_mb": 31800,
+   "ram_total_mb": 65400
+  },
+  "log_tail": [
+   "17:10:48 push exit 0",
+   "17:10:51 review pass plan",
+   "17:10:52 rf_h08_weapon_display_variants try 1 start"
+  ],
+  "preview": {
+   "label": "gallery/previews/newest.png",
+   "data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+   "updated": "17:18"
+  }
+ },
+ "log": [
+  "17:10:48 push exit 0",
+  "17:10:49 godot-port fast-forward push exit 1",
+  "17:10:51 review pass plan",
+  "17:10:52 rf_h08_weapon_display_variants try 1 start"
+ ],
+ "code": {
+  "path": "hub-logs/godot/claude/rf_h06_rooms_dressing_delta.try1.diff",
+  "text": "diff --git a/godot/scripts/hub/rooms.gd b/godot/scripts/hub/rooms.gd\n@@ -10,3 +10,4 @@\n-var dressing := 0\n+var dressing := 1\n+var props := []\n",
+  "is_diff": true
+ },
+ "preview_large": {
+  "label": "gallery/previews/newest.png",
+  "data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "updated": "17:18"
+ }
+}

@@ -1,0 +1,282 @@
+{
+ "updated": "2026-12-14 17:20:00",
+ "online_count": 3,
+ "queued_total": 131,
+ "machines": [
+  {
+   "id": "pc",
+   "name": "PC",
+   "state": "busy",
+   "state_reason": "GPU: autobuild",
+   "current": {
+    "id": "rf_h08_weapon_display_variants",
+    "title": "Weapon display variants",
+    "kind": "CODE",
+    "lane": "claude",
+    "state": "running",
+    "progress": 0.4,
+    "started_at": "2026-12-14 17:10:52",
+    "can": {
+     "pause": false,
+     "resume": false,
+     "cancel": false,
+     "up": false,
+     "down": false,
+     "start": false
+    }
+   },
+   "jobs": [
+    {
+     "id": "rf_h08_weapon_display_variants",
+     "title": "Weapon display variants",
+     "kind": "CODE",
+     "lane": "claude",
+     "state": "running",
+     "progress": 0.4,
+     "started_at": "2026-12-14 17:10:52",
+     "can": {
+      "pause": false,
+      "resume": false,
+      "cancel": false,
+      "up": false,
+      "down": false,
+      "start": false
+     }
+    },
+    {
+     "id": "v0.2.0-dev.860",
+     "title": "Auto Build v0.2.0-dev.860",
+     "kind": "TEST",
+     "lane": "autobuild",
+     "state": "running",
+     "progress": null,
+     "started_at": "2026-12-14 17:10:45",
+     "can": {
+      "pause": false,
+      "resume": false,
+      "cancel": false,
+      "up": false,
+      "down": false,
+      "start": false
+     }
+    },
+    {
+     "id": "rf_i01i_hero_materials",
+     "title": "Hero materials",
+     "kind": "CODE",
+     "lane": "claude",
+     "state": "queued",
+     "progress": null,
+     "started_at": null,
+     "can": {
+      "pause": true,
+      "resume": false,
+      "cancel": true,
+      "up": true,
+      "down": true,
+      "start": true
+     }
+    },
+    {
+     "id": "a04_hunyuan_batch1",
+     "title": "Hunyuan batch 1",
+     "kind": "MODEL",
+     "lane": "claude",
+     "state": "queued",
+     "progress": null,
+     "started_at": null,
+     "can": {
+      "pause": true,
+      "resume": false,
+      "cancel": true,
+      "up": true,
+      "down": true,
+      "start": true
+     }
+    }
+   ],
+   "queued": 112,
+   "hw": {
+    "cpu": 38,
+    "gpu": 71,
+    "vram_used_mb": 9200,
+    "vram_total_mb": 16303,
+    "ram_used_mb": 31800,
+    "ram_total_mb": 65400
+   },
+   "log_tail": [
+    "17:10:48 push exit 0",
+    "17:10:51 review pass plan",
+    "17:10:52 rf_h08_weapon_display_variants try 1 start"
+   ],
+   "preview": {
+    "label": "gallery/previews/newest.png",
+    "data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    "updated": "17:18"
+   }
+  },
+  {
+   "id": "m1",
+   "name": "M1 Pro",
+   "state": "busy",
+   "state_reason": "qwen2.5-coder:14b",
+   "current": {
+    "id": "G1078",
+    "title": "Hanging lamp",
+    "kind": "CODE",
+    "lane": "m1-godot",
+    "state": "running",
+    "progress": null,
+    "started_at": "2026-12-14 17:06:20",
+    "can": {
+     "pause": false,
+     "resume": false,
+     "cancel": false,
+     "up": false,
+     "down": false,
+     "start": false
+    }
+   },
+   "jobs": [
+    {
+     "id": "G1078",
+     "title": "Hanging lamp",
+     "kind": "CODE",
+     "lane": "m1-godot",
+     "state": "running",
+     "progress": null,
+     "started_at": "2026-12-14 17:06:20",
+     "can": {
+      "pause": false,
+      "resume": false,
+      "cancel": false,
+      "up": false,
+      "down": false,
+      "start": false
+     }
+    },
+    {
+     "id": "GW01",
+     "title": "Worker Monitor style.css",
+     "kind": "CODE",
+     "lane": "m1-godot",
+     "state": "queued",
+     "progress": null,
+     "started_at": null,
+     "can": {
+      "pause": true,
+      "resume": false,
+      "cancel": true,
+      "up": true,
+      "down": true,
+      "start": true
+     }
+    }
+   ],
+   "queued": 13,
+   "hw": {
+    "cpu": 64,
+    "gpu": null,
+    "vram_used_mb": null,
+    "vram_total_mb": null,
+    "ram_used_mb": 10400,
+    "ram_total_mb": 16384
+   },
+   "log_tail": [
+    "start G1078 godot/scripts/fx/hanging_lamp.gd"
+   ],
+   "preview": null
+  },
+  {
+   "id": "m5",
+   "name": "M5 Pro",
+   "state": "paused",
+   "state_reason": "m5-disabled.flag set",
+   "current": null,
+   "jobs": [],
+   "queued": 0,
+   "hw": {
+    "cpu": null,
+    "gpu": null,
+    "vram_used_mb": null,
+    "vram_total_mb": null,
+    "ram_used_mb": null,
+    "ram_total_mb": null
+   },
+   "log_tail": [],
+   "preview": null
+  },
+  {
+   "id": "xeon",
+   "name": "Xeon",
+   "state": "busy",
+   "state_reason": "2 running",
+   "current": {
+    "id": "xd01_dashboard",
+    "title": "xd01_dashboard",
+    "kind": "CODE",
+    "lane": "xeon",
+    "state": "running",
+    "progress": null,
+    "started_at": "2026-12-14 16:00:39",
+    "can": {
+     "pause": false,
+     "resume": false,
+     "cancel": false,
+     "up": false,
+     "down": false,
+     "start": false
+    }
+   },
+   "jobs": [
+    {
+     "id": "xd01_dashboard",
+     "title": "xd01_dashboard",
+     "kind": "CODE",
+     "lane": "xeon",
+     "state": "running",
+     "progress": null,
+     "started_at": "2026-12-14 16:00:39",
+     "can": {
+      "pause": false,
+      "resume": false,
+      "cancel": false,
+      "up": false,
+      "down": false,
+      "start": false
+     }
+    },
+    {
+     "id": "xwm01_core_model",
+     "title": "xwm01_core_model",
+     "kind": "CODE",
+     "lane": "xeon",
+     "state": "queued",
+     "progress": null,
+     "started_at": null,
+     "can": {
+      "pause": true,
+      "resume": false,
+      "cancel": true,
+      "up": true,
+      "down": true,
+      "start": true
+     }
+    }
+   ],
+   "queued": 6,
+   "hw": {
+    "cpu": 22,
+    "gpu": 3,
+    "vram_used_mb": 180,
+    "vram_total_mb": 2048,
+    "ram_used_mb": 5200,
+    "ram_total_mb": 16000
+   },
+   "log_tail": [
+    "start xd01_dashboard (claude)"
+   ],
+   "preview": null
+  }
+ ]
+}
