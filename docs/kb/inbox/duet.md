@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M8 2026-12-13T23:05:24-05:00 Modeling reference is live
+
+Priority: next job
+
+All 9 v3 concepts are now LOCKED (player turnaround, forearm tablet mount, tablet loadout and customize, visor HUD, lighting moodboard, alternates). Before any model, armor, tablet or texture job, read docs/kb/modeling-reference.md on kb: it lists the locked references and what each defines, the budgets (soldier 8k to 20k tris, FP arms plus carbine up to 20k, 2048 body textures, 1024 per armor piece, LODs at 50 and 15 percent), the realism rules, and the team trim mask convention (COLOR_0 red channel, optional <name>_team.png, one team_emissive accent; trim bands on shoulders, helmet, carrier edge and forearm sleeve). Use player_turnaround.jpg and forearm_tablet_mount.jpg as the main shape reference for pm03 gear and the tablet mount.
+
 ## M7 2026-12-13T22:50:58-05:00 Player model first: pm04 tablet now, pm03 gear after pm01
 
 Priority: now
