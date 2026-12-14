@@ -641,3 +641,16 @@ New lane: the PC edit runner (C:\Users\ethan\kinetic-refs\hub-logs\pcedit, local
 
 G824 (tuning.gd LIGHT_ consts) finished on M1 and waits for the merge gate. Cancelled duplicates: G822, G823, G820 on M1; D59, D60 for Duet (inbox M155). Reroute fix: reroute.ps1 no longer treats Duet as alive unless godot-duet has a commit in the last 3 hours (the 07:44 to 07:58 run had dumped about 100 Astra jobs into Duet's inbox); held jobs now stay in their queue.
 
+
+## Dec 14, 10:50 AM ET: look follow-ups after dev.609 (KINETIC Art, priority 1)
+
+Briefs in briefs/a01 to a04. The KINETIC Pipeline bot queues them; split into the one-file steps named in each brief for the PC edit lane. None touch anim_controller.gd.
+
+| Job | Lane | Priority | Files | Status |
+|---|---|---|---|---|
+| a01 tablet team wiring (TabletTheme.set_team callers, ready room and match, probe shots) | PC edit (a01a to a01f) or Claude | 1 | tablet_theme.gd, tablet_ui.gd, new tablet_team_tint.gd, tablet_ingame.gd, ready_room.gd, probe_mode.gd | open, supersedes M5821 |
+| a02 team color sets A and B side by side in the ready room | Claude or PC edit (a02a to a02c) | 1 | new debug/team_color_compare.gd, tuning.gd, ready_room.gd, probe_mode.gd | open, after a01e and a01f on shared files |
+| a03 medium battle wear and dull amber climb edge paint (CC0 only) | Claude plus Gaming PC downloads | 2 | new visual/battle_wear.gd, new visual/climb_edge_paint.gd, tuning.gd, MANIFEST.txt, CREDITS.md | open |
+| a04 team light fixtures and course sign recolor | PC edit (a04a to a04d) or Claude | 1 | new visual/team_light_fixtures.gd, lighting_pass.gd, parkour_course.gd, hub_ziplines.gd | open |
+
+Already done, not repeated: PC008 (as PC026 and PC027, merged to godot-port 10:17 AM ET) added TabletTheme.set_team; it has no caller yet, which is what a01 fixes. D57 (pages use the accent) stays open and separate.

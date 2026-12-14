@@ -65,6 +65,8 @@ Model references (Dec 13, 11:05 PM ET, candidate): docs/kb/concept/player_turnar
 
 Ethan's 4K numbers (Dec 14 2026, round 8; see modeling-reference.md): full soldier 30k to 40k tris, FP arms plus current weapon at most 60k (arms with tablet cradle up to 25k). Body texture 2048, 1024 per armor piece. LODs at about 50 and 15 percent.
 
+These numbers win over every older figure further down this page (the job texts for pm01, pm03, pm05 and pm07 still quote 8k to 20k for the soldier and 20k for arms plus carbine: read those as 30k to 40k and 60k). Third-party assets are CC0 only and never committed (render-photoreal-4k.md section 11, 01-rules.md rule 2).
+
 ## Jobs and acceptance
 
 ### pm01_base_body

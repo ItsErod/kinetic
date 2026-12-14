@@ -21,8 +21,10 @@ Tactical (mercenary, profit driven). Blue team: Bastion Security (defensive, for
 - Every light has a physical fixture. No emissive strips on walls; climbable edges get subtle dull amber edge paint (round 9).
 - Tone mapping AgX or ACES filmic, selective bloom, no forced motion blur or chromatic aberration.
 - There is no PSX look and no F7 toggle any more (removed, see 05-decisions.md).
-- Team colors are PENDING (round 8, Dec 14 2026): the next build shows #E3262E / #2E7DFF (specs) side by side with #ff2a3a / #2a7bff
-  (code, team_manager.gd) and Ethan picks. Neither is canon yet.
+- Team colors are PENDING Ethan's pick (round 8, Dec 14 2026). Set A #E3262E / #2E7DFF (specs, duet_materials.gd) versus Set B #ff2a3a / #2a7bff
+  (code: team_manager.gd, soldier_team_fx.gd, viewmodel_arms.gd, team_light_rig.gd). The next build shows both side by side in the ready room
+  (job a02, briefs/a02_team_color_sidebyside.md: lights in fixtures, tablet swatch, player swatch, paired screenshots). Neither is canon yet;
+  after the pick, job a05 moves every team color to one palette file and removes the comparison.
 
 ## Movement (Titanfall pace, confirmed Dec 14 2026)
 

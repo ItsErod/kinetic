@@ -184,6 +184,10 @@ Updated budgets (replace the Budgets table in modeling-reference.md, which now m
 | Modular level pieces (wall panel, pillar, catwalk, door frame, vent, pipe run) | 1k to 6k | shared tiling sets |
 | Practical light fixtures (fluorescent, caged work light, hanging lamp) | 600 to 4k | 1024 |
 
+Headline budgets at the 4K level (Ethan, Dec 14 2026, also in 05-decisions.md): soldier 30k to 40k triangles, first person arms plus the current weapon at most 60k. The older lighter numbers (soldier 8k to 20k, arms plus carbine 20k) are void wherever an older brief still quotes them.
+
+Third-party assets: CC0 only (Ethan, Dec 14 2026; rule 2 in 01-rules.md). Sources: ambientCG, Poly Haven, Blender's CC0 Human Base Meshes, or our own Blender scripts. Downloads go to the git-ignored local areas (C:\Users\ethan\kinetic-refs\assets\..., reached as res://assets/local/, or godot/assets/thirdparty/) and are never committed; every asset gets a row in godot/assets/textures/cc0/MANIFEST.txt (or the models SOURCES.md) and godot/CREDITS.md with URL, license and date. Anything not CC0 is rejected, even if free. Shipping CC0 files inside exported builds is fine.
+
 LODs: LOD1 at 50 percent, LOD2 at 15 percent, plus LOD3 at 5 percent for props over 5k. Weapons keep LOD0 in first person and use LOD1 as the world and third person model. Visibility ranges (visibility_range_end) on props: small props (under 0.5 m) 35 m, medium 70 m, large 150 m, margin 5 m, fade mode self. Scene triangle budget in view: Max Quality 12M, Competitive 4M. Draw calls: Max 3500, Competitive 1800 (merge repeated props with MultiMesh). Hero props: 2048 maps with at most 3 materials.
 
 ## 12. Presets

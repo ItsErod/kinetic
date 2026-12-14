@@ -26,3 +26,10 @@ Applies Ethan's card answers (story, maps, movement, look). Read [../lore/README
 - [lore-characters-factions.md](lore-characters-factions.md): faction and character visual spec, gear variants, NPCs (feeds pm01 to pm07)
 - [lore-copy-text.md](lore-copy-text.md): ARGUS lines, tablet logs, loading text, codex, tablet pages
 - [lore-movement-gunplay.md](lore-movement-gunplay.md): Titanfall pace targets, momentum chain, wall climb, recoil and TTK, playtest
+
+## Look follow-ups after dev.609 (KINETIC Art, Dec 14 2026)
+
+- [a01_tablet_team_wiring.md](a01_tablet_team_wiring.md): call TabletTheme.set_team from the match and the ready room, retint live, probe shots per team
+- [a02_team_color_sidebyside.md](a02_team_color_sidebyside.md): team color Set A versus Set B side by side in the ready room for Ethan's pick
+- [a03_battle_wear_edge_paint.md](a03_battle_wear_edge_paint.md): medium battle wear and dull amber climb edge paint, CC0 only
+- [a04_team_light_fixtures_and_signage.md](a04_team_light_fixtures_and_signage.md): mount the floating team light streaks in fixtures, recolor the green course sign
