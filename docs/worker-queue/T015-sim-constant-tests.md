@@ -1,15 +1,15 @@
 id: T015
 title: Sanity tests for kinetic-sim movement constants
 worker: mac
-status: open
+status: in-progress-mac
 crate: kinetic-sim
 files: crates/kinetic-sim/src/lib.rs
-branch:
-claimed_by:
-started_at:
-finished_at:
-duration_s:
-attempts:
+branch: worker/mac/T015
+claimed_by: mac
+started_at: 2026-12-13T19:18:46-05:00
+finished_at: 
+duration_s: 
+attempts: 1
 commit:
 failure:
 result:
