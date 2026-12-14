@@ -1,7 +1,7 @@
 id: T021
 title: Doc comments for kinetic-client input.rs functions
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/input.rs
 branch:
@@ -12,7 +12,7 @@ duration_s:
 attempts:
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Add a one-line /// doc comment directly above each fn in crates/kinetic-client/src/input.rs that does not already have one. Do not change any code, behavior or key mappings, only add comment lines.
 

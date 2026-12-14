@@ -1,7 +1,7 @@
 id: T018
 title: JSON round trip tests for Ping, Pong, Hello and Snapshot
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/net.rs
 branch:
@@ -12,7 +12,7 @@ duration_s:
 attempts:
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Append a new test module named message_roundtrip_tests to the END of crates/kinetic-protocol/src/net.rs with ONE kedit @@APPEND block. The file already has a module named tests, so use the new name. Do not change any existing code.
 

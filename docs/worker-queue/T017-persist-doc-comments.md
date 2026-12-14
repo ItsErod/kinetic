@@ -1,7 +1,7 @@
 id: T017
 title: Doc comments for kinetic-client persist.rs functions
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/persist.rs
 branch:
@@ -12,7 +12,7 @@ duration_s:
 attempts:
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Add a one-line /// doc comment directly above each public function in crates/kinetic-client/src/persist.rs that does not already have one. Do not change any code, only add comment lines.
 

@@ -1,7 +1,7 @@
 id: T015
 title: Sanity tests for kinetic-sim movement constants
 worker: mac
-status: in-progress-mac
+status: skipped-bevy-frozen
 crate: kinetic-sim
 files: crates/kinetic-sim/src/lib.rs
 branch: worker/mac/T015
@@ -12,7 +12,7 @@ duration_s:
 attempts: 1
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was in-progress-mac)
 ---
 Append a new test module named constant_tests to the END of crates/kinetic-sim/src/lib.rs with ONE kedit @@APPEND block. The file already declares mod tests; (a separate file), so use the new name constant_tests and write it inline. Do not change any existing line.
 

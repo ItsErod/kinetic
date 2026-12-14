@@ -1,12 +1,12 @@
 id: T104
 title: Tablet: raise the left arm
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/tablet_arm.rs crates/kinetic-client/src/tablet.rs crates/kinetic-client/src/main.rs
 base: worker/pc/T103
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 WRIST TABLET FEATURE. This task overrides the general "no gameplay or visual changes" rule: you ARE allowed to add the new behavior described below, but only in the files listed. Follow the names, types and code shapes exactly. Do not rename anything.
 To create a NEW file, first run: New-Item -ItemType File -Force <path> | Out-Null

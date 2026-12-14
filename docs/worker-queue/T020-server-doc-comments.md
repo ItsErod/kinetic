@@ -1,7 +1,7 @@
 id: T020
 title: Doc comments for kinetic-server main.rs
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-server
 files: crates/kinetic-server/src/main.rs
 branch:
@@ -12,7 +12,7 @@ duration_s:
 attempts:
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Add /// doc comments in crates/kinetic-server/src/main.rs. Do not change any code, only add comment lines.
 

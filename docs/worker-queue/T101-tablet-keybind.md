@@ -1,12 +1,12 @@
 id: T101
 title: Tablet: add tablet keybind (default Tab) to settings
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 base: origin/anim-pass
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 WRIST TABLET FEATURE. This task overrides the general "no gameplay or visual changes" rule: you ARE allowed to add the new behavior described below, but only in the files listed. Follow the names, types and code shapes exactly. Do not rename anything.
 To create a NEW file, first run: New-Item -ItemType File -Force <path> | Out-Null

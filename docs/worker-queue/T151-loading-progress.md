@@ -1,11 +1,11 @@
 id: T151
 title: Loading screen 2/7: asset and warmup progress tracker
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/main.rs crates/kinetic-client/src/loading_progress.rs
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Create crates/kinetic-client/src/loading_progress.rs and add `mod loading_progress;` to main.rs.
 

@@ -1,11 +1,11 @@
 id: T154
 title: Loading screen 5/7: layout, progress bar and text nodes
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/main.rs crates/kinetic-client/src/loading_ui.rs
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Create crates/kinetic-client/src/loading_ui.rs and add `mod loading_ui;` to main.rs.
 

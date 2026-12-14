@@ -1,7 +1,7 @@
 id: T016
 title: Validation tests for the training facility map
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/map.rs
 branch: worker/pc/T016
@@ -12,7 +12,7 @@ duration_s: 43
 attempts: 1
 commit:
 failure: ABORT:paused during tests at 20261213-183046
-result: ABORT:paused during tests at 20261213-183046
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Append a new test module named facility_tests to the END of crates/kinetic-protocol/src/map.rs with ONE kedit @@APPEND block. The file already has a module named tests, so use the new name. Do not change any existing code.
 

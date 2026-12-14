@@ -1,7 +1,7 @@
 id: T019
 title: Doc comments for MapDef and CheckpointDef fields
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/map.rs
 branch:
@@ -12,7 +12,7 @@ duration_s:
 attempts:
 commit:
 failure:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Add /// doc comments in crates/kinetic-protocol/src/map.rs. Do not change any code, only add comment lines. Some MapDef fields already have comments; skip those.
 

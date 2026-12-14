@@ -1,11 +1,11 @@
 id: T153
 title: Loading screen 4/7: nanobot particle logo assembly
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/main.rs crates/kinetic-client/src/loading_logo.rs
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Create crates/kinetic-client/src/loading_logo.rs and add `mod loading_logo;` to main.rs.
 

@@ -1,7 +1,7 @@
 id: T009
 title: Fix clippy derivable_impls on MantleMode
 worker: pc
-status: in-progress-pc
+status: skipped-bevy-frozen
 crate: kinetic-protocol
 files: crates/kinetic-protocol/src/settings.rs
 branch: worker/pc/T009
@@ -12,7 +12,7 @@ duration_s:
 attempts: 1
 commit:
 failure: ABORT:paused during tests at 20261213-180316
-result: ABORT:paused during tests at 20261213-180316
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was in-progress-pc)
 ---
 cargo clippy reports "this impl can be derived" (clippy::derivable_impls) for MantleMode in crates/kinetic-protocol/src/settings.rs, and the crate denies warnings, so clippy fails.
 

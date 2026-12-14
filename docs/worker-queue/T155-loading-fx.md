@@ -1,11 +1,11 @@
 id: T155
 title: Loading screen 6/7: scanlines and red and blue accent light
 worker: pc
-status: open
+status: skipped-bevy-frozen
 crate: kinetic-client
 files: crates/kinetic-client/src/main.rs crates/kinetic-client/src/loading_fx.rs
 branch:
-result:
+result: skipped 2026-12-13, Bevy frozen, KINETIC moved to Godot (was open)
 ---
 Create crates/kinetic-client/src/loading_fx.rs and add `mod loading_fx;` to main.rs.
 
