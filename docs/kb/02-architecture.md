@@ -18,6 +18,7 @@ godot/
     psx/               PSX post process controller.
     debug/, debug_menu.gd   F5 debug menu.
     audio/  game/  match/  combat/  data/  fx/  systems/  world/  props/  ai/  save/  online/  tablet/
+    character/  anim/
                        Feature parts from the workers (see ownership below).
   shaders/             PSX post shader.
   tests/smoke.gd       Headless smoke test used by the gate. Integrator only.
@@ -92,6 +93,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| `soldier_bodies` | code-built humanoid soldier bodies (Skeleton3D child "Skeleton3D", 19 SkeletonProfileHumanoid bones, team strips) | character/soldier_body.gd (godot-duet) |
 | `duet_event_bridge` | relays range bot and health component hits and deaths as shot_hit and kill (also in game_events) | game/duet_event_bridge.gd (godot-duet) |
 | `leaderboard_mock` | offline server for leaderboard_client mock mode (handle, serve) | net/leaderboard_mock.gd (godot-duet) |
 | `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
@@ -126,7 +128,7 @@ smallest fix needed to pass the gate during review. To change someone else's fil
 | Claude Code (godot-claude) | hub/hub_builder.gd, hub/hub_dressing.gd, hub/psx_props.gd, player/player.gd, player/abilities/slide.gd, wallrun.gd, mantle.gd, weapons/gun.gd, weapons/range_targets.gd, ui/wrist_tablet.gd, psx/psx_post.gd, plus files named in chunks c12 to c20 (HUD, pause menu, lighting, audio, range loop, boot flow) |
 | M1 Pro (godot-mac) | debug_menu.gd, debug/debug_toggles.gd, debug/debug_actions.gd, audio/audio_buses.gd, audio/footstep_audio.gd, ui/scoreboard.gd, game/match_timer.gd, props/ammo_pickup.gd, game/respawn_manager.gd, and every file named in G jobs (see job board) |
 | M5 Pro (godot-m5) | match/match_state.gd, match/match_results.gd, match/capture_zone.gd, match/killcam_stub.gd, combat/health_component.gd, combat/damage_numbers.gd, combat/damage_types.gd, data/weapon_stats.gd, data/recoil_pattern.gd, fx/tracer_spawner.gd, fx/camera_fov_kick.gd, fx/screen_shake.gd, systems/*.gd, audio/footstep_surfaces.gd, world/*.gd |
-| Claude Duet (godot-duet) | game/team_manager.gd, game/spawn_system.gd, game/mode_tdm.gd, game/ghost_replay.gd, game/ping_system.gd, ai/*.gd, save/*.gd, online/*.gd, tablet/*.gd, fx/team_light_rig.gd, fx/nanobot_assembly.gd, hub/neon_signs.gd, match/team_score_banner.gd, net/leaderboard_mock.gd, tests/duet/, godot/docs/duet-*.md, .duet/status.json |
+| Claude Duet (godot-duet) | game/team_manager.gd, game/spawn_system.gd, game/mode_tdm.gd, game/ghost_replay.gd, game/ping_system.gd, ai/*.gd, save/*.gd, online/*.gd, tablet/*.gd, fx/team_light_rig.gd, fx/nanobot_assembly.gd, hub/neon_signs.gd, match/team_score_banner.gd, net/leaderboard_mock.gd, character/*.gd, anim/*.gd, game/anim_tuning.gd, tests/duet/, godot/docs/duet-*.md, .duet/status.json |
 | Strata (local, PC) | s-job files, assigned per job (tests, perf overlay, tools). Listed in its job board section. |
 | KINETIC bot | docs/kb/ (except each worker's own job board section and question files), docs/HUB_BRIEF.md |
 
