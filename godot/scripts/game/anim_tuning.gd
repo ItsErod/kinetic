@@ -3,9 +3,16 @@ extends RefCounted
 ## viewmodel arms, parkour moves, third-person aim). Constants only, so it is safe to preload anywhere:
 ##   const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 ## Angles are in degrees, times in seconds, distances in meters, speeds in meters per second.
-## Owner: Claude Duet (godot-duet). Logged in docs/kb/05-decisions.md (2026-12-14).
+## Owner: Claude Duet (godot-duet). Logged in docs/kb/05-decisions.md (2026-12-13 9:45 PM ET).
 
-# --- State machine and blending (anim/anim_controller.gd) ---
+# --- Body visual layers (docs/kb/05-decisions.md, body attach and layers) ---
+
+## Layer numbers as in the Godot editor (1 based). Only the player camera sees the first person body; every camera
+## except the player camera sees third person bodies.
+const BODY_LAYER_FIRST_PERSON := 19
+const BODY_LAYER_THIRD_PERSON := 20
+
+# --- State machine and blending (game/anim_controller.gd) ---
 
 ## Every state the controller knows, in debug viewer order.
 const STATES: Array[String] = ["idle", "walk", "sprint", "crouch", "slide", "jump", "fall", "land",
@@ -37,18 +44,18 @@ const ROLL_TIME := 0.55
 ## Ledge height above which a mantle plays instead of a vault (matches Tuning.MANTLE_LOW).
 const VAULT_MAX_HEIGHT := 1.15
 
-# --- Clip lengths (anim/anim_clips.gd) ---
+# --- Clip lengths (game/anim_clips.gd) ---
 
 const LEN := {
 	"idle": 2.4, "walk": 1.0, "sprint": 0.66, "crouch": 1.1, "slide": 0.8, "jump": 0.35, "fall": 0.9,
 	"land": 0.3, "wallrun_left": 0.56, "wallrun_right": 0.56, "mantle": 0.36, "vault": 0.36, "ledge_hang": 1.6,
 	"roll": 0.55, "slide_kick": 0.45,
 }
-## Hips (pelvis bone) height per state at rest. Standing rest is 0.95.
-const HIPS_STAND := 0.95
-const HIPS_CROUCH := 0.53
-const HIPS_SLIDE := 0.34
-const HIPS_LAND := 0.78
+## Hips (pelvis bone) height per state at rest. Standing rest is 0.9 (eye at 1.6, like player.gd).
+const HIPS_STAND := 0.9
+const HIPS_CROUCH := 0.5
+const HIPS_SLIDE := 0.32
+const HIPS_LAND := 0.74
 ## Walk and sprint leg swing (thigh forward and back) and knee bend.
 const WALK_THIGH := 24.0
 const WALK_KNEE := 38.0
@@ -66,13 +73,13 @@ const CARRY_L_LOWER := Vector3(44, 0, 0)
 ## Wallrun body lean toward the wall.
 const WALLRUN_LEAN := 18.0
 
-# --- First-person body (character/fp_body.gd) ---
+# --- First-person body (game/fp_body.gd) ---
 
 ## The local body sits this far behind the camera (meters, +Z), so looking down shows the chest, legs and feet
 ## out in front instead of the inside of the neck.
 const FP_BODY_BACK := 0.16
 ## Eye point relative to the head bone (head bone space, meters).
-const FP_EYE_OFFSET := Vector3(0, 0.09, -0.07)
+const FP_EYE_OFFSET := Vector3(0, 0.06, -0.07)
 ## How far the body may move up or down to put its head at the camera. Past this the feet would leave the floor
 ## or sink into it, so the rest of the gap pushes the body back instead.
 const FP_MAX_SHIFT_Y := 0.14
@@ -94,3 +101,62 @@ const FP_TILT := {"slide": 4.0, "vault": 7.0, "mantle": -3.0, "roll": 0.0, "slid
 const FP_LAND_DIP := 0.008
 const FP_LAND_DIP_MAX := 0.12
 const FP_LAND_RECOVER := 7.0
+
+# --- Viewmodel arms and carbine (game/viewmodel_arms.gd), camera space, meters and degrees ---
+
+## Hip fire rig position and the distance from the eye to the sight when aiming down sights.
+const VM_HIP_POS := Vector3(0.16, -0.17, -0.3)
+const VM_ADS_EYE_DIST := 0.2
+## Seconds to go fully in or out of ADS.
+const VM_ADS_TIME := 0.14
+## Shoulders (camera space) and arm bone lengths for the two-bone arm solve.
+const VM_SHOULDER_R := Vector3(0.2, -0.3, 0.1)
+const VM_SHOULDER_L := Vector3(-0.1, -0.28, -0.04)
+const VM_UPPER_LEN := 0.36
+const VM_FORE_LEN := 0.34
+## Elbow pole directions (camera space): elbows hang down and out.
+const VM_POLE_R := Vector3(1.0, -1.4, 0.4)
+const VM_POLE_L := Vector3(-1.0, -1.4, 0.1)
+## Sprint pose: offset and rotation (muzzle down and in), blend time, and bob.
+const VM_SPRINT_POS := Vector3(-0.05, -0.05, 0.05)
+const VM_SPRINT_ROT := Vector3(-24.0, 32.0, 18.0)
+const VM_SPRINT_BLEND := 0.18
+const VM_SPRINT_BOB := Vector2(0.014, 0.01)
+## Slide cant: roll and drop. The support hand stays on the handguard (it follows the gun).
+const VM_SLIDE_ROLL := -22.0
+const VM_SLIDE_DROP := 0.03
+const VM_SLIDE_BLEND := 0.1
+## Idle breathing sway (meters, per axis) and rate (radians per second).
+const VM_BREATH := Vector2(0.0018, 0.0024)
+const VM_BREATH_RATE := 1.4
+## Walk bob (meters) per m/s of speed, capped.
+const VM_WALK_BOB := 0.0016
+const VM_WALK_BOB_MAX := 0.012
+## Look sway: degrees of lag per radian of look change, limit and return rate.
+const VM_LOOK_SWAY := 9.0
+const VM_LOOK_SWAY_MAX := 4.0
+const VM_LOOK_SWAY_RETURN := 10.0
+## ADS keeps this share of sway, bob and recoil.
+const VM_ADS_SWAY_SCALE := 0.15
+const VM_ADS_RECOIL_SCALE := 0.55
+## Recoil per shot (tight and snappy): push back, pitch up, random roll and yaw, and a stiff spring that settles
+## inside one shot at 720 RPM.
+const VM_KICK_BACK := 0.032
+const VM_KICK_PITCH := 3.2
+const VM_KICK_ROLL := 1.2
+const VM_KICK_YAW := 0.6
+const VM_RECOIL_STIFF := 900.0
+const VM_RECOIL_DAMP := 52.0
+const VM_FLASH_TIME := 0.035
+const VM_FLASH_ENERGY := 3.5
+## Reload (falls back to this when the gun does not report a reload time), equip and inspect.
+const VM_RELOAD_TIME := 1.8
+const VM_RELOAD_TILT := Vector3(10.0, 0.0, 26.0)
+const VM_EQUIP_TIME := 0.42
+const VM_EQUIP_DROP := 0.26
+const VM_EQUIP_PITCH := -40.0
+const VM_INSPECT_TIME := 2.6
+const VM_INSPECT_ROT := Vector3(8.0, 48.0, 34.0)
+const VM_INSPECT_POS := Vector3(-0.06, 0.03, 0.06)
+## Field of view change while aiming (degrees, negative zooms in). Stacks with other fov writers.
+const VM_ADS_FOV := -12.0

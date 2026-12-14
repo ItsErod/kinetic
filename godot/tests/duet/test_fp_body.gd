@@ -1,8 +1,8 @@
 extends SceneTree
-## Headless self test for scripts/character/fp_body.gd.
+## Headless self test for scripts/game/fp_body.gd.
 ## Run: godot --headless --path godot -s res://tests/duet/test_fp_body.gd (exits 0 on pass).
 
-const FpBody = preload("res://scripts/character/fp_body.gd")
+const FpBody = preload("res://scripts/game/fp_body.gd")
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 
 const DT := 1.0 / 60.0
@@ -69,6 +69,7 @@ func _run() -> void:
 	var parts: Dictionary = body.get("parts")
 	for b in ["Head", "Neck", "LeftHand", "RightLowerArm"]:
 		check((parts[b] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, b + " shadow only")
+	check((parts["LeftFoot"] as MeshInstance3D).layers == 1 << 18, "first person body on layer 19")
 	check((parts["LeftFoot"] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "feet visible")
 
 	# Standing still: the head bone eye point sits at the camera height, a little behind it.
@@ -137,6 +138,22 @@ func _run() -> void:
 	check(int(kick.get("lands")) == 1, "landing goes to the fov kick node")
 	check(int(kick.get("kicks")) > 0, "sprint kick goes to the fov kick node")
 	check(absf((fp.call("applied_bob") as Vector3).y) < 0.0001, "no own vertical bob with the fov kick node")
+
+	# A player with attach_body(node, first_person) gets the body through it, under its BodyRoot.
+	var p2 := Node3D.new()
+	p2.set_script(_script("extends Node3D\nvar head := Node3D.new()\nvar camera := Camera3D.new()\nvar velocity := Vector3.ZERO\nvar body_root := Node3D.new()\nvar fp_flag := false\nfunc _init() -> void:\n\thead.position.y = 1.6\n\tadd_child(head)\n\thead.add_child(camera)\n\tbody_root.name = \"BodyRoot\"\n\tbody_root.position = Vector3(0, 0.05, 0)\n\tadd_child(body_root)\nfunc attach_body(n: Node3D, first_person: bool) -> void:\n\tfp_flag = first_person\n\tbody_root.add_child(n)\nfunc is_on_floor() -> bool:\n\treturn true\n"))
+	root.add_child(p2)
+	var fp2 := FpBody.new()
+	fp2.set_process(false)
+	root.add_child(fp2)
+	fp2.call("attach", p2)
+	var b2: Node3D = fp2.get("body")
+	check(b2.get_parent() == p2.get("body_root") and bool(p2.get("fp_flag")), "attach_body used with first_person true")
+	sim(fp2, 90)
+	var e2: Vector3 = fp2.call("eye_point")
+	check(absf(e2.y - (p2.get("head") as Node3D).global_position.y) < 0.03, "eye lines up under BodyRoot too (%.3f vs %.3f, body %s)" % [e2.y, (p2.get("head") as Node3D).global_position.y, str(b2.position)])
+	fp2.queue_free()
+	p2.queue_free()
 
 	# Leaving removes what it added.
 	root.remove_child(fp)

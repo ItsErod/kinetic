@@ -1,9 +1,11 @@
 extends Node3D
 ## KINETIC first-person body awareness (Mirror's Edge style): the local player sees their own torso, legs and feet
 ## when looking down and during slides, vaults and wallruns.
-## Wiring: PARTS entry "res://scripts/character/fp_body.gd" after the player. Joins group "fp_body".
-## It finds the player (group "player", duck typed: head, camera, velocity, ability children), puts a soldier body
-## (character/soldier_body.gd) with an animation controller (anim/anim_controller.gd) under it, and each frame:
+## Wiring: PARTS entry "res://scripts/game/fp_body.gd" after the player. Joins group "fp_body".
+## It finds the player (group "player", duck typed: head, camera, velocity, ability children, get_anim_state()),
+## builds a soldier body (game/soldier_body.gd) on visual layer 19 with an animation controller
+## (game/anim_controller.gd), hands it to player.attach_body(body, true) when the player has it (else adds it as a
+## child), and each frame:
 ##   1. lines the body up so its head bone sits at the camera (within limits, see anim_tuning.gd FP_*),
 ##   2. hides the head, neck and arms for the local view (they still cast shadows; viewmodel arms replace the arms),
 ##   3. adds camera bob and roll tied to the animation state. Bob and roll are added on top of what other scripts
@@ -14,8 +16,8 @@ extends Node3D
 signal body_ready(body: Node3D)
 
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
-const SoldierBody = preload("res://scripts/character/soldier_body.gd")
-const AnimController = preload("res://scripts/anim/anim_controller.gd")
+const SoldierBody = preload("res://scripts/game/soldier_body.gd")
+const AnimController = preload("res://scripts/game/anim_controller.gd")
 
 ## Turn the camera bob and roll off (the body still shows).
 @export var camera_effects := true
@@ -60,12 +62,19 @@ func _try_attach() -> void:
 ## Builds the body under a player. Safe to call again with another player.
 func attach(p: Node3D) -> void:
 	if body != null and is_instance_valid(body):
+		if player != null and is_instance_valid(player) and player.has_method("detach_body"):
+			player.call("detach_body")
 		body.queue_free()
 	player = p
 	body = SoldierBody.new()
 	body.name = "FirstPersonBody"
 	body.set("team", team_of(p))
-	p.add_child(body)
+	body.call("set_visual_layer", AnimTuning.BODY_LAYER_FIRST_PERSON)
+	# player.attach_body(node, first_person) (docs/kb/05-decisions.md, body attach and layers) when it exists.
+	if p.has_method("attach_body"):
+		p.call("attach_body", body, true)
+	if body.get_parent() == null:
+		p.add_child(body)
 	body.position = _offset
 	controller = AnimController.new()
 	body.add_child(controller)
@@ -126,7 +135,12 @@ func tick(delta: float) -> void:
 	if head != null:
 		var sk: Skeleton3D = body.get("skeleton")
 		var eye_body: Vector3 = sk.get_bone_global_pose(sk.find_bone("Head")) * AnimTuning.FP_EYE_OFFSET
-		_offset = _offset.lerp(solve_offset(eye_body, head.position), k)
+		# The player's eye in the body's parent space (the player, or its BodyRoot under attach_body).
+		var parent := body.get_parent() as Node3D
+		var target := head.position
+		if parent != null and parent != player:
+			target = parent.to_local(head.global_position)
+		_offset = _offset.lerp(solve_offset(eye_body, target), k)
 		body.position = _offset
 	if camera_effects:
 		_camera_effects(delta, k)

@@ -16,7 +16,7 @@ const PARTS := [
 	"res://scripts/psx/psx_post.gd",
 	"res://scripts/ui/scoreboard.gd",
 	"res://scripts/debug_menu.gd",
-	"res://scripts/character/fp_body.gd",
+	"res://scripts/game/fp_body.gd",
 ]
 
 

@@ -1,22 +1,22 @@
 extends AnimationTree
-## KINETIC animation controller: an AnimationTree state machine for the soldier body (character/soldier_body.gd),
+## KINETIC animation controller: an AnimationTree state machine for the soldier body (game/soldier_body.gd),
 ## driven by a movement state. States: idle, walk, sprint, crouch, slide, jump, fall, land, wallrun_left,
-## wallrun_right, mantle, vault, ledge_hang (plus roll and slide_kick from anim/anim_clips_parkour.gd).
-## Clips are built in code (anim/anim_clips.gd). Real clips can replace them by state name: put
+## wallrun_right, mantle, vault, ledge_hang (plus roll and slide_kick from game/anim_clips_parkour.gd).
+## Clips are built in code (game/anim_clips.gd). Real clips can replace them by state name: put
 ## res://assets/local/anims/<state>.glb (git-ignored, never committed) and it is swapped in at startup.
 ## Wiring: preload helper, not a PARTS entry. Add it as a child of a soldier body (its root_node is ".."):
-##   const AnimController = preload("res://scripts/anim/anim_controller.gd")
+##   const AnimController = preload("res://scripts/game/anim_controller.gd")
 ##   var ac = AnimController.new(); body.add_child(ac); ac.follow(player_or_bot)
 ## or call update(inputs, delta) yourself every frame. Joins group "anim_controllers".
-## Inputs (all optional): speed, vertical_speed, on_floor, crouched, sliding, slide_kick, wallrunning,
-## wallrun_side (-1 left, +1 right), mantle, mantle_height, ledge_hang. A node can also set meta "anim_state"
-## to force a state (bots, cutscenes). Numbers live in game/anim_tuning.gd.
+## Inputs are the player anim state contract (docs/kb/05-decisions.md): a body's get_anim_state() Dictionary,
+## read by follow(node), passed to update(inputs, delta), or pushed with set_anim_state(inputs). Missing keys count
+## as false or zero. A node can also set meta "anim_state" to force a state. Numbers live in game/anim_tuning.gd.
 
 signal state_changed(from: String, to: String)
 
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
-const AnimClips = preload("res://scripts/anim/anim_clips.gd")
-const SoldierBody = preload("res://scripts/character/soldier_body.gd")
+const AnimClips = preload("res://scripts/game/anim_clips.gd")
+const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
@@ -40,6 +40,8 @@ var _land_t := 0.0
 var _roll_t := 0.0
 var _rate := 1.0
 var _external_done := false
+var _pushed: Dictionary = {}
+var _has_pushed := false
 
 
 func _init() -> void:
@@ -58,6 +60,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _follow == null:
+		if _has_pushed:
+			update(_pushed, delta)
 		return
 	if not is_instance_valid(_follow):
 		_follow = null
@@ -126,58 +130,85 @@ func _build_machine() -> void:
 		state = "idle"
 
 
-## Picks a state from movement inputs (pure, no landing timers).
+## Picks a state from movement inputs (pure, no landing timers). Inputs follow the player anim state contract in
+## docs/kb/05-decisions.md (speed, vel_local, on_floor, crouched, sprinting, sliding, wallrun_side, mantling,
+## mantle_t, vaulting, air_time, optional ledge); missing keys count as false or zero. Also accepted: state (forces
+## a state), vertical_speed, mantle_height (vault when low), slide_kick.
 static func pick_state(inputs: Dictionary) -> String:
-	if bool(inputs.get("ledge_hang", false)):
+	if bool(inputs.get("ledge", false)) or bool(inputs.get("ledge_hang", false)):
 		return "ledge_hang"
-	if bool(inputs.get("mantle", false)):
-		return "vault" if float(inputs.get("mantle_height", 2.0)) <= AnimTuning.VAULT_MAX_HEIGHT else "mantle"
+	if bool(inputs.get("vaulting", false)):
+		return "vault"
+	if bool(inputs.get("mantling", false)) or bool(inputs.get("mantle", false)):
+		if inputs.has("mantle_height"):
+			return "vault" if float(inputs["mantle_height"]) <= AnimTuning.VAULT_MAX_HEIGHT else "mantle"
+		return "mantle"
 	if bool(inputs.get("slide_kick", false)):
 		return "slide_kick"
 	if bool(inputs.get("sliding", false)):
 		return "slide"
-	if bool(inputs.get("wallrunning", false)):
-		return "wallrun_left" if float(inputs.get("wallrun_side", 1.0)) < 0.0 else "wallrun_right"
+	var side := float(inputs.get("wallrun_side", 0.0))
+	if side != 0.0 and bool(inputs.get("wallrunning", true)):
+		return "wallrun_left" if side < 0.0 else "wallrun_right"
 	if not bool(inputs.get("on_floor", true)):
-		return "jump" if float(inputs.get("vertical_speed", 0.0)) > AnimTuning.JUMP_RISE_SPEED else "fall"
+		return "jump" if vertical_speed(inputs) > AnimTuning.JUMP_RISE_SPEED else "fall"
 	if bool(inputs.get("crouched", false)):
 		return "crouch"
 	var speed := float(inputs.get("speed", 0.0))
 	if speed < AnimTuning.IDLE_SPEED:
 		return "idle"
+	if inputs.has("sprinting"):
+		return "sprint" if bool(inputs["sprinting"]) else "walk"
 	if speed >= AnimTuning.SPRINT_SPEED_MIN:
 		return "sprint"
 	return "walk"
 
 
-## Reads inputs from a body, duck typed: velocity, is_on_floor(), crouched, and ability children with
-## sliding (slide.gd), running and side (wallrun.gd), active, start and target (mantle.gd). Meta "anim_state"
-## on the node forces a state; meta "anim_inputs" (Dictionary) is merged on top.
+## Vertical speed from vertical_speed, else vel_local.y.
+static func vertical_speed(inputs: Dictionary) -> float:
+	if inputs.has("vertical_speed"):
+		return float(inputs["vertical_speed"])
+	var v = inputs.get("vel_local", Vector3.ZERO)
+	return (v as Vector3).y if v is Vector3 else 0.0
+
+
+## Reads the anim state of a body. Uses its get_anim_state() (the contract) when it has one; otherwise builds the
+## same keys duck typed from velocity, is_on_floor(), crouched and ability children with sliding (slide.gd),
+## running and side (wallrun.gd), active, t, start and target (mantle.gd). Meta "anim_inputs" (Dictionary) is
+## merged on top and meta "anim_state" forces a state.
 static func inputs_from(node: Node) -> Dictionary:
 	var d := {}
 	if node == null:
 		return d
-	var v := Vector3.ZERO
-	if "velocity" in node:
-		v = node.get("velocity")
-	d["speed"] = Vector2(v.x, v.z).length()
-	d["vertical_speed"] = v.y
-	d["on_floor"] = node.call("is_on_floor") if node.has_method("is_on_floor") else true
-	if "crouched" in node:
-		d["crouched"] = bool(node.get("crouched"))
-	for c in node.get_children():
-		if "sliding" in c:
-			d["sliding"] = bool(c.get("sliding"))
-		if "running" in c and "side" in c:
-			d["wallrunning"] = bool(c.get("running"))
-			d["wallrun_side"] = float(c.get("side"))
-		if "active" in c and "start" in c and "target" in c:
-			var on := bool(c.get("active"))
-			d["mantle"] = on
-			if on:
+	if node.has_method("get_anim_state"):
+		var got = node.call("get_anim_state")
+		if got is Dictionary:
+			d = (got as Dictionary).duplicate()
+	else:
+		var v := Vector3.ZERO
+		if "velocity" in node:
+			v = node.get("velocity")
+		var local := v
+		if node is Node3D and (node as Node3D).is_inside_tree():
+			local = (node as Node3D).global_basis.orthonormalized().inverse() * v
+		d["speed"] = Vector2(v.x, v.z).length()
+		d["vel_local"] = local
+		d["on_floor"] = node.call("is_on_floor") if node.has_method("is_on_floor") else true
+		d["crouched"] = bool(node.get("crouched")) if "crouched" in node else false
+		d["sprinting"] = bool(d["on_floor"]) and float(d["speed"]) >= AnimTuning.SPRINT_SPEED_MIN
+		d["wallrun_side"] = 0.0
+		for c in node.get_children():
+			if "sliding" in c:
+				d["sliding"] = bool(c.get("sliding"))
+			if "running" in c and "side" in c and bool(c.get("running")):
+				d["wallrun_side"] = signf(float(c.get("side")))
+			if "active" in c and "start" in c and "target" in c and bool(c.get("active")):
 				var a: Vector3 = c.get("start")
 				var b: Vector3 = c.get("target")
-				d["mantle_height"] = b.y - a.y
+				var vault := b.y - a.y <= AnimTuning.VAULT_MAX_HEIGHT
+				d["mantling"] = not vault
+				d["vaulting"] = vault
+				d["mantle_t"] = float(c.get("t")) if "t" in c else 0.0
 	if node.has_meta("anim_inputs"):
 		var extra = node.get_meta("anim_inputs")
 		if extra is Dictionary:
@@ -188,6 +219,13 @@ static func inputs_from(node: Node) -> Dictionary:
 	return d
 
 
+## Feeds a contract dictionary from outside (soldier_factory bodies, remote players). Used every frame by _process
+## when this controller follows no node.
+func set_anim_state(inputs: Dictionary) -> void:
+	_pushed = inputs
+	_has_pushed = true
+
+
 ## Feeds one frame of inputs. Returns the state now playing (or traveling to).
 func update(inputs: Dictionary, delta: float) -> String:
 	last_inputs = inputs
@@ -196,7 +234,7 @@ func update(inputs: Dictionary, delta: float) -> String:
 	var speed := float(inputs.get("speed", 0.0))
 	if not on_floor:
 		_air = true
-		_peak_fall = maxf(_peak_fall, -float(inputs.get("vertical_speed", 0.0)))
+		_peak_fall = maxf(_peak_fall, -vertical_speed(inputs))
 	elif _air:
 		_air = false
 		if _peak_fall >= AnimTuning.ROLL_FALL_SPEED and speed >= AnimTuning.IDLE_SPEED and has_state("roll"):

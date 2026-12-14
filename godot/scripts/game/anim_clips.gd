@@ -1,15 +1,15 @@
 extends RefCounted
-## KINETIC code-built animation clips for the soldier body (character/soldier_body.gd).
+## KINETIC code-built animation clips for the soldier body (game/soldier_body.gd).
 ## Every clip keys all 19 humanoid bones (rotation tracks) plus the Hips position, on track paths
 ## "Skeleton3D:<Bone>" relative to the body node, so any clip blends cleanly with any other.
-## Usage: const AnimClips = preload("res://scripts/anim/anim_clips.gd"); var lib := AnimClips.build_library()
+## Usage: const AnimClips = preload("res://scripts/game/anim_clips.gd"); var lib := AnimClips.build_library()
 ## Poses are Dictionaries: bone name -> Vector3 rotation in degrees (Godot YXZ euler), plus optional "hips_y"
 ## (pelvis height) and "hips_off" (pelvis offset Vector3). Conventions: the body faces -Z, +X rotation swings a
 ## hanging limb forward, a negative X rotation on a lower leg bends the knee, a negative X on the spine leans forward.
 ## Numbers live in game/anim_tuning.gd.
 
 const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
-const SoldierBody = preload("res://scripts/character/soldier_body.gd")
+const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 
 ## States whose clips loop.
 const LOOPING: Array[String] = ["idle", "walk", "sprint", "crouch", "slide", "fall", "wallrun_left", "wallrun_right",
@@ -260,7 +260,7 @@ static func clip_ledge_hang() -> Animation:
 	return make_clip(l, true, [[0.0, a], [l * 0.5, b]])
 
 
-## The base library, one clip per state (roll and slide_kick come from anim/anim_clips_parkour.gd).
+## The base library, one clip per state (roll and slide_kick come from game/anim_clips_parkour.gd).
 static func build_library() -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
 	lib.add_animation("idle", clip_idle())

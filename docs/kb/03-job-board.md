@@ -246,10 +246,10 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 
 | Job | Title | Ethan priority | Status | Notes |
 | --- | --- | --- | --- | --- |
-| D21 | Code-built low-poly soldier on a humanoid Skeleton3D with team strips | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D22 | AnimationTree state machine with procedural clips and a loader for optional git-ignored clips | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D23 | Mirror's Edge style first-person body | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
-| D24 | Viewmodel arms and carbine animations | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
+| D21 | Code-built low-poly soldier on a humanoid Skeleton3D with team strips | P1 animations | done, awaiting review (3cd1843, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
+| D22 | AnimationTree state machine with procedural clips and a loader for optional git-ignored clips | P1 animations | done, awaiting review (3fc8d74, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
+| D23 | Mirror's Edge style first-person body | P1 animations | done, awaiting review (316b012, aligned in the next fix commit) | Ethan pasted this job; spec in briefs/duet.md |
+| D24 | Viewmodel arms and carbine animations | P1 animations | in progress | Ethan pasted this job; spec in briefs/duet.md |
 | D25 | Parkour animations (slide, wall run, mantle, vault, land, jump) | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
 | D26 | Third person for bots and remote players | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
 | D27 | Anim debug viewer | P1 animations | queued, run first (after D13) | Ethan pasted this job; spec in briefs/duet.md |
@@ -289,24 +289,18 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D18 | Team score banner | done, awaiting review (9bef50c) |
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
-| D21 | Player body model: code-built low-poly soldier on a humanoid Skeleton3D (Ethan priority batch) | done, awaiting review (3cd1843) |
-| D22 | Animation controller: AnimationTree state machine with code-built clips and an optional glb loader | done, awaiting review (3fc8d74) |
-| D23 | First-person body awareness (Mirror's Edge style legs and torso) | done, awaiting review (316b012) |
-| D24 | Viewmodel arms and carbine animations | in progress |
-| D25 | Parkour animations (slide, wallrun lean, hand plants, ledge hang, landing roll, slide kick) | queued |
-| D26 | Third-person bodies for bots and remote players with upper-body aim and fire | queued |
-| D27 | Animation debug viewer | queued |
-| D28 | Animation gate test and docs | queued |
-| D31 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | done, awaiting review (882ffa3) |
-| D32 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued, after D21 to D28 |
-| D33 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued, after D21 to D28 |
-| D34 | Run submitter: best times to profile and leaderboard (online/run_submitter.gd) | queued, after D21 to D28 |
-| D35 | Ghost race against your best run (game/ghost_race.gd) | queued, after D21 to D28 |
-| D36 | Tablet leaderboard page (tablet/page_leaderboard.gd) | queued, after D21 to D28 |
-| D37 | Tablet profile page: callsign and team preference (tablet/page_profile.gd) | queued, after D21 to D28 |
-| D38 | Spawn protection shield and nanobot spawn effect (fx/spawn_protection_fx.gd) | queued, after D21 to D28 |
-| D39 | Duet end to end integration test (tests/duet/test_duet_integration.gd) | queued, after D21 to D28 |
-| D40 | Duet architecture doc update for D12 to D29 (godot/docs/duet-architecture.md) | queued, after D21 to D28 |
+
+D21 to D36 are tracked in the animation queue table above. Own jobs follow from D37. Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
+
+| Job | Title | Status |
+| --- | --- | --- |
+| D37 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd; first numbered D21, then D31) | done, awaiting review (882ffa3) |
+| D38 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd; was D32) | queued, after D36 |
+| D39 | Run submitter: best times to profile and leaderboard (game/run_submitter.gd; was D34) | queued, after D36 |
+| D40 | Ghost race against your best run (game/ghost_race.gd; was D35) | queued, after D36 |
+| D41 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
+| D42 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
+| D43 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
 
 ## Unassigned ideas
 

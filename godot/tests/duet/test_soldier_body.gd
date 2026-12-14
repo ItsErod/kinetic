@@ -1,8 +1,8 @@
 extends SceneTree
-## Headless self test for scripts/character/soldier_body.gd.
+## Headless self test for scripts/game/soldier_body.gd.
 ## Run: godot --headless --path godot -s res://tests/duet/test_soldier_body.gd (exits 0 on pass).
 
-const SoldierBody = preload("res://scripts/character/soldier_body.gd")
+const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 
 var failures := 0
 
@@ -38,7 +38,7 @@ func _run() -> void:
 	# Feet near the floor, head near eye height.
 	var head_y := body.bone_global_position("Head").y
 	var foot_y := body.bone_global_position("LeftFoot").y
-	check(absf(foot_y - 0.11) < 0.05, "foot near the floor, got %.2f" % foot_y)
+	check(absf(foot_y - 0.07) < 0.05, "foot near the floor, got %.2f" % foot_y)
 	check(head_y > 1.45 and head_y < 1.7, "head near eye height, got %.2f" % head_y)
 	# Normals face outward: the chest's front plate normal at its front face points -Z.
 	var chest: MeshInstance3D = body.parts["Chest"]
@@ -77,6 +77,9 @@ func _run() -> void:
 	var hand_after := (body.parts["LeftHand"] as MeshInstance3D).global_position
 	check(hand_after.distance_to(hand_before) > 0.2, "posing the arm moves the hand")
 	check(hand_after.z < hand_before.z, "positive X rotation swings the arm forward (-Z)")
+	body.set_visual_layer(20)
+	check((body.parts["Chest"] as MeshInstance3D).layers == 1 << 19, "visual layer 20")
+	check(not body.set_anim_state({}), "no controller, set_anim_state returns false")
 	check(SoldierBody.bone_names().size() == SoldierBody.BONE_COUNT, "bone_names")
 	body.queue_free()
 	await process_frame

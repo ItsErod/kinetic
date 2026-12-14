@@ -3,7 +3,7 @@ extends Node3D
 ## standard humanoid bone set, a helmet with a visor and emissive team strips (red #ff2a3a, blue #2a7bff).
 ## Used for range bots, remote players and the local first-person body.
 ## Wiring: preload helper, not a PARTS entry:
-##   const SoldierBody = preload("res://scripts/character/soldier_body.gd")
+##   const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 ##   var body = SoldierBody.new(); body.team = "red"; some_character.add_child(body)
 ## It joins group "soldier_bodies". Origin is at the feet, facing -Z like every Godot character.
 ## The skeleton is the child named "Skeleton3D"; bone names follow Godot's SkeletonProfileHumanoid so retargeted
@@ -18,10 +18,10 @@ const NEUTRAL := Color(0.75, 0.82, 0.9)
 ## [bone, parent, rest position relative to the parent]. Rest rotations are identity: +X rotation swings a limb
 ## forward, the character faces -Z, its left is -X.
 const BONES := [
-	["Hips", "", Vector3(0, 0.95, 0)],
+	["Hips", "", Vector3(0, 0.9, 0)],
 	["Spine", "Hips", Vector3(0, 0.12, 0)],
 	["Chest", "Spine", Vector3(0, 0.2, 0)],
-	["Neck", "Chest", Vector3(0, 0.25, 0)],
+	["Neck", "Chest", Vector3(0, 0.22, 0)],
 	["Head", "Neck", Vector3(0, 0.1, 0)],
 	["LeftShoulder", "Chest", Vector3(-0.06, 0.2, 0)],
 	["LeftUpperArm", "LeftShoulder", Vector3(-0.14, 0, 0)],
@@ -32,11 +32,11 @@ const BONES := [
 	["RightLowerArm", "RightUpperArm", Vector3(0, -0.28, 0)],
 	["RightHand", "RightLowerArm", Vector3(0, -0.26, 0)],
 	["LeftUpperLeg", "Hips", Vector3(-0.1, -0.05, 0)],
-	["LeftLowerLeg", "LeftUpperLeg", Vector3(0, -0.42, 0)],
-	["LeftFoot", "LeftLowerLeg", Vector3(0, -0.42, 0)],
+	["LeftLowerLeg", "LeftUpperLeg", Vector3(0, -0.4, 0)],
+	["LeftFoot", "LeftLowerLeg", Vector3(0, -0.4, 0)],
 	["RightUpperLeg", "Hips", Vector3(0.1, -0.05, 0)],
-	["RightLowerLeg", "RightUpperLeg", Vector3(0, -0.42, 0)],
-	["RightFoot", "RightLowerLeg", Vector3(0, -0.42, 0)],
+	["RightLowerLeg", "RightUpperLeg", Vector3(0, -0.4, 0)],
+	["RightFoot", "RightLowerLeg", Vector3(0, -0.4, 0)],
 ]
 const BONE_COUNT := 19
 ## Bones hidden for the local first-person view (camera sits inside the head).
@@ -117,6 +117,23 @@ func tri_count() -> int:
 			else:
 				total += (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 	return total
+
+
+## Puts every part on one visual layer (1 based, as in the editor): AnimTuning.BODY_LAYER_FIRST_PERSON (19) for
+## the local first-person body, BODY_LAYER_THIRD_PERSON (20) for everyone else's.
+func set_visual_layer(layer: int) -> void:
+	for mi in parts.values():
+		(mi as MeshInstance3D).layers = 1 << (layer - 1)
+
+
+## The soldier_factory contract: takes the player anim state Dictionary and passes it to the animation controller
+## child (game/anim_controller.gd) when there is one. Returns false when there is none.
+func set_anim_state(state: Dictionary) -> bool:
+	for c in get_children():
+		if c.has_method("set_anim_state") and c is AnimationMixer:
+			c.call("set_anim_state", state)
+			return true
+	return false
 
 
 ## World position of a bone (the body must be in the tree).
@@ -223,9 +240,9 @@ func _part_specs() -> Dictionary:
 			["armor", Vector3(0, -0.1, -0.03), Vector2(0.075, 0.03), Vector2(0.08, 0.03), 0.14],
 		]
 		s[side + "Hand"] = [["dark", Vector3(0, -0.06, -0.01), Vector2(0.06, 0.09), Vector2(0.075, 0.08), 0.12]]
-		s[side + "UpperLeg"] = [["fabric", Vector3(0, -0.21, 0), Vector2(0.12, 0.13), Vector2(0.15, 0.16), 0.42]]
+		s[side + "UpperLeg"] = [["fabric", Vector3(0, -0.2, 0), Vector2(0.12, 0.13), Vector2(0.15, 0.16), 0.4]]
 		s[side + "LowerLeg"] = [
-			["fabric", Vector3(0, -0.21, 0), Vector2(0.09, 0.1), Vector2(0.12, 0.12), 0.42],
+			["fabric", Vector3(0, -0.2, 0), Vector2(0.09, 0.1), Vector2(0.12, 0.12), 0.4],
 			["armor", Vector3(0, -0.03, -0.07), Vector2(0.1, 0.03), Vector2(0.11, 0.035), 0.12],
 		]
 		s[side + "Foot"] = [["dark", Vector3(0, -0.015, -0.05), Vector2(0.11, 0.27), Vector2(0.1, 0.2), 0.09]]
