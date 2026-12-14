@@ -8,6 +8,7 @@ extends CharacterBody3D
 ## placeholder body and gets set_anim_state(get_anim_state()) every physics frame.
 
 const Tuning = preload("res://scripts/tuning.gd")
+const BotBrain = preload("res://scripts/bots/bot_brain.gd")
 
 const TEAM_RED_COLOR := Color("#ff2a3a")
 const TEAM_BLUE_COLOR := Color("#2a7bff")
@@ -76,6 +77,10 @@ func _ready() -> void:
 	_build_placeholder()
 	_try_attach_soldier()
 	set_team(team)
+	if get_node_or_null("Brain") == null:
+		var brain := BotBrain.new()
+		brain.name = "Brain"
+		add_child(brain)
 
 
 # ---------------------------------------------------------------- build
