@@ -45,7 +45,9 @@ func _on_timeout():
 	for light in area_lights:
 		add_light_shaft(light)
 
-func add_light_shaft(light: SpotLight3D) -> void:
+func add_light_shaft(light: Node) -> void:
+	if not (light is SpotLight3D):
+		return
 	if not light.has_method("get_range"):
 		return
 	

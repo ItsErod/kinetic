@@ -3,7 +3,8 @@ extends Node3D
 
 signal rooms_ready(count: int)
 
-const FIRST_AMBIENT := "res://scripts/hub/ambient_npcs.gd"
+# Hub demo cut (lead, Dec 14 1:33 PM): ambient_npcs.gd and ambient_drones.gd stay out until their navmesh versions land.
+const FIRST_AMBIENT := "res://scripts/hub/parkour_demo_runners.gd"
 const ROOM_SCRIPTS := [
 	"res://scripts/hub/room_range.gd",
 	"res://scripts/hub/room_armory.gd",
@@ -11,8 +12,6 @@ const ROOM_SCRIPTS := [
 	"res://scripts/hub/room_team_locker.gd",
 	"res://scripts/hub/hub_yard.gd",
 	FIRST_AMBIENT,
-	"res://scripts/hub/ambient_drones.gd",
-	"res://scripts/hub/parkour_demo_runners.gd",
 	"res://scripts/audio/hub_ambient_sound.gd",
 ]
 
