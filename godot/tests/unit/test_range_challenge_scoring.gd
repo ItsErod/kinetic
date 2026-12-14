@@ -11,7 +11,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var script := load("res://godot/scripts/systems/range_challenge_scoring.gd")
+	var script := load("res://scripts/systems/range_challenge_scoring.gd")
 	var node := Node3D.new()
 	node.set_script(script)
 	root.add_child(node)

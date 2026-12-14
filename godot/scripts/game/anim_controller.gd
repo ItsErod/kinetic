@@ -19,6 +19,9 @@ const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 const AnimClipsParkour = preload("res://scripts/game/anim_clips_parkour.gd")
 const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
+## k01: extra Kimodo clips loaded from external_dir into the library (not states; read them with has_clip and get_clip).
+const EXTRA_CLIPS: Array[String] = ["run", "run_start", "run_stop", "walk_strafe_left", "walk_strafe_right", "walk_backpedal", "wall_climb", "tablet_raise", "slide_low_full", "wallrun_left_full", "wallrun_right_full"]
+const EXTRA_LOOPING: Array[String] = ["run", "walk_strafe_left", "walk_strafe_right", "walk_backpedal"]
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
@@ -400,6 +403,17 @@ func clip_length(s: String) -> float:
 	return lib.get_animation(s).length if lib.has_animation(s) else 0.0
 
 
+## k01: true when the library has a clip with this name (state clips and EXTRA_CLIPS).
+func has_clip(n: String) -> bool:
+	return get_animation_library("").has_animation(n)
+
+
+## k01: the clip with this name, or null when absent. tablet_raise is full body: the wrist tablet uses only its LeftShoulder, LeftUpperArm, LeftLowerArm and LeftHand tracks.
+func get_clip(n: String) -> Animation:
+	var lib := get_animation_library("")
+	return lib.get_animation(n) if lib.has_animation(n) else null
+
+
 func play_position() -> float:
 	var pb := playback()
 	return pb.get_current_play_position() if pb != null else 0.0
@@ -474,6 +488,14 @@ func load_external_clips(dir: String) -> Array[String]:
 			lib.remove_animation(s)
 		lib.add_animation(s, anim)
 		out.append(s)
+	for s in EXTRA_CLIPS:
+		var extra := _load_one(dir, s)
+		if extra == null:
+			continue
+		if lib.has_animation(s):
+			lib.remove_animation(s)
+		lib.add_animation(s, extra)
+		out.append(s)
 	external_loaded = out
 	if out.size() > 0:
 		_build_machine()
@@ -493,7 +515,7 @@ func _load_one(dir: String, s: String) -> Animation:
 		var anim := _animation_from(res)
 		if anim != null:
 			var r := retarget(anim)
-			r.loop_mode = Animation.LOOP_LINEAR if s in AnimClips.LOOPING else Animation.LOOP_NONE
+			r.loop_mode = Animation.LOOP_LINEAR if (s in AnimClips.LOOPING or s in EXTRA_LOOPING) else Animation.LOOP_NONE
 			return r
 	return null
 

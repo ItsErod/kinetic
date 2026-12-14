@@ -22,10 +22,10 @@ func apply_preset() -> void:
 	# Apply the current preset to all ShaderMaterials in the group
 	var shader_materials = get_tree().get_nodes_in_group("ShaderMaterial")
 	for mat in shader_materials:
-		if mat.has_method("set_shader_param"):
-			mat.set_shader_param("effect_name", effect_name)
-			mat.set_shader_param("intensity", intensity)
-			mat.set_shader_param("color_tint", color_tint)
+		if mat.has_method("set_shader_parameter"):
+			mat.set_shader_parameter("effect_name", effect_name)
+			mat.set_shader_parameter("intensity", intensity)
+			mat.set_shader_parameter("color_tint", color_tint)
 
 func _on_preset_changed(new_effect_name: String, new_intensity: float, new_color_tint: Color) -> void:
 	effect_name = new_effect_name

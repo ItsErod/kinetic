@@ -10,9 +10,11 @@ func _ready() -> void:
 	# Set initial properties for the directional light
 	directional_light.light_energy = 0.9
 	directional_light.light_color = Color(0.78, 0.82, 0.88)
-	directional_light.shadow_blur = 3.0
+	directional_light.shadow_enabled = true
+	directional_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	directional_light.shadow_blur = 1.2
+	directional_light.light_volumetric_fog_energy = 1.5
 	directional_light.shadow_normal_bias = 0.5
-	directional_light.shadow_distance = 6.0
 	directional_light.rotation_degrees = Vector3(-60, 30, 0)
 	
 	# Set the sky colour

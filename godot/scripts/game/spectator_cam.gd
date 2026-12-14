@@ -16,7 +16,8 @@ const SPECT_FOV := 70.0
 const SPECT_OFFSET := Vector3(0.7, 2.0, 3.2)
 const SPECT_LOOK_HEIGHT := 1.5
 const SPECT_LOOK_AHEAD := 2.0
-const SPECT_SPRING := 40.0
+## Stiffness of the critically damped follow spring. 120 keeps the lag behind a 3 m/s runner near 0.55 m (D36 tuning).
+const SPECT_SPRING := 120.0
 const SPECT_LABEL_HEIGHT := 2.3
 const SPECT_LABEL_SIZE := 48
 const SPECT_LABEL_PIXEL := 0.005

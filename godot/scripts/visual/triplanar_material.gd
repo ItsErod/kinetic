@@ -13,7 +13,7 @@ uniform sampler2D edge_tex : filter_linear_mipmap;
 uniform sampler2D grime_tex : filter_linear_mipmap;
 uniform float uv_scale : hint_range(0.0, 10.0) = 0.5;
 uniform float wear : hint_range(0.0, 1.0) = 0.3;
-uniform vec4 tint : hint_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 
 vec3 triplanar(sampler2D tex, vec3 pos, vec3 nrm, float scale) {
 	vec3 p = pos * scale;

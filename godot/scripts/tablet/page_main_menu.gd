@@ -138,10 +138,10 @@ func select_item(index: int) -> void:
 			sb.bg_color = PANEL_COLOR
 			sb.border_color = CYAN_COLOR
 			sb.border_width_left = 3
-			panel.add_theme_style_override("panel", sb)
+			panel.add_theme_stylebox_override("panel", sb)
 		else:
 			panel.custom_minimum_size.x = 847
-			panel.remove_theme_style_override("panel")
+			panel.remove_theme_stylebox_override("panel")
 
 func _activate(index: int) -> void:
 	var ids := ["play", "loadout", "customize", "profile", "leaderboards", "settings", "quit"]

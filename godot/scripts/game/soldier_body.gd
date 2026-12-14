@@ -19,6 +19,7 @@ signal armor_changed(slot: String, id: String)
 const TeamManager = preload("res://scripts/game/team_manager.gd")
 const MeshKit = preload("res://scripts/game/mesh_kit.gd")
 const SoldierArmor = preload("res://scripts/game/soldier_armor.gd")
+const SkeletonMirror = preload("res://scripts/game/skeleton_mirror.gd")
 ## Folder of optional generated models (git-ignored).
 const MODEL_DIR := "res://assets/local/models/soldier/"
 const ARMOR_SLOTS: Array[String] = ["helmet", "torso", "arms", "legs"]
@@ -68,6 +69,9 @@ var armor_meshes: Dictionary = {}
 var armor_ids: Dictionary = {}
 ## True when res://assets/local/models/soldier/base.glb replaced the code-built body.
 var external_base := false
+## The pm06 player model (game/skeleton_mirror.gd) when res://assets/local/models/player/soldier.glb exists. It carries
+## the gear too, so the code-built armor hides while it is on.
+var player_model: Node3D = null
 
 var _mat: Dictionary = {}           # fabric, webbing, rubber, armor, dark, metal, visor, strip, accent
 var _attach: Dictionary = {}        # bone -> BoneAttachment3D
@@ -223,7 +227,7 @@ func _refresh_all() -> void:
 func _refresh_bone(bone: String) -> void:
 	for mi in bone_meshes(bone):
 		var m := mi as MeshInstance3D
-		if m.name == "Mesh" and external_base:
+		if external_base and (m.name == "Mesh" or (player_model != null and str(m.name).begins_with("Armor_"))):
 			m.visible = false
 			continue
 		m.visible = not _hidden.has(bone)
@@ -313,6 +317,9 @@ func _build_parts() -> void:
 			parts[bone] = _commit(bone, "Mesh", by_bone[bone])
 	var ext := _load_external(MODEL_DIR + "base.glb", "BaseModel")
 	external_base = not ext.is_empty()
+	if not external_base:
+		player_model = SkeletonMirror.attach_to(self)
+		external_base = player_model != null
 
 
 func _build_armor(slot: String, id: String) -> Array:

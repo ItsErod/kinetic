@@ -16,7 +16,7 @@ const LINES := [
 	# 2. Cross-hub span between the two catwalk levels, about flat, north of the range lane.
 	[Vector3(-30.0, 5.0, 20.0), Vector3(30.0, 5.2, 20.0)],
 	# 3. Parkour course finish pad (COURSE_ORIGIN + landing, pad top 1 m) to the range entrance.
-	[Vector3(52.0, 3.7, 51.0), Vector3(11.0, 5.4, 31.0)],
+	[Vector3(52.0, 3.7, 51.0), Vector3(17.0, 5.4, 33.0)],
 	# 4. Backdrop side along the north wall under the skyline, uphill west to east up to the wall top.
 	[Vector3(15.0, 2.6, -57.0), Vector3(55.0, 7.2, -57.0)],
 ]
