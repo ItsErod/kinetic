@@ -301,7 +301,7 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | D94 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
 | D95 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
 | D96 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
-| D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | in progress |
+| D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | done, awaiting review |
 | D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | queued, after D37 |
 | D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | queued, after D38 |
 | D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | queued, after D39 |

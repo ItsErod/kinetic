@@ -249,3 +249,39 @@ const VIEWER_ZOOM_STEP := 0.25
 const VIEWER_BONE_COLOR := Color(0.2, 1.0, 0.6)
 const VIEWER_JOINT_COLOR := Color(1.0, 0.85, 0.2)
 const VIEWER_JOINT_SIZE := 0.025
+
+# --- Wrist tablet arm (game/tablet_arm.gd, D37, inbox M2, docs/kb/briefs/tablet.md) ---
+
+## Raise and lower times (s), cubic ease.
+const TABLET_RAISE_TIME := 0.35
+const TABLET_LOWER_TIME := 0.25
+## Raised: the WristSocket (centre of the tablet back plate) sits on the camera forward axis this far away, screen facing
+## the camera (camera space, +Z toward the viewer).
+const TABLET_RAISED_DISTANCE := 0.4
+## Target share of the window width the screen fills when raised, and the camera fov and aspect it is measured at.
+const TABLET_SCREEN_FRACTION := 0.78
+const TABLET_FRAME_FOV := 75.0
+const TABLET_FRAME_ASPECT := 16.0 / 9.0
+## How the tablet sits on the forearm: elbow to wrist direction in socket space (wrist to the right, a little away
+## and a little up, so the elbow comes in low and near like a soldier checking a wrist computer), how far from the elbow the back plate
+## centre sits along the forearm, and how far it stands off the forearm axis (over the forearm guard).
+const TABLET_FOREARM_DIR := Vector3(0.82, 0.18, -0.56)
+const TABLET_SOCKET_ALONG := 0.15
+const TABLET_SOCKET_DEPTH := 0.052
+## Hand at the wrist: slight bend down and a curl toward the thumb (degrees, hand bone local).
+const TABLET_HAND_BEND := Vector3(-12.0, 0.0, 8.0)
+## Upper arm length of the shared skeleton (LeftLowerArm offset); the shoulder anchor slides along the arm so the elbow
+## always lands where the socket needs it (the rest of the body is hidden).
+const TABLET_UPPER_ARM := 0.28
+## Idle sway and breathing at strength 1: breathing 0.25 Hz, sway (m, degrees, Hz). Ready room sway is stronger.
+const TABLET_BREATH_HZ := 0.25
+const TABLET_BREATH_AMP := 0.004
+const TABLET_SWAY_AMP := 0.003
+const TABLET_SWAY_ROT := 0.6
+const TABLET_SWAY_HZ := 0.13
+const TABLET_READY_ROOM_SWAY := 1.6
+## Below this raise the arm is hidden (it is at the hip, out of view).
+const TABLET_HIDE_BELOW := 0.02
+## Viewmodel segments (game/viewmodel_arms.gd segments keys) hidden while the tablet arm is up, so there are not two
+## left arms. Change to the r_ keys to hide the right arm instead (see docs/kb/questions, tablet arm).
+const TABLET_HIDE_VIEWMODEL: Array[String] = ["l_upper", "l_fore", "l_hand"]

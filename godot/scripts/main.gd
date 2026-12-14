@@ -20,6 +20,7 @@ const PARTS := [
 	"res://scripts/game/viewmodel_arms.gd",
 	"res://scripts/game/soldier_factory.gd",
 	"res://scripts/game/anim_debug_viewer.gd",
+	"res://scripts/game/tablet_arm.gd",
 ]
 
 
