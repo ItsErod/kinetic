@@ -48,11 +48,21 @@ Live worker status: https://bots.erod.dev
 
 ## Branches
 
+Checked with git ls-remote on Dec 14 2026, about 10:30 AM ET.
+
 | Branch | Who writes it | Purpose |
 | --- | --- | --- |
-| `godot-port` | Claude Code integrator (fast-forward only) | Integration branch. Every worker bases on it. Auto-builder exports from it. |
-| `godot-claude` | Claude Code on the PC | Claude chunks plus reviewed and fixed commits from the other workers. Fast-forwarded into godot-port. |
+| `godot-port` | merge lane (fast-forward only) | Integration branch. Every worker bases on it. Auto Build makes Windows and Mac dev builds from it. |
+| `godot-claude` | Claude Code on the PC | Claude Code jobs (hardest jobs only). |
+| `godot-astra` | Astra (Codex) | Heavy jobs, Claude's queue while Claude is limited, mfix_ and tfix_ jobs. |
+| `godot-duet` | Claude Duet (cloud) | D jobs from the inbox and the Duet feeder (Godot only). |
+| `godot-strata` | Strata on the PC | Blender model scripts first, then sr_* jobs when idle. |
+| `godot-pcedit` | PC edit lane (local model) | Small PC edit jobs (PCnnn). |
 | `godot-mac` | M1 Pro local worker | G jobs. |
-| `godot-m5` | M5 Pro local worker | M5 jobs. |
-| `godot-duet` | Claude Duet | D jobs. |
-| `main` | integrator, at release time | Released versions. The frozen Bevy build lives here too. |
+| `godot-m5` | M5 Pro local worker | M5 jobs (M5 stopped by Ethan Dec 14 2026, 10:05 AM ET). |
+| `kb` | the bots and workers | This knowledge base (docs/kb). Plain commits only. Each bot owns its sections. |
+| `main` | release time | Released versions. The frozen Bevy build lives here too. |
+| `blender-pipeline` | Blender tooling | Blender helper scripts and previews (last change Dec 13). |
+| `pipeline/macos-release` | KINETIC Pipeline | release-godot.ps1 attaches the macOS zip to releases. Not merged into godot-port yet. |
+| `anim-pass`, `hub-pass`, `visual-pass-v0.1.0`, `cursor/kinetic-v0.1.0-df8a` | older passes | Dec 13 passes from before the Godot worker setup. History only. |
+| `worker-queue`, `worker/mac/T002 to T013`, `worker/pc/T005 to T009` | old Bevy workers | Bevy era worker queue and task branches (Bevy is frozen). History only. |
