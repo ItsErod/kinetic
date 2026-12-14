@@ -75,3 +75,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c53 (inbox M13, Dec 13, 11:37 PM ET): game flow and ready room under scripts/flow/, tests tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd hook left to its owner.
 
 - c54 (inbox M14, Dec 13, 11:41 PM ET): play transition, screen_wipe and leave match in scripts/flow/, test tests/unit/test_play_flow.gd (5 tests).
+
+- c55 (inbox M15, Dec 13, 11:44 PM ET): in game tablet part scripts/tablet/tablet_ingame.gd, test tests/unit/test_tablet_ingame.gd (5 tests). Not in PARTS until wrist_tablet.gd is swapped by its owner.

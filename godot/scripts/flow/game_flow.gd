@@ -260,9 +260,11 @@ func quit_game() -> void:
 		get_tree().quit()
 
 
-## A lowered tablet rig on the player's camera (when there is one and no hub rig yet).
+## A lowered tablet rig on the player's camera (when there is one, no hub rig yet and no in game tablet part, c55).
 func _attach_hub_rig() -> void:
 	if hub_rig != null and is_instance_valid(hub_rig):
+		return
+	if get_tree().get_first_node_in_group("tablet_ingame") != null:
 		return
 	var cam := get_tree().get_first_node_in_group("player_camera") as Camera3D
 	if cam == null:

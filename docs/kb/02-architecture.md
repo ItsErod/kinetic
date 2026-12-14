@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| tablet_ingame, tablet_up | godot/scripts/tablet/tablet_ingame.gd | tablet action toggles a TabletRig plus TabletUI ingame; raise(), lower(), toggle(), is_up(); signal toggled(up); group tablet_up while up; player metas tablet_up, tablet_move_scale; static move_scale(tree), fire_blocked(tree); sfx play_ui(tablet_raise, tablet_lower, tablet_page) | c55 (M15) |
 | game_flow play flow | godot/scripts/flow/game_flow.gd | handle_action(play, quit, leave_match, resume); play(), leave_match(), quit_game(); group match_reset nodes get reset_match() on leave; --autoplay user arg; fast and quit_enabled flags for tests | c54 (M14) |
 | screen_wipe | godot/scripts/flow/screen_wipe.gd | CanvasLayer 100; await flash_to_black(t), await fade_in(t), show_linking(on), set_progress(v), alpha(); signal finished(to_black) | c54 (M14) |
 | game_flow, ready_room | godot/scripts/flow/game_flow.gd, godot/scripts/flow/ready_room.gd | states BOOT, READY_ROOM, LOADING_HUB, HUB, MATCH; signal state_changed(old, new); boot(skip), build_hub(), enter_ready_room(); static should_skip_menu(), main_parts(); ready_room signal action_requested | c53 (M13) |

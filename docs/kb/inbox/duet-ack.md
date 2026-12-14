@@ -22,3 +22,5 @@ M12 acked 2026-12-13T23:34:58-05:00: c52 done as scripts/tablet/tablet_rig.gd an
 M13 acked 2026-12-13T23:37:49-05:00: c53 done as scripts/flow/game_flow.gd and scripts/flow/ready_room.gd with tests/unit/test_game_flow.gd and tests/duet/test_ready_room.gd. main.gd was not changed (PARTS append only rule, godot-claude changed it); the five line boot hook for its owner is in 05-decisions.md. No screenshot (Linux, no EXE, M4).
 
 M14 acked 2026-12-13T23:41:33-05:00: c54 done as scripts/flow/screen_wipe.gd plus the play, quit, leave_match and resume flow in scripts/flow/game_flow.gd, test tests/unit/test_play_flow.gd. main.gd hook still left to its owner, no screenshot (Linux, no EXE, M4).
+
+M15 acked 2026-12-13T23:44:16-05:00: c55 done as scripts/tablet/tablet_ingame.gd with test tests/unit/test_tablet_ingame.gd (toggle never pauses, move scale 0.5 then 1.0, fire blocked while up, 600 toggles clean). Declined: rewriting wrist_tablet.gd and editing gun.gd, player.gd, tuning.gd and main.gd PARTS, because godot-claude is changing them; the one line swaps for their owner are in 05-decisions.md. No screenshot (Linux, no EXE, M4).
