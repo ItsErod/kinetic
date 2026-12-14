@@ -69,3 +69,5 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c50 (inbox M10, Dec 13, 11:31 PM ET): tablet device, maths, screen shader and status page under scripts/tablet/, test tests/duet/test_tablet_device.gd. wrist_tablet.gd untouched.
 
 - c51 (inbox M11, Dec 13, 11:40 PM ET): tablet_ui shell in scripts/tablet/tablet_ui.gd, unit test tests/unit/test_tablet_ui_shell.gd run by tests/duet/test_duet_units.gd.
+
+- c52 (inbox M12, Dec 13, 11:47 PM ET): tablet rig and background blur, test tests/duet/test_tablet_rig.gd. Device screen sits on its origin when the frame is hidden.
