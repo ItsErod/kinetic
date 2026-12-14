@@ -17,12 +17,12 @@ func _ready() -> void:
 	timer.one_shot = true
 	timer.timeout.connect(_on_timeout)
 	
-	label.rect_min_size = Vector2(font_size * 3, font_size * 2)
-	label.alignment_horizontal = HORIZONTAL_ALIGNMENT_CENTER
-	label.alignment_vertical = VERTICAL_ALIGNMENT_CENTER
-	label.font_size = font_size
+	label.custom_minimum_size = Vector2(font_size * 3, font_size * 2)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
 	label.text = ""
-	label.color = text_color
+	label.add_theme_color_override("font_color", text_color)
 	
 	visible = false
 
@@ -50,7 +50,7 @@ func _update_label() -> void:
 		label.text = str(countdown)
 	else:
 		label.text = "GO"
-		label.color = accent_color
+		label.add_theme_color_override("font_color", accent_color)
 
 func _on_timeout() -> void:
 	if not is_instance_valid(timer) or not is_instance_valid(label):

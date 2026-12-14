@@ -17,40 +17,40 @@ func _ready() -> void:
 	add_child(collection_bar)
 	collection_bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	collection_bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	collection_bar.rect_min_size = Vector2(10, 0)
-	collection_bar.rect_position = Vector2(5, 40)
+	collection_bar.custom_minimum_size = Vector2(10, 0)
+	collection_bar.position = Vector2(5, 40)
 	
 	# ID label
 	add_child(label_id)
 	label_id.text = "ID"
-	label_id.font_size = 26
+	label_id.add_theme_font_size_override("font_size", 26)
 	label_id.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	label_id.rect_position = Vector2(15, 10)
+	label_id.position = Vector2(15, 10)
 	
 	# Title label
 	add_child(label_title)
-	label_title.font_size = 24
+	label_title.add_theme_font_size_override("font_size", 24)
 	label_title.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-	label_title.rect_position = Vector2(150, 10)
+	label_title.position = Vector2(150, 10)
 	
 	# Author label
 	add_child(label_author)
-	label_author.font_size = 22
+	label_author.add_theme_font_size_override("font_size", 22)
 	label_author.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
-	label_author.rect_position = Vector2(150, 40)
+	label_author.position = Vector2(150, 40)
 	
 	# Date label
 	add_child(label_date)
-	label_date.font_size = 22
+	label_date.add_theme_font_size_override("font_size", 22)
 	label_date.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
-	label_date.rect_position = Vector2(150, 70)
+	label_date.position = Vector2(150, 70)
 	
 	# Lock label
 	add_child(lock_label)
 	lock_label.text = "LOCKED"
-	lock_label.font_size = 24
+	lock_label.add_theme_font_size_override("font_size", 24)
 	lock_label.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
-	lock_label.rect_position = Vector2(150, 10)
+	lock_label.position = Vector2(150, 10)
 
 func setup(entry: Dictionary, locked: bool) -> void:
 	self.entry = entry

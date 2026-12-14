@@ -73,7 +73,7 @@ func _create_stencils() -> void:
 	for i in range(min(self.stencil_positions.size(), 40)):
 		var label = Label3D.new()
 		label.text = texts[i % texts.size()]
-		label.color = TEXT_COLOR
+		label.modulate = TEXT_COLOR
 		label.pixel_size = FONT_SIZE
 		label.outline_size = OUTLINE_SIZE
 		label.double_sided = true
