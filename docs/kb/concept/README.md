@@ -246,12 +246,25 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#C8702A` smog, `#C1302C` red, `#3FD4FF` cyan
 - Materials: Wet concrete, steel.
 
-## HUD options (candidate, Ethan picks one)
+## HUD direction (LOCKED, Ethan, Dec 13 2026, about 10:55 PM ET)
+
+Diegetic first: ammo counter on the gun, health and minimap on the forearm tablet. Plus thin Titanfall style angular panels on screen
+only for movement speed, the wallrun meter and the compass. No health or ammo panels on screen.
+
+### HUD final: diegetic plus Titanfall movement panels (LOCKED)
+
+![HUD final](hud_final.jpg)
+
+- Caption: Combined direction in the same corridor: ammo 27 on the carbine counter, wrist tablet on the left forearm with health and minimap, angular compass strip at top, speed readout and segmented wallrun meter bottom centre.
+- Palette: `#DDE6EA` panel lines, `#1C2024` panel fill at 40%, `#C1302C` meter accent and team light, `#2F66C8` team light
+- Notes: in game, keep the bottom centre movement panel clear of the raised tablet (move it up or fade it while the tablet is raised).
+
+## HUD options (HUD 1 and HUD 4 LOCKED, others retired)
 
 Five distinct HUD directions, first person in the facility with the carbine in view. Contact sheet: [hud_sheet.jpg](hud_sheet.jpg).
 Any letters in these images are placeholders; real HUD copy and numbers come from the game.
 
-### HUD 1: diegetic only (candidate)
+### HUD 1: diegetic only (LOCKED)
 
 ![HUD 1](hud_1_diegetic.jpg)
 
@@ -259,7 +272,7 @@ Any letters in these images are placeholders; real HUD copy and numbers come fro
 - Palette: `#2A2724` concrete shadow, `#C1302C` red, `#2F66C8` blue, `#D8D2C4` counter digits
 - Notes: cleanest view; needs the arm or a glance pose to read health.
 
-### HUD 2: helmet visor (candidate)
+### HUD 2: helmet visor (retired)
 
 ![HUD 2](hud_2_visor.jpg)
 
@@ -267,7 +280,7 @@ Any letters in these images are placeholders; real HUD copy and numbers come fro
 - Palette: `#E6E8EA` UI white, `#C1302C` team accent, `#141518` visor rim
 - Notes: matches the Fallout 4 power armor and Iron Man brief; colours customizable.
 
-### HUD 3: minimal corners (candidate)
+### HUD 3: minimal corners (retired)
 
 ![HUD 3](hud_3_minimal_corners.jpg)
 
@@ -275,7 +288,7 @@ Any letters in these images are placeholders; real HUD copy and numbers come fro
 - Palette: `#F2F2F2` UI white, `#C1302C` team accent
 - Notes: least intrusive screen HUD, easiest to build.
 
-### HUD 4: Titanfall angular (candidate)
+### HUD 4: Titanfall angular (LOCKED, movement speed, wallrun meter and compass panels only)
 
 ![HUD 4](hud_4_titanfall_angular.jpg)
 
@@ -283,7 +296,7 @@ Any letters in these images are placeholders; real HUD copy and numbers come fro
 - Palette: `#DDE6EA` UI pale, `#C1302C` meter accent, `#1C2024` panel fill at 40%
 - Notes: shows parkour state, which suits a movement shooter.
 
-### HUD 5: hybrid with wrist hologram (candidate)
+### HUD 5: hybrid with wrist hologram (retired)
 
 ![HUD 5](hud_5_hybrid_holo.jpg)
 
