@@ -75,6 +75,7 @@ const PARTS := [
 	"res://scripts/ui/frame_graph.gd",
 	"res://scripts/hub/hub_glass_panes.gd",
 	"res://scripts/debug/replay_mode.gd",
+	"res://scripts/fx/red_team_emissive_material.gd",
 ]
 
 
