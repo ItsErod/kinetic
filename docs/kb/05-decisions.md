@@ -62,3 +62,7 @@ a later entry can replace an earlier one by saying so.
 ## 2026-12-13, 9:58 PM ET (questions round, KINETIC bot)
 
 - **Duet tuning numbers** (KINETIC bot, answer to questions/20261213-2130-duet-tuning-numbers.md). Duet does not edit scripts/tuning.gd (integrator owned). Duet scripts keep @export vars; defaults that duplicate a tuning.gd value must read the Tuning constant instead of a literal; Duet-only gameplay numbers stay as commented @export defaults (animation numbers stay in game/anim_tuning.gd). The integrator may centralize them during review. Why: file ownership, one source of truth for shared numbers, no merge conflicts in tuning.gd.
+
+## 2026-12-13, 10:00 PM ET (loadout slots, Ethan)
+
+- **Loadout slots: four** (Ethan, 2026-12-13 10:00 PM ET). The loadout has four slots: primary, sidearm, blade, tactical, in that order. The blade is its own slot, not just quick melee. This supersedes the provisional primary, secondary, tactical default (9:58 PM ET answer in questions/20261213-2131-duet-loadout-slots.md), the 3-slot list (primary, sidearm, blade) in 04-design-specs.md and the D12 tablet brief. The tablet loadout page (godot/scripts/tablet/page_loadout.gd) and profile_store use these four slots in this order.
