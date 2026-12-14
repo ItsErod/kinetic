@@ -49,6 +49,9 @@ var _rate := 1.0
 var _external_done := false
 var _pushed: Dictionary = {}
 var _has_pushed := false
+## k01: true when the walk state plays the walk, run and sprint speed mix; last ground speed for it.
+var _loco_blend := false
+var _loco_speed := 0.0
 
 
 func _init() -> void:
@@ -284,6 +287,11 @@ func update(inputs: Dictionary, delta: float) -> String:
 	_land_t = maxf(_land_t - delta, 0.0)
 	_roll_t = maxf(_roll_t - delta, 0.0)
 	_rate = cycle_rate(s, speed)
+	_loco_speed = speed
+	if s == "sprint" and "sprint" in external_loaded:
+		_rate = loco_rate("sprint", speed)
+	elif s == "walk" and "walk" in external_loaded:
+		_rate = 1.0 if _loco_blend else loco_rate("walk", speed)
 	if _forced == "":
 		set_state(s)
 	_apply_rates()
@@ -305,6 +313,30 @@ static func cycle_rate(s: String, speed: float) -> float:
 		_:
 			return 1.0
 	return clampf(speed / base, AnimTuning.CYCLE_RATE_MIN, AnimTuning.CYCLE_RATE_MAX)
+
+
+## k01 cadence: walk, run and sprint weights by ground speed (linear between the authored clip speeds). Sums to 1.
+static func loco_weights(speed: float) -> Dictionary:
+	var cw := float(AnimTuning.CLIP_SPEED["walk"])
+	var cr := float(AnimTuning.CLIP_SPEED["run"])
+	var cs := float(AnimTuning.CLIP_SPEED["sprint"])
+	if speed <= cw:
+		return {"walk": 1.0, "run": 0.0, "sprint": 0.0}
+	if speed < cr:
+		var t := (speed - cw) / (cr - cw)
+		return {"walk": 1.0 - t, "run": t, "sprint": 0.0}
+	if speed < cs:
+		var u := (speed - cr) / (cs - cr)
+		return {"walk": 0.0, "run": 1.0 - u, "sprint": u}
+	return {"walk": 0.0, "run": 0.0, "sprint": 1.0}
+
+
+## k01 cadence: play rate of a locomotion clip so the feet match the ground, clamped to the cycle rate limits.
+static func loco_rate(clip: String, speed: float) -> float:
+	var cs := float(AnimTuning.CLIP_SPEED.get(clip, 0.0))
+	if cs <= 0.0:
+		return 1.0
+	return clampf(speed / cs, AnimTuning.CYCLE_RATE_MIN, AnimTuning.CYCLE_RATE_MAX)
 
 
 ## Travels to a state with its cross fade. One shot states restart when entered again.
@@ -376,6 +408,12 @@ func blend_weights() -> Dictionary:
 func _apply_rates() -> void:
 	for s in states():
 		var r := (_rate if s == state else 1.0) * debug_speed
+		if s in external_loaded and float(AnimTuning.LEN.get(s, 0.0)) > 0.0:
+			var k := clip_length(s) / float(AnimTuning.LEN[s])
+			if not (s in AnimClips.LOOPING):
+				r = clampf(k, 0.5, 8.0) * debug_speed
+			elif s != "walk" and s != "sprint":
+				r *= k
 		set("parameters/%s/scale/scale" % s, r)
 
 
