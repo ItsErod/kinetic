@@ -234,3 +234,25 @@ Phase C (build-probe.ps1 --playtest) runs on the hidden desktop at 1280x720, so 
 - fx01 (fog) uses section 4 values, fx02 (reflections) section 3 and 9, fx03 (bloom) section 5, fx04 (240 fps pass) section 8, 11 and 14 and now also owns the perf_presets.gd Competitive preset values.
 - M5202 wet_surface_material.gd and G204 puddle_decals.gd stay; the wet shader and grime decal jobs extend them.
 - c98 quality_presets.gd stays and gains the two new presets.
+
+## 11b. PROPOSED raised budgets (KINETIC Art, Dec 14 2026, 12:50 PM ET; pending the KINETIC lead)
+
+Ethan said at 12:24 PM that FPS is no longer a constraint (DLSS 4 is planned) and that guns, characters and the world look bad. These numbers are PROPOSED, not decided. They replace the 4K level numbers in section 11 only after the lead confirms. Until then the Blender scripts keep one BUDGET constant per asset, so a decision is a one line change, and LOD1 and LOD2 stay at 50 and 15 percent (plus 5 percent LOD3 for far bots and big props).
+
+| Asset | Section 11 (current) | PROPOSED LOD0 | Textures (proposed) |
+| --- | --- | --- | --- |
+| Soldier (body plus gear, rigged) | 30k to 40k | 60k to 80k | 4096 body, 2048 per armor piece |
+| FP arms with tablet cradle | 25k | 40k | 4096 |
+| FP carbine and SMG | 35k each | 60k each | 4096 body, 2048 attachments |
+| FP sidearm | 20k | 35k | 4096 |
+| FP knife, grenade, gadget | 12k, 6k, 15k | 20k, 10k, 25k | 2048 to 4096 |
+| FP arms plus current weapon on screen | at most 60k | 100k to 150k | |
+| Hero props | 10k to 20k | 20k to 40k | 4096 |
+| Standard props | 3k to 8k | 5k to 15k | 2048 |
+| Modular level pieces | 1k to 6k | 2k to 12k | shared tiling sets 2048 to 4096 |
+| Practical light fixtures | 600 to 4k | 2k to 8k | 1024 to 2048 |
+| Scene triangles in view, Max Quality | 12M | 24M | |
+| World texel density | 512 px/m, hero 1024 | 1024 px/m, hero 2048 | |
+| VRAM, Max Quality | 10 GB of 16 | 14 GB of 16 | |
+
+Priority after Ethan's 12:24 PM verdict: look quality is first. The Competitive preset and its perf pass criteria in section 14 are paused (not deleted); the fps limits there no longer gate a build. The look gates stay: median luma 0.30 to 0.40, p5 luma at least 0.05, neon 0 percent. Implementation order replaces section 13 steps 2 and 3 with: i00 (wire and shots), i01 (materials), i02 (lighting), i03 (dressing), then weapons (i04) and characters (i05), rooms (i06), Rooftop Yard (i07). Briefs: docs/kb/briefs/i00_audit_and_queue.md and i01 to i07.

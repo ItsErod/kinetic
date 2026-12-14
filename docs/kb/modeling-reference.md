@@ -119,3 +119,7 @@ These override the weapon concepts where they differ. Reason: Ethan asked for th
 - Neutral base colours with the team mask (COLOR_0 red or <name>_team.png) and at most one team_emissive accent.
 - Preview rendered on neutral mid grey, plus one check under red and blue light, uploaded for the Models gallery.
 - Output only in the git-ignored local asset folders (never commit PNG, JPG or GLB to the repo), through run-blender.ps1 in the background.
+
+## Raised budgets proposed (Dec 14 2026, 12:50 PM ET)
+
+See specs/render-photoreal-4k.md section 11b. PROPOSED only, pending the KINETIC lead; the Budgets table above stays in force until then.

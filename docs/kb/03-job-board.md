@@ -1,4 +1,4 @@
-﻿# Job board
+# Job board
 
 Single source of truth for every worker's queue. Grouped by worker. Each worker edits only its own section, so edits never conflict.
 The KINETIC bot keeps the Claude Code, Gaming PC (formerly Strata), M1 and M5 sections current and mirrors them into those workers' real queues.
@@ -654,3 +654,24 @@ Briefs in briefs/a01 to a04. The KINETIC Pipeline bot queues them; split into th
 | a04 team light fixtures and course sign recolor | PC edit (a04a to a04d) or Claude | 1 | new visual/team_light_fixtures.gd, lighting_pass.gd, parkour_course.gd, hub_ziplines.gd | open |
 
 Already done, not repeated: PC008 (as PC026 and PC027, merged to godot-port 10:17 AM ET) added TabletTheme.set_team; it has no caller yet, which is what a01 fixes. D57 (pages use the accent) stays open and separate.
+
+
+## Dec 14, 12:50 PM ET: art in the build (KINETIC Art, priority 0 after Ethan's 12:24 PM verdict)
+
+Briefs in briefs/i00 to i07 (index in briefs/README.md). Player visible work only; tool and tuner jobs are cut. Lane per step is in each brief (PC edit lane steps are one edit each; Claude for new files and Blender sessions). Statuses are open until Pipeline queues them.
+
+| Job | Lane | Order | Files | Status |
+| --- | --- | --- | --- | --- |
+| i00a merge godot-duet into godot-port | Pipeline | 1 | none (merge) | open, clean per merge-tree |
+| i00c shot harness, baseline shots | PC edit x2 | 2 | debug/probe_mode.gd | open |
+| i00b wire orphan look and dressing parts | PC edit x3 | 3 | main.gd PARTS | open |
+| a01 re-queue (PC032, PC035, PC033) | PC and Claude | 4 | tablet_ui.gd, ready_room.gd, tablet_team_tint.gd | open, PC033 is still a stub |
+| i01a to i01i PBR material pass (A) | Claude and PC | 5 | visual/material_*.gd, decal_scatter.gd, hub_builder.gd | open |
+| i02a to i02f lighting overhaul (B) | Claude, PC, Duet | 6 | visual/gi_rig.gd, practical_fixtures.gd, lighting_pass.gd, viewmodel_camera.gd | open |
+| i03a to i03h set dressing (C) | Claude, M5, M1, Strata, PC | 7 | data/prop_catalog.gd, world/prop_*.gd, props/*.gd | open |
+| i04a to i04g weapons in hand | Claude, Duet, PC | 8 | game/fp_weapon_model.gd, weapon_switcher.gd, weapon_models.gd | open |
+| i05a to i05g soldier on bots, FP arms | Claude, Duet | 9 | tools/blender/make_player_*.py, visual/team_mask_material.gd | open, pm03 moves from Duet to Claude |
+| i06a to i06g hub concept rooms | Claude, PC | 10 | hub/room_*.gd, main.gd | open |
+| i07a to i07f Rooftop Yard | M5, Claude, Duet | 11 | data/maps/rooftop_yard_layout.gd, maps/rooftop_*.gd | open, c133 HOLD lifted by the map order answer |
+
+Cut by the 12:22 PM rule or folded: a01f probe option and a01 unit test (folded into i00c), the k01 kimodo_validate and anim controller test follow-up (cut unless it gates the k01e build), every tuner, debug viewer, report and test-only job in the M1, M5 and Strata lanes. Kept as player visible: a02 team color side by side, a03 battle wear, a04 fixtures and sign.

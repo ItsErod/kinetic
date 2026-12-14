@@ -59,3 +59,7 @@ Must not touch: anim_controller.gd, page_*.gd (Duet D57), tablet_arm.gd, tablet_
 - Never touch godot/scripts/game/anim_controller.gd (Claude Duet owns it). Do not edit .tscn files, project.godot, autoloads or main.gd PARTS unless the brief says so (the integrator owns them).
 - No secrets in files or logs. No force-push. Commit message starts with the job id.
 - Screenshots: copy every acceptance shot to the box review folder named in the brief (the KINETIC Pipeline bot syncs PC probe output to /workspace/kinetic-review/). Name shots dev<N>-<shot>.png so before and after pair up.
+
+## Scope note (Dec 14 2026, 12:50 PM ET)
+
+a01f (probe option) and the unit test are CUT (Dec 14 12:50 PM, i00_audit_and_queue.md): the shots come from the i00c harness. PC032, PC033 (tablet_team_tint.gd is still the empty stub on every branch), PC035 must be re-queued; PC033 as a Claude job.

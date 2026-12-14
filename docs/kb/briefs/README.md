@@ -33,3 +33,16 @@ Applies Ethan's card answers (story, maps, movement, look). Read [../lore/README
 - [a02_team_color_sidebyside.md](a02_team_color_sidebyside.md): team color Set A versus Set B side by side in the ready room for Ethan's pick
 - [a03_battle_wear_edge_paint.md](a03_battle_wear_edge_paint.md): medium battle wear and dull amber climb edge paint, CC0 only
 - [a04_team_light_fixtures_and_signage.md](a04_team_light_fixtures_and_signage.md): mount the floating team light streaks in fixtures, recolor the green course sign
+
+## Art in the build (KINETIC Art, Dec 14 2026, 12:50 PM ET, after Ethan's 12:24 PM verdict)
+
+Player visible work only (Ethan, 12:22 PM): tool and tuner jobs are cut. Start with [i00_audit_and_queue.md](i00_audit_and_queue.md): what the audit found, status per target, cut or folded briefs, the recommended queue order and the proposed raised budgets.
+
+- [i00_audit_and_queue.md](i00_audit_and_queue.md): audit, prerequisites (merge godot-duet, wire the unwired parts, fixed before and after shot list), queue order
+- [i01_pbr_material_pass.md](i01_pbr_material_pass.md): A, PBR material library, surface tags, triplanar, decals, wet patches (code side)
+- [i02_lighting_overhaul.md](i02_lighting_overhaul.md): B, SDFGI, volumetric fog, shafts, practicals, SSAO, SSIL, SSR, team bounce
+- [i03_set_dressing_density.md](i03_set_dressing_density.md): C, prop catalog, safe scatter, missing prop scripts, prop list, coverage check
+- [i04_weapons_in_hand.md](i04_weapons_in_hand.md): w01 to w10 in first person, assembled GLB contract, weapon switching, overlay lighting
+- [i05_soldier_on_bots.md](i05_soldier_on_bots.md): real character model on bots, player body and FP arms, team mask shader
+- [i06_hub_concept_rooms.md](i06_hub_concept_rooms.md): the five concept rooms replace the arcade pieces
+- [i07_rooftop_dressing.md](i07_rooftop_dressing.md): Rooftop Yard builder, megastructures, roof dressing
