@@ -52,3 +52,6 @@ New game/soldier_shading.gd: realistic materials, team rim and damage flash for 
 
 ## D41 visual cleanup and checks (2026-12-13T23:02:53-05:00)
 No retro wording or nearest filtering left in godot/scripts/game. New test test_visual_rules (gated on linux). Lighting note in duet-architecture.md.
+
+## D97 tablet hologram socket (2026-12-13T23:05:04-05:00)
+HoloSocket, holo_progress, holo_size on tablet_arm.gd; raised wrist device moved low and left. Test: test_tablet_arm updated (gated on linux).

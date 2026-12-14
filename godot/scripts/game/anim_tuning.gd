@@ -285,6 +285,16 @@ const TABLET_HIDE_BELOW := 0.02
 ## Viewmodel segments (game/viewmodel_arms.gd segments keys) hidden while the tablet arm is up, so there are not two
 ## left arms. Change to the r_ keys to hide the right arm instead (see docs/kb/questions, tablet arm).
 const TABLET_HIDE_VIEWMODEL: Array[String] = ["l_upper", "l_fore", "l_hand"]
+## Raised wrist device (D97, bot answer Dec 13, 10:58 PM ET): the real size device sits low and left in camera space,
+## screen turned toward the eye, so it never covers the hologram that settles on the camera axis.
+const TABLET_WRIST_RAISED_POS := Vector3(-0.11, -0.17, -0.33)
+## Extra roll of the raised wrist (degrees, about the screen normal), a natural forearm twist.
+const TABLET_WRIST_ROLL := 10.0
+## The hologram starts unfolding out of the wrist device at this raise and settles on the axis at 1.
+const TABLET_HOLO_UNFOLD_START := 0.35
+## Hologram aspect (the 1280 x 800 tablet viewport) and the most of the view height it may cover (ultrawide cap).
+const TABLET_HOLO_ASPECT := 1280.0 / 800.0
+const TABLET_HOLO_MAX_HEIGHT := 0.9
 
 
 # --- Material shading (D39 fp_shading.gd, D40 soldier_shading.gd, presets in duet_materials.gd) ---
