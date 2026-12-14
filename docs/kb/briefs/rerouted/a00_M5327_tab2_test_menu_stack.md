@@ -1,0 +1,24 @@
+# Rerouted job a00_M5327_tab2_test_menu_stack
+
+Rerouted from astra because it hit a usage limit (standing rule: limited workers hand their queue to the others). Work on branch godot-duet, same gate, same rules as the rest of your jobs. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+---
+
+FILE: godot/tests/unit/test_tablet_menu_stack.gd
+ESCALATED JOB M5327 (failed twice on the M5). Create the file godot/tests/unit/test_tablet_menu_stack.gd.
+Write the unit test file godot/tests/unit/test_tablet_menu_stack.gd for the KINETIC Godot project. Contract: tests/run_tests.gd loads it: extends RefCounted, every method whose name starts with test_ takes no arguments and returns bool (true is pass), and may print one line on failure. Use const X = preload("res://scripts/...") for scripts under test. Only test what works without a running scene: constants, pure static functions, math, and scripts that load and .new() without a tree (free Nodes with .free()). Use ONLY members that appear in the embedded sources. Write 6 to 12 tests. Output the full file in one gdscript block.
+
+Original brief (ignore anything about running commands or reading files, the sources are embedded):
+Create godot/tests/unit/test_tablet_menu_stack.gd. It is read by tests/run_tests.gd: extends RefCounted, every method whose name starts with test_ takes no arguments and returns a bool (true means pass), and it may print one line explaining a failure before returning false. Use preload for any script you test. If the target script does not exist yet (check with FileAccess.file_exists on the res:// path), every test_ method must print "SKIP target missing" and return true.
+TARGET: godot/scripts/tablet/tablet_ui.gd (the tablet shell with a page registry and a menu stack: push_page(id, args), pop_page(), current_page_id(), stack_depth(), register_page(id, script_path)). Read it first and use its real function names. Create it with .new(), add it to a temporary Node tree only if needed, free it after.
+WHAT TO TEST: push then pop returns to the previous page, pop at depth one does nothing harmful, pushing an unknown id is ignored, stack depth tracks pushes, replace or reset returns to the root. Write 4 to 8 test_ methods.
+After creating the file run: & C:\Users\ethan\tools\godot\Godot_v4.8-stable_win64_console.exe --headless --quit-after 600 --path godot --script res://tests/run_tests.gd 2>&1 | Select-Object -Last 30
+It must print TESTS OK and no SCRIPT ERROR or Parse Error. Then also run the smoke test from the instructions.
+
+RULES FOR THIS JOB: create only the files named in this job. Do NOT edit main.gd, its PARTS list, scripts/tuning.gd, scripts/input_setup.gd, project.godot or any other existing file. Do not register input actions. Never use the em dash character. Guard everything so it works headless (null checks, no window needed). Do not open the Godot editor. Headless test runs only.
+
+PREVIOUS FAILURE: failed: no code block (28s)
+This is a re-brief. Write a SIMPLER and SHORTER version (under 110 lines), only use Godot 4.8 APIs you are certain about, no exotic enums, no optional extras.
+
+Previous error: failed: no code block (29s)
+RULES FOR THIS JOB: create only the file named in this job. Do NOT edit main.gd, scripts/tuning.gd, scripts/input_setup.gd, project.godot or any other existing file. Never use the em dash character. Guard everything so it works headless. Run the smoke test from the instructions when done.
