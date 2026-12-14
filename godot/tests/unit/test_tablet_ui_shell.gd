@@ -211,8 +211,23 @@ func test_in_device_viewport() -> bool:
 	(dev.get("ui_root") as Control).add_child(ui)
 	ui.call("register_page", "main_menu", "res://scripts/tablet/page_main_menu.gd")
 	ui.call("reset_to", "main_menu")
-	var ok: bool = ui.call("current_page_id") == "main_menu" and ui.get_viewport() == dev.get("viewport")
-	ok = ok and (ui.call("current_page") as Control).is_inside_tree()
-	dev.get_parent().remove_child(dev)
+	var viewport: SubViewport = dev.get("viewport")
+	var menu: Control = ui.call("current_page")
+	var ok: bool = ui.call("current_page_id") == "main_menu" and ui.get_viewport() == viewport
+	ok = ok and menu.is_inside_tree()
+	ui.call("register_page", "loadout", "res://tests/tablet_page_fixture.gd")
+	ui.call("push_page", "loadout")
+	var legacy: Control = ui.call("current_page")
+	var holder := legacy.get_parent() as Control
+	ui.call("pop_page")
+	ui.call("register_page", "unshown", "res://tests/tablet_page_fixture.gd")
+	var unshown: Control = ui.call("page_for", "unshown")
+	ok = ok and holder.get_parent() == null and unshown.get_parent() == null
+	# Destroy the device in the tree, including its viewport and detached page cache.
 	dev.free()
+	ok = ok and not is_instance_valid(viewport) and not is_instance_valid(ui)
+	ok = ok and not is_instance_valid(menu) and not is_instance_valid(legacy)
+	ok = ok and not is_instance_valid(holder) and not is_instance_valid(unshown)
+	if not ok:
+		print("test_in_device_viewport: device teardown must release the viewport, shell and cached pages")
 	return ok
