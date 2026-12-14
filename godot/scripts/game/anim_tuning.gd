@@ -513,3 +513,22 @@ const FX_FADE_DELAY := 0.9
 const FX_FADE_TIME := 0.6
 ## How often the effect checks whether soldier_shading rewrote the strip or visor (then it puts its rim back).
 const FX_RECHECK := 0.25
+
+# D36 killer follow camera (game/spectator_cam.gd).
+## How long the camera follows the killer before handing back (it also hands back early when the player respawns).
+const SPECT_TIME := 3.0
+## Over the shoulder offset in the killer's space: +X is its right, +Y up, +Z behind it (soldiers face -Z).
+const SPECT_OFFSET := Vector3(0.65, 1.95, 2.8)
+## Where the camera looks: this high on the killer, this far ahead of it.
+const SPECT_LOOK_HEIGHT := 1.45
+const SPECT_LOOK_AHEAD := 4.0
+## Spring stiffness (critically damped). Higher follows tighter: the lag behind a runner is about speed x 2 / sqrt(k),
+## so 120 trails a 3 m/s jog by 0.55 m and an 8 m/s sprint by 1.5 m.
+const SPECT_SPRING := 120.0
+const SPECT_FOV := 70.0
+## Callsign label above the killer.
+const SPECT_LABEL_HEIGHT := 2.25
+const SPECT_LABEL_SIZE := 48
+const SPECT_LABEL_PIXEL := 0.0035
+## How often new game_events emitters are looked for.
+const SPECT_HOOK_INTERVAL := 0.5

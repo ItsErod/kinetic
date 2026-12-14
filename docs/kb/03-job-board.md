@@ -261,7 +261,7 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 | D33 | Ledge hang and shimmy animations | P2 movement | done, awaiting review | new file godot/scripts/game/anim_ledge.gd |
 | D34 | Animation level of detail for bot crowds | P5 team deathmatch | done, awaiting review | new file godot/scripts/game/anim_lod.gd |
 | D35 | Soldier damage flash, team rim light and death fade | P6 look | done, awaiting review | new file godot/scripts/game/soldier_team_fx.gd |
-| D36 | Killer follow camera on death | P5 team deathmatch | queued | new file godot/scripts/game/spectator_cam.gd |
+| D36 | Killer follow camera on death | P5 team deathmatch | done, awaiting review | new file godot/scripts/game/spectator_cam.gd |
 
 ## Claude Duet (cloud, branch godot-duet)
 

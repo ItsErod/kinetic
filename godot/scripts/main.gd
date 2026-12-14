@@ -31,6 +31,7 @@ const PARTS := [
 	"res://scripts/game/body_assembly.gd",
 	"res://scripts/game/anim_lod.gd",
 	"res://scripts/visual/quality_presets.gd",
+	"res://scripts/game/spectator_cam.gd",
 ]
 
 
