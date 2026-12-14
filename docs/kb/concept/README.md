@@ -255,9 +255,9 @@ only for movement speed, the wallrun meter and the compass. No health or ammo pa
 
 ![HUD final](hud_final.jpg)
 
-- Caption: Combined direction in the same corridor: ammo 27 on the carbine counter, wrist tablet on the left forearm with health and minimap, angular compass strip at top, speed readout and segmented wallrun meter bottom centre.
+- Caption: Combined direction in the same corridor: ammo 27 on the carbine counter, wrist tablet on the left forearm with health and minimap fully visible, angular compass strip at top, speed readout and segmented wallrun meter in the lower right.
 - Palette: `#DDE6EA` panel lines, `#1C2024` panel fill at 40%, `#C1302C` meter accent and team light, `#2F66C8` team light
-- Notes: in game, keep the bottom centre movement panel clear of the raised tablet (move it up or fade it while the tablet is raised).
+- Notes: the movement panel (speed and wallrun meter) lives in the lower right and must never overlap the forearm tablet, at rest or raised.
 
 ## HUD options (HUD 1 and HUD 4 LOCKED, others retired)
 
