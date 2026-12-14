@@ -478,3 +478,12 @@ const UPDRAFT_ENTER_SHAKE := 0.12
 const UPDRAFT_FOV_KICK := 4.0
 const UPDRAFT_COLUMN_ALPHA := 0.08
 const UPDRAFT_SCROLL_SPEED := 1.6
+
+# Crumbling platforms (props/crumble_platform.gd, hub/hub_crumble_platforms.gd)
+const CRUMBLE_DELAY := 0.65  # seconds from first contact to collapse
+const CRUMBLE_RESPAWN := 4.0  # seconds gone before rebuilding
+const CRUMBLE_SHAKE_AMP := 0.04  # metres of tile jitter at the end of the delay
+const CRUMBLE_FALL_DIST := 6.0
+const CRUMBLE_FALL_TIME := 0.9
+const CRUMBLE_REBUILD_TIME := 0.35
+const CRUMBLE_DEBRIS_COUNT := 5
