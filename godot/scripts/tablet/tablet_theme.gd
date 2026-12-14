@@ -7,7 +7,7 @@ const TEXT: Color = Color(0.92, 0.94, 0.96)
 const MUTED: Color = Color(0.55, 0.6, 0.66)
 const RED: Color = Color(1.0, 0.25, 0.2)
 const BLUE: Color = Color(0.25, 0.55, 1.0)
-const CYAN: Color = Color(0.3, 0.9, 1.0)
+static var CYAN: Color = Color(0.92, 0.94, 0.96)
 const AMBER: Color = Color(1.0, 0.75, 0.2)
 
 const FS_TITLE: int = 40
