@@ -27,7 +27,7 @@ extends Control
 @onready var timer: Timer = $Timer
 
 func _ready() -> void:
-	tip_label.rect_min_size = Vector2(500, 100)
+	tip_label.custom_minimum_size = Vector2(500, 100)
 	tip_label.valign = "center"
 	tip_label.halign = "center"
 	tip_label.text = ""

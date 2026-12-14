@@ -22,7 +22,7 @@ func apply_feedback() -> void:
 	## Create a simple visual effect node (e.g., a colored panel).
 	var feedback_panel := Panel.new()
 	feedback_panel.color = color
-	feedback_panel.rect_min_size = Vector2(100, 100)
+	feedback_panel.custom_minimum_size = Vector2(100, 100)
 	add_child(feedback_panel)
 	
 	## Schedule the removal of the feedback panel after the specified duration.
