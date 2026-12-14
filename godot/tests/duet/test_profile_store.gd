@@ -56,7 +56,7 @@ func _initialize() -> void:
 	check(s.get_team_preference() == "blue", "invalid team ignored")
 	s.set_loadout_ids(["carbine", "carbine", " smg ", "", 7])
 	check(s.get_loadout_ids() == ["carbine", "smg", "7"], "loadout ids cleaned, got %s" % str(s.get_loadout_ids()))
-	s.snapshot_settings({"fov": 100, "sens": 0.0022, "psx": true})
+	s.snapshot_settings({"fov": 100, "sens": 0.0022})
 	s.set_section("stats", {"kills": 3})
 	check(changed.has("name") and changed.has("sections/stats"), "profile_changed emitted")
 	var count_before := changed.size()
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	check(s2.get_player_name() == "Vex", "name round trips")
 	check(s2.get_team_preference() == "blue", "team round trips")
 	check(s2.get_loadout_ids() == ["carbine", "smg", "7"], "loadout round trips")
-	check(s2.get_settings_snapshot().get("psx") == true, "settings round trip")
+	check(int(s2.get_settings_snapshot().get("fov", 0)) == 100, "settings round trip")
 	check(int(s2.get_section("stats").get("kills", 0)) == 3, "section round trips")
 	check(s2.loaded_version == ProfileStore.SCHEMA_VERSION, "loaded version recorded")
 

@@ -1,5 +1,5 @@
 extends Node3D
-## KINETIC viewmodel arms and carbine: low-poly arms built in code holding a carbine in front of the camera.
+## KINETIC viewmodel arms and carbine: realistic first person arms built in code holding a carbine in front of the camera.
 ## Idle breathing sway, look sway, walk and sprint bob, sprint pose, ADS, tight snappy recoil (M4 style), reload
 ## (mag out and in), equip and inspect. Both hands are solved onto markers on the carbine every frame (two-bone arm
 ## solve), so the support hand stays on the handguard through slide cant, sprint and ADS.

@@ -38,3 +38,4 @@ One line per job: job, status, wiring.
 - D27 (Dec 13): game/anim_debug_viewer.gd on F12 with test tests/duet/test_anim_debug_viewer.gd. Guess: the viewer leaves player input running while open (only right drag, wheel and Page Up/Down are taken).
 - Inbox M3 (Dec 13): concept book in docs/kb/concept-book/ (six pages, links only). Inbox M2: D37 and D38 tablet jobs queued after D28.
 - D28 (Dec 13): gate test tests/duet/test_anim_all_states.gd, animation section in godot/docs/duet-architecture.md, optional anim state keys in docs/kb/02-architecture.md, handoff item 13.
+- Inbox M4 and M5 (Dec 13): PSX and nearest wording removed from Duet files, D39 to D41 queued, own jobs moved to D90 to D96, concept book points at docs/kb/concept/.

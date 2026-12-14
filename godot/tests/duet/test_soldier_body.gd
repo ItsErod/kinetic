@@ -77,8 +77,9 @@ func _run() -> void:
 		first = false
 	check(aabb.position.y > -0.03 and aabb.position.y < 0.02, "boots on the floor, got %.3f" % aabb.position.y)
 	check(aabb.end.y > 1.68 and aabb.end.y < 1.8, "body height realistic, got %.3f" % aabb.end.y)
-	# Materials are PBR, not nearest filtered.
-	check(body.material("armor").texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST, "no PSX nearest filtering")
+	# Materials are PBR with anisotropic mipmapped filtering.
+	check(body.material("armor").texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC,
+		"armor uses anisotropic filtering")
 	check(body.material("fabric").normal_enabled, "fabric has a detail normal map")
 	# Armor: four slots with defaults, swapping, unknown ids, none.
 	check(body.get_armor() == {"helmet": "operator", "torso": "plate_carrier", "arms": "guards", "legs": "knee_guards"},

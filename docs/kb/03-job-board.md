@@ -290,19 +290,22 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
 | D20 | docs/duet-handoff.md | done, awaiting review (cebca7a) |
 
-D21 to D36 are tracked in the animation queue table above. Own jobs follow from D39 (D37 and D38 are the tablet jobs from inbox M2; own jobs were renumbered on Dec 13, 10:45 PM ET, the bridge job D39 was D37). Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
+D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 to D96 so they never collide with numbers the KINETIC bot hands out (inbox M2 took D37 and D38, inbox M4 took D39 to D41; renumbered Dec 13, 11:45 PM ET, the done event bridge job is D90). Dropped from the old own list: bot squad (bots belong to Claude Code in scripts/bots/), spawn protection effect (board D32 spawn_in covers it), architecture doc update (folded into D28).
 
 | Job | Title | Status |
 | --- | --- | --- |
-| D39 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd; first numbered D21, then D31) | done, awaiting review (882ffa3) |
-| D40 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd; was D32) | queued, after D36 |
-| D41 | Run submitter: best times to profile and leaderboard (game/run_submitter.gd; was D34) | queued, after D36 |
-| D42 | Ghost race against your best run (game/ghost_race.gd; was D35) | queued, after D36 |
-| D43 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
-| D44 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
-| D45 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
+| D90 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd; first numbered D21, then D31) | done, awaiting review (882ffa3) |
+| D91 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd; was D32) | queued, after D36 |
+| D92 | Run submitter: best times to profile and leaderboard (game/run_submitter.gd; was D34) | queued, after D36 |
+| D93 | Ghost race against your best run (game/ghost_race.gd; was D35) | queued, after D36 |
+| D94 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
+| D95 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
+| D96 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
 | D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | queued, after D28 |
 | D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | queued, after D37 |
+| D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | queued, after D38 |
+| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | queued, after D39 |
+| D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | queued, after D40 |
 
 ## Unassigned ideas
 

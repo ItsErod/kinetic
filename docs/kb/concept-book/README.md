@@ -10,6 +10,13 @@ neutral, mid-low value surfaces.
   its artist or site. Links were checked when the pages were written and can go stale.
 - Two artworks found during research were left out because their artists say they started from AI image tools.
 
+## Start from the concept page
+
+The approved images in [../concept/](../concept/README.md) (on the kb branch) are the LOCKED TARGET: arena, soldiers,
+tablet menu and weapons, approved by Ethan on Dec 13, 2026 at 10:31 PM ET. This book only adds outside references
+next to them. Where a direction below disagrees with a locked image, the locked image wins, and the candidate and
+alternate images there stay ideas until Ethan picks one.
+
 ## Pages
 
 | Page | What it covers |
