@@ -25,3 +25,7 @@ Owner: KINETIC Art (specs). Source decisions: 00-vision.md section 5 and 05-deci
 ## Still open
 
 - The full sound list per weapon and move, the mixing and bus layout, reverb zone settings per map, and which local TTS engine and voice to use. Propose them in a question file or a brief before building.
+
+## Hub demo sound (Dec 14 2026, 1:20 PM ET)
+
+Room tones, distant range fire, HVAC, radio chatter and drone hum for the hub demo: see briefs/i08_hub_demo.md section 4 (cue table per space, hub_ambience.gd, the procedural fallback, and the licence checks). The loader looks in res://assets/local/audio/<group>/<id>.ogg first and also in res://assets/thirdparty/audio/ (both folders are git-ignored). Sonniss GDC bundles are royalty free but not CC0: check the licence text before use and keep the raw files out of the repo.

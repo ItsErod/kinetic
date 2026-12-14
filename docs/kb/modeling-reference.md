@@ -64,7 +64,7 @@ Texture files follow [briefs/textures.md](briefs/textures.md): <name>_albedo.png
 | [forearm_tablet_mount.jpg](concept/forearm_tablet_mount.jpg) | Left forearm tablet cradle, two nylon straps, steel buckles, quick release, short cable; tablet size on the arm. Primary reference for the FP arms and tablet mount (socket tablet_mount). |
 | [helmet_closeup.jpg](concept/helmet_closeup.jpg) | Helmet (NVG mount, headset), tinted glasses and balaclava, plate carrier and pouch detail, wear level. |
 | [armor_variants.jpg](concept/armor_variants.jpg) | Light, standard and heavier loadouts plus the urban camo look; team shown by arm and shoulder bands. |
-| [armor_heavy.jpg](concept/armor_heavy.jpg) | The heavy armor variant: thicker plates and full helmet. Tone the visor glow down to one thin accent. |
+| [armor_heavy.jpg](concept/armor_heavy.jpg) | The heavy armor variant: thicker plates and full helmet. NOT the player or bot look (Ethan, Dec 14 2026, 12:59 PM: soldiers are light tactical runners built for parkour); parked for a later faction variant. Tone the visor glow down to one thin accent. |
 | [armor_camos.jpg](concept/armor_camos.jpg) | Camo set for customization: urban grey digital, charcoal multicam, olive drab, sand; team patch placement. |
 | [locked_soldiers.jpg](concept/locked_soldiers.jpg) | Mood and colour for soldiers (approved for mood and colour only; the realism bar is the images above). |
 

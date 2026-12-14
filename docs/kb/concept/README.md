@@ -1,4 +1,4 @@
-> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target; it and the retired holo HUD 5 now live in concept/superseded/. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu UI is tinted to the local player's team color (Ethan, Dec 14, 7:49 AM), not cyan. Red and blue team light is the only saturated color. Wear is medium battle-worn: scorch, chipped paint, debris near breaches (round 9). Team color hex values are pending Ethan's side by side pick (round 8). Numbers: docs/kb/specs/render-photoreal-4k.md.
+> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target; it and the retired holo HUD 5 now live in concept/superseded/. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu UI is tinted to the local player's team color (Ethan, Dec 14, 7:49 AM), not cyan. Red and blue team light is the main saturated color, plus small team colored armor accents on soldiers (Ethan, Dec 14 2026, 12:59 PM ET), nothing else saturated. Wear is medium battle-worn: scorch, chipped paint, debris near breaches (round 9). Team color hex values are pending Ethan's side by side pick (round 8). Numbers: docs/kb/specs/render-photoreal-4k.md.
 
 # KINETIC concept page
 
@@ -162,7 +162,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#8A8A86` urban grey, `#3A3A3C` charcoal, `#5C5E44` olive, `#B8A684` sand
 - Materials: Ripstop fabric, helmet cover mesh, velcro patches.
 
-### Heavy armor (LOCKED)
+### Heavy armor (LOCKED, but NOT the player look: Ethan, Dec 14 2026, 12:59 PM, soldiers are light tactical runners; parked for a later faction variant)
 
 ![Heavy armor](armor_heavy.jpg)
 

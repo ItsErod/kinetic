@@ -86,3 +86,43 @@ The Kimodo scenes had no obstacle, so hands and feet touched nothing. The round 
 - Loop seams: wallrun_right closes with a 38 degree hand step, sprint 29 degrees, run and slide about 20 degrees (round 3 loop closing blend, below the 60 degree limit).
 - tablet_raise has not been checked in first person in the built EXE yet.
 - Only walk, strafes and run got the arm rework; sprint, run_start, run_stop and walk_backpedal keep the round 3 arm poses (only their leg twist was fixed).
+
+
+## Animation feel and move list (Ethan, Dec 14 2026, 12:59 PM ET)
+
+Direction: animation feels grounded and physical like Mirror's Edge, at high speed. Pace stays Titanfall (05-decisions.md round 5); what changes is the weight and contact of the animation and the camera. Key moves: wall run, slide, vault, mantle, ziplines, wall climb. There is NO double jump (not even as a gadget); do not make a clip for it and remove it from any state table.
+
+### Feel rules for every clip and for the camera (checked in the shot review)
+
+- Weight: every foot plant is visible, the hips drop 6 to 12 cm on a landing and rise on the push off, no floating or gliding feet (foot skate at most 5 cm in the probe frame stats), torso leans 8 to 12 degrees forward in a sprint and 20 to 26 degrees in a wall run (the Kimodo clips already carry 24).
+- Contact: hands and feet touch what they touch: a flat palm on the wall in a wall run, two hand plant on a vault, hands on the ledge edge in a mantle and a wall climb, both hands on the zipline handle.
+- Arms: swing against the legs (elbows 85 degrees in a run), no raised forearms by the face except the tablet raise.
+- Camera: velocity FOV kick, a small head bob scaled by speed (about 2.5 cm at a run), wall run roll of 8 to 12 degrees, slide camera drop, vault dip, landing dip proportional to fall speed, footstep sync; first person only (the player never sees a third person self).
+- High speed: sprint clip playback is capped at 1.6x (feet slip about 22 percent at 9.4 m/s). With 'high speed' as the goal this is the weakest point: decision for the lead or Ethan, reopen the faster sprint clip (the k02 draft is at /workspace/kinetic-review/kimodo/kinetic-clips/k02_sprint_fast_draft.md; Kimodo glides above about 5.6 m/s, so it needs a different method such as root speed scaling plus a stride length pass) or accept the slip.
+
+### Move by move status
+
+| Move | Clip status | Gap and action |
+| --- | --- | --- |
+| walk, run, sprint, strafes, backpedal | have (Round 3 and 3 fix) | the high speed gap above |
+| wall run left and right | have (loop and _full) | arm bracing approximate; wall kick off (jump away from the wall) has no clip: the code jump clip plays; propose wallrun_exit_kick |
+| slide | have (slide_low_full, loop pings pong around the lowest frame) | slide entry and exit blends only; fine for the demo |
+| vault | have, fit to a 1.0 m obstacle | fine; the game vault heights vary, scale the hand targets in the controller |
+| mantle | have, fit to a 1.6 m ledge | the game range is MANTLE_LOW 1.15 to MANTLE_HIGH 2.2: propose mantle_low and mantle_high variants |
+| wall climb | have (wall_climb, top edge 2.2 m) | not a state in AnimTuning.STATES yet (it is an EXTRA_CLIP); the controller must pick it on the wallclimb input; Duet |
+| landing | code clips (land, roll) | optional Kimodo land_hard roll for a high fall |
+| ziplines | NONE. zipline_ride.gd exists in gameplay (player/abilities/zipline_ride.gd and props/zipline.gd), but there is no anim state key, no AnimController state and no clip | NEW clips (below), a state, and a first person arm pose |
+| double jump | none, and never | removed |
+
+### Zipline clips (new, "k04_zipline", Kimodo constraints needed)
+
+Rig metres, handle hand point 2.15 m above the feet (about 0.25 m over the head), hands 0.2 m apart on a bar or a trolley grip:
+
+- zipline_grab (about 1.2 s, one shot): "A person jumps up and grabs a handle above their head with both hands, legs swinging forward as the body takes the weight". Constraints: both hands pinned at the handle point from the moment of contact (frame 14 of 36) to the end; hips root path: jump up 0.4 m, then hang with the hips 1.45 m below the hands; feet free.
+- zipline_ride (loop, 3 s): "A person hangs from a handle above their head with both hands, body leaning back slightly, legs together and slightly bent trailing forward, gentle sway from the wind". Constraints: both hands pinned the whole clip, hips under the hands, a 5 degree lean back and a 3 cm side sway; loop closed with the round 3 method.
+- zipline_release (about 1.0 s, one shot): "A person lets go of a handle, drops, lands on both feet and starts to run". Constraints: hands pinned until frame 6, then free; feet planted at the landing; blends into run_start.
+- First person: the viewmodel arms need a two hand handle pose (a small procedural arm pose in viewmodel_arms.gd, hands on the handle model zipline_handle, a Strata or code prop), and an anim_state key "zipline" (0 off, 1 grab, 2 ride, 3 release) in the player contract. Both are Duet jobs after k01e. The hub has four ziplines (hub_ziplines.gd), so this is player visible in the demo.
+
+### Optional clips for the hub demo (round 4, k03, see briefs/i08_hub_demo.md section 3.2)
+
+idle_low_ready, idle_lean_wall, idle_arms_crossed, idle_talk (a and b), idle_listen_nod, bench_work, crouch_work, sit_bench_rest, point_brief, range_stance, drink_mug. All need constraints (hands on the rifle, hands on a bench) because Kimodo alone floats.

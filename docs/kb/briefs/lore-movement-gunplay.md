@@ -6,7 +6,7 @@ Added Dec 14, 2026 (overnight pass). Read first: [../lore/card-answers.md](../lo
 
 - Base running: faster, closer to Titanfall (replaces the Mirror's Edge pace of round 10).
 - Momentum carries between moves and chaining moves builds speed (replaces "momentum rewards: none").
-- v0.2.0 parkour that matters: wall run, slide, vault and mantle, wall climb. No grapple and no double jump as core moves (both stay only as gadgets in the pool).
+- v0.2.0 parkour that matters: wall run, slide, vault and mantle, wall climb. No grapple as a core move (it stays a gadget). No double jump at all (Ethan, Dec 14 2026, 12:59 PM: not even as a gadget). Key moves: wall run, slide, vault, mantle, ziplines, wall climb.
 - Shooting works during every move except climbs and mantles.
 - Light arcade recoil. Medium time to kill like Titanfall. Fall damage only on huge drops.
 - Workers tune the values and Ethan playtests builds. The gaming PC runs an automated hidden playtest of every build (no mouse grab, no focus steal, pauses for fullscreen apps, RAM floor about 3.5 GB free while Ethan is away and 10 GB while he is present).

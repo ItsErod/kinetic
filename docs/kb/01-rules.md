@@ -17,7 +17,7 @@ Every agent follows these. Review rejects work that breaks them.
 7. Every tagged version ships a Windows zip and a macOS zip (see pipeline-macos-builds.md). There is one v0.2.0-preview.N release a week (Ethan, Dec 14 2026).
 8. Do not copy credentials between machines. Do not touch other agents' worktrees.
 9. No files over 5 MB.
-10. No neon (Ethan, Dec 14 2026, 7:31 AM ET). No neon skyline, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Overcast daytime, grounded concrete and steel, practical industrial lighting, and the red and blue team light as the only saturated color. Full list and numbers: docs/kb/specs/render-photoreal-4k.md section 0.
+10. No neon (Ethan, Dec 14 2026, 7:31 AM ET). No neon skyline, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Overcast daytime, grounded concrete and steel, practical industrial lighting, and the red and blue team light as the main saturated color, plus small team colored armor accents on soldiers (Ethan, Dec 14 2026, 12:59 PM ET), nothing else saturated. Full list and numbers: docs/kb/specs/render-photoreal-4k.md section 0.
 11. Never send external messages or emails (Slack, email, posts) without Ethan's explicit approval.
 12. When brainstorming or scoping, ask Ethan open questions first (in cards) before proposing options.
 13. Everything on Ethan's PC runs hidden at background priority: no visible windows, no focus steal, no mouse grab or confine.

@@ -623,7 +623,7 @@ Priority: now
 
 Your session stopped at 12:13 AM ET (Claude plan limit) and never resumed. While you were stopped, every job posted in M29 to M159 was moved to other workers (Strata on the PC, the M1, or Claude after its reset), cancelled, or replaced. The M5 batch in docs/kb/briefs/m5-moved-dec14.md was moved to Strata too, even if a later message lists it. Do NOT do any of those jobs. Ack them all with one line in duet-ack.md: M29 to M160 acked <time>: skipped, superseded by the reset in M160.
 
-Then: 1. merge origin/godot-port into godot-duet (plain merge, no force push) and run the gate. 2. Work only on messages numbered above M160 and the jobs in your own section of docs/kb/03-job-board.md, Godot only, no Blender. Order: bugs from builds first, then player model and first person arms wiring, then the wrist tablet (UI tinted to the player team color, red or blue), then visuals (grim and hazy, no neon, red and blue team light is the only saturated color). 3. Commit and push godot-duet at least every 30 minutes so the PC can see you are alive. No em dashes.
+Then: 1. merge origin/godot-port into godot-duet (plain merge, no force push) and run the gate. 2. Work only on messages numbered above M160 and the jobs in your own section of docs/kb/03-job-board.md, Godot only, no Blender. Order: bugs from builds first, then player model and first person arms wiring, then the wrist tablet (UI tinted to the player team color, red or blue), then visuals (grim and hazy, no neon, red and blue team light is the main saturated color plus small team colored armor accents on soldiers (12:59 PM Dec 14)). 3. Commit and push godot-duet at least every 30 minutes so the PC can see you are alive. No em dashes.
 
 
 ## M159 2026-12-14T08:15:14-05:00 CANCEL M156 to M158 (moved to Strata)
@@ -1519,7 +1519,7 @@ A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb
 
 Priority: read now
 
-Ethan dropped all neon on Dec 14 (7:31 AM ET) and asked for the 4K realistic look. Do NOT work on c92_v03_world_look or c93_v04_hub_materials (cancelled, superseded by c127 and the PBR upgrade jobs). Everything visual now follows docs/kb/specs/render-photoreal-4k.md on kb: grim hazy overcast daytime, no neon skyline, no magenta, cyan or purple world light, no rain, no floating signs; red and blue team light is the only saturated color. Your tablet keeps its thin cyan UI lines but must not cast cyan light into the world. If you wrote neon or rain code already (neon_signs.gd D16), set auto_build to false and do not extend it.
+Ethan dropped all neon on Dec 14 (7:31 AM ET) and asked for the 4K realistic look. Do NOT work on c92_v03_world_look or c93_v04_hub_materials (cancelled, superseded by c127 and the PBR upgrade jobs). Everything visual now follows docs/kb/specs/render-photoreal-4k.md on kb: grim hazy overcast daytime, no neon skyline, no magenta, cyan or purple world light, no rain, no floating signs; red and blue team light is the main saturated color plus small team colored armor accents on soldiers (12:59 PM Dec 14). Your tablet keeps its thin cyan UI lines but must not cast cyan light into the world. If you wrote neon or rain code already (neon_signs.gd D16), set auto_build to false and do not extend it.
 
 
 ## M32 2026-12-14T00:33:12-05:00 Lore jobs D51 to D56

@@ -118,7 +118,7 @@ a later entry can replace an earlier one by saying so.
 
 ## 2026-12-14, 7:55 AM ET (photoreal 4K look, no neon, grim hazy art direction, KINETIC bot; authorized by Ethan: "I meant moreso the 4k realistic graphics", "Drop the whole neon stuff", "Just make it a grim place like blade runner")
 
-- **Art direction (locked):** grim, hazy, brutalist military facility in the daytime under an overcast sky, the Blade Runner 2049 mood without the neon: dusty air, heavy concrete, stained and corroded steel, muted desaturated greys, browns and dull amber, thick grey or amber volumetric fog with depth falloff. The red and blue team lighting is the only saturated color. Fog is for mood, never for darkness.
+- **Art direction (locked):** grim, hazy, brutalist military facility in the daytime under an overcast sky, the Blade Runner 2049 mood without the neon: dusty air, heavy concrete, stained and corroded steel, muted desaturated greys, browns and dull amber, thick grey or amber volumetric fog with depth falloff. The red and blue team lighting is the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET). Fog is for mood, never for darkness.
 - **Hard rule: no neon.** No neon skyline or glowing window towers, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Practical industrial lights only. Rule 10 in 01-rules.md. The wrist tablet keeps thin cyan UI lines as a screen (pending Ethan if he wants it neutral). (Superseded by the 7:49 AM entry below: the tablet UI is tinted to the team color.)
 - **Overrides:** the rainy neon dusk, golden hour and purple synthwave grade in VISUAL_AND_RENDER_SPEC.md, visuals-overhaul.md, 00-vision.md and the c92 to c99 briefs are superseded. The rainy_neon_dusk preset variant (c127) is deleted, not kept.
 - **Render spec:** [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Forward+, SDFGI (not VoxelGI or LightmapGI), AgX tonemap with exposure 1.6, readable floor and weapon floors, procedural 32 cube grading LUT, wide soft bloom, no chromatic aberration, light sway only, DoF only when aiming. Two presets: Max Quality 4K (native or FSR 2 Quality, 60 to 120 fps) and Competitive (2560x1440, 240 fps average, 1 percent lows 144 or more).
@@ -160,7 +160,7 @@ a later entry can replace an earlier one by saying so.
 - **Ledge hang** is in v0.2.0 with one-handed shooting. Shooting while vaulting is allowed.
 - **Grapple** returns as the first gadget in v0.2.x.
 - **Path guidance:** subtle dull amber edge paint on climbable surfaces (never red or blue, never emissive).
-- **Nanobot assembly look:** a particle swarm that converges and hardens. Replaces the wireframe fill spec. No neon: grey nanites, the team color tint is the only saturated color.
+- **Nanobot assembly look:** a particle swarm that converges and hardens. Replaces the wireframe fill spec. No neon: grey nanites, the team color tint is the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET).
 - **Gunsmith v0.2.0 depth:** optics, muzzle and magazine.
 
 ## 2026-12-14, 10:18 AM ET: round 10, assets, bots, audio and story (Ethan, cards)
@@ -193,7 +193,7 @@ a later entry can replace an earlier one by saying so.
 - **RAM floor wording:** about 3.5 GB free while Ethan is away and 10 GB while he is present on the RTX 5080 PC (not always 10 GB), in 01-rules Machines and the movement brief.
 - **01-rules additions:** never send external messages or emails without Ethan's approval; ask open questions (in cards) before proposing options; everything on the PC runs hidden at background priority with no focus steal or mouse grab, and the Godot editor is never opened (quiet EXE and headless only); a worker that hits a usage limit hands its jobs to other workers right away. "Do not use class_name" is removed (live code and checks use it).
 - **Escalation:** the three chains (01-rules M1, M5, Astra, Duet; escalation/README M1, M5, Strata, Claude; limit handoff Astra, Duet, Claude) are collapsed into one, the newest: M1, then M5, then Astra (or Strata for model jobs), then Duet. Limit handoffs use the same order. kinetic-escalate.py still needs the matching change (Pipeline).
-- **Art direction everywhere:** no neon, grim hazy Blade Runner 2049 overcast, red and blue team light as the only saturated color, tablet UI tinted to the team color (not cyan): 00-vision, 04-design-specs, concept/README, modeling-reference, story bible and map briefs.
+- **Art direction everywhere:** no neon, grim hazy Blade Runner 2049 overcast, red and blue team light as the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET), tablet UI tinted to the team color (not cyan): 00-vision, 04-design-specs, concept/README, modeling-reference, story bible and map briefs.
 - **Animation cadence:** step cadence scales with ground speed, capped at 1.6x (specs/kimodo-anim-clips.md, k01 brief).
 
 ## 2026-12-14, about 10:30 AM ET: lead decisions and doc cleanup (KINETIC lead, asked by Ethan)
@@ -203,3 +203,12 @@ a later entry can replace an earlier one by saying so.
 - **Performance:** "uncapped" is gone from 00-vision; the target is 240 fps on the 5080 (Competitive preset, round 6) plus a 60 to 120 fps Max Quality 4K preset.
 - **Docs:** 00-vision section 15 now describes the current workers, merge lane and bots; duet-handoff.md is rewritten for the merge lane and the grim overcast look; visuals-overhaul.md is history only with pointers to 04-design-specs and the render spec; README branch table refreshed from git ls-remote.
 - **Concept images:** alt_C_neon_night.jpg and the retired holo HUD 5 (hud_5_hybrid_holo.jpg) moved to concept/superseded/ with a note.
+
+## Round 11 (Ethan, Dec 14 2026, 12:57 PM and 12:59 PM, relayed by the lead)
+
+- **Hub demo this week.** Interior rooms plus an open yard under an overcast day; four small rich rooms (shooting range, armory with guns on display, team locker with customization, briefing room); lived in with idle soldiers, bots on the parkour course, technicians and drones, and ambient sound. References: Blade Runner 2049, CoD Modern Warfare 2019, Battlefield 2042, The Division. Brief: briefs/i08_hub_demo.md. i07 Rooftop Yard is deferred.
+- **First arsenal:** carbine, pistol, SMG and knife only. Shotgun and marksman art jobs dropped. Gun feel: weighty like Battlefield, light arcade recoil, full ADS, only a few sights and skins.
+- **Soldiers:** light tactical runners built for parkour, not heavy armor (slim plate carrier, soft gear, light helmet or cap, gloves). Spec: briefs/player-model.md (Character answers), briefs/i05_soldier_on_bots.md.
+- **Team identification:** red or blue team lighting plus small team coloured armor accents. This replaces 'red and blue team light are the only saturated color'; nothing else may be saturated. The neon gate is unchanged (it already allows team red and blue).
+- **Always first person** with the full body and legs visible when looking down; the first person body is the real soldier mesh with the head hidden.
+- **Animation feel:** grounded and physical like Mirror's Edge, at high speed. Key moves: wall run, slide, vault, mantle, ziplines, wall climb. NO double jump (removed from the gadget pool too). Movement pace stays at the Titanfall pace of round 5; only the animation and camera feel follow Mirror's Edge. See specs/kimodo-anim-clips.md.

@@ -1,0 +1,293 @@
+# i08_hub_demo: the hub demo (this week), the brief the overhaul serves first
+
+Written Dec 14 2026, 1:15 PM ET by KINETIC Art. Source: Ethan at 12:57 PM and 12:59 PM today (relayed by the KINETIC lead), plus his 12:24 PM verdict (grey boxes, flat light, bad guns, bad characters, too empty). Branch: code on godot-port, docs on kb. Standing rules for every step are the list at the end of i00_audit_and_queue.md (with the 12:59 PM colour rule change); they apply here unchanged.
+
+Demo definition (Ethan, 12:57 PM): a playable hub, wanted THIS WEEK, interior rooms plus an open yard under an overcast day. A few small but rich rooms: a shooting range, an armory with guns on display, a team locker with customization, a briefing room. Lived in: idle soldiers, bots running the parkour course, technicians and drones working, ambient sound. References: Blade Runner 2049 (haze, scale, grim light), CoD Modern Warfare 2019 (grounded military interiors, believable clutter), Battlefield 2042 (scale and set pieces, weight), The Division (dense lived-in dressing, props everywhere). First arsenal: carbine, pistol, SMG and knife only. Gun feel: weighty like Battlefield, light arcade recoil, full ADS, only a few sights and skins. Look: grim hazy overcast, NO neon, FPS is not a constraint. Colour (Ethan, 12:59 PM): red or blue team lighting plus small team coloured armor accents on soldiers; nothing else saturated. The game is always first person with the full body and legs visible when looking down. Soldiers are light tactical runners (i05).
+
+The demo reuses i01 (materials), i02 (lighting), i03 (prop kit), i04 (weapons), i05 (soldiers) and i06 (rooms), re-ordered and trimmed. i06 keeps its room kit but its room table is superseded by section 2 of this brief (the armory moves, the lounge and common hangar are dropped for the demo, a team locker replaces the lounge).
+
+## 1. Demo definition and acceptance
+
+### 1.1 What "done" means (the demo gate)
+
+A person who boots the built dev EXE and walks the hub sees, with no console and no missing-asset errors:
+
+1. The yard: open air, overcast haze, a dressed floor (PBR concrete, stains, cables, barriers), a parked vehicle and containers, the parkour course (east) and ziplines in view, perimeter walls with pipes, towers and razor wire.
+2. Four enterable rooms with a roof and a door each: range (south), armory (north east), team locker (west), briefing room (west, north of the locker). Each has at least 12 distinct dressing nodes in view from the doorway and one hero setpiece (range lanes with paper targets, armory racks with the four weapons, a mannequin on a plinth in the locker, a lit map table with a wall screen in the briefing room).
+3. Life: at least 8 idle soldiers in believable spots, 3 course runners looping the parkour course, 3 technicians at work, 3 drones on patrols, and sound everywhere (room tones, distant fire, HVAC, radio, drone hum).
+4. Look gates: median luma 0.30 to 0.40, p5 luma at least 0.05, neon 0 percent (LOOK_AUDIT; team red and blue hues stay allowed), DRESSING_COVERAGE at least 90 and rooms_below_min 0, GI_RIG sdfgi=on, headless boot 600 frames passes, bots still path across the hub.
+5. First person: the carbine in hand with real textures, the full soldier body and legs visible when looking down (head hidden), tablet raise works. If a GLB is not ready the code fallback shows (never a missing node), but the demo is not signed off until soldier.glb, fp body and the four weapon GLBs are in.
+
+### 1.2 Fixed camera shot list (hidden, muted, 1920x1080 from the built dev EXE)
+
+Taken in three passes: BEFORE (the baseline Pipeline captures with i00c on the current build, copied to /workspace/kinetic-review/baseline-dec14/), PROGRESS (after each wave, folder per job id) and AFTER (the signed off demo build, folder /workspace/kinetic-review/demo-<build>/). Same camera positions in every pass so the pairs compare. Positions are world metres (x east, z south, y up), written as [camera, look target]. They go in a const DEMO_SHOTS array in the new demo_layout.gd (i08a) and are saved as demo_<id>.png. The i00c FIXED_SHOTS (8 shots) stay as they are; these 22 are added.
+
+| Id | Shot | Camera | Target |
+| --- | --- | --- | --- |
+| y01 | yard overview from the west | (-40, 6.5, 22) | (10, 1.5, -6) |
+| y02 | yard to the course (east) | (30, 1.7, 4) | (52, 2.5, 14) |
+| y03 | zipline 2 along the span | (-33, 2.0, 24) | (20, 5.0, 20) |
+| y04 | motor pool, vehicle and containers | (15, 1.8, 35) | (32, 1.3, 46) |
+| y05 | smoke break group (idle soldiers) | (-12, 1.7, 14) | (-18, 1.4, 8) |
+| y06 | course runners at the vaults | (38, 2.0, 12) | (52, 1.4, 12) |
+| y07 | course runners at the mantles and tunnel | (38, 2.5, 26) | (52, 1.8, 26) |
+| y08 | tech bay and docked drones | (-30, 1.8, 36) | (-50, 1.3, 40) |
+| r01 | range from the firing line | (0, 1.6, 29.5) | (0, 1.3, 56) |
+| r02 | range bench, ammo crates, lane divider | (-11, 1.7, 29) | (-5, 1.0, 40) |
+| r03 | range door from the yard | (9, 1.7, 21) | (9, 1.6, 27) |
+| a01 | armory door from the yard | (33, 1.7, -24) | (33, 1.5, -36) |
+| a02 | armory north wall racks | (33, 1.7, -33) | (33, 1.6, -50) |
+| a03 | armory east wall racks, sights and skins | (26, 1.7, -46) | (41, 1.4, -39) |
+| a04 | armory display table and armorer | (28, 1.8, -35) | (35, 1.0, -43) |
+| l01 | locker door from the yard | (-34, 1.7, 13) | (-50, 1.5, 13) |
+| l02 | locker interior, lockers and bench | (-43, 1.7, 6) | (-55, 1.3, 18) |
+| l03 | locker mannequin and mirror | (-46, 1.6, 13) | (-53, 1.2, 15) |
+| b01 | briefing door from the yard | (-34, 1.7, -16) | (-48, 1.5, -16) |
+| b02 | briefing room, screen and officer | (-43, 1.7, -9) | (-54, 1.4, -24) |
+| b03 | briefing map table | (-46, 1.8, -12) | (-52, 0.9, -17) |
+| d01 | drone over the yard (a drone is placed at its patrol point 3 for this shot) | (0, 2.0, 14) | (0, 6.0, 4) |
+
+Plus the first person shots of i00c --probe-fp (hip, ADS, reload, sprint, pistol, knife, tablet raised red and blue) and one new one: the player looking straight down at his own legs and boots (pitch -80 degrees) in the yard, to prove the full body (i05).
+
+Timing: 22 shots at 1.5 s each is 33 s plus boot, so the demo probe (below) raises the hard limit to 150 s. The existing probe_mode.gd HARD_LIMIT_MS of 75000 stays for the old route.
+
+### 1.3 Scripted walk path (the fly-through)
+
+probe_mode.gd does NOT support a moving camera: it teleports to a point, waits POINT_TIME (2 s), saves one PNG, and moves on; the player is disabled. So a walk path is a new step:
+
+- i08b (Claude, NEW godot/scripts/debug/demo_tour.gd, group "demo_tour"): activated by "--demo-tour" (and "--probe-out=<dir>" as today). It waits for the first frame and for the group "level_ready" markers (material_pass, prop_scatter, hub_rooms, demo_life), then drives the ProbeCamera (same node pattern as probe_mode: Camera3D, make_current, player process disabled) along a Catmull Rom path through DEMO_WALK (a const array of Vector3 plus a yaw target, in demo_layout.gd) at 1.4 m/s at eye height 1.65 with a 0.9 Hz, 2.5 cm head bob, and saves a frame every 0.25 s as walk_0000.png ... (about 4 fps, at least 900 frames for the 220 m route). Pipeline turns the sequence into walk.mp4 with ffmpeg if the PC has it (otherwise a 6 x 5 contact sheet per 30 frames with a PIL step on the box). Optional second mode: test "--write-movie <file.avi> --fixed-fps 30" (Godot Movie Maker) with the quiet EXE once; if the hidden window still renders and nothing steals focus, use it for a true 30 fps video; if anything pops up, drop it.
+- DEMO_WALK route (start at the player spawn (0,0.1,0)): out the north side along lane A (0,1.65,-8) -> east (14,1.65,-12) to the armory door (33,1.65,-27) -> in and along the racks (33,1.65,-38) -> (30,1.65,-46) -> out, east to the course (40,1.65,-20) and along it south (42,1.65,0) -> (42,1.65,22) -> (40,1.65,34) past the motor pool -> the range door (9,1.65,23) -> the firing line (0,1.65,29) -> back north across the yard (-8,1.65,16) -> the smoke break (-14,1.65,10) -> locker door (-40,1.65,13) -> inside to the mannequin (-50,1.65,13) -> out and north to the briefing door (-40,1.65,-16) -> the map table (-50,1.65,-15) -> the screen (-52,1.65,-22) -> out through the door to the yard. Every segment keeps 0.5 m from any wall (checked by a ray at each key in demo_layout.gd, printing DEMO_WALK blocked=N).
+- i08c (PC, main.gd, one edit) adds "res://scripts/debug/demo_tour.gd" to PARTS after "res://scripts/debug/probe_mode.gd". It frees itself without --demo-tour like probe_mode does.
+
+### 1.4 Acceptance for each pass (what Pipeline posts)
+
+For the demo sign off Pipeline posts: the 22 y/r/a/l/b/d shots AFTER next to their BEFORE (baseline: grey boxes or empty), the FP shots, walk.mp4 (or the sheets), the LOOK_AUDIT, DRESSING_COVERAGE, GI_RIG and PLAYER_MODEL and FP_WEAPON lines, and a sound list (below) with a note of which cues are CC0 files and which are the procedural fallback. KINETIC Art grades each shot against the concept images and the four references and sends the lead the contact sheet.
+
+## 2. Hub layout
+
+### 2.1 What already occupies the hub (read from godot-port eb43caa; metres, x east, z south)
+
+| Existing thing | Where | Note for the demo |
+| --- | --- | --- |
+| Floor and walls | floor 120 x 120, HALF 60, walls 8 m high, 1 m thick | the "open yard" is this box; no roof |
+| Lane A (hub_builder) | wall run slabs 0.5 x 6 x 14 at x -5 (z -14), x +5 (z -30), x -5 (z -46); keep clear x -8..8, z -55..-5 | stays, north centre |
+| Mantle boxes and slide ramp (hub_builder) | boxes (-4, 10) 3 x 1 x 2 and (4, 10) 3 x 2 x 2; ramp (0, 20) 4 x 10, tilt 10 | stay, they are movement tests in the yard |
+| Range lane | firing strip z 30, x +-10; target markers z 55, x -8..8; low cover z 42 | the range room wraps this |
+| Parkour course B (parkour_course.gd) | origin (52, 0, -14), runs +Z (south), x 45..59, z -14..53.5; world z: start pad -14..-8, wall run corridor -5..3, vaults at 7, 12, 17, mantles 21..25.5, slope 25.5..30.5, tunnel 30.5..37.5, takeoff 37.5..41.5, deck 41.5..43.5, 4 m gap, landing 47.5..53.5 | THE parkour course for the demo; i06 put the armory on top of it (x 40..58, z 4..22), which is a conflict |
+| Catwalks (hub_catwalks, wired by i00b) | two decks y 4, x -50..50, z -2.5..2.5 (one 5 m wide bridge), stairs at x +-45 | cross the yard centre; rooms stay off it |
+| Columns (hub_columns) | grid x in -40, -20, 20, 40 by z in -40, -20, 20, 40 (minus lane and spawn clear) | rooms put their wall plane flush with a column line or leave the column outside |
+| Ziplines (hub_ziplines LINES) | 1: (-20,6.6,0) to (-45,2.6,-48); 2: (-30,5,20) to (30,5.2,20); 3: (52,3.7,51) to (11,5.4,31); 4: (15,2.6,-57) to (55,7.2,-57) | line 3 would pierce the range east wall: i08d moves its end to (17, 5.4, 33) |
+| hub_dressing placements | doors (+-30,0), elevators (+-45,-30), pickups (+-20,15), ammo and health (+-16,40), zipline prop (-35,25), crates (+-22,-45) | crate (22,-45) sits next to the armory west wall; keep |
+| hub_doorways | frames at (+-12,+-6) and (+-6,-12) | free standing yard frames, keep as yard dressing |
+| Glass panes | course lane, catwalk, range back wall (+-12, 59.4) | range back wall panes stay, side walls at +-13 |
+
+### 2.2 The four rooms and the yard (PROPOSED starting numbers; i08a prints DEMO_LAYOUT overlaps=0 against the table above before anything is built)
+
+Room shell for all four comes from i06a (room_kit.gd: walls with door gaps, ceiling slab with optional openings, baseboard, wall panels with joints, surface tags). Doors are plain gaps 3.0 m wide and 3.0 m high with a sliding door leaf (sliding_door.gd) that opens when anyone is within 2.5 m, so bots and the player never get stuck (the waypoint grid needs gaps at least 1.6 m). Walls 0.4 m thick or more (SDFGI leak rule in i02). Ceiling slabs carry a surface tag and light fixtures from i02d.
+
+| Room | Footprint (x from..to, z from..to) | Height | Doors | Light |
+| --- | --- | --- | --- | --- |
+| Range | x -13..13, z 26..60 (existing back wall z 60 is the berm wall) | roof y 7 | front wall z 26 with three gaps at x -9, 0, 9; no other | cold white overhead strips (practical 6000 K), three rows; dull amber warning lamps over the gaps (never red or blue); light from the doors |
+| Armory | x 24..42, z -50..-30 | roof y 5 | main 3 m gap in the south wall at x 33; side 1.6 m gap in the west wall at z -40 | dull amber work lamp over the table (about 2400 K), white caged lamps, one cold strip over the counter |
+| Team locker | x -58..-41, z 4..22 | roof y 4.5 | 3 m gap in the east wall at z 13 | white fluorescent, plus a team coloured ceiling wash strip (red if the local team is red, blue if blue) |
+| Briefing | x -58..-41, z -26..-6 | roof y 4.5 | 3 m gap in the east wall at z -16 | dim, projector beam shaft, grey screen glow, one thin team coloured wall stripe |
+
+East walls of the locker and briefing sit at x = -41 so the x = -40 columns stand free outside the wall. The armory column at (40, -40) stays as an interior pillar and (20, -40) stays outside the west wall.
+
+#### Range (shooting range)
+
+- Lanes: five lanes, centres x -8, -4, 0, 4, 8 (the existing target markers). Each lane has a booth: bench 1.4 x 0.9 x 0.6 m at z 28.6 (shooter side, behind the strip), two thin steel divider panels (0.05 x 2.2 x 2.0) between lanes from z 28 to 30.5, a lane number painted on the floor (white stencil, 1 to 5), a score monitor (grey screen, no glow beyond a practical) on the bench.
+- Down range: paper targets on stands at z 50 (rubber feet, wooden frame, perforated paper with scorch pocks) in addition to the holo targets at z 55 (recolour in i08z); a rubber trap curtain and a stacked tyre berm at z 58..59.5; ceiling hung steel baffles at z 38 and 46 (y 3.4 to 7, full width) and angled side deflectors on both side walls (3 m tall, 8 m long); target winch rail and motor above each lane; sandbag stacks at the side walls.
+- Hero props: range_lane_baffle (ceiling and side), range_paper_target stand x5, lane bench with clutter, score monitor, ammo crates (ammo_can_a stacks x3, crate_steel x2), ear protection hooks with two pairs of muffs, a target cart, a spent brass decal field in front of each booth, a "LIVE FIRE" stencil and a rules board (hub_signage.gd).
+- Dressing list (at least 25 nodes): ammo cans, ear muffs, safety glasses box, cleaning kit on the side shelf, first aid box, fire extinguisher, hazard stripe on the firing line (matte, no emission), taped lane sheets, scorch and impact decals on the berm, cable runs and conduit along the ceiling, wall vents, a clock stopped at an odd hour, water stains below the roof vents.
+- Life: one range shooter at lane 3 (NpcRangeShooter, section 3), one instructor behind lane 5 with a tablet, and the shots audible from the yard.
+
+#### Armory (guns on display)
+
+- North wall (z -50): three display bays, each 4 m wide, x 26..38. Bay 1 carbine rack, three carbines side by side: standard black, olive skin with holo sight, sand skin with reflex sight. Bay 2 SMG rack, three SMGs: standard black with iron sights, olive with holo, sand with reflex. Bay 3: pistols on a pegboard, four pistols (the RMR red dot at the rear of the slide with the low co-witness front sight is the stock pistol, so the four differ by skin: black, olive, sand, and one worn grey) and a knife board with three knives (black, olive and sand handles). All weapons come from weapon_models.gd build_weapon(id) now (carbine, smg, pistol, knife built in code, carbine, smg and pistol need the sight and skin variants, i08n) and swap to the assembled GLBs (i04) through its existing GLB hook.
+- East wall (x 42): a sights board (iron, holo, reflex red dot: three optics mounted on a rail strip with labels) and a skins board (three painted swatch plates matching the skins, labelled in hub_signage.gd). Few options by design (Ethan): 3 sights, 3 skins.
+- Centre: a display table 3.0 x 1.2 m under a hanging dull amber work lamp with a field stripped carbine laid out in parts (receiver, barrel and handguard, magazine (the STANAG curve), bolt, optic) and a cleaning mat.
+- West wall: workbench 3.2 m long (workbench.gd, vise, parts bins, cleaning kit, a half assembled pistol), pegboard of tools.
+- Door end: armory cage (armory_cage, mesh walls) with a counter and a sliding hatch, ammo can stacks (ammo_can_a, ammo_can_b), two crates, a weapon check in sign, a red caged lamp is NOT used; a white caged lamp over the door.
+- Hero props: carbine_rack, smg_rack, pistol_board, knife_board, sights_board, skins_board, display_table (with exploded carbine), armory_cage, workbench.
+- Armorer: one technician behind the counter (section 3).
+- Later (not the demo): the racks become the gunsmith interactable of the tablet.
+
+#### Team locker (customization)
+
+- West wall (x -58): a bank of 10 lockers (locker_bank, 0.6 m wide each, doors dented and a few open with gear inside, small taped photos and number plates in the local team colour). North wall (z 4): 6 lockers. Centre: two long benches with boot racks underneath; a rack of helmets and caps on the south wall shelf; armor pieces (slim plate carrier, gloves, knee pads) on hooks.
+- Customization corner (south east, around x -48, z 17): a plinth 1.6 m across and 0.2 m high with a mannequin or soldier posed in a runner stance (weight forward, hands relaxed), slowly rotating (6 degrees per second) while the player is within 4 m, lit by a white spot from above and a team coloured wash strip on the ceiling edge (the room's team bounce for SDFGI); a wall mirror (dark glass, rough 0.15, no holo glow); a kiosk (a slanted counter with a neutral grey screen tinted to the team colour by TabletTheme.accent(); a01) where customization will go later. Today it only displays and cycles through two loadout looks every 8 s (light runner variants from i05).
+- The mannequin: soldier_factory.build_soldier(team) with force_state "idle" and a static pose, so it uses soldier.glb the moment it exists; a capsule is not needed because the factory already builds the code soldier.
+- Hero props: locker_bank x2, bench x2, mirror, plinth with the soldier, kiosk, helmet shelf, gear hooks.
+- Dressing (at least 20): gym bags, a towel, boots, water bottles, a duffel on the bench, a pinned roster sheet, a first aid box, a fire extinguisher, floor drain with a grate, cable run, vent, a dented trash can, stencils "TEAM LOCKER", a bench with a radio.
+
+#### Briefing room
+
+- A small tiered room: three rows of four briefing_chair facing the north wall (z -26), rows at z -12, -14.5 and -17 (chairs 0.55 m wide, 1.0 m spacing).
+- North wall screen: 4.2 x 2.3 m wall_tv, neutral grey UI (a plan view of map 01 in greys with a thin team coloured header and route line; tinted to the team colour by a01's accent, never white glow, no neon). Two smaller side screens: ARGUS status in grey.
+- Map table: 3.0 x 1.6 m at (-50, 0.9, -16), a printed greyscale terrain map under glass with small red and blue unit tokens (the only saturated bits) and a hanging lamp (practical white).
+- West wall (hub wall): recessed fake windows with blinds and a light card behind them so overcast light comes through the slats (a dusty shaft from light_shafts.gd); whiteboard with a hand drawn plan (decal), clipboards, coffee cups, a thermos.
+- Ceiling: projector_screen unused, projector hanging with a faint beam shaft (volumetric, dusty, white), cable bundles.
+- Officer: one soldier at the screen pointing (talk pose), two soldiers leaning at the back wall.
+- Hero props: wall_tv, map table, projector, briefing_chair x12, whiteboard, blinds.
+
+#### The yard
+
+- Motor pool (south east, x 19..41, z 36..57, under zipline 3's start): one box truck 7.0 x 2.5 x 3.2 at (27, 0, 41) yaw 0, one up armored light vehicle 5.0 x 2.2 x 2.2 at (34, 0, 52) yaw 90, two shipping containers 12.2 x 2.44 x 2.59 (single height under the cable) at (27, 0, 54) and (38, 0, 44) yaw 90, four jersey barriers, fuel drums (barrel_steel x5), a floodlight stand (white), pallets, tyre stack. Vehicles are code built (box body, cab, wheel cylinders, wear) from prop_kit with a GLB swap; no emissive except one white work light.
+- Yard centre and smoke break (x -24..-12, z 4..14): a folding table, two benches, a radio_set, ammo cans as stools, three idle soldiers (section 3), cigarette-free (no smoke), an extinguished fire barrel.
+- Course surround (x 38..44): hazard barriers and sandbags along the west edge of course B so the course reads as a training lane, a tall light tower (white work lights, unlit during the day), signage (hub_signage.gd) with dull amber edge paint on climbable edges (a03). Zipline start towers get the caged lamp and a rust stained pole.
+- Perimeter: pipes and cable trays (i00b hub_pipes_trays), four corner watch towers (box base, ladder, unlit lamp) at (+-56, 0, +-56) with razor wire along the wall tops, a gantry along the north wall, vents and floodlights on the wall. No skyline, no neon, no rain: beyond the walls the haze fades to the overcast sky, and the megastructure skyline stays off in the hub.
+- Supply dump (x -40..-24, z 30..54): pallet stacks, crates, a water tank on a stand, a generator with cables toward the tech bay.
+- Tech bay (open sided canopy, x -56..-42, z 30..46, roof y 3.4 on 6 posts): two workbenches with parts bins, a welding corner, tool chests, cable reels, a drone dock for two drones, a generator, a parts shelf with spare rotors, task lamps (white).
+
+### 2.3 Prop and surface needs (so i03 and i01 serve the demo first)
+
+i03a prop_catalog gets these demo ids first (the rest of the i03 list follows after the demo): locker_bank, bench_long, boot_rack, wall_mirror, display_table, weapon_rack_wall, pegboard, workbench_clutter, armory_cage, briefing_chair, wall_tv, projector, range_lane_baffle, range_paper_target, lane_bench, ammo_can_a, ammo_can_b, crate_steel, crate_wood_a, barrel_steel, jersey_barrier, sandbag_wall, shipping_container, box_truck, light_vehicle, floodlight_stand, generator, cable_reel, pipe_run_straight, vent_duct_straight, junction_box, fire_extinguisher, wall_sign_panel, folding_table, radio_set, drone_dock. Surfaces: concrete_floor, concrete_wall, metal_painted, metal_stained, metal_rusty, rubber (range berm and mats), fabric_tech, plastic_dark, wood_pallet, glass_dirty. Strata or Blender GLBs only for the hero list (section 5, wave 3); everything else is code built first.
+
+## 3. Life
+
+All of it is built from soldier_factory.build_soldier(team) (group "soldier_factory"): the body is the code soldier until soldier.glb exists and then swaps by itself through player_model_loader.gd (pm06 Godot side, on godot-port now). Nothing needs a capsule. The factory result takes set_anim_state(dict) with the player anim contract keys (speed, vel_local, wish_local, on_floor, crouched, sprinting, sliding, wallrun_side, mantling, mantle_t, vaulting, air_time, look_pitch, turn_rate, aiming, aim_amount, firing, reloading, inspecting, health_ratio, dead, team). AnimController has force_state(s), has_clip(n) and get_clip(n) already (k01 landed). Soldier look for all NPCs (Ethan, 12:59 PM): light tactical runners built for parkour, not heavy armor (i05): slim plate carrier, soft gear, light helmet or cap with a headset, gloves, a lean runner silhouette, plus small team coloured armor accents (red or blue band, helmet or cap patch) and nothing else saturated. NPC soldiers are never in heavy armor. Staff (technicians, armorer) wear neutral grey or olive coveralls with no team accent (they are not on a team; the soldier factory needs a team value of an empty string that turns the accent mask off, see i05c).
+
+### 3.1 Existing clips and what is missing
+
+Retargeted Kimodo clips (C:\Users\ethan\kinetic-refs\assets\anims\kimodo\godot\glb\, 18): walk, walk_strafe_left, walk_strafe_right, walk_backpedal, run, run_start, run_stop, sprint, slide, slide_low_full, wallrun_left, wallrun_left_full, wallrun_right, wallrun_right_full, vault, mantle, wall_climb, tablet_raise. Code clips: idle, crouch, fall, ledge_hang and the rest of AnimClips.LOOPING. There is NO Kimodo idle, lean, talk, work or aim clip, and no zipline clip.
+
+Until k03 lands, NPC idle variety comes from code only: the standard idle, a seeded phase offset, a head turn through anim_aim (look at a point of interest every 4 to 9 s), a yaw turn toward a partner, and a weight shift via the aim layer. That is acceptable for the first demo shots, but the poses in the table below are what makes the rooms feel alive, so k03 is on the queue (my lane, GPU lock).
+
+### 3.2 Proposed Kimodo prompts (round 4, "k03_demo_idles", 10 to 12 s loops, 30 fps, in place; same Kimodo pipeline and loop closing as round 3)
+
+| Clip | Prompt | Constraints and notes |
+| --- | --- | --- |
+| idle_low_ready | A person stands relaxed holding a rifle at the low ready, shifting weight from one foot to the other, glancing around slowly | both hands pinned to a rifle grip pose (the rifle_reload clip failed without constraints), feet planted |
+| idle_lean_wall | A person leans back against a wall with one shoulder, arms crossed, relaxed, looking to the side now and then | back plane at x 0.25 m behind the hips, hand contact free; add a Blender wall plane check like ik_wall.py |
+| idle_arms_crossed | A person stands with arms crossed, relaxed posture, sometimes shifting weight and looking at someone | feet planted |
+| idle_talk | A person stands talking to someone in front of them, small hand gestures, nodding now and then | two mirrored variants (talk_a, talk_b) so a pair does not move in sync |
+| idle_listen_nod | A person stands listening with hands on the vest, occasionally nodding | |
+| bench_work | A person bends over a workbench working with both hands on small parts, looking down, small arm movements | hands pinned at 0.95 m height in front of the hips, feet planted, back angle 35 degrees |
+| crouch_work | A person crouches beside a low machine and works on it with both hands | hands pinned at 0.4 m, knees at 90 degrees |
+| sit_bench_rest | A person sits on a bench with elbows on knees, tired, looking at the floor | seat plane at 0.45 m |
+| point_brief | A person stands in front of a screen, points at it with one arm, then looks at the audience and gestures | hand pinned toward the screen for 2 s |
+| range_stance | A person stands in a firing stance aiming a rifle down range, small breathing sway, then lowers the rifle slightly | both hands pinned to the rifle grips, shoulders squared to a target 25 m ahead |
+| drink_mug | A person stands holding a mug, takes a sip and lowers it | one hand pinned at chest height |
+
+Each clip goes through the round 3 retarget, the twist flip fix, kimodo_validate.gd (deltaFlags 0) and sync-clips.ps1; files stay out of the repo. The Godot side needs an NPC pose API after k01e frees anim_controller.gd: i08m (Duet) adds play_pose(name, loop = true) / clear_pose() to AnimController that plays get_clip(name) over the state machine for NPC soldiers only (the player never calls it). Until then the NPCs only use "idle".
+
+### 3.3 Scripts and lanes
+
+| Script | Lane | What it does |
+| --- | --- | --- |
+| godot/scripts/data/demo_layout.gd | Claude (i08a) | pure data: room rects, door gaps, keep out table, DEMO_SHOTS, DEMO_WALK, NPC list, drone paths, the overlap check |
+| godot/scripts/world/npc_soldier.gd (class NpcSoldier, group "npc") | Claude (i08i) | a soldier from the factory at a spot with a role (stand, lean, talk, work, shoot, guard), team or "" for staff; uses idle now and play_pose later; looks at a point of interest every 4 to 9 s; partner yaw for talk pairs; never blocks a waypoint (placed at least 1.5 m from a graph node or marked as in the nav keep out); collision body (capsule 0.35 x 1.7) so the player cannot walk through; not damageable by the demo |
+| godot/scripts/world/demo_life.gd (group "demo_life") | Claude (i08i) | instances the NPC list from demo_layout: 8 soldiers (two at the smoke break talking, one sitting at the locker bench, one officer and two leaners in the briefing room, one range shooter, one gate guard), 3 technicians (two at the tech bench, one at the armory counter), prints DEMO_LIFE npcs=N; each NPC exposes set_mode(), so the replay or shots can freeze them |
+| godot/scripts/world/npc_range_shooter.gd | Claude (i08i, same session) | the lane 3 shooter: aiming for 6 to 10 s, then a 3 round burst (muzzle flash via fx/muzzle_flash_fx.gd, shot sound from Sfx, brass eject, a hit puff on the target), reload every 30 rounds; fires blanks only (no damage, no player aggro) |
+| godot/scripts/world/course_runner.gd (group "demo_runner") | Claude (i08j) | scripted course runners (below) |
+| godot/scripts/data/demo_course_path.gd | Claude (i08j, same session) | the path data in parkour_course local space, from Tuning.COURSE_* so the course tuning stays the single source |
+| godot/scripts/world/patrol_drone.gd (group "drone") | Claude (i08k) | drones (below) |
+| godot/scripts/world/npc_technician.gd | Claude (i08i) | NpcSoldier subclass: work role, a small tool prop in hand, a flicker light (white, 3500 K, 1 m radius) and tiny spark particles in the welding corner, neutral coveralls, team ""; the drone repair loop (lifts a drone from the dock and puts it back) |
+| anim_controller.gd play_pose | Duet (i08m) | after k01e only |
+
+#### Bots on the course (course_runner.gd)
+
+The real bots (bot_agent.gd) only walk, sprint, jump and crouch (its get_anim_state sets sliding, wallrun_side, mantling and vaulting to false), so they cannot run the course; bot_parkour_planner.gd is the later answer. For the demo the runners are scripted and kinematic, which is deterministic and cannot get stuck:
+
+- 3 runners (two red, one blue, so both team accent colours are on screen), staggered 6 s apart, looping.
+- Each is a factory soldier moved along a baked Curve3D built from the waypoints in demo_course_path.gd (positions in the course's local space, mapped through the node in group "parkour_course" so a moved origin still works), speed per segment, and the anim_state dict it feeds every frame: start pad: run_start into a sprint (sprinting true, speed 4.0 to 7); wall run corridor: wallrun_side -1 then +1 with a 0.15 s hop between and a roll lean; three vaults at the vault boxes (vaulting true for 0.8 s each); the low mantle at 1.8 m and the high mantle at 2.6 m (mantling true, mantle_t 0 to 1 over 1.1 s and 1.6 s); the slope into the tunnel (sliding true, crouched true); the takeoff deck and the 4 m gap (on_floor false, air_time counting, a ballistic arc), landing and a run to the finish pad; then a walking return along the course's west edge (x 44, northward) and restart.
+- Because the soldier root follows a curve, not physics, the runner has no collision body and the player passes through it; mark it group "demo_actor", not "bot", so bot_manager, the kill feed and the match do not count it. The ghost or capsule is never used.
+- Foot contact and the 5 cm foot float limit are checked with the probe frame stats like i05.
+- Check item: with k01e landed, the clips shown are the Kimodo ones (run, sprint, slide, vault, mantle, wall_climb, wallrun).
+- A second runner on lane A (hub_builder wall run slabs) is optional (i08j2) and only if the first is done.
+
+#### Drones (patrol_drone.gd)
+
+- Code built quadcopter: 0.55 m body, four arms, four rotor discs (rotation 40 turns per second, translucent blur disc), a camera gimbal, matte gunmetal and dull grey plastic, one thin white status light (team colour for combat drones is not needed here), 5k to 15k triangles when a GLB replaces it (drone_scout sm-script; code fallback first).
+- Motion: follows a closed Curve3D with Catmull Rom smoothing at 2.5 to 4 m/s, banks 12 degrees into turns, vertical bob 3 cm, looks at the path tangent with a gimbal that glances at points of interest; hover pauses of 2 to 5 s at marked points.
+- Drone 1 (yard loop, y 6): (-20, 6, 10) -> (0, 6.5, 22) -> (20, 6, 10) -> (30, 7, -10) -> (0, 6.5, -20) -> (-30, 7, -10) -> back; passes over the catwalk without clipping (catwalk y 4 plus rails).
+- Drone 2 (range inspection, y 4): inside the range roof (y 7): (-10, 4, 30) -> (10, 4, 30) -> (10, 4.5, 56) -> (-10, 4.5, 56) -> back, 2 s hover over each lane number.
+- Drone 3 (tech bay): docked on the dock pad at (-50, 0.5, 38), lifted and hovered by the repair loop for 12 s every 40 s, then docked; a second docked drone stays on the bench with its shell open (static).
+- Optional drone 4: follows course B at y 7 at 3 m/s and films the runners (a tilt gimbal tracks a runner).
+- Audio: each drone has an AudioStreamPlayer3D hum (section 4), pitch scaled by speed, max distance 25 m, doppler on. Collision none; keep out of room ceilings (path checked against the room rects in demo_layout). Drones are group "drone" (non-hostile, the bots ignore them).
+
+## 4. Ambient sound
+
+Spec basis: specs/audio.md (CC0 only, no raw files in the repo, a procedural fallback so a fresh clone is never silent, credits in godot/CREDITS.md). Existing: audio/ambient_loop.gd (generated hum and rain), world/ambience_controller.gd (rain and wind), audio/reverb_zones.gd (outdoor, hangar, corridor presets on the SFX bus), audio/sfx.gd and sfx_recipes.gd (procedural), footstep_surfaces.gd. The hub art direction has no rain, so set the rain intensity to 0 here (rain_intensity export, set by hub_ambience).
+
+### 4.1 What plays where
+
+| Space | Bed (loop) | One shots and events |
+| --- | --- | --- |
+| Yard | low wind through the structures, a faint industrial rumble, distant generator, distant truck idle, no rain | distant range fire (low passed, 2 to 6 s bursts every 20 to 40 s, positional at the range), a PA click and a short ARGUS style chirp every 90 s (procedural), flag and tarp flaps, crows are not used |
+| Range | HVAC fan, fluorescent buzz, a faint tonal ring | shot reports from the NPC shooter (reverb room preset "range": long tail, 0.7 wet), shell casings tinkle, target winch motor, paper target rattle, steel ping on a baffle |
+| Armory | fluorescent buzz, small room HVAC, quiet | metal rack handle clinks, a bolt cycling, a magazine set on a table, a cleaning rod scrape |
+| Team locker | fluorescent buzz, water pipe knock, low vent | a locker door close every 20 to 40 s, a bench creak, boots on tile, a radio squelch |
+| Briefing | projector fan hum, AC rumble | a murmur of low voices (one CC0 crowd murmur or a speech like babble made procedurally), a chair creak, a keyboard, a radio squelch |
+| Tech bay | generator hum, compressor cycling | ratchet, grinder, an arc welding hiss (rare, 3 s), a drone lifting (hum pitch up) |
+| Everywhere | radio chatter: short squelch then 2 to 4 s of clipped static and a procedural chirp, 3D from the NPCs' shoulders, every 25 to 60 s per NPC; drone hum 3D (loop, pitch with speed) | footsteps by surface (existing) |
+
+### 4.2 Implementation
+
+- i08l (Claude, NEW godot/scripts/audio/hub_ambience.gd, group "hub_ambience"): reads the room rects from demo_layout.gd, makes one Area3D per room, crossfades the "Ambient" bus (yard bed -6 dB inside rooms, room bed up) over 0.8 s, switches the SFX reverb preset through reverb_zones.gd (add presets "range", "armory", "locker", "briefing" there: one edit each by Claude in the same step, because reverb_zones.gd is a small file), puts positional AudioStreamPlayer3D beds at fixtures (a buzz at each ceiling strip, max distance 12 m), schedules the events above from seeded timers, and ducks the outdoor bed when the player is in a room. Prints HUB_AMBIENCE beds=N procedural=N files=N.
+- Every sound id tries ResourceLoader.exists("res://assets/local/audio/<group>/<id>.ogg") first (also res://assets/thirdparty/audio/ as in audio.md), else builds the procedural version from sfx_recipes.gd (filtered noise, hum, clicks), so the demo is never silent. No raw files in the repo: godot/assets/local/ and assets/thirdparty/ are in .gitignore. Files ship in builds only.
+- The outdoor beds are made quiet and wide, not looped music (no music, audio.md).
+
+### 4.3 Sources and licence check (CC0 only)
+
+- Freesound with the CC0 licence filter only (each file's page must say Creative Commons 0; reject CC BY and CC BY NC). Search terms: "hvac loop", "fluorescent hum", "room tone", "wind industrial", "generator idle loop", "ventilation fan", "radio squelch", "walkie talkie static", "locker door slam", "metal clank", "bolt action", "shell casing floor", "paper target", "drone hum", "quadcopter loop", "projector fan", "compressor", "ratchet", "distant gunfire", "gunshots distant outdoor", "welding".
+- Sonniss GDC Game Audio Bundles (free, royalty free, commercial use allowed, no attribution): NOT CC0. The licence forbids reselling or redistributing the raw files as a library; use inside the shipped game is allowed. Check the licence text in each bundle's zip before use, keep the raw files in the git-ignored folder only, and list them in CREDITS.md. Ethan's round 10 answer accepted the Sonniss packs; keep that, but prefer CC0 Freesound when it covers the cue.
+- A cue list with the Freesound id, author, licence and file name goes in docs/kb/specs/audio.md (text only) and godot/CREDITS.md. Downloading from Freesound needs a login or API key, which I do not have and will not copy: either Ethan downloads the shortlist, or Pipeline does through an account Ethan sets up. Until then the demo ships with the procedural fallback and is still not silent.
+
+## 5. Demo first queue (this week)
+
+Lane key as in i00: PC = PC edit lane (one edit per job, no new files), Claude = heavy lane (multi file, new files, Blender), Duet = scripts/game owner (anim_controller and viewmodel), Strata = Blender models only (slow), Art = KINETIC Art (Kimodo and review). The GPU lock rules in i00 apply to every Blender session and every EXE probe.
+
+Status check before wave 0: i00a is DONE according to Pipeline's refocus briefs ("base on origin/godot-port abfd494 or newer; the godot-duet backlog is merged") and godot-port eb43caa contains fp_arms_model.gd, player_model_loader.gd and AnimController.has_clip. Pipeline please confirm and skip i00a.
+
+Wave 0, unchanged, first (cheap, unblocks everything): i00c shot harness and the BASELINE shots, i00b wiring in three batches, i02a gi_rig.gd plus i02b (SDFGI on), a01 re-queue (PC032, PC035, PC033).
+
+Wave 1, what the demo rooms need to look right (Claude serial, PC parallel):
+- Claude: i01a material_defs and material_lib, i01b material_pass, i03a prop_catalog (demo ids first), i03d prop_kit (code fallbacks for the demo ids), i02d practical_fixtures, i08a demo_layout.gd (data, check, shots), i06a room_kit and hub_rooms (four rooms only), i03b prop_zones, i03c prop_scatter, i01e decal_scatter.
+- PC parallel: i01c, i01d (four hub_builder edits), i02c (four edits), i06d arcade removals (six PARTS edits) and i06e (hub_dressing.gd: drop the jump pad placements), i08c demo_tour PARTS line (after i08b), i08d zipline 3 end retarget (hub_ziplines.gd one edit), i08z neutral colours (recolour edits, below), i01f wet patches, i01g flat colour census.
+- Art: Kimodo k03 clip generation (GPU lock, between Blender windows).
+- Deliverable gate: build N with materials, lighting and prop kit in the hub; the 8 i00c shots plus before and after. KINETIC lead gets the first hub before and after pair here.
+
+Wave 2, the rooms and the yard (Claude, one session per two rooms; PC parallel):
+- i08e room_range.gd and room_armory.gd (Claude); i08f room_locker.gd and room_briefing.gd (Claude; this replaces i06's room_lounge and room_social); i08g yard_dressing.gd (motor pool, smoke break, course surround, towers, supply dump, tech bay canopy) (Claude); i08n weapon display and sight and skin variants for weapon_models.gd (Claude, new weapon_display.gd; no edit to weapon_models.gd beyond the existing GLB hook); i06c (PC, main.gd: hub_rooms.gd and yard_dressing.gd PARTS lines); i03e missing prop scripts (crate, door, pickup, health_pickup; M5 and M1 in parallel); i03h (PC).
+- Gate: build N+1, the 22 fixed demo shots (empty rooms, no life yet).
+
+Wave 3, life and sound (Claude, then Duet):
+- i08i npc_soldier, demo_life, npc_technician, npc_range_shooter (Claude); i08j course_runner and demo_course_path (Claude); i08k patrol_drone (Claude); i08l hub_ambience (Claude); i08b demo_tour (Claude, can run in wave 1); PC PARTS lines for demo_life, course_runner, patrol_drone, hub_ambience (four main.gd edits, each its own job, named on purpose).
+- Duet after k01e: i08m play_pose, i02e viewmodel lighting, i04d and i05 swaps below.
+- Gate: build N+2 with life; the walk path video.
+
+Blender and Kimodo lane (runs next to the code waves, serialized on the PC GPU lock, never while an EXE probe runs): pm01b, pm02b (rig), pm03b (gear: light runner kit, see i05), pm05b (fp arms and fp body, see i05), w01 to w07 (carbine), w08 (pistol), w10 (knife), then the SMG (new job w11, brief below), then the hero prop GLBs: shipping_container, locker_bank, carbine_rack and the weapon racks, briefing_chair, wall_tv, workbench, armory_cage, range_lane_baffle, range_paper_target, display_table, box_truck, light_vehicle, drone_scout (about 14 scripts; Strata for the long tail, Claude for the first six). Every GLB is optional: the code props show first.
+- w11 SMG (needs a brief; proposal): one Blender script like w01 to w07: a compact SMG (about 60k triangles LOD0, folding stock, short barrel, vertical grip optional, ejection port, STANAG compatible magazine in a short 25 round version; concept: none yet, so a reference sheet is built first: I will draw it from the carbine sheet and ask Ethan to approve one render before the full model).
+
+Wave 4, weapons and soldiers into the build (code side, these need their producers): i04b, i04c, i04d (weapon models into the viewmodel, four weapons), the weapon switch hook (below), i05c team accents (small accents only), i05d, i05e, the fp body (full legs), the sign off pass.
+
+Decisions and cuts for the demo (Pipeline: remove these from the active queue):
+- DEFER i07 completely (Rooftop Yard: i07a to i07f, rf_d07 megastructure wiring) until after the demo.
+- DEFER i06's room_social (common hangar) and room_lounge; the hangar is just the open yard, and the lounge is gone for now.
+- DEFER i05f LOD distance (rf_d04) and i05g third person player views (rf_d06): the game is always first person; the player never sees a third person body except in the locker mannequin.
+- DEFER the full i03f prop GLB list; only the demo hero list above.
+- DEFER the tablet customisation behind the locker kiosk and the gunsmith (display only).
+- KEEP a02 (team colour Set A or B), a03 (battle wear and amber edge paint, as i01e decals), a04 (team light fixtures, folded into i02d), k01e then build (needed for the course runners and tablet).
+- Weapon switching stays in Pipeline's guns slice (see i04e): this brief adds nothing to it.
+
+### i08z Neutral colours in the demo's visible pieces (PC lane, one edit each)
+
+Things the demo will show that break the new colour rule (only team red and blue, plus small team accents, are saturated): hub_builder.gd range firing strip Color(1, 0.8, 0.1) with emission 2.0 (make it matte dull amber (0.85, 0.78, 0.63), emission 0); range_targets.gd HOLO_ORANGE (1.0, 0.45, 0.1) (make it a neutral light grey (0.85, 0.87, 0.9) with a thin white hit flash); parkour_course.gd ARROW_COLOR cyan (0.1, 0.9, 1.0), FINISH_COLOR green (0.2, 1.0, 0.4) and FALL_COLOR orange (1.0, 0.45, 0.05) (make them dull amber and white paint, no emission: climbable surfaces use the dull amber edge paint of a03, the finish pad is white); hub_ziplines.gd ARROW_COLOR cyan (make it dull amber, ARROW_GLOW 0). The neon lint passes them today because they are old lines; the demo shots would show them.
+
+## 6. Dependencies on other briefs (read before starting a step)
+
+- i01 and i02 supply materials and lighting; every room script tags surfaces (concrete_wall, metal_painted, glass_dirty, rubber) and adds no lights beyond what practical_fixtures asks for (at most 96 lights, 12 shadowed).
+- i03 supplies the prop kit; i08 adds the demo ids and the room themes (range, armory, locker, briefing).
+- i04 and i05 are re-scoped: four weapons, a few sights and skins, light tactical runners, full body in first person (see those briefs).
+- The accent colour comes from team_colors.gd (a02's pick); the demo uses whatever the file says.
+
+## 7. Open questions for the lead or Ethan
+
+1. Sights and skins: the proposal is 3 sights (iron, holo, reflex) and 3 skins (black, olive, sand) on carbine, SMG and pistol (pistol keeps its RMR). Confirm the number.
+2. Team locker: one room tinted to the local team (west, red side) or two mirrored rooms (west red, east blue)? The proposal builds one at the west and flips its tint by team; a blue player still finds it on the west.
+3. SMG art: needs a concept or a reference image. The proposal is to model from the carbine's style and have Ethan approve one render first.
+4. Sound downloads: who downloads the CC0 Freesound files (login needed) and the Sonniss bundle?
+5. Real parkour bots (bot_parkour_planner) are not in the demo; the scripted runners stand in. Is that acceptable for the demo?
+6. A distant ridge or tree line silhouette above the hub walls was not added (Blackwater Ridge canon); say if you want it.

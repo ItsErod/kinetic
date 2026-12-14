@@ -30,7 +30,7 @@ Tactical (mercenary, profit driven). Blue team: Bastion Security (defensive, for
 
 - First person. v0.2.0 moves: sprint, slide, wall run, vault, mantle, wall climb, ledge hang (auto grab, shimmy, one-handed
   shooting). Shooting is allowed while vaulting (round 9). Later: wall kick jump, ziplines, power slide on ramps. The grapple is the
-  first gadget in v0.2.x (round 9); double jump only as a gadget.
+  first gadget in v0.2.x (round 9); NO double jump (Ethan, Dec 14 2026, 12:59 PM; removed from the gadget pool).
 - Wall run is timed: holds altitude, then dips off (WALL_RUN_HOLD 0.62 s, WALL_RUN_MAX 1.7 s), camera roll 12 degrees.
 - Momentum carries and builds as moves chain, soft cap 17 m/s. Bhop and slide hop allowed. Coyote time and jump buffer 0.1 s.
 - Key numbers (all in scripts/tuning.gd, units meters and seconds): gravity 32, sprint 9.4 now with a 10.8 target (Titanfall pace, round 8), walk 4.6, jump 7.8,
@@ -69,8 +69,7 @@ Tactical (mercenary, profit driven). Blue team: Bastion Security (defensive, for
 Tag gate (round 8, Dec 14 2026): items 1 to 3 all work end to end.
 
 1. Diegetic wrist tablet (above).
-2. Nanobot live assembly: a particle swarm of grey nanites converges and hardens into solid (round 9), team color tint as the only
-   saturated color. Used for weapon and armor swaps and for spawns.
+2. Nanobot live assembly: a particle swarm of grey nanites converges and hardens into solid (round 9), team color tint as the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET). Used for weapon and armor swaps and for spawns.
 3. Gunsmith: optics, muzzle and magazine (round 9).
 4. Leaderboard: mock only until Steam login (round 10); api.kinetic.erod.dev stays a mock.
 5. Story: tablet logs and codex (round 10).

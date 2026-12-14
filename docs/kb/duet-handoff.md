@@ -13,8 +13,7 @@ Updated Dec 14 2026 by the KINETIC lead. The old Claude review pass and the D13 
 - You are a cloud sandbox with no PC shell: Godot-only jobs, no Blender, no PC tools.
 - Keep the gate green: no em dashes, no model or third-party files, nothing over 5 MB, Godot 4.8 syntax, headless safe, and the
   neon lint (checks.md C21).
-- Look: grim, hazy Blade Runner 2049 overcast daytime, no neon, no rain, no holo panels. Red and blue team light is the only
-  saturated color, the tablet UI is tinted to the team color, wear is medium battle-worn. Spec: specs/render-photoreal-4k.md and
+- Look: grim, hazy Blade Runner 2049 overcast daytime, no neon, no rain, no holo panels. Red and blue team light is the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET), the tablet UI is tinted to the team color, wear is medium battle-worn. Spec: specs/render-photoreal-4k.md and
   04-design-specs.md.
 - Files: under godot/scripts/ (plus tests in godot/tests/duet/). Build nodes in code, no .tscn edits. Say in the commit body how
   each file plugs in so it can be wired.

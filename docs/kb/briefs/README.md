@@ -44,5 +44,8 @@ Player visible work only (Ethan, 12:22 PM): tool and tuner jobs are cut. Start w
 - [i03_set_dressing_density.md](i03_set_dressing_density.md): C, prop catalog, safe scatter, missing prop scripts, prop list, coverage check
 - [i04_weapons_in_hand.md](i04_weapons_in_hand.md): w01 to w10 in first person, assembled GLB contract, weapon switching, overlay lighting
 - [i05_soldier_on_bots.md](i05_soldier_on_bots.md): real character model on bots, player body and FP arms, team mask shader
-- [i06_hub_concept_rooms.md](i06_hub_concept_rooms.md): the five concept rooms replace the arcade pieces
-- [i07_rooftop_dressing.md](i07_rooftop_dressing.md): Rooftop Yard builder, megastructures, roof dressing
+- [i06_hub_concept_rooms.md](i06_hub_concept_rooms.md): the concept rooms replace the arcade pieces (room table superseded by i08: four rooms)
+- [i07_rooftop_dressing.md](i07_rooftop_dressing.md): Rooftop Yard builder, megastructures, roof dressing (DEFERRED until after the hub demo)
+- [i08_hub_demo.md](i08_hub_demo.md): THE HUB DEMO (Ethan, 12:57 PM, wanted this week): demo definition and shot list, hub layout (range, armory, team locker, briefing room, yard), life (idle soldiers, course runners, technicians, drones), ambient sound, and the demo first queue that re-orders i00 to i07
+
+Demo first (Dec 14 2026, 1:20 PM ET): follow i08 section 5 for the queue order. Arsenal: carbine, pistol, SMG and knife only. Soldiers: light tactical runners with small team coloured accents; always first person with the full body visible.

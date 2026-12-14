@@ -669,9 +669,33 @@ Briefs in briefs/i00 to i07 (index in briefs/README.md). Player visible work onl
 | i01a to i01i PBR material pass (A) | Claude and PC | 5 | visual/material_*.gd, decal_scatter.gd, hub_builder.gd | open |
 | i02a to i02f lighting overhaul (B) | Claude, PC, Duet | 6 | visual/gi_rig.gd, practical_fixtures.gd, lighting_pass.gd, viewmodel_camera.gd | open |
 | i03a to i03h set dressing (C) | Claude, M5, M1, Strata, PC | 7 | data/prop_catalog.gd, world/prop_*.gd, props/*.gd | open |
-| i04a to i04g weapons in hand | Claude, Duet, PC | 8 | game/fp_weapon_model.gd, weapon_switcher.gd, weapon_models.gd | open |
+| i04a to i04g weapons in hand (four weapons: carbine, pistol, SMG, knife; shotgun and marksman dropped) | Claude, Duet, PC | 8 | game/fp_weapon_model.gd, weapon_models.gd, viewmodel_arms.gd set_weapon_model (switching is Pipeline's guns slice) | open |
 | i05a to i05g soldier on bots, FP arms | Claude, Duet | 9 | tools/blender/make_player_*.py, visual/team_mask_material.gd | open, pm03 moves from Duet to Claude |
 | i06a to i06g hub concept rooms | Claude, PC | 10 | hub/room_*.gd, main.gd | open |
-| i07a to i07f Rooftop Yard | M5, Claude, Duet | 11 | data/maps/rooftop_yard_layout.gd, maps/rooftop_*.gd | open, c133 HOLD lifted by the map order answer |
+| i07a to i07f Rooftop Yard | M5, Claude, Duet | deferred | data/maps/rooftop_yard_layout.gd, maps/rooftop_*.gd | DEFERRED until after the hub demo (Ethan, 12:57 PM) |
+
+### Dec 14, 1:20 PM ET: the hub demo (i08), demo first order
+
+Ethan wants the hub demo THIS WEEK (12:57 PM): four rooms (range, armory, team locker, briefing room), an open yard, life and sound. Order of work is section 5 of briefs/i08_hub_demo.md; it re-orders i00 to i07 (i07 deferred). Steps added by i08:
+
+| Job | Lane | Wave | Files | Status |
+| --- | --- | --- | --- | --- |
+| i08a demo_layout.gd (room rects, keep out check, DEMO_SHOTS, DEMO_WALK) | Claude | 1 | data/demo_layout.gd | open |
+| i08b demo_tour.gd (walk path and frame capture) and i08c its PARTS line | Claude, PC | 1 | debug/demo_tour.gd, main.gd | open |
+| i08d zipline 3 end retarget | PC | 1 | hub/hub_ziplines.gd | open |
+| i08z neutral colours for the visible pieces (firing strip, holo target, course arrows, zipline arrows) | PC, one edit each | 1 | hub_builder.gd, weapons/range_targets.gd, hub/parkour_course.gd, hub/hub_ziplines.gd | open |
+| i08e room_range.gd, room_armory.gd | Claude | 2 | hub/room_range.gd, room_armory.gd | open |
+| i08f room_locker.gd, room_briefing.gd | Claude | 2 | hub/room_locker.gd, room_briefing.gd | open |
+| i08g yard_dressing.gd | Claude | 2 | hub/yard_dressing.gd | open |
+| i08n weapon_display.gd (sights and skins tables, racks) | Claude | 2 | game/weapon_display.gd | open |
+| i08i npc_soldier, demo_life, npc_technician, npc_range_shooter | Claude | 3 | world/npc_*.gd, demo_life.gd | open |
+| i08j course_runner and demo_course_path | Claude | 3 | world/course_runner.gd, data/demo_course_path.gd | open |
+| i08k patrol_drone | Claude | 3 | world/patrol_drone.gd | open |
+| i08l hub_ambience (room tones, reverb presets, procedural fallback) | Claude | 3 | audio/hub_ambience.gd, audio/reverb_zones.gd | open |
+| i08m AnimController play_pose and clear_pose | Duet | 3, after k01e | game/anim_controller.gd | open |
+| k03 demo idle clips (Kimodo) | KINETIC Art | 1 to 3 | kimodo (not in the repo) | open |
+| k04 zipline clips (Kimodo) and the zipline anim state | KINETIC Art, Duet | after the demo unless the lead moves it up | kimodo, game/anim_controller.gd, player.gd | proposed |
+| w11 SMG | Claude (Blender) | Blender lane | tools/blender/weapons | needs Ethan's OK on the reference render |
+| i05h first person full body (head hidden) | Duet | 4 | game/fp_body.gd | open |
 
 Cut by the 12:22 PM rule or folded: a01f probe option and a01 unit test (folded into i00c), the k01 kimodo_validate and anim controller test follow-up (cut unless it gates the k01e build), every tuner, debug viewer, report and test-only job in the M1, M5 and Strata lanes. Kept as player visible: a02 team color side by side, a03 battle wear, a04 fixtures and sign.

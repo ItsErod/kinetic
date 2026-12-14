@@ -63,10 +63,10 @@ wrist tablet. The long game is a free to play, cosmetics only live service on St
 - Path guidance (round 9): subtle dull amber edge paint on climbable surfaces. Never red or blue, never emissive.
 - Grapple hook: hybrid (tap to zip, hold to swing and slingshot), attaches to any solid surface in range, steel
   cable (no glow, no neon). In PvP it is a tactical gadget (see loadout) and the first gadget to ship, in v0.2.x (round 9).
-- Double jump and silent movement exist only as gadgets.
+- NO double jump (Ethan, Dec 14 2026, 12:59 PM; it is not even a gadget now). Silent movement exists only as a gadget.
 - Input feel: coyote time and jump buffer (0.1 s), buffering on wall kick, slide and grapple, animation canceling where it helps.
 - Camera: base FOV 90 to 100, velocity FOV kick, wall run roll, slide drop, vault dip. Visible body:
-  the player sees their own arms and legs.
+  the player sees their own arms and legs (Ethan, Dec 14 2026, 12:59 PM: the game is ALWAYS first person, the full body and legs are visible when looking down, the first person body is the real soldier mesh with the head hidden). Soldiers are light tactical runners built for parkour, not heavy armor. Animation feel: grounded and physical like Mirror's Edge, at high speed.
 - Fall damage only on extreme heights. Regenerating health.
 - All numbers live in godot/scripts/tuning.gd (integrator owned). Never hardcode them.
 
@@ -99,8 +99,7 @@ wrist tablet. The long game is a free to play, cosmetics only live service on St
 
 ### The current target (Ethan, 2026-12-13, 10:01 to 10:02 PM ET, updated Dec 14 2026)
 
-**Newest direction (Dec 14 2026):** grim, hazy Blade Runner 2049 overcast look, no neon, red and blue team light as the only
-saturated color, medium battle-worn wear (scorch, chipped paint, debris near breaches, round 9). The Mirror's Edge reference
+**Newest direction (Dec 14 2026):** grim, hazy Blade Runner 2049 overcast look, no neon, red and blue team light as the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET), medium battle-worn wear (scorch, chipped paint, debris near breaches, round 9). The Mirror's Edge reference
 below now guides clean, readable forms only.
 
 **Realistic models in Mirror's Edge (2008) style, with realistic lighting.**
@@ -237,7 +236,7 @@ haze and scale (no holographic or neon accents). Mirror's Edge supplies the clea
 - Blades: combat knife, katana or sword, tactical axe (no energy blade).
 - Throwables: frag, EMP or flashbang, smoke, throwing knife, impulse grenade (grenade jumping allowed).
 - Tactical gadget pool (Titanfall style, one per loadout): grapple hook, stim speed boost, pulse scan, holo decoy, deployable
-  shield, double jump, silent movement. Small killstreaks: scan drone, turret.
+  shield, silent movement. Small killstreaks: scan drone, turret.
 - Weapon classes for early access: assault rifles, SMGs, shotguns, snipers and marksman rifles. LMGs post-launch. 12 or more
   weapons long term. Mostly grounded near-future guns with a few sci-fi standouts.
 - Gunsmith is usable at spawn mid-match on the tablet.
@@ -268,7 +267,7 @@ haze and scale (no holographic or neon accents). Mirror's Edge supplies the clea
 ### Nanobot live assembly
 
 - A particle swarm of grey nanites that converges on the body or weapon and hardens into solid (round 9, Dec 14 2026; replaces the
-  wireframe fill). No neon: the nanites are grey and the team color tint is the only saturated color. About 1.5 s as a starting value. Used on weapon and armor swaps, loadout changes and every
+  wireframe fill). No neon: the nanites are grey and the team color tint is the main saturated color (plus small team colored armor accents on soldiers, Ethan, Dec 14 2026, 12:59 PM ET). About 1.5 s as a starting value. Used on weapon and armor swaps, loadout changes and every
   spawn (players and bots). Story reason: the Blackwater Ridge nanobot foundry.
 
 ### How models get made
