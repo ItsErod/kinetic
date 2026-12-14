@@ -15,6 +15,12 @@ const HUB_ROUTE := [
 	[Vector3(8, 3.0, 14), Vector3(-4, 1.0, 20)],
 	[Vector3(0, 6.0, 26), Vector3(0, 0.5, 0)],
 ]
+const FIXED_SHOTS := [
+	[Vector3(0, 3.5, 22), Vector3(0, 1.5, 0)], # wide central hall
+	[Vector3(-6, 1.7, -8), Vector3(0, 1.5, -40)], # lane edge at parkour start
+	[Vector3(-30, 2.0, 12), Vector3(-45, 1.2, 4)], # wall-and-floor corner
+	[Vector3(0, 1.7, 30), Vector3(0, 1.2, 58)], # range lane shot
+]
 
 var _active := false
 var _out_dir := DEFAULT_OUT
