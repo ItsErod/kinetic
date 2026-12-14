@@ -181,3 +181,45 @@ Load order in index.html: api.js, widgets.js, grid.js, detail.js, app.js. Each f
 - Style: monospace (Cascadia Mono, Consolas, monospace), background #0b0c0e, panels #111317, 1 px borders #23262d,
   text #d7dade, dim #7c828c, red accent #e0303a, blue accent #2f7bff, green #3ccf6e for ok, amber #e5a33b for paused.
   Tag colours: MODEL blue, RENDER purple #9b6bff, TEST amber, CODE green. 12 px base font, compact spacing.
+
+
+## macOS build (scope add, Ethan Dec 14 2026 5:41 PM)
+Installed on the M5 only (Ethan's M5 Pro). The M1 still shows in the monitor as a worker but does not get the app.
+The M5 builds it natively (cargo tauri build) and tests its own output.
+
+Shell differences only; the core (model.rs, collect/*, control.rs) is shared:
+- Menu bar icon, no Dock icon: src-tauri/Info.plist sets LSUIElement true, and tray_mac.rs calls
+  app.set_activation_policy(tauri::ActivationPolicy::Accessory) in setup. The icon is a template image
+  (icons/menubar-template.png, black on transparent, 36x36) so it follows light and dark menu bars.
+- Left click on the menu bar icon toggles the main window and places it just under the icon (tray click position);
+  never calls set_focus. Menu: "Show monitor", "Quit".
+- Launch at login: autostart_mac.rs writes ~/Library/LaunchAgents/dev.erod.kinetic.workermonitor.plist
+  (RunAtLoad true, ProcessType Background, LowPriorityIO true, Nice 10, program = the installed app binary with --hidden).
+- Priority: autostart_mac::apply_priority() runs taskpolicy -b -p <own pid> once at start (background QoS). No extra crates.
+- tauri.macos.conf.json overrides only: bundle targets ["app"], macOS minimumSystemVersion "12.0", window
+  960 x 600 decorations false, skipTaskbar true, visible false, focus false.
+- main.rs picks the shell with #[cfg(target_os = "macos")] tray_mac::setup and autostart_mac, else tray and autostart (Claude core job xwm07).
+- Same UI files (ui/*) on both platforms. Reused as is: style.css (GW01), widgets.js meters and hw bar (GW02), index.html (GW03),
+  grid.js (GW04), app.js (GW06). Mac jobs add ui/logpanel.js (live log panel with follow mode) and redo ui/detail.js.
+- Collectors on a Mac (xwm07, Claude after 9:30 PM): local machine (the M5) through plain shell commands, M1 and Xeon over ssh
+  BatchMode, PC over ssh BatchMode to the PC (needs OpenSSH Server on the PC, not installed yet) with a fallback to
+  read-only PC status when ssh is not available. Control actions that edit PC queue files need that ssh.
+
+### Mac job owners
+| Path | Owner |
+|---|---|
+| src-tauri/src/tray_mac.rs | M5 M5W01 |
+| src-tauri/Info.plist | M5 M5W02 |
+| src-tauri/tauri.macos.conf.json | M5 M5W03 |
+| ui/detail.js | M5 M5W04 (moved from M1 GW05) |
+| ui/logpanel.js | M5 M5W05 |
+| src-tauri/src/autostart_mac.rs | M5 M5W06 |
+| icons/menubar-template.png | KINETIC Pipeline |
+| main.rs cfg wiring, Cargo target deps, Mac collectors | Xeon xwm07 (Claude, after 9:30 PM) |
+
+### Rust signatures (Mac shell)
+- tray_mac.rs: pub fn setup(app: &tauri::App) -> tauri::Result<()>; pub fn set_tooltip(app: &tauri::AppHandle, text: &str)
+- autostart_mac.rs: pub fn apply_priority(); pub fn ensure_autostart(enabled: bool)
+- ui/logpanel.js: WM.logpanel.render(container, lines, opts) where opts = { follow: bool, max: number }; colours lines with
+  "error", "fail" or "FAIL" red, "pass", "done" or "DONE" green, "limit" amber; keeps the scroll at the bottom when follow is true.
+  detail.js uses WM.logpanel.render for the Live log tab when WM.logpanel exists, else WM.w.logLines.
