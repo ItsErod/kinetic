@@ -13,7 +13,6 @@ extends Node3D
 const MeshKit = preload("res://scripts/game/mesh_kit.gd")
 
 const PROP_KIT := "res://scripts/world/prop_kit.gd"
-const WEAPON_MODELS := "res://scripts/game/weapon_models.gd"
 const LOCAL_GLB := "res://assets/local/models/props/%s/%s.glb"
 const ROOMS := ["range", "armory", "locker", "briefing"]
 const ROOM_NODES := {
@@ -49,7 +48,6 @@ const INK := Color(0.68, 0.67, 0.61)
 const DARK_INK := Color(0.16, 0.16, 0.17)
 const NEUTRAL_LAMP := Color(1.0, 0.91, 0.8)
 const PRACTICAL := Color(0.95, 0.94, 0.9)
-const SKINS := {"BLACK": Color(0.1, 0.1, 0.105), "OLIVE": Color(0.3, 0.31, 0.24), "SAND": Color(0.55, 0.49, 0.37)}
 
 var _mats: Dictionary = {}
 var _box_cache: Dictionary = {}
@@ -61,8 +59,6 @@ var _hero: Dictionary = {}
 var _colliders: Array[AABB] = []
 var _kit: Object = null
 var _kit_checked := false
-var _wm: Object = null
-var _wm_checked := false
 var _team := ""
 var _team_lights: Array[Light3D] = []
 var _turn: Node3D = null
@@ -170,8 +166,6 @@ func _palette() -> void:
 	_finish("token_red", RED)
 	_finish("token_blue", BLUE)
 	_finish("team", RED, 0.0, 0.5, 2.4)
-	for skin: String in SKINS:
-		_finish("skin_" + skin.to_lower(), SKINS[skin], 0.3, 0.5)
 	for key: String in ["glass_dirty", "scorch", "stain"]:
 		_mats[key].transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_finish("paper_target", Color.WHITE)
@@ -376,20 +370,6 @@ func _from_kit(id: String) -> Node3D:
 			var inst := scene.instantiate() as Node3D
 			if inst != null:
 				return inst
-	return null
-
-
-func _weapon(id: String) -> Node3D:
-	if not _wm_checked:
-		_wm_checked = true
-		if ResourceLoader.exists(WEAPON_MODELS):
-			var script := load(WEAPON_MODELS) as GDScript
-			if script != null and script.can_instantiate():
-				_wm = script.new()
-	if _wm != null and _wm.has_method("build_weapon"):
-		var made: Variant = _wm.call("build_weapon", id, "")
-		if made is Node3D:
-			return made as Node3D
 	return null
 
 
@@ -691,34 +671,7 @@ func _dress_range() -> void:
 
 func _dress_armory() -> void:
 	var a := "armory"
-	var knives := _prop(a, "knife_board", Vector3(56.8, 1.15, 9.4), -90)
-	for i in 3:
-		var knife := _weapon("knife")
-		if knife == null:
-			knife = _code_knife(i)
-		# Blade (-Z) flat on the board, then turned to hang point down.
-		knife.transform = Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(Vector3.UP, PI * 0.5),
-			Vector3(-0.38 + i * 0.38, 0.12, 0.08))
-		for part in knife.find_children("*", "GeometryInstance3D", true, false):
-			if not part.has_meta("surface"):
-				part.set_meta("surface", "weapon")
-		knives.add_child(knife, true)
-		_text(knives, Vector3(-0.38 + i * 0.38, -0.24, 0.056), SKINS.keys()[i], 0.0022)
-	var sights := _prop(a, "sights_board", Vector3(56.8, 2.15, 9.4), -90)
-	_rb(sights, Vector3(0, 0.05, 0.07), Vector3(1.4, 0.03, 0.04), "gunmetal")
-	var names := ["IRON", "HOLO", "REFLEX"]
-	for i in 3:
-		var x := -0.5 + i * 0.5
-		_optic(sights, Vector3(x, 0.07, 0.07), i)
-		_text(sights, Vector3(x, -0.25, 0.056), names[i], 0.0028)
-	_text(sights, Vector3(0, 0.4, 0.056), "SIGHTS", 0.0045)
-	var skins := _prop(a, "skins_board", Vector3(56.8, 2.15, 17.6), -90)
-	for i in 3:
-		var skin: String = SKINS.keys()[i]
-		var x := -0.5 + i * 0.5
-		_rb(skins, Vector3(x, 0.02, 0.065), Vector3(0.42, 0.5, 0.02), "skin_" + skin.to_lower())
-		_text(skins, Vector3(x, -0.33, 0.056), skin, 0.0028)
-	_text(skins, Vector3(0, 0.4, 0.056), "SKINS", 0.0045)
+	# Knife board, sights board and skins board moved to weapons/weapon_display.gd (i08n), called by room_armory.gd.
 	var table := _prop(a, "display_table", Vector3(44.3, 0, 9.0))
 	_stripped_carbine(table, Vector3(0, 0.93, 0))
 	var lamp := _prop(a, "hanging_lamp", Vector3(44.3, 2.6, 9.0), 0, 2.0)
@@ -859,29 +812,6 @@ func _dress_briefing() -> void:
 
 
 # ---------------------------------------------------------------- hero details
-
-func _optic(parent: Node3D, pos: Vector3, kind: int) -> void:
-	_rb(parent, pos + Vector3(0, 0.02, 0), Vector3(0.12, 0.03, 0.05), "gunmetal")
-	match kind:
-		0:
-			for x in [-0.04, 0.04]:
-				_rb(parent, pos + Vector3(x, 0.06, 0), Vector3(0.015, 0.05, 0.03), "gunmetal")
-		1:
-			_rb(parent, pos + Vector3(0, 0.08, 0), Vector3(0.1, 0.08, 0.06), "plastic_dark", Vector3.ZERO, 0.01)
-			_rb(parent, pos + Vector3(0.0, 0.085, 0.031), Vector3(0.07, 0.05, 0.004), "glass_dirty", Vector3.ZERO, 0.001)
-		_:
-			_rb(parent, pos + Vector3(0, 0.06, 0), Vector3(0.06, 0.04, 0.05), "plastic_dark", Vector3.ZERO, 0.008)
-			_rb(parent, pos + Vector3(0, 0.09, 0.02), Vector3(0.05, 0.035, 0.004), "glass_dirty", Vector3(-20, 0, 0), 0.001)
-
-
-func _code_knife(i: int) -> Node3D:
-	var k := Node3D.new()
-	var grip: String = "skin_" + str(SKINS.keys()[i]).to_lower()
-	_rb(k, Vector3(0, 0, 0.08), Vector3(0.028, 0.03, 0.12), grip, Vector3.ZERO, 0.008)
-	_rb(k, Vector3(0, 0, 0.015), Vector3(0.06, 0.012, 0.012), "gunmetal")
-	_rb(k, Vector3(0, 0.004, -0.08), Vector3(0.004, 0.035, 0.17), "metal_stained", Vector3.ZERO, 0.001)
-	return k
-
 
 ## Field stripped carbine on the cleaning mat: receiver, barrel and handguard, curved magazine, bolt, optic, pins.
 func _stripped_carbine(parent: Node3D, top: Vector3) -> void:

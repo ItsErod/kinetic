@@ -20,6 +20,7 @@ const DARK := Color(0.12, 0.12, 0.13)
 const BAR_SPACING := 0.145
 const RACK_ROWS := 4
 const HERO := Vector3(50.4, 0, 14.45)
+const WEAPON_DISPLAY := "res://scripts/weapons/weapon_display.gd"
 const WEST := -90.0
 
 var _materials: Dictionary[String, StandardMaterial3D] = {}
@@ -328,19 +329,12 @@ func _racks() -> void:
 			for x in [-0.42, 0.33]:
 				_box(rack, Vector3(x, y - 0.056, 0.16), Vector3(0.04, 0.03, 0.2), "edge")
 			_mount(rack, _build_carbine(), Vector3(0, y, 0.17))
-	var board := _prop("Pegboard", Vector3(56.86, 1.6, 13.5), WEST)
-	_box(board, Vector3.ZERO, Vector3(3.8, 2.4, 0.12), "metal_painted")
-	_solid(Vector3(56.77, 1.6, 13.5), Vector3(0.38, 2.4, 3.8))
-	for i in 19:
-		_box(board, Vector3(-1.8 + i * 0.2, 0, 0.063), Vector3(0.02, 2.3, 0.009))
-	for x in [-1.2, 0.0, 1.2]:
-		for y in [-0.66, 0.0, 0.66]:
-			var small: bool = y == 0
-			var spread := 0.066 if small else 0.135
-			for dx in [-spread, spread]:
-				_drum(board, Vector3(x + dx, y, 0.16), 0.012, 0.2, "edge", Vector3(90, 0, 0))
-			var model := _build_pistol() if small else _build_smg()
-			_mount(board, model, Vector3(x, y + 0.06, 0.17))
+	# i08n: the north wall bays, the sights board and the skins board are weapons/weapon_display.gd.
+	if ResourceLoader.exists(WEAPON_DISPLAY):
+		var display := (load(WEAPON_DISPLAY) as GDScript).new() as Node3D
+		if display != null:
+			display.name = "WeaponDisplay"
+			add_child(display)
 
 
 func _counter() -> void:
@@ -509,7 +503,7 @@ static func self_test() -> bool:
 	var room = new()
 	root.add_child(room)
 	room._ready()
-	var ok: bool = room._guns == 21 and room._lights == 3 and room._props > 0
+	var ok: bool = room._guns == 12 and room._lights == 3 and room._props > 0
 	var before: float = room._turntable.rotation.y
 	room._process(1.0)
 	ok = ok and is_equal_approx(room._turntable.rotation.y, before + TURN_RATE)
