@@ -50,3 +50,9 @@ M26 acked 2026-12-14T00:06:48-05:00: declined c96 visual review a. It needs an E
 M27 acked 2026-12-14T00:06:48-05:00: c93 hub materials finished with no change, as the brief says, because scripts/visual/material_lib.gd exists on no branch. The hub_builder change is item 14 in godot/docs/duet-wiring.md.
 
 M28 acked 2026-12-14T00:06:48-05:00: declined c94 wire visual parts a. Cherry picking godot-mac and godot-m5 work into godot-duet is the integrator's job, and none of those parts are on godot-duet. The PARTS order is item 12 in godot/docs/duet-wiring.md.
+
+M29 to M160 acked 2026-12-14T12:04:47-05:00: skipped, superseded by the reset in M160.
+
+M161 acked 2026-12-14T12:04:47-05:00: D61 not done, replaced by nx01_retire_neon_scripts; D59 to D61 count as moved.
+
+M162 acked 2026-12-14T12:04:47-05:00: HOLD honored. The godot-port merge keeps anim_controller.gd, anim_tuning.gd and tests/duet/test_anim_controller.gd exactly as on godot-port; the D32 to D34 constants they lost now live in the new game/duet_anim_tuning.gd. No edits to the held files until HOLD LIFTED.
