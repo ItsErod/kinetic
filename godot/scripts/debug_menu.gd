@@ -3,6 +3,12 @@ extends CanvasLayer
 const LAYER = 100
 const PROCESS_MODE = Node.PROCESS_MODE_ALWAYS
 
+@onready var readouts_box: VBoxContainer
+@onready var toggles_box: VBoxContainer
+@onready var actions_box: VBoxContainer
+
+var _input_mode: Input.MouseMode
+
 func _ready() -> void:
 	if not OS.is_debug_build() and not OS.get_cmdline_args().has("debug-menu") and not OS.get_cmdline_user_args().has("debug-menu"):
 		set_process(false)
@@ -19,26 +25,23 @@ func _ready() -> void:
 	# Register input action
 	if not InputMap.has_action("debug_menu"):
 		InputMap.add_action("debug_menu")
-		InputEventKey ev := InputEventKey.new()
+		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_F5
 		InputMap.action_add_event("debug_menu", ev)
 
 	# Connect unhandled input
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_input_mode = Input.get_mouse_mode()
 	hide()
 	visible = false
-
 
 func _input_setup() -> void:
 	if InputMap.has_action("debug_menu"):
 		InputMap.action_add_event("debug_menu", InputEventKey.new().set_physical_keycode(KEY_F5))
 
-
 func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_margins_preset(PanelContainer.ANCHORS_TOP_LEFT, PanelContainer.MARGINS_ALL, 16)
-	panel.set_min_size(360, 0)
+	panel.set_min_size(Vector2(360, 0))
 	panel.set_style_box(StyleBoxFlat.new().set_color(Color(0.06, 0.07, 0.09, 0.85)))
 	add_child(panel)
 
@@ -70,20 +73,27 @@ func _build_ui() -> void:
 	self.actions_box = actions_box
 
 	# Load helpers
-	var helpers := Array()
+	var helpers := []
 	if ResourceLoader.exists("res://scripts/debug/debug_toggles.gd"):
 		var s := load("res://scripts/debug/debug_toggles.gd")
 		var h := s.new()
 		if h.has_method("build"):
 			h.build(toggles_box, self)
 			helpers.append(h)
+		else:
+			var label := Label.new()
+			label.text = "(not built yet)"
+			toggles_box.add_child(label)
 	if ResourceLoader.exists("res://scripts/debug/debug_actions.gd"):
 		var s := load("res://scripts/debug/debug_actions.gd")
 		var h := s.new()
 		if h.has_method("build"):
 			h.build(actions_box, self)
 			helpers.append(h)
-
+		else:
+			var label := Label.new()
+			label.text = "(not built yet)"
+			actions_box.add_child(label)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_menu"):
@@ -92,7 +102,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		else:
 			Input.set_mouse_mode(_input_mode)
-
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -108,7 +117,7 @@ func _process(delta: float) -> void:
 	readouts.append("Frame Time: " + str(frame_time).format("%.1f") + " ms")
 	readouts.append("Player Position: " + str(player.global_position))
 	readouts.append("Velocity: " + (if "velocity" in player: str(player.velocity) else "-"))
-	readouts.append("Movement State: " + (if "get_movement_state" in player: str(player.get_movement_state()) else (if "movement_state" in player: str(player.movement_state) else "-")))
+	readouts.append("Movement State: " + (if player.has_method("get_movement_state"): str(player.get_movement_state()) else (if "movement_state" in player: str(player.movement_state) else "-")))
 	readouts.append("Render Mode: " + (if psx.has_method("is_enabled"): (if psx.is_enabled(): "PSX" else "Modern") else (if "enabled" in psx: "PSX" else "Modern")) + " (" + ProjectSettings.get_setting("rendering/renderer/rendering_method") + ")")
 
 	var readout_label := Label.new()
@@ -116,4 +125,5 @@ func _process(delta: float) -> void:
 	readout_label.font_size = 14
 	readout_label.color = Color(0.95, 0.95, 0.95)
 	readouts_box.add_child(readout_label)
-	readouts_box.remove_child(readout_label) if readouts_box.get_child_count() > 10
+	if readouts_box.get_child_count() > 10:
+		readouts_box.remove_child(readouts_box.get_child(0))
