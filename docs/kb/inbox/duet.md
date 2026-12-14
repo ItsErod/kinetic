@@ -17,6 +17,14 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M81 2026-12-14T07:58:00-05:00 D57 tablet team color, D58 Rooftop Yard megastructures
+
+Priority: next job
+
+Ethan answered two look questions (7:49 AM). Spec: docs/kb/specs/render-photoreal-4k.md section 0.1 and docs/kb/briefs/tablet.md (git fetch origin, then git show origin/kb:...).
+D57 Tablet UI in team color. Replace the cyan UI accent with the local player's team color everywhere in godot/scripts/tablet: page_map, page_settings_hud, page_main_menu, page_settings, page_messages, page_loadout, page_logs, page_status (each has its own CYAN or CYAN_COLOR const) and the cursor ring in the tablet device. Get the color from res://scripts/tablet/tablet_theme.gd accent() when that static method exists (M1 job G820), else read the team yourself (first node in group player, get_meta("team", ""), or team_manager.team_of). UI accents: red Color(0.93, 0.33, 0.32), blue Color(0.38, 0.62, 1.0), off-white Color(0.92, 0.94, 0.96) when the team is unknown. Add each page to group tablet_ui and give it func apply_team_accent(color: Color) that recolors live, and instance res://scripts/tablet/tablet_team_tint.gd (M5 job M5821, guard with ResourceLoader.exists) once under the tablet device. Readable, thin lines, no glow, screen emission at most 1.0, no lights. Update your headless tests.
+D58 Rooftop Yard megastructures. res://scripts/world/megastructure_skyline.gd (M5 job M5822) builds unlit brutalist megastructure silhouettes that fade into the fog. When godot/scripts/maps/rooftop_yard_builder.gd exists instance it there at the map centre; until then add a probe option (for example --probe-megastructures) so the quiet EXE probe can take one screenshot of them in the overcast fog. No lights, no signage, no neon. Never open the Godot editor.
+Ack in duet-ack.md with one line.
 ## M80 2026-12-14T07:53:34-05:00 Rerouted job mfix_d91d9e4
 
 Priority: next job

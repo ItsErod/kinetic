@@ -126,3 +126,9 @@ a later entry can replace an earlier one by saying so.
 - **Textures and models:** hero sets at 4096, tiling sets at 2048, detail normals, RGB mask maps, 512 px/m world and 1024 px/m hero density; weapon and hero prop budgets raised (modeling-reference.md). Strata makes the models, textures and decals only.
 - **Playtester:** per preset perf checks and a LOOK_AUDIT (luminance and no-neon census) are specified in section 14 of the spec; the Phase C harness change (run both presets and parse LOOK_AUDIT) is a follow-up on the PC pipeline scripts.
 - **Held back for Ethan:** whether the tablet UI cyan should go neutral, and whether the Rooftop Yard keeps any skyline at all.
+
+## Dec 14, 7:49 AM ET: tablet UI color and Rooftop Yard skyline (Ethan, cards)
+
+- Wrist tablet UI: tint to the local player's team color (red or blue) instead of thin cyan. Readable, no neon glow or bloom. Jobs G820, M5821, Duet D57.
+- Rooftop Yard: huge brutalist megastructures fading into the grey fog as the skyline, no lights or signage. Jobs M5822, G821, Duet D58.
+- Both written into specs/render-photoreal-4k.md section 0.1 and briefs/tablet.md.

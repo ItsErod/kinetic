@@ -597,3 +597,16 @@ Spec: [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Authorized b
 - tx03 gunmetal and tx04 worn polymer: bake at 4096 (appended). sm014 hanging lamp, sm054 ceiling light strip, sm029 warning lamp: appended colour rules (practical white or dull amber only).
 - M5202 wet_surface_material.gd, G204 puddle_decals.gd and c98 quality_presets.gd stay and are extended by M5813, G811 and M5810 to M5811.
 - Not duplicated: the existing weapon models sm001 (carbine, 12k), sm004 (knife), sm005 (sidearm) stay for the LOD and low spec path; the hero files are new names.
+
+## Dec 14, 7:49 AM ET: tablet team color and Rooftop Yard megastructures (priority 1, after the priority 0 quick jobs)
+
+Not routed to Claude (limited until 11:30 AM) or Astra (runs timing out). M5 only takes new files (its worker skips files that already exist on another branch), so edits went to M1 and Duet.
+
+| Job | Worker | Priority | File | Status |
+|---|---|---|---|---|
+| G820 tablet_theme accent follows team | M1 | 1 | godot/scripts/tablet/tablet_theme.gd | open |
+| M5821 tablet_team_tint.gd | M5 | 1 | godot/scripts/tablet/tablet_team_tint.gd | open |
+| D57 tablet pages and device use the team accent | Duet (inbox M81) | next job | godot/scripts/tablet/page_*.gd, tablet device | open |
+| M5822 megastructure_skyline.gd | M5 | 1 | godot/scripts/world/megastructure_skyline.gd | open |
+| G821 megastructure skyline test | M1 | 1 | godot/tests/unit/test_megastructure_skyline.gd | open |
+| D58 wire megastructures into Rooftop Yard and a probe shot | Duet (inbox M81) | after D57 | rooftop yard builder or probe | open |

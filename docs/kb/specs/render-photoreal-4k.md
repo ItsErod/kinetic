@@ -15,7 +15,7 @@ Supersedes the look sections of VISUAL_AND_RENDER_SPEC.md, docs/kb/briefs/visual
 
 Forbidden everywhere (hub, arena, rooftop, ready room, menus' 3D backdrops, props, decals, particle effects, tests, docs, briefs):
 
-- the neon night city skyline, glowing window towers, aircraft warning lights on towers, haze sheets and billboards (skyline_backdrop.gd and its Tuning SKYLINE_* constants)
+- the neon night city skyline, glowing window towers, aircraft warning lights on towers, haze sheets and billboards (skyline_backdrop.gd and its Tuning SKYLINE_* constants). Only exception: the unlit Rooftop Yard megastructure silhouettes in section 0.1 below
 - magenta, cyan, purple, pink or teal light or emissive color in the world (strip lights, signs, fog tint, ambient, sky, reflections)
 - floating neon signs, neon tubes, floating holo panels and holo billboards in the world (diegetic screens mounted on real walls or on the wrist tablet are fine)
 - the purple or night sky, the dusk gradient, storm lightning, sweeping searchlights
@@ -24,7 +24,9 @@ Forbidden everywhere (hub, arena, rooftop, ready room, menus' 3D backdrops, prop
 
 Allowed light sources: the overcast sky and a soft overcast sun, practical industrial lights (fluorescent tubes, caged work lights, hanging sodium-style lamps in dull amber 2700 K to 3200 K, cool white 5000 K tubes), emergency amber beacons used sparingly, and the team red and blue key lights. Any new emissive that is not team red, team blue, warm white or dull amber needs Ethan's OK.
 
-Exception pending Ethan: the wrist tablet and HUD screens keep thin cyan UI lines as locked in concept/locked_tablet_menu.jpg because the tablet is a screen, not a world light. It must not cast cyan light into the world (no OmniLight, no bloom spill above threshold). If Ethan wants it neutral, change tablet_theme.gd CYAN to off-white.
+Wrist tablet and HUD UI (Ethan, Dec 14, 7:49 AM ET): the thin cyan UI lines are gone. Tablet UI lines, borders, selection bars and highlights use the local player's team color, read from existing game state (player meta "team", or team_manager.team_of). UI accents: red Color(0.93, 0.33, 0.32), blue Color(0.38, 0.62, 1.0), off-white Color(0.92, 0.94, 0.96) when the team is unknown. It must stay clear to read: thin 1 to 2 px lines, no glow, no bloom spill, screen emission energy at most 1.0 and below the glow threshold, and the tablet never casts colored light into the world (no OmniLight or SpotLight). Jobs: G820 (tablet_theme.gd accent), M5821 (tablet_team_tint.gd), Duet D57 (pages and device).
+
+Rooftop Yard skyline (Ethan, Dec 14, 7:49 AM ET): the only allowed skyline anywhere. Huge brutalist megastructures (stacked and cantilevered concrete slabs, 120 to 420 m tall, 260 to 900 m out) that fade into the grey fog. Silhouettes and haze depth only: no lights, no windows, no signage, no aircraft warning lights, no emission. Low poly (box meshes or CSG, under 2000 triangles total), one matte concrete material with fog enabled, no shadows, node group "megastructure_skyline" (never "skyline" or "neon"). Jobs: M5822 (megastructure_skyline.gd), G821 (test), Duet D58 (wire into the Rooftop Yard builder and a probe shot).
 
 Palette (linear-ish sRGB targets for large surfaces): concrete greys #888B8A #AAADAE #545553, warm smog browns #413D36 #716C67, dull amber #B07A38 (practical lamps only), stained steel #4A4E4D, rust #6B4A33. Team colors: red #E3262E, blue #2E7DFF. Anything above 0.35 HSV saturation must be a team color.
 
