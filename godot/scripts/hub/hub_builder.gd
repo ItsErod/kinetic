@@ -149,7 +149,8 @@ func _build_parkour_lane() -> void:
 
 func _build_range_lane() -> void:
 	# Firing line strip.
-	_box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(1, 0.8, 0.1), 2.0)
+	var firing := _box(Vector3(20, 0.05, 0.3), Vector3(0, 0.025, 30), Color(1, 0.8, 0.1), 2.0)
+	firing.set_meta("surface", "metal_painted")
 	for x in [-8.0, -4.0, 0.0, 4.0, 8.0]:
 		var marker := Marker3D.new()
 		marker.position = Vector3(x, 1.2, 55)
@@ -157,7 +158,8 @@ func _build_range_lane() -> void:
 		add_child(marker)
 	# Low cover.
 	for x in [-6.0, 0.0, 6.0]:
-		_box(Vector3(2.5, 1.0, 1.0), Vector3(x, 0.5, 42), CONCRETE)
+		var cover := _box(Vector3(2.5, 1.0, 1.0), Vector3(x, 0.5, 42), CONCRETE)
+		cover.set_meta("surface", "metal_painted")
 
 
 func _build_player_spawn() -> void:
