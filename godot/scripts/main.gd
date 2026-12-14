@@ -33,6 +33,7 @@ const PARTS := [
 	"res://scripts/game/fp_shading.gd",
 	"res://scripts/game/soldier_shading.gd",
 	"res://scripts/game/anim_reactions.gd",
+	"res://scripts/game/anim_events.gd",
 ]
 
 
