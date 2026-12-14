@@ -212,3 +212,8 @@ a later entry can replace an earlier one by saying so.
 - **Team identification:** red or blue team lighting plus small team coloured armor accents. This replaces 'red and blue team light are the only saturated color'; nothing else may be saturated. The neon gate is unchanged (it already allows team red and blue).
 - **Always first person** with the full body and legs visible when looking down; the first person body is the real soldier mesh with the head hidden.
 - **Animation feel:** grounded and physical like Mirror's Edge, at high speed. Key moves: wall run, slide, vault, mantle, ziplines, wall climb. NO double jump (removed from the gadget pool too). Movement pace stays at the Titanfall pace of round 5; only the animation and camera feel follow Mirror's Edge. See specs/kimodo-anim-clips.md.
+
+## 2026-12-14, 1:33 PM ET: hub navigation, Effekseer, skipped libraries (KINETIC lead)
+- **Hub navigation:** soldiers, technicians and drones move on a baked NavigationRegion3D with NavigationAgent3D and avoidance; no hand scripted waypoint paths for them; scripted parkour runners keep their paths. Drones: avoidance only at a fixed height. Spec: briefs/i08_hub_demo.md section 3.4.
+- **Effekseer:** a post demo check only (i00d): does the MIT Effekseer Godot 4 plugin work on Godot 4.8 for Windows and macOS exports; evaluate against GPUParticles3D only if it does. No plugin files in the repo before approval.
+- **Skipped:** Godot Voxel (destructible terrain, needs a custom engine build) and ozz-animation (duplicates AnimationTree).

@@ -697,5 +697,11 @@ Ethan wants the hub demo THIS WEEK (12:57 PM): four rooms (range, armory, team l
 | k04 zipline clips (Kimodo) and the zipline anim state | KINETIC Art, Duet | after the demo unless the lead moves it up | kimodo, game/anim_controller.gd, player.gd | proposed |
 | w11 SMG | Claude (Blender) | Blender lane | tools/blender/weapons | needs Ethan's OK on the reference render |
 | i05h first person full body (head hidden) | Duet | 4 | game/fp_body.gd | open |
+| i08p hub_navmesh.gd (baked NavigationRegion3D, lanes carved, door and lane checks, stuck watchdog; lead 1:33 PM) | Astra API | 3 | hub/hub_navmesh.gd | open |
+| i08p2 hub_navmesh.gd PARTS line | PC | 3 | main.gd | open |
+| i08q nav migration: moving NPCs on NavigationAgent3D, standing NPCs as obstacles | Astra API | 3, after i08p | hub/ambient_npcs.gd | open |
+| i08q2 nav migration: drones avoidance only at a fixed height, rover on the navmesh | Astra API | 3 | hub/ambient_drones.gd | open |
+| i08q3 sliding doors open for group nav_actor | PC | any | props/sliding_door.gd | open |
+| i00d Effekseer on Godot 4.8 check (Windows and macOS exports; no plugin files committed) | Astra or Claude, Pipeline builds | after the demo | none committed | open |
 
 Cut by the 12:22 PM rule or folded: a01f probe option and a01 unit test (folded into i00c), the k01 kimodo_validate and anim controller test follow-up (cut unless it gates the k01e build), every tuner, debug viewer, report and test-only job in the M1, M5 and Strata lanes. Kept as player visible: a02 team color side by side, a03 battle wear, a04 fixtures and sign.
