@@ -1,5 +1,6 @@
 extends Control
 ## KINETIC wrist tablet page: stats_tracker totals (lifetime or this match) and best range times.
+## Wiring: page_registry.gd registers it with the tablet UI (tablet_ui.gd register_page); no PARTS line.
 ## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors and
 ## containers, fills_viewport is true, page_title, refresh(), handle_action ("left", "right" and "accept" switch
 ## lifetime and this match, "up" and "down" scroll the times, "back" returns false so the host goes back), on_shown,
