@@ -15,7 +15,6 @@ func _ready() -> void:
 	directional_light.shadow_blur = 1.2
 	directional_light.light_volumetric_fog_energy = 1.5
 	directional_light.shadow_normal_bias = 0.5
-	directional_light.shadow_distance = 6.0
 	directional_light.rotation_degrees = Vector3(-60, 30, 0)
 	
 	# Set the sky colour

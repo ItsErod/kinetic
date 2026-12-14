@@ -76,7 +76,7 @@ func _place_zone(zone: String, cx: float, col: Color, energy: float) -> void:
 		spot.position = Vector3(x, y, z)
 		spot.light_color = col
 		spot.light_energy = energy
-		spot.light_range = 18.0
+		spot.spot_range = 18.0
 		spot.spot_angle = 55.0
 		spot.attenuation = 1.0
 		spot.shadow_enabled = false
@@ -95,7 +95,7 @@ func _place_rims() -> void:
 			omni.position = Vector3(float(x), 1.0, side * 24.0)
 			omni.light_color = col
 			omni.light_energy = 1.5
-			omni.light_range = 7.0
+			omni.omni_range = 7.0
 			add_child(omni)
 			_omnis.append(omni)
 			_base[omni] = {"zone": "red" if side < 0.0 else "blue", "energy": 1.5, "shadow": false}
@@ -107,7 +107,7 @@ func _place_fills() -> void:
 		spot.position = Vector3(x, 7.2, 0.0)
 		spot.light_color = COOL
 		spot.light_energy = 6.0
-		spot.light_range = 14.0
+		spot.spot_range = 14.0
 		spot.spot_angle = 70.0
 		spot.attenuation = 1.0
 		spot.shadow_enabled = false
