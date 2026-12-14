@@ -18,6 +18,7 @@ extends Node3D
 ##   func set_active(on), is_active()          when active, key and joypad events are forwarded to the viewport
 ##   func screen_xform() -> Transform3D        global transform of the screen quad
 ##   func set_flash(v), set_brightness(v)      shader controls (play transition, screen off)
+##   func set_frame_visible(on)                hide the frame (the rig does, for the wrist hologram)
 ##   static func self_test() -> bool           runs tablet_math.self_test() (plus the device's own checks in tests)
 ## Built in code. No class_name (preload this file).
 
@@ -35,6 +36,7 @@ var screen_anchor: Node3D
 var body: Node3D
 var cursor: Control
 var model_path := ""
+var frame_visible := true
 
 var _screen_size := TabletTuning.SCREEN_M
 var _screen_mat: ShaderMaterial
@@ -140,12 +142,21 @@ func set_model_path(path: String) -> void:
 	if body == null:
 		body = _build_frame()
 		add_child(body)
+	body.visible = frame_visible
 	if screen == null:
 		return
 	var parent: Node3D = anchor if anchor != null else screen_anchor
 	if screen.get_parent() != parent:
 		screen.get_parent().remove_child(screen)
 		parent.add_child(screen)
+	_apply_screen_size()
+
+
+## Shows or hides the frame (the body). The screen stays. The rig hides it when the screen is a wrist hologram.
+func set_frame_visible(on: bool) -> void:
+	frame_visible = on
+	if body != null and is_instance_valid(body):
+		body.visible = on
 	_apply_screen_size()
 
 
@@ -158,6 +169,7 @@ func set_screen_size(size_m: Vector2) -> void:
 	if body != null and uses_primitive():
 		body.queue_free()
 		body = _build_frame()
+		body.visible = frame_visible
 		add_child(body)
 	_apply_screen_size()
 
@@ -174,8 +186,10 @@ func _apply_screen_size() -> void:
 	if screen == null:
 		return
 	(screen.mesh as QuadMesh).size = _screen_size
-	# The screen sits just in front of the frame face on the primitive, flush at the anchor on a model.
-	screen.position = Vector3(0, 0, TabletTuning.FRAME_DEPTH_M + 0.0006) if uses_primitive() and screen.get_parent() == screen_anchor else Vector3.ZERO
+	# The screen sits just in front of the frame face on the primitive, flush at the anchor on a model or without a
+	# frame (the hologram), so the device origin is the screen plane.
+	var on_frame := frame_visible and uses_primitive() and screen.get_parent() == screen_anchor
+	screen.position = Vector3(0, 0, TabletTuning.FRAME_DEPTH_M + 0.0006) if on_frame else Vector3.ZERO
 
 
 ## Rugged frame: back plate, bezel bars, corner bumpers and a strap mount. Dark matte presets, no emission (the screen

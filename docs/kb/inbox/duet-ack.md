@@ -16,3 +16,5 @@ M9 acked 2026-12-13T23:24:51-05:00: done as c95 in game/viewmodel_camera.gd (ove
 M10 acked 2026-12-13T23:27:49-05:00: c50 done as new files scripts/tablet/tablet_math.gd, tablet_device.gd, tablet_tuning.gd, page_status.gd and shaders/tablet_screen.gdshader, test tests/duet/test_tablet_device.gd (click reaches a button inside the viewport). Did not rewrite wrist_tablet.gd (godot-claude changed it; Ethan rule), no screenshot (Linux, no EXE, M4).
 
 M11 acked 2026-12-13T23:31:38-05:00: c51 done as scripts/tablet/tablet_ui.gd with tests/unit/test_tablet_ui_shell.gd (8 checks, also runs inside the c50 device viewport). Input actions are added at run time, input_setup.gd not edited (shared file). Tablet section added to 02-architecture.md.
+
+M12 acked 2026-12-13T23:34:58-05:00: c52 done as scripts/tablet/tablet_rig.gd and shaders/tablet_bg_blur.gdshader, test tests/duet/test_tablet_rig.gd (works with the Duet arm and with the placeholder; screen fills 75 to 80 percent of the width). wrist_tablet.gd not edited (godot-claude changed it), no screenshots (Linux, no EXE, M4).

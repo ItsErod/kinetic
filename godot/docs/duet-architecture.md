@@ -359,3 +359,11 @@ marker when it exists), a screen QuadMesh facing +Z with shaders/tablet_screen.g
 whose Control root "UIRoot" holds the pages. forward_mouse(camera, event) intersects the camera ray with the screen
 quad (tablet_math.ray_hit_quad, no physics) and pushes a copy of the event into the viewport at the hit pixel, with a
 cyan cursor ring. set_active(true) forwards keys and joypad input too. Tuning in scripts/tablet/tablet_tuning.gd.
+
+## Tablet rig (c52)
+
+scripts/tablet/tablet_rig.gd (group tablet_rig) owns the raise and lower. It drives the Duet tablet_arm (or a
+placeholder forearm) and puts the tablet_device at the arm's HoloSocket, frame hidden, scaled so the screen fills
+TabletTuning.SCREEN_WIDTH_FRACTION of the window width at the camera's current fov. While raised it dips the camera
+(pitch, drop, fov pull, applied as deltas so other camera code keeps working, undone on lower and on free) and blurs
+the world behind on CanvasLayer 60, except the screen rectangle (screen_rect_uv()).

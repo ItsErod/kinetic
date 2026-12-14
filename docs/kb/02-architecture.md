@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| tablet_rig | godot/scripts/tablet/tablet_rig.gd (+ shaders/tablet_bg_blur.gdshader) | attach_to_camera, raise, lower, force_lower, set_raised_instant, is_raised, ready_room_mode; signals raise_finished, lower_finished; uses group tablet_arm when present | c52 (M12) |
 | tablet_device | godot/scripts/tablet/tablet_device.gd (+ tablet_math.gd, tablet_tuning.gd, shaders/tablet_screen.gdshader, page_status.gd) | 1280 x 800 SubViewport on a screen quad, UIRoot, forward_mouse(camera, event), set_model_path swap point, set_active, set_flash; signal screen_ready | c50 (M10) |
 | viewmodel_camera | godot/scripts/game/viewmodel_camera.gd | overlay pass for layer 18 (fov 55, shared world, clear env copy); vm_camera(), overlay_active(), fov_for(); signal overlay_changed(active) | c95 (M9) |
 | weapon_models (no group, RefCounted) | godot/scripts/game/weapon_models.gd | build_weapon(id, team), attach_to_hand(soldier, weapon), markers Muzzle, EjectPort, GripRight, GripLeft; soldier meta weapon | D31 |
