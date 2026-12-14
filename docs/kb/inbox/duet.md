@@ -22,6 +22,84 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+## M220 2026-12-14T12:08:55-05:00 Next job: sr_230_m5_M5631_test_recoil_pattern
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_230_m5_M5631_test_recoil_pattern.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_230_m5_M5631_test_recoil_pattern.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M219 2026-12-14T12:08:55-05:00 Next job: sr_229_m5_M5630_test_tdm_match_flow
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_229_m5_M5630_test_tdm_match_flow.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_229_m5_M5630_test_tdm_match_flow.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M218 2026-12-14T12:08:55-05:00 Next job: sr_228_m5_M5629_test_killcam_stub
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_228_m5_M5629_test_killcam_stub.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_228_m5_M5629_test_killcam_stub.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M217 2026-12-14T12:08:55-05:00 Next job: sr_227_m5_M5628_test_match_state
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_227_m5_M5628_test_match_state.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_227_m5_M5628_test_match_state.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M216 2026-12-14T12:08:55-05:00 Next job: sr_226_m5_M5627_test_match_results
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_226_m5_M5627_test_match_results.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_226_m5_M5627_test_match_results.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M215 2026-12-14T12:08:55-05:00 Next job: sr_225_m5_M5626_test_killstreak_tracker
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_225_m5_M5626_test_killstreak_tracker.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_225_m5_M5626_test_killstreak_tracker.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M214 2026-12-14T12:08:55-05:00 Next job: sr_224_m5_M5625_test_health_component
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_224_m5_M5625_test_health_component.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_224_m5_M5625_test_health_component.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M213 2026-12-14T12:08:55-05:00 Next job: sr_223_m5_M5624_test_damage_types
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_223_m5_M5624_test_damage_types.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_223_m5_M5624_test_damage_types.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M212 2026-12-14T12:08:55-05:00 Next job: sr_222_m5_M5623_test_timer_util
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_222_m5_M5623_test_timer_util.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_222_m5_M5623_test_timer_util.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M211 2026-12-14T12:08:55-05:00 Next job: sr_221_m5_M5622_test_math_util
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_221_m5_M5622_test_math_util.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_221_m5_M5622_test_math_util.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M210 2026-12-14T12:08:55-05:00 Next job: sr_220_m5_M5621_test_bot_parkour_planner
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_220_m5_M5621_test_bot_parkour_planner.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_220_m5_M5621_test_bot_parkour_planner.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M209 2026-12-14T12:08:55-05:00 Next job: sr_219_m5_M5620_test_feedback_schema
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_219_m5_M5620_test_feedback_schema.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_219_m5_M5620_test_feedback_schema.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
+## M208 2026-12-14T12:08:55-05:00 Next job: sr_218_m5_M5619_test_interaction_prompt
+
+Priority: whenever
+
+Brief: docs/kb/briefs/rerouted/sr_218_m5_M5619_test_interaction_prompt.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/sr_218_m5_M5619_test_interaction_prompt.md). Gate and push to godot-duet as usual. Bugs, player model, tablet and look jobs come first.
+
 ## M207 2026-12-14T12:08:29-05:00 Next job: sr_217_m5_M5618_test_minimap_provider
 
 Priority: whenever
