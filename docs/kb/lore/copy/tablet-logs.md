@@ -15,7 +15,7 @@ Rules:
 Day rate is paid on site, in full, at close of day. Foundry access pays double and is not guaranteed. Any contractor who asks what is in the mountain is welcome to ask the buyer. Paid in full.
 
 **KT-0.02 | Camp set up | Quartermaster | 2087-02-09**
-East slope motor pool is ours. Eleven bays, two working lifts, one roof that still holds water out. Red tape marks Kestrel ground. Do not cross the white line the old NFR painted. It was there when we arrived and nobody wants to explain it.
+West road motor pool is ours. Eleven bays, two working lifts, one roof that still holds water out. Red tape marks Kestrel ground. Do not cross the white line the old NFR painted. It was there when we arrived and nobody wants to explain it.
 
 **KT-0.03 | Salvage brief | Commander Renner | 2087-02-14**
 Gate is open. Hangar is full of NFR walkers. Strip them. Do not touch the security office on level two. I will handle that one myself. Do not ask.
@@ -38,7 +38,7 @@ Recovered an NFR Defence Ministry payroll ledger for Project KINETIC. Several li
 We hold the gate. We hold the corridors. Nothing leaves this mountain without our say. That includes whatever is still down there. Hold the line.
 
 **BS-0.02 | Camp walls | Engineer | 2087-02-08**
-West road gatehouse is now the camp. Three layers of wall, one watch post per corner, one road in. If Kestrel wants to visit it can use the road like everyone else.
+East slope gatehouse is now the camp. Three layers of wall, one watch post per corner, one road in. If Kestrel wants to visit it can use the road like everyone else.
 
 **BS-0.03 | Records terminal | Commander Crane | 2087-02-16**
 Contractor, you were told to wipe this terminal. You were not told to read it. Wipe it. Do not read it. Return the drive to me and no one else.

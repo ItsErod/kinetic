@@ -54,7 +54,7 @@ More Bastion slogans (proposed): "Nothing gets in." / "Secure the perimeter." / 
 
 ## 3. Hub signage by place
 
-Each corp has a forward camp outside the Ridge (canon, round 6 card). Kestrel: a seized NFR motor pool on the east slope. Bastion: a walled compound around the old gatehouse on the west road (proposed in story-bible.md section 6). Text is split so the same prop script can show the right corp's version.
+Each corp has a forward camp outside the Ridge (canon, round 6 card). Kestrel: a seized NFR motor pool on the west road. Bastion: a walled compound around the old gatehouse on the east slope (swapped Dec 14 2026 to match red west, blue east) (proposed in story-bible.md section 6). Text is split so the same prop script can show the right corp's version.
 
 | place | corp | text |
 | --- | --- | --- |

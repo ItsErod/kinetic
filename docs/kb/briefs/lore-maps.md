@@ -33,7 +33,7 @@ Proposed layout: footprint 90 m by 60 m, three lanes (left, middle, right) separ
 
 ## Camps (hubs)
 
-Canon: the hub is your corp's forward camp outside Blackwater Ridge, one Kestrel camp, one Bastion camp, walkable, with a firing range and a parkour course. Kestrel: a seized NFR motor pool on the east slope (proposed). Bastion: a walled compound around the old gatehouse on the west road (proposed). Pieces: sm120 and sm121. The camp variant switch is D55. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range), not the arcade pieces (jump pads, updraft fans, crumble platforms, boost rings, data shards). How the camp framing fits those rooms is still open.
+Canon: the hub is your corp's forward camp outside Blackwater Ridge, one Kestrel camp, one Bastion camp, walkable, with a firing range and a parkour course. Kestrel (red, west): a seized NFR motor pool on the west road. Bastion (blue, east): a walled compound around the old gatehouse on the east slope (swapped Dec 14 2026 to match red west, blue east). Pieces: sm120 and sm121. The camp variant switch is D55. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range), not the arcade pieces (jump pads, updraft fans, crumble platforms, boost rings, data shards). How the camp framing fits those rooms is still open.
 
 ## Jobs in this file
 

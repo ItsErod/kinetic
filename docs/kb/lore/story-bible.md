@@ -135,7 +135,7 @@ The Ridge is a training base built into and on top of a mountain. Each map theme
 - **The Tower:** the vertical comms and control spire where ARGUS's main core sits, and where the Uplink antenna array is.
 - **The Foundry:** the deep production floor of Project KINETIC. Assembly cradles, nanite vats, cooling stacks.
 - **The Sublevels:** cold storage, records vaults, the old Halcyon quarters and the pipes under the foundry. Flooded after Season 1.
-- **Forward camps (hubs):** the Kestrel camp sits in a seized NFR motor pool on the east slope. The Bastion camp is a walled compound around the old gatehouse on the west road. Each has the firing range, parkour course, locker and mirror station and Sato's stall. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range); how the camp framing maps onto those rooms is still open.
+- **Forward camps (hubs):** the Kestrel camp sits in a seized NFR motor pool on the west road. The Bastion camp is a walled compound around the old gatehouse on the east slope (swapped Dec 14 2026 so red sits west and blue east, matching the map lighting). Each has the firing range, parkour course, locker and mirror station and Sato's stall. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range); how the camp framing maps onto those rooms is still open.
 
 Environment storytelling throughout (map 01 is indoors, so most of this lives on corridor walls, doors and screens): NFR star insignia painted over by corp logos, old recruit scoreboards that still update, "Recruit Assembly Bay" signs above spawn points, and assembly cradles with name plates scratched off.
 
