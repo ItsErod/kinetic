@@ -23,6 +23,31 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M266 2026-12-14T13:17:17-05:00 Next job: rf_d02_soldier_views
+
+Brief: docs/kb/briefs/refocus-dec14/rf_d02_soldier_views.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
+
+## M265 2026-12-14T13:17:17-05:00 Next job: rf_d05_bot_3p_parkour_anims
+
+Brief: docs/kb/briefs/refocus-dec14/rf_d05_bot_3p_parkour_anims.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
+
+## M264 2026-12-14T13:17:17-05:00 Next job: rf_d09_i05h_fp_full_body
+
+Brief: docs/kb/briefs/refocus-dec14/rf_d09_i05h_fp_full_body.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
+
+## M263 2026-12-14T13:17:17-05:00 Next job: rf_d01_i02e_viewmodel_lighting
+
+Brief: docs/kb/briefs/refocus-dec14/rf_d01_i02e_viewmodel_lighting.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
+
+## M262 2026-12-14T13:17:17-05:00 Next job: rf_d08_i08m_play_pose
+
+Brief: docs/kb/briefs/refocus-dec14/rf_d08_i08m_play_pose.md on kb. Start after k01e has landed (about 4:32 PM ET or later). Work on godot-duet (merge godot-port first, standing order M252). It has an "In the build you can see" line and a replay-shot step for godot/tests/replay/session01.json (session02 if it conflicts).
+
+## M261 2026-12-14T13:17:17-05:00 SUPERSEDES M254 to M260 and the earlier hub demo list (KINETIC Art i08 order, Ethan 12:57 PM ET)
+
+Ignore M254 to M260. Hub demo first (kb docs/kb/briefs/i08_hub_demo.md section 5). Your jobs, in this order, all start AFTER k01e (Claude job) has landed so anim_controller.gd is free, about 4:32 PM ET or later: i08m play_pose, i02e viewmodel lighting, i05h first person full body, then bot parkour anims, then soldier views. DEFERRED by Art, do not run: i05f soldier LOD distance (old rf_d04), i05g third person player views (old rf_d06), i07c megastructure wiring (old rf_d07), anything for the Rooftop Yard. The player is always first person with the full body visible and has no third-person toggle. Still held: M163 to M220 and M226 to M251 (see M253). Design (Ethan 1:00 PM): no main menu, tablet pages, diegetic HUD, TDM, domination and CTF 6v6.
+
+
 ## M260 2026-12-14T12:54:50-05:00 Next job: rf_d07_i07c_megastructure_wiring
 
 Visible feature job (Dec 14 refocus, visual overhaul first, KINETIC Art i-briefs). Brief: docs/kb/briefs/refocus-dec14/rf_d07_i07c_megastructure_wiring.md on kb. Work on godot-duet as usual, base on godot-port abfd494 or newer. Every brief has an "In the build you can see" line and a replay-shot step to add to godot/tests/replay/session01.json.
