@@ -2,9 +2,9 @@
 
 Added Dec 14, 2026 (overnight pass, applies Ethan's card answers). Read first: [../lore/README.md](../lore/README.md), then [../lore/story-bible.md](../lore/story-bible.md) and [../lore/conflicts-and-open-questions.md](../lore/conflicts-and-open-questions.md).
 
-Tonight's round 6 answers win: the first map for v0.2.0 is large (6v6), overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, with each team's side lit in its colour, volumetric fog, reflections and bloom, 240 fps target on the 5080. The Rooftop Yard stays canon (round 22) but is held behind map 01 until Ethan confirms the order (conflict C5).
+Tonight's round 6 answers win: the first map for v0.2.0 is large (6v6), overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, with each team's side lit in its colour, volumetric fog, reflections and bloom, 240 fps target on the 5080. Map order (Ethan, Dec 14 2026, round 8): map 01 is the Barracks and Assembly wing, the Rooftop Yard is map 02. Season 0 launch maps (round 10): map 01, the Rooftop Yard and the Kill House. First bot match (round 8): 6v6 team deathmatch on map 01, the player plus 11 bots, medium difficulty (round 10).
 
-## Map 01 spec (working name, no story location chosen yet)
+## Map 01 spec: Barracks and Assembly wing (Ethan, Dec 14 2026, round 8)
 
 Canon (rounds 6 and 12): large for 6v6, overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, team colour lights each team's side, interactives: power switches that kill the lights and moving platforms and lifts, breakable glass and small props only, ambience: PA announcements, training drones, live scoreboards on facility screens, rival corp propaganda. Spawns are nanobot assembly bays. The scoreboard exists only in the wrist tablet. The player moves at Titanfall pace (see lore-movement-gunplay.md), so rooms are big and corridors are wide enough to wall run.
 
@@ -23,17 +23,17 @@ Proposed layout (numbers are starting values for the layout data job, meters, Y 
 - Dressing: scorch marks near doors and breaches (decals sm132), stencils (sm133), propaganda screens and posters (sm113, sm135), assembly bay signs and cradles at the spawns (sm110, sm111), PA speakers (sm114), a facility screen scoreboard near each spawn (sm113), training drones (sm116) circling the atrium, the NFR insignia painted over in corp colours on each side (sm134).
 - Light: overcast daylight through skylights, dim caged lights (sm103) with a few broken, red lamps and strips on the west side, blue on the east side, neutral grey in the middle third (c128 team side lighting, c127 overcast preset).
 
-## Rooftop Yard spec (canon from round 22, held)
+## Rooftop Yard spec (canon from round 22, map 02)
 
 Skyline (Ethan, Dec 14, 7:49 AM ET): huge brutalist megastructures fading into the grey fog, silhouettes and haze depth only, no lights or signage. Built by godot/scripts/world/megastructure_skyline.gd (M5822); c133 instances it at the map centre.
 
-Canon: medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (no neon, Dec 14), scoreboard only inside the tablet. Default mood overcast daytime haze, no neon and no rain (Dec 14); older round 12 asked for rainy dusk. Falling off the roof was a grapple save then death; v0.2.0 has no grapple (conflict C4), so the roof edge is plain death.
+Canon: medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, unlit brutalist megastructure skyline (no neon, Dec 14), scoreboard only inside the tablet. Default mood overcast daytime haze, no neon and no rain (Dec 14); older round 12 asked for rainy dusk. Falling off the roof was a grapple save then death; v0.2.0 has no grapple (conflict C4), so the roof edge is plain death.
 
-Proposed layout: footprint 90 m by 60 m, three lanes (left, middle, right) separated by HVAC blocks and low walls, the crane tower in the middle lane with a ladder and a climb path (wall climb) to the boom, a mid-level catwalk linking the lanes, a short stair or climb to each team's spawn, a roof parapet around the edge with kill volumes below it. The neon megacity skyline is a backdrop (c39), see the open question about the skyline in conflicts C5.
+Proposed layout: footprint 90 m by 60 m, three lanes (left, middle, right) separated by HVAC blocks and low walls, the crane tower in the middle lane with a ladder and a climb path (wall climb) to the boom, a mid-level catwalk linking the lanes, a short stair or climb to each team's spawn, a roof parapet around the edge with kill volumes below it. The skyline is the unlit megastructure set above (the old neon megacity backdrop, c39, is retired).
 
 ## Camps (hubs)
 
-Canon: the hub is your corp's forward camp outside Blackwater Ridge, one Kestrel camp, one Bastion camp, walkable, with a firing range and a parkour course. Kestrel: a seized NFR motor pool on the east slope (proposed). Bastion: a walled compound around the old gatehouse on the west road (proposed). Pieces: sm120 and sm121. The camp variant switch is D55.
+Canon: the hub is your corp's forward camp outside Blackwater Ridge, one Kestrel camp, one Bastion camp, walkable, with a firing range and a parkour course. Kestrel: a seized NFR motor pool on the east slope (proposed). Bastion: a walled compound around the old gatehouse on the west road (proposed). Pieces: sm120 and sm121. The camp variant switch is D55. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range), not the arcade pieces (jump pads, updraft fans, crumble platforms, boost rings, data shards). How the camp framing fits those rooms is still open.
 
 ## Jobs in this file
 
@@ -42,7 +42,7 @@ Canon: the hub is your corp's forward camp outside Blackwater Ridge, one Kestrel
 | c127_look_overcast_preset | Astra and Claude Code (heavy lane) | World look preset: overcast daytime, indoor facility |
 | c128_team_side_lighting | Astra and Claude Code (heavy lane) | Team side lighting: each team's side lit in its colour |
 | c132_map01_builder | Astra and Claude Code (heavy lane) | Map 01 greybox builder from the layout data |
-| c133_rooftop_yard_builder | Astra and Claude Code (heavy lane) | Rooftop Yard greybox builder (after Ethan confirms map order) |
+| c133_rooftop_yard_builder | Astra and Claude Code (heavy lane) | Rooftop Yard greybox builder (map 02, after map 01) |
 | M5415_map01_layout_data | M5 Pro | Map 01 layout data |
 | M5416_rooftop_yard_layout_data | M5 Pro | Rooftop Yard layout data (low priority) |
 | M5417_team_side_light_config | M5 Pro | Team side light config data |
@@ -85,7 +85,7 @@ Acceptance: Headless boot of the map for 600 frames, a count of lanes, spawns an
 
 RULES FOR THIS JOB: follow docs/kb/01-rules.md. Edit only the files named in this job, with the smallest possible change in existing files. The merge gate must pass. Screenshots only from the built EXE on the private hidden desktop, quiet mode, never the Godot editor, no mouse capture, no focus steal. Never use the em dash character. Plain ASCII. Lore text comes only from docs/kb/lore/.
 
-### c133_rooftop_yard_builder: Rooftop Yard greybox builder (after Ethan confirms map order)
+### c133_rooftop_yard_builder: Rooftop Yard greybox builder (map 02, after map 01)
 
 Ethan priority: P5 team deathmatch (lore)
 Main file: `godot/scripts/maps/rooftop_yard_builder.gd`
@@ -93,7 +93,7 @@ Queue priority: 3 (after bugs, pm01 to pm07 and the tablet jobs, before generic 
 Depends on: M5416 layout data and Ethan's answer to question 1
 Status note: HOLD, do not start until the dependency named above is settled.
 
-Read docs/kb/briefs/lore-maps.md (map 01 spec and the Rooftop Yard spec) and docs/kb/lore/conflicts-and-open-questions.md (C5, C6) first. HOLD until Ethan answers the map order question (conflicts-and-open-questions.md, question 1). Then build the Rooftop Yard greybox from godot/scripts/data/maps/rooftop_yard_layout.gd: medium footprint for 6v6, three lanes, a climbable construction crane, perimeter with a kill volume below the roof edge (no grapple save in v0.2.0, see C4), neon megacity skyline backdrop slot (c39 skyline). Same group naming as c132.
+Read docs/kb/briefs/lore-maps.md (map 01 spec and the Rooftop Yard spec) and docs/kb/lore/conflicts-and-open-questions.md (C5, C6) first. Map order answered Dec 14 2026: this is map 02, build it after map 01.md, question 1). Then build the Rooftop Yard greybox from godot/scripts/data/maps/rooftop_yard_layout.gd: medium footprint for 6v6, three lanes, a climbable construction crane, perimeter with a kill volume below the roof edge (no grapple save in v0.2.0, see C4), neon megacity skyline backdrop slot (c39 skyline). Same group naming as c132.
 
 Acceptance: Headless boot for 600 frames, gate passes.
 

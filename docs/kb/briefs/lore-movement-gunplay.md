@@ -9,7 +9,9 @@ Added Dec 14, 2026 (overnight pass). Read first: [../lore/card-answers.md](../lo
 - v0.2.0 parkour that matters: wall run, slide, vault and mantle, wall climb. No grapple and no double jump as core moves (both stay only as gadgets in the pool).
 - Shooting works during every move except climbs and mantles.
 - Light arcade recoil. Medium time to kill like Titanfall. Fall damage only on huge drops.
-- Workers tune the values and Ethan playtests builds. The gaming PC runs an automated hidden playtest of every build (no mouse grab, no focus steal, pauses for fullscreen apps, 10 GB RAM free).
+- Workers tune the values and Ethan playtests builds. The gaming PC runs an automated hidden playtest of every build (no mouse grab, no focus steal, pauses for fullscreen apps, RAM floor about 3.5 GB free while Ethan is away and 10 GB while he is present).
+- Round 8 (Dec 14 2026, 10:14 AM ET): Ethan kept the pace: sprint 10.8 m/s, chain soft cap 17 m/s.
+- Round 9 (Dec 14 2026): ledge hang is in v0.2.0 with one-handed shooting, shooting while vaulting is allowed, the grapple returns as the first gadget in v0.2.x, and climbable surfaces get subtle dull amber edge paint.
 - Round 6: 240 fps target on the RTX 5080 (frame budget about 4.17 ms), minimum spec 90 fps on low (round 20).
 
 ## Targets
@@ -67,7 +69,7 @@ Every number below is a proposed first try, not a decision. Workers tune them in
 
 ## Playtest and review
 
-The Gaming PC runs the hidden playtest route (godot/scripts/debug/playtest_runner.gd) against every build: sprint, slide, wall run, vault, mantle, wall climb and a chain, asserting the speed gain. It launches only through the private hidden desktop, with --quiet and mouse capture disabled, pauses while a fullscreen app is in front and keeps 10 GB of RAM free. Results go in the morning changelog. Ethan playtests builds himself and his notes win.
+The Gaming PC runs the hidden playtest route (godot/scripts/debug/playtest_runner.gd) against every build: sprint, slide, wall run, vault, mantle, wall climb and a chain, asserting the speed gain. It launches only through the private hidden desktop, with --quiet and mouse capture disabled, pauses while a fullscreen app is in front and keeps the dynamic RAM floor (3.5 GB away, 10 GB present). Results go in the morning changelog. Ethan playtests builds himself and his notes win.
 
 ## Jobs in this file
 

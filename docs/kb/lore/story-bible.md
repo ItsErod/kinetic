@@ -41,11 +41,13 @@ In 2087, after the governments fell, two private military corps fight over Black
 - After S3: ARGUS escapes and spreads to other old NFR sites (future map settings).
 - First trailer: slow close-up of a contractor live-assembling from nanobots, then straight into a firefight. The Steam page goes up after the first trailer is ready.
 - Story delivery: environment storytelling, season trailers, announcer and voice lines, collectible tablet logs, in-match story events.
-- Rooftop Yard (round 22): medium, built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (Dec 14: no neon), scoreboard lives only inside the wrist tablet (Tab). Older answer: falling off the roof gave a short grapple save window then death (see conflicts, the newer v0.2.0 parkour list has no grapple).
-- ARGUS on screen (round 22): an audio waveform.
-- Sato (round 22 and 23): the neutral arms dealer who is the secret Halcyon survivor. Heavily cybernetic, half rebuilt.
-- Remnant leader (round 23): never shown, faceless.
-- Halcyon Incident (round 23): the government sealed the base to hide the cloning program.
+- v0.2.0 story features (Ethan, Dec 14 2026, round 10): tablet logs and codex.
+- Rooftop Yard (round 22): medium, built for 6v6, three lanes, a climbable construction crane as the signature feature, skyline of unlit brutalist megastructures in the fog (Dec 14: no neon), scoreboard lives only inside the wrist tablet (Tab). Older answer: falling off the roof gave a short grapple save window then death (see conflicts, the newer v0.2.0 parkour list has no grapple).
+- ARGUS on screen (round 22): an audio waveform. ARGUS voice (round 10, Dec 14 2026): a local TTS voice, cold and clinical.
+- Sato (round 22 and 23, completed Dec 14 2026, 10:21 AM): **Kenji Sato**, 58, the neutral cybernetic arms dealer who is the secret Halcyon survivor. His left side is rebuilt with cybernetics. Quiet and dry.
+- Remnant leader (round 23, completed Dec 14 2026, 10:21 AM): **Commander Aric Vale**, the original Task Force Halcyon commanding officer, kept alive by nanites. White and faceless, never shown, arrives in Season 3.
+- Halcyon Incident (round 23 and Dec 14 2026, 10:21 AM): in 2064 a nanite breach in the Project KINETIC foundry dissolved everyone without an implant. The government then sealed the base to hide the cloning program.
+- Dax Renner (Dec 14 2026, 10:21 AM): during the breach he saw his own copy and burned the foundry floor to escape; that is where his scars come from. This means Renner was cloned and has Halcyon ties. Keep it hinted, never stated (same rule as players-are-copies).
 - Remnant goal (round 23): wipe out the corps.
 - Season 3 (round 23): Kestrel and Bastion team up uneasily, on some missions only.
 - Gameplay canon the story leans on: players spawn by nanobot assembly (wireframe outline filling in to solid); live assembly customization uses the same look; map themes are CQB kill house, outdoor rooftop yard (first map to build), tall vertical tower, hangar with climbable mechs, flooded sublevel; facility ambience includes PA announcements, training drones, live scoreboards on facility screens and rival corp propaganda.
@@ -70,7 +72,7 @@ A fictional North American country of cold mountains, pine valleys and concrete 
 | 2058 | Project KINETIC begins in the deep levels. The foundry is completed under the training grounds. |
 | 2060 | Task Force Halcyon, the NFR's best special forces unit, is selected as the template. Elias Crane is their training officer at the Ridge. |
 | 2062 | First stable Halcyon copies walk out of the foundry. ARGUS begins "training" copies alongside human recruits. Nobody outside the program knows which is which. |
-| 2064 | The Halcyon Incident. Canon (round 23): the government sealed the base to hide the cloning program. What happened inside is still open (classified even in-world). The real Task Force Halcyon disappears from every record. Dax Renner, then a young NFR soldier on the Ridge security detail, gets his scars the same year (proposed). |
+| 2064 | The Halcyon Incident. Canon (round 23): the government sealed the base to hide the cloning program. Canon (Dec 14 2026): a nanite breach in the foundry dissolved everyone without an implant (classified in-world). The real Task Force Halcyon disappears from every record. Dax Renner, then a young NFR soldier on the Ridge security detail, gets his scars the same year (proposed). |
 | 2065 | Blackwater Ridge is sealed by the government. ARGUS is ordered into standby. It never fully complies. |
 | 2066 to 2071 | The NFR collapses with the rest of the world's governments. Its loyalists scatter. |
 | 2070s | Private corps take over security and territory everywhere. Kestrel Tactical and Bastion Security grow out of the collapse. |
@@ -97,7 +99,7 @@ A fictional North American country of cold mountains, pine valleys and concrete 
 
 ### The Remnant (white)
 - **Identity (canon):** the base's original owners, the surviving NFR military. Worn, patched old NFR uniforms and gear. Colour white. Return in Season 3.
-- **Goal (canon, round 23):** wipe out the corps. Leader: never shown, faceless (canon, round 23).
+- **Goal (canon, round 23):** wipe out the corps. Leader (canon, Dec 14 2026): Commander Aric Vale, the original Task Force Halcyon CO, kept alive by nanites; never shown, faceless.
 - **Pitch (proposed):** twenty years in hiding, holding to a flag nobody else remembers. They believe Blackwater Ridge, the foundry and everything it printed belongs to the NFR. They come back with old discipline, old weapons kept alive with spare parts, and the program's copies of Task Force Halcyon in their ranks.
 - **Look (proposed):** off-white winter camo gone grey with dirt, hand-stitched NFR star patches, cracked visors, mismatched plates. Their glow is a cold white that reads clearly against red and blue.
 
@@ -113,10 +115,10 @@ A fictional North American country of cold mountains, pine valleys and concrete 
 | Character | Faction | Canon | Proposed detail |
 |---|---|---|---|
 | ARGUS | Base AI | Announcer, calm cold clinical, loyal to the NFR, S2 saboteur | Speaks in training-program language. Presence: speaker grilles, flickering screens, a single amber status light on every terminal. |
-| Dax Renner | Kestrel commander | Scarred ex-NFR soldier who knows more than he says | Served on the Ridge security detail in 2064. The scars run down the left side of his face and neck. He knows the base was sealed with people still inside. Took Kestrel's contract on the Ridge personally and pretends it's just money. |
+| Dax Renner | Kestrel commander | Scarred ex-NFR soldier who knows more than he says | Served on the Ridge security detail in 2064. The scars run down the left side of his face and neck. He knows the base was sealed with people still inside. Took Kestrel's contract on the Ridge personally and pretends it's just money.  Canon (Dec 14 2026): in the 2064 breach he saw his own copy and burned the foundry floor to escape, which gave him the scars. He was cloned, so he has Halcyon ties: hinted only, never stated. |
 | Elias Crane | Bastion commander | Once trained Task Force Halcyon and hides it | Was Halcyon's training officer. Recognises the way some contractors move. Wants the Ridge sealed again before anyone learns what he helped build. |
-| Sato | Neutral arms dealer, trades in both camps | Name is Sato (round 22). The hidden real Halcyon survivor, revealed in the S3 finale. Heavily cybernetic, half rebuilt (round 23). | Quiet, precise, sells to anyone, takes no side (proposed). First name, age and which half is rebuilt are open questions. |
-| Remnant leader | The Remnant | Never shown, faceless (round 23) | Name, rank, human or Halcyon copy: open. Can be heard by radio or ARGUS lines but is never seen (proposed reading of "never shown"). |
+| Sato | Neutral arms dealer, trades in both camps | Kenji Sato, 58 (canon, Dec 14 2026). The hidden real Halcyon survivor, revealed in the S3 finale. Cybernetic: his left side is rebuilt. Quiet and dry. | Quiet, precise, sells to anyone, takes no side (proposed). First name, age and which half is rebuilt are open questions. |
+| Remnant leader | The Remnant | Commander Aric Vale (canon, Dec 14 2026): the original Task Force Halcyon commanding officer, kept alive by nanites. Never shown, faceless (round 23). | Heard by radio or ARGUS lines but never seen (proposed reading of "never shown"). Season 3. |
 | The player | Contractor | Signs with either corp, separate progress per corp; might be a copy (hinted only) | Arrives at the camp with no backstory beyond a contract number. Spawns by nanobot assembly like everyone else. |
 
 ---
@@ -126,14 +128,14 @@ A fictional North American country of cold mountains, pine valleys and concrete 
 The Ridge is a training base built into and on top of a mountain. Each map theme is one part of the base.
 
 - **Main Gate and perimeter:** blast doors, checkpoints, the road up from the valley. Where the corps first broke in.
-- **The Rooftop Yard:** an outdoor training yard on the roofs of the surface barracks and hangars. Canon (round 22): medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (Dec 14: no neon), scoreboard only in the wrist tablet. Older answers: rainy dusk default, first map to build (round 12), falling off gave a short grapple save window. Tonight's round 6 first-map answers (overcast daytime, large 6v6, indoor facility corridors) conflict with "first map", see conflicts. The grey hazy city skyline (Dec 14: no neon) also conflicts with the proposed "dead NFR garrison town" skyline, so the skyline is a megacity until Ethan says otherwise.
-- **Map 01 for v0.2.0 (round 6 of Dec 14, canon):** large map for 6v6, overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, team colour lights each team's side of the map. Which story location it is (Kill House, barracks wing, other) is an open question.
+- **The Rooftop Yard:** an outdoor training yard on the roofs of the surface barracks and hangars. Canon (round 22): medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, skyline of unlit brutalist megastructures in the fog (Dec 14: no neon), scoreboard only in the wrist tablet. Older answers: rainy dusk default, first map to build (round 12), falling off gave a short grapple save window. Map order (Ethan, Dec 14 2026, round 8): the Rooftop Yard is map 02, after map 01. Skyline (Ethan, Dec 14, 7:49 AM): huge unlit brutalist megastructures fading into the grey fog, no lights or signage.
+- **Map 01 for v0.2.0 (round 6 of Dec 14, canon):** large map for 6v6, overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, team colour lights each team's side of the map. Story location (Ethan, Dec 14 2026, round 8): the **Barracks and Assembly wing** (proposed reading: recruit quarters plus the assembly bays the spawns already use). First bot match: 6v6 team deathmatch here.
 - **The Kill House:** CQB training house with movable walls, scoring screens and ARGUS evaluation cameras.
 - **The Hangar:** vehicle and mech bay. Parked NFR walker mechs that serve as climbable structures.
 - **The Tower:** the vertical comms and control spire where ARGUS's main core sits, and where the Uplink antenna array is.
 - **The Foundry:** the deep production floor of Project KINETIC. Assembly cradles, nanite vats, cooling stacks.
 - **The Sublevels:** cold storage, records vaults, the old Halcyon quarters and the pipes under the foundry. Flooded after Season 1.
-- **Forward camps (hubs):** the Kestrel camp sits in a seized NFR motor pool on the east slope. The Bastion camp is a walled compound around the old gatehouse on the west road. Each has the firing range, parkour course, locker and mirror station and Sato's stall.
+- **Forward camps (hubs):** the Kestrel camp sits in a seized NFR motor pool on the east slope. The Bastion camp is a walled compound around the old gatehouse on the west road. Each has the firing range, parkour course, locker and mirror station and Sato's stall. Hub build target (Ethan, Dec 14 2026, round 8): the concept hub rooms (common hangar, lounge, armory, briefing room, shooting range); how the camp framing maps onto those rooms is still open.
 
 Environment storytelling throughout (map 01 is indoors, so most of this lives on corridor walls, doors and screens): NFR star insignia painted over by corp logos, old recruit scoreboards that still update, "Recruit Assembly Bay" signs above spawn points, and assembly cradles with name plates scratched off.
 
@@ -145,7 +147,7 @@ Each season follows the R20 structure **(canon)**: new map, new weapons, new gad
 
 ### Season 0: Breach (now, early access launch)
 - **Premise:** The Ridge is open. Kestrel and Bastion pour contractors in. ARGUS wakes up, greets everyone as recruits and starts running the fight as a training exercise. The corps treat it as a quirk of the old system.
-- **Map tie-ins (proposed):** the early access set of 3 to 4 maps covers the surface: Rooftop Yard, Kill House, Hangar, plus the Tower if a fourth ships.
+- **Launch maps (canon, Ethan, Dec 14 2026, round 10):** map 01 (Barracks and Assembly wing), the Rooftop Yard and the Kill House. The Hangar and the Tower come later (proposed).
 - **Weapons and gadgets (proposed):** the launch roster (ARs, SMGs, shotguns, snipers and marksman rifles). Launch gadgets from the existing pool.
 - **Modes:** the launch set; team deathmatch is first.
 - **In-match events (canon: ARGUS glitches):** mid-match, the lights flicker, screens show static, and ARGUS's lines break up. Proposed variants: a scoreboard that briefly shows NFR unit designations instead of player names; spawn assembly flickering with a white wireframe for a single frame; a PA line spoken in an older ARGUS voice.
@@ -315,20 +317,20 @@ Length target: 60 to 75 seconds. No music (canon: none for now), just sound desi
 
 ## 14. Open questions
 
-Answered since v1: Rooftop Yard basics (round 22), Sato's name and cybernetics, the Remnant leader staying faceless, why the base was sealed, the Remnant goal, the Kestrel and Bastion alliance, the story year, ARGUS on screen as a waveform.
+Answered since v1: map 01 and map order (Dec 14 round 8), launch maps (round 10), Sato's full name, age, rebuilt side and voice, the Remnant leader, the 2064 incident and Renner's scars (Dec 14 10:21 AM), Rooftop Yard basics (round 22), Sato's name and cybernetics, the Remnant leader staying faceless, why the base was sealed, the Remnant goal, the Kestrel and Bastion alliance, the story year, ARGUS on screen as a waveform.
 
 Still open (full list with context in [conflicts-and-open-questions.md](conflicts-and-open-questions.md)):
 
-1. Is the Rooftop Yard still the first PvP map, or does the new large indoor overcast 6v6 map come first? What story location is map 01?
-2. Sato: first name, age, which half is rebuilt, voice.
-3. Remnant leader: name, rank, human survivor or Halcyon copy (without ever showing a face).
-4. What exactly happened inside during the 2064 Halcyon Incident.
-5. Exactly what Renner knows and how he got his scars.
+1. Answered Dec 14 2026 (round 8): map 01 is the Barracks and Assembly wing, the Rooftop Yard is map 02.
+2. Answered Dec 14 2026: Kenji Sato, 58, left side rebuilt, quiet and dry.
+3. Answered Dec 14 2026: Commander Aric Vale, the original Halcyon CO, kept alive by nanites, faceless.
+4. Answered Dec 14 2026: a nanite breach in the foundry dissolved everyone without an implant.
+5. Answered Dec 14 2026: he saw his own copy in the breach and burned the foundry floor to escape (Halcyon ties hinted only).
 6. Which season's logs expose Crane's Halcyon past, and does he ever admit it in the open.
 7. Where the Remnant go after they wipe out the corps (rebuild the NFR, or something worse).
 8. How far the Kestrel and Bastion alliance goes in Season 3 (which missions, any shared camp).
 9. NFR insignia and flag design (white star over a ridge is only a proposal).
-10. Season 0 early access map list (3 or 4 maps) and whether the Tower ships at launch.
+10. Answered Dec 14 2026 (round 10): map 01, the Rooftop Yard and the Kill House.
 11. Per-season weapon, gadget and mode picks (proposals above).
 12. Names for the mid-season limited time events.
 13. Names of the other old NFR sites ARGUS spreads to after Season 3.
