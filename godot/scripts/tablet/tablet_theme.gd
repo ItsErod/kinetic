@@ -18,17 +18,9 @@ const FS_SMALL: int = 18
 static func build_theme() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = FS_BODY
-	t.default_font_color = TEXT
-	t.set_type_default_color("Label", TEXT)
-	t.set_type_default_color("Button", TEXT)
-	t.set_type_default_color("CheckBox", TEXT)
-	t.set_type_default_color("HSlider", TEXT)
-	t.set_type_default_color("ScrollContainer", TEXT)
-	t.set_type_default_font_size("Label", FS_BODY)
-	t.set_type_default_font_size("Button", FS_BODY)
-	t.set_type_default_font_size("CheckBox", FS_BODY)
-	t.set_type_default_font_size("HSlider", FS_SMALL)
-	t.set_type_default_font_size("ScrollContainer", FS_BODY)
+	for type in ["Label", "Button", "CheckBox", "HSlider", "ScrollContainer"]:
+		t.set_color("font_color", type, TEXT)
+		t.set_font_size("font_size", type, FS_SMALL if type == "HSlider" else FS_BODY)
 	_button_styles(t)
 	_label_style(t)
 	_slider_style(t)
@@ -45,15 +37,15 @@ static func _button_styles(t: Theme) -> void:
 	_fill_border(focus, PANEL, CYAN, 2)
 	var pressed := StyleBoxFlat.new()
 	_fill_border(pressed, Color(0.12, 0.15, 0.19, 0.95), CYAN, 2)
-	t.set_type_default_stylebox("normal", "Button", normal)
-	t.set_type_default_stylebox("hover", "Button", hover)
-	t.set_type_default_stylebox("focus", "Button", focus)
-	t.set_type_default_stylebox("pressed", "Button", pressed)
+	t.set_stylebox("normal", "Button", normal)
+	t.set_stylebox("hover", "Button", hover)
+	t.set_stylebox("focus", "Button", focus)
+	t.set_stylebox("pressed", "Button", pressed)
 
 static func _label_style(t: Theme) -> void:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color(0, 0, 0, 0)
-	t.set_type_default_stylebox("normal", "Label", normal)
+	t.set_stylebox("normal", "Label", normal)
 
 static func _slider_style(t: Theme) -> void:
 	var bg := StyleBoxFlat.new()
@@ -62,22 +54,22 @@ static func _slider_style(t: Theme) -> void:
 	_fill_border(fill, CYAN, CYAN, 1)
 	var grabber := StyleBoxFlat.new()
 	_fill_border(grabber, TEXT, CYAN, 1)
-	t.set_type_default_stylebox("background", "HSlider", bg)
-	t.set_type_default_stylebox("fill", "HSlider", fill)
-	t.set_type_default_stylebox("grabber", "HSlider", grabber)
+	t.set_stylebox("slider", "HSlider", bg)
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", grabber)
 
 static func _scroll_style(t: Theme) -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0, 0, 0, 0)
-	t.set_type_default_stylebox("panel", "ScrollContainer", bg)
+	t.set_stylebox("panel", "ScrollContainer", bg)
 
 static func _checkbox_style(t: Theme) -> void:
 	var normal := StyleBoxFlat.new()
 	_fill_border(normal, Color(0.1, 0.12, 0.15, 0.9), MUTED, 2)
 	var checked := StyleBoxFlat.new()
 	_fill_border(checked, Color(0.1, 0.12, 0.15, 0.9), CYAN, 2)
-	t.set_type_default_stylebox("normal", "CheckBox", normal)
-	t.set_type_default_stylebox("checked", "CheckBox", checked)
+	t.set_stylebox("normal", "CheckBox", normal)
+	t.set_stylebox("pressed", "CheckBox", checked)
 
 static func _fill_border(sb: StyleBoxFlat, fill: Color, border: Color, width: int) -> void:
 	sb.bg_color = fill
@@ -112,56 +104,27 @@ static func self_test() -> bool:
 	var t := build_theme()
 	if t == null:
 		return false
-	if t.get_type_default_stylebox("normal", "Button") == null:
-		return false
-	if t.get_type_default_stylebox("hover", "Button") == null:
-		return false
-	if t.get_type_default_stylebox("focus", "Button") == null:
-		return false
-	if t.get_type_default_stylebox("pressed", "Button") == null:
-		return false
-	if t.get_type_default_stylebox("background", "HSlider") == null:
-		return false
-	if t.get_type_default_stylebox("fill", "HSlider") == null:
-		return false
-	if t.get_type_default_stylebox("grabber", "HSlider") == null:
-		return false
-	if t.get_type_default_stylebox("normal", "CheckBox") == null:
-		return false
-	if t.get_type_default_stylebox("checked", "CheckBox") == null:
-		return false
-	if t.get_type_default_stylebox("panel", "ScrollContainer") == null:
-		return false
-	if t.get_type_default_stylebox("normal", "Label") == null:
-		return false
-	if t.get_type_default_font_size("Label") != FS_BODY:
-		return false
-	if t.get_type_default_font_size("Button") != FS_BODY:
-		return false
-	if t.get_type_default_font_size("CheckBox") != FS_BODY:
-		return false
-	if t.get_type_default_font_size("HSlider") != FS_SMALL:
-		return false
-	if t.get_type_default_font_size("ScrollContainer") != FS_BODY:
-		return false
-	if t.get_type_default_color("Label") != TEXT:
-		return false
-	if t.get_type_default_color("Button") != TEXT:
-		return false
-	if t.get_type_default_color("CheckBox") != TEXT:
-		return false
-	if t.get_type_default_color("HSlider") != TEXT:
-		return false
-	if t.get_type_default_color("ScrollContainer") != TEXT:
-		return false
+	var styles := {
+		"Button": ["normal", "hover", "focus", "pressed"],
+		"HSlider": ["slider", "grabber_area", "grabber_area_highlight"],
+		"CheckBox": ["normal", "pressed"],
+		"ScrollContainer": ["panel"],
+		"Label": ["normal"],
+	}
+	for type in styles:
+		for style in styles[type]:
+			if not t.has_stylebox(style, type):
+				return false
+		if t.get_font_size("font_size", type) != (FS_SMALL if type == "HSlider" else FS_BODY):
+			return false
+		if t.get_color("font_color", type) != TEXT:
+			return false
 	if t.default_font_size != FS_BODY:
-		return false
-	if t.default_font_color != TEXT:
 		return false
 	var pn := make_panel(false)
 	if pn == null:
 		return false
-	if pn.border_left_width != 2:
+	if pn.border_width_left != 2:
 		return false
 	if pn.border_color != MUTED:
 		return false
@@ -170,19 +133,15 @@ static func self_test() -> bool:
 	var ps := make_panel(true)
 	if ps == null:
 		return false
-	if ps.border_left_width != 6:
+	if ps.border_width_left != 6:
 		return false
 	if ps.border_color != CYAN:
 		return false
 	var lbl := make_row_label("Test", FS_HEADING, TEXT)
 	if lbl == null:
 		return false
-	if lbl.text != "Test":
-		return false
-	if lbl.get_theme_font_size("font_size") != FS_HEADING:
-		return false
-	if lbl.get_theme_color("font_color") != TEXT:
-		return false
-	if absf(scanline_alpha() - 0.08) > 0.0001:
-		return false
-	return true
+	var ok := lbl.text == "Test" and lbl.get_theme_font_size("font_size") == FS_HEADING
+	ok = ok and lbl.get_theme_color("font_color") == TEXT
+	ok = ok and absf(scanline_alpha() - 0.08) <= 0.0001
+	lbl.free()
+	return ok

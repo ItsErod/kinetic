@@ -2,6 +2,10 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
 	var files: PackedStringArray = []
 	if DirAccess.dir_exists_absolute("res://tests/unit"):
 		files = DirAccess.get_files_at("res://tests/unit")
@@ -40,6 +44,8 @@ func _initialize() -> void:
 				failed += 1
 				print("FAIL " + file + " " + name)
 
+	# Let queued page and viewport cleanup finish before shutting down.
+	await process_frame
 	if failed > 0:
 		print("TESTS FAIL " + str(failed) + " failed, " + str(passed) + " passed")
 		quit(1)

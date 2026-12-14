@@ -126,9 +126,9 @@ static func _apply_quality(root: Viewport, q: int) -> void:
 				n.call("apply", ["Low", "Medium", "High", "Ultra"][q])
 
 
-static func self_test() -> bool:
+static func self_test(test_path: String = "user://settings_store_self_test.cfg") -> bool:
 	var keep := path
-	path = "user://settings_store_self_test.cfg"
+	path = test_path
 	set_value("fov", 101.0)
 	set_value("invert_y", true)
 	var ok: bool = is_equal_approx(float(get_value("fov")), 101.0) and get_value("invert_y") == true
