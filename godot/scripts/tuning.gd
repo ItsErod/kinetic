@@ -487,3 +487,19 @@ const CRUMBLE_FALL_DIST := 6.0
 const CRUMBLE_FALL_TIME := 0.9
 const CRUMBLE_REBUILD_TIME := 0.35
 const CRUMBLE_DEBRIS_COUNT := 5
+
+# Boost rings (props/boost_ring.gd, hub/hub_boost_rings.gd)
+const RING_RADIUS := 1.6
+const RING_TRIGGER_DEPTH := 0.5
+const RING_BOOST := 6.0  # m/s added along the pass direction
+const RING_BOOST_MIN_EXIT := 12.0
+const RING_LATERAL_KEEP := 0.6
+const RING_UP_NUDGE := 1.5
+const RING_REARM := 0.6
+const RING_SPIN_DEG_S := 45.0
+const RING_FLASH_TIME := 0.25
+const RING_SHAKE := 0.15
+const RING_CHAIN_WINDOW := 2.5
+const RING_CHAIN_BONUS := 1.5
+const RING_CHAIN_BONUS_MAX := 4.5
+const RING_CHAIN_PITCH_STEP := 0.12
