@@ -7,7 +7,7 @@ slide, machined serrations, trigger guard with trigger, textured grip panel carr
 accessory rail under the barrel, magazine baseplate at the bottom. LOD0 stays under 6000 triangles.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

@@ -12,7 +12,7 @@ Envelope: 1.2 m wide (+X), 0.25 m deep (+Y), 0.9 m tall (+Z). Origin is the cent
 on the wall, so the rack stands proud of the wall in +Y and from z = -H/2 to z = +H/2.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

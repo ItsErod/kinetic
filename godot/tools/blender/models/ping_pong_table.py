@@ -13,7 +13,7 @@ ground level, so the top runs from z = TOP_Z to z = TALL and y from -LEN/2 to +L
 the net as a plain quad, and small vertex counts on cylinders.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()
