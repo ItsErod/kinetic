@@ -1,4 +1,4 @@
-﻿# Job board
+# Job board
 
 Single source of truth for every worker's queue. Grouped by worker. Each worker edits only its own section, so edits never conflict.
 The KINETIC bot keeps the Claude Code, Gaming PC (formerly Strata), M1 and M5 sections current and mirrors them into those workers' real queues.
@@ -525,3 +525,17 @@ Ethan priority tags used here: P0 visuals, P1 animations, P2 movement, P4 carbin
 | D56_npc_hub_idle | Hub NPC idle behaviour (Sato at the stall) | P1 animations (lore) | queued | file godot/scripts/game/npc_idle.gd; brief: briefs/lore-environment-props.md; after c115 npc_sato.glb optional |
 
 Totals: 95 jobs (Gaming PC (Strata, models only) 34, Astra and Claude Code (heavy lane) 20, M5 Pro 23, M1 Pro 12, Claude Duet 6).
+
+### Overlap check against the Round 5 and 6 jobs (tune01 to tune06, map01 to map03, fx01 to fx04, hud01, pt01 to pt03, sm050 to sm057)
+
+Another helper queued those jobs at about the same time (recorded in 05-decisions.md, "Round 5 and 6 decisions"). Their briefs are not in this folder yet, so overlap is judged by title. Rule, same as the board header: before starting, search the board and the worker queue for the file path. Whichever job landed first wins, the later one is marked dropped (duplicate of <id>) and its Depends on rows are re-pointed. The numbers in [briefs/lore-movement-gunplay.md](briefs/lore-movement-gunplay.md) are the shared source for tune01 to tune06 (they have no numbers of their own that this doc contradicts).
+
+| Lore job | Likely overlaps | What to do |
+| --- | --- | --- |
+| c120_move_titanfall_pace, c125_gun_recoil_ttk | tune01 to tune06 (movement_tuning.gd, gun_tuning.gd, combat_tuning.gd) | If tune jobs already set pace, recoil and TTK, drop c120 and c125 as duplicates and make the tune jobs read the targets table. |
+| c121_move_momentum_chain, c122_move_wall_climb, c123_move_shoot_rules, c124_move_fall_damage | tune jobs only if they add the abilities, otherwise unique | Keep unless a tune job already creates the same file. |
+| c126_playtest_move_chain | pt01, pt02 (playtest_mode.gd, test course) | Keep only the chain speed assertion as an addition to pt01 or pt02, otherwise drop. |
+| c127_look_overcast_preset, c128_team_side_lighting, c132_map01_builder, M5415_map01_layout_data | map01 to map03, fx01 to fx04 | Compare files. The layout numbers in briefs/lore-maps.md (spawns west and east, 12 vault covers, 8 wall run lanes) should win if map01 has none. |
+| sm101_corridor_wall_panel, sm102_corridor_blast_door, sm103_corridor_ceiling_light, sm105_skylight_bay | sm050 to sm057 (scorched panel, ceiling light strip, skylight frame, damaged door frame, and others) | The sm05x jobs win. Drop the matching sm10x row as a duplicate if the same asset exists; keep the variants and dimensions in the sm10x brief as notes. |
+| sm104, sm106, sm107, sm108, sm109 | none (breach, vault cover, mantle block, wall run lane, climb surface) | Keep. |
+| M5418_perf_target_240 | pt03, fx04 (perf budget slices, 240 fps) | Drop if pt03 already stores the targets. |
