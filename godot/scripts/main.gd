@@ -20,6 +20,7 @@ const PARTS := [
 	"res://scripts/hub/hub_doorways.gd",
 	"res://scripts/hub/hub_cover_props.gd",
 	"res://scripts/visual/material_pass.gd",
+	"res://scripts/visual/decal_scatter.gd",
 	"res://scripts/visual/decal_grime.gd",
 	"res://scripts/visual/puddle_decals.gd",
 	"res://scripts/visual/facility_stencils.gd",
