@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M2 2026-12-13T22:28:56-05:00 Wrist tablet: tablet arm D37 and loadout page D38
+
+Priority: next job
+
+Two new jobs, D37 and D38, top priority, run them right after your current job. Full spec and the page contract are in docs/kb/briefs/tablet.md (git fetch origin, then git show origin/kb:docs/kb/briefs/tablet.md). Ethan wants the game to boot into a first person ready room with the left arm raised, looking at a wrist tablet like a soldier checking a wrist computer, the tablet is the main menu and the whole info hub, Play goes to the hub, and Tab raises the same tablet in game. D37: build godot/scripts/game/tablet_arm.gd, a realistic Mirror's Edge style left forearm and hand on the shared soldier skeleton, first person layer 19, group tablet_arm, with set_raise(t) (0 lowered at the hip, 1 raised in front), get_wrist_socket() returning a Marker3D named WristSocket (origin at the centre of the tablet back plate, +Z out of the screen toward the viewer, +Y up the screen, +X right), set_sway(strength) idle sway and breathing at 0.25 Hz, signals raise_finished and lower_finished, play_raise(time 0.35), play_lower(time 0.25), set_ready_room(on) to hold it raised. Hide the right viewmodel arm while it is up. The raised pose must put the screen centre on the camera forward axis about 0.4 m away so the screen fills 75 to 80 percent of the window width at FOV 75. Claude chunk c52 consumes this and falls back to a placeholder if you are late. D38: update godot/scripts/tablet/page_loadout.gd to the four slots (primary, sidearm, blade, tactical), fill the 1280 x 800 tablet viewport with anchors, set var fills_viewport := true, support handle_action up, down, left, right, accept, back plus mouse hover and click, and do the same size fix for page_stats.gd and page_map.gd. M5 writes a reusable godot/scripts/tablet/slot_card.gd (M5103) you may use when it exists. Ack as usual, tests under tests/duet, no em dashes.
+
 ## M1 2026-12-13T22:11:19-05:00 Inbox is live
 
 Priority: now
