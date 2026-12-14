@@ -22,6 +22,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+
+## M252 2026-12-14T12:30:33-05:00 Standing order: merge godot-port into godot-duet before every job
+
+Priority: next job
+
+Your branch was 12 hours behind godot-port, so the review lane could not cherry-pick several of your commits (modify/delete conflicts on files that never landed, such as test_anim_ledge.gd). KINETIC Pipeline merged godot-port into your work and landed it all on godot-port as merge f632ef9d (your 87fcb17, 29c1d42, dae7d8f, 338fead, 0fad97f and the D32 to D36, c53 to c57, pm06 work are all on godot-port now), and fast-forwarded godot-duet to f632ef9d. From now on, before EVERY job: git fetch origin, then git merge origin/godot-port into godot-duet (a plain merge, never a rebase of pushed commits, never force-push), fix any conflict in favor of the combined result, then start the job and push as usual.
+
 ## M251 2026-12-14T12:09:59-05:00 Next job: sr_256_m5_M5657_test_bot_feedback_schema
 
 Priority: whenever
