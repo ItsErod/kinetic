@@ -1,0 +1,152 @@
+extends RefCounted
+## Shared materials are cached by canonical name. Duplicate before customizing.
+
+const TEXTURE_PATH := "res://assets/local/textures/%s/%s_%s.png"
+const DEFAULT_NAME := "concrete_wall"
+const NOISE_SIZE := 512
+const NOISE_SEED := 2371
+const NOISE_FREQUENCY := 0.065
+const BUMP_STRENGTH := 2.0
+const GRAIN_LOW := Color(0.78, 0.78, 0.78)
+const MIN_FLOOR_LUMA := 0.26
+const MIN_ROUGHNESS := 0.30
+const ALIASES := {
+	"concrete": "concrete_wall",
+	"steel": "metal_stained",
+	"metal": "metal_painted",
+}
+
+# Tile size in meters, tint, roughness, metallic, local texture folder.
+const SURFACES := {
+	"concrete_floor": [4.0, Color(0.34, 0.34, 0.34), 0.72, 0.0, "concrete_floor"],
+	"concrete_wall": [4.0, Color(0.37, 0.36, 0.34), 0.78, 0.0, "concrete_board"],
+	"concrete_dark": [4.0, Color(0.18, 0.18, 0.18), 0.85, 0.0, "concrete_scorch"],
+	"asphalt": [4.0, Color(0.15, 0.15, 0.15), 0.9, 0.0, "asphalt"],
+	"metal_painted": [2.0, Color(0.29, 0.28, 0.23), 0.55, 0.3, "metal_painted"],
+	"metal_stained": [2.0, Color(0.30, 0.30, 0.30), 0.5, 0.8, "steel_stained"],
+	"metal_rusty": [2.0, Color(0.30, 0.24, 0.20), 0.8, 0.4, "steel_rust"],
+	"gunmetal": [1.0, Color(0.12, 0.12, 0.12), 0.45, 0.9, "gunmetal"],
+	"grate": [1.0, Color(0.2, 0.2, 0.2), 0.6, 0.8, "grate"],
+	"rubber": [1.0, Color(0.06, 0.06, 0.06), 0.9, 0.0, "rubber"],
+	"plastic_dark": [1.0, Color(0.08, 0.08, 0.08), 0.6, 0.0, "plastic_dark"],
+	"wood_pallet": [1.0, Color(0.32, 0.28, 0.22), 0.8, 0.0, "wood_pallet"],
+	"fabric_tech": [1.0, Color(0.2, 0.2, 0.2), 0.95, 0.0, "fabric"],
+	"leather_worn": [1.0, Color(0.26, 0.21, 0.17), 0.55, 0.0, "leather"],
+	"glass_dirty": [1.0, Color(0.2, 0.2, 0.2, 0.35), 0.15, 0.0, ""],
+	"dirt": [4.0, Color(0.29, 0.25, 0.20), 0.95, 0.0, "dirt"],
+	"red": [1.0, Color(0.55, 0.12, 0.12), 0.6, 0.0, ""],
+	"blue": [1.0, Color(0.12, 0.25, 0.55), 0.6, 0.0, ""],
+}
+
+static var _cache: Dictionary[String, StandardMaterial3D] = {}
+static var _grain: NoiseTexture2D
+static var _normal: NoiseTexture2D
+
+
+static func names() -> Array:
+	return SURFACES.keys() + ALIASES.keys()
+
+
+static func has_set(name: String) -> bool:
+	var key: String = ALIASES.get(name, name)
+	if not SURFACES.has(key):
+		return false
+	var folder: String = SURFACES[key][4]
+	return not folder.is_empty() and ResourceLoader.exists(TEXTURE_PATH % [folder, folder, "albedo"])
+
+
+static func get_material(name: String) -> Material:
+	var key: String = ALIASES.get(name, name)
+	if not SURFACES.has(key):
+		key = DEFAULT_NAME
+	if not _cache.has(key):
+		var row: Array = SURFACES[key]
+		_cache[key] = _build(row[0], row[1], row[2], row[3], row[4])
+	return _cache[key]
+
+
+static func _texture(folder: String, suffix: String) -> Texture2D:
+	if folder.is_empty():
+		return null
+	var path := TEXTURE_PATH % [folder, folder, suffix]
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+static func _make_noise(as_normal: bool) -> NoiseTexture2D:
+	var noise := FastNoiseLite.new()
+	noise.seed = NOISE_SEED
+	noise.frequency = NOISE_FREQUENCY
+	var texture := NoiseTexture2D.new()
+	texture.width = NOISE_SIZE
+	texture.height = NOISE_SIZE
+	texture.seamless = true
+	if as_normal:
+		texture.as_normal_map = true
+		texture.bump_strength = BUMP_STRENGTH
+	else:
+		# Keep even the darkest grain above the floor luminance minimum.
+		var ramp := Gradient.new()
+		ramp.colors = PackedColorArray([GRAIN_LOW, Color.WHITE])
+		texture.color_ramp = ramp
+	texture.noise = noise
+	return texture
+
+
+static func _build(tile_m: float, tint: Color, roughness: float, metallic: float, folder: String) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.uv1_triplanar = true
+	mat.uv1_world_triplanar = true
+	mat.uv1_scale = Vector3.ONE * (1.0 / tile_m)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.albedo_color = tint
+	mat.roughness = roughness
+	mat.metallic = metallic
+	if tint.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	var albedo := _texture(folder, "albedo")
+	if albedo == null:
+		if _grain == null:
+			_grain = _make_noise(false)
+		albedo = _grain
+	mat.albedo_texture = albedo
+
+	var normal := _texture(folder, "normal")
+	if normal == null:
+		if _normal == null:
+			_normal = _make_noise(true)
+		normal = _normal
+	mat.normal_enabled = true
+	mat.normal_texture = normal
+
+	var orm := _texture(folder, "orm")
+	if orm != null:
+		mat.ao_enabled = true
+		mat.ao_texture = orm
+		mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		mat.roughness_texture = orm
+		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		mat.roughness = 1.0
+		mat.metallic_texture = orm
+		mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		mat.metallic = 1.0
+	return mat
+
+
+static func self_test() -> bool:
+	for key in names():
+		var mat := get_material(key) as StandardMaterial3D
+		if mat == null or mat != get_material(key):
+			return false
+		if mat.albedo_texture == null or not mat.normal_enabled or mat.normal_texture == null:
+			return false
+		if key != "glass_dirty" and mat.roughness < MIN_ROUGHNESS:
+			return false
+		if ALIASES.has(key) and mat != get_material(ALIASES[key]):
+			return false
+	var floor_mat := get_material("concrete_floor") as StandardMaterial3D
+	if (floor_mat.albedo_color * GRAIN_LOW).get_luminance() < MIN_FLOOR_LUMA:
+		return false
+	return get_material("") == get_material(DEFAULT_NAME) and not has_set("")
