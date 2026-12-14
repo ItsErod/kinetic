@@ -17,14 +17,14 @@ func _ready() -> void:
 	
 	var shader_code = """
 shader_type spatial;
-render_mode blend_additive, cull_back, depth_draw_never;
+render_mode blend_add, cull_back, depth_draw_never, unshaded;
 
-uniform vec4 light_color : hint_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 light_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float alpha_value = 0.06;
 
 void fragment() {
-	float fresnel = dot(normalize(view), normalize(NORMAL));
-	float height_fade = smoothstep(0.9, 1.0, FRAGCOORD.z / VIEWPORT.z);
+	float fresnel = abs(dot(normalize(VIEW), normalize(NORMAL)));
+	float height_fade = smoothstep(0.0, 0.25, UV.y);
 	ALBEDO = light_color.rgb;
 	ALPHA = light_color.a * alpha_value * fresnel * height_fade;
 }
