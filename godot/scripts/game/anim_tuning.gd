@@ -432,3 +432,19 @@ const VM_OVERLAY_NEAR := 0.01
 const VM_OVERLAY_FAR := 10.0
 ## Range of the viewmodel muzzle flash light (metres). Its time and energy are VM_FLASH_TIME and VM_FLASH_ENERGY.
 const VM_FLASH_RANGE := 6.0
+
+# --- Body assembly (D32 body_assembly.gd) ---
+## Seconds: assemble (wire outline fills to solid), disassemble, bot spawn in, and the two halves of a loadout swap.
+const ASSEMBLY_TIME := 1.5
+const DISASSEMBLY_TIME := 1.0
+const ASSEMBLY_SPAWN_TIME := 1.2
+const ASSEMBLY_SWAP_OUT := 0.4
+const ASSEMBLY_SWAP_IN := 0.6
+## Wire lines per metre, their width as a fraction of a cell, the bright band at the fill line (metres) and the glow.
+const ASSEMBLY_WIRE_DENSITY := 18.0
+const ASSEMBLY_WIRE_WIDTH := 0.06
+const ASSEMBLY_BAND := 0.04
+const ASSEMBLY_GLOW := 3.0
+const ASSEMBLY_COLOR := Color(0.35, 0.95, 1.0)
+## Play the D15 nanobot particles alongside (particles only, the material does the reveal).
+const ASSEMBLY_PARTICLES := true
