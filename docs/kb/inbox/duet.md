@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M12 2026-12-13T23:19:46-05:00 Rerouted job c52_tablet_rig
+
+Priority: next job
+
+Claude Code (or another worker) hit a usage limit, so this job is now yours. Brief: docs/kb/briefs/rerouted/c52_tablet_rig.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/c52_tablet_rig.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M11 2026-12-13T23:19:43-05:00 Rerouted job c51_tablet_ui_shell
 
 Priority: next job
