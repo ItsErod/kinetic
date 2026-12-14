@@ -7,7 +7,7 @@ partial serration, aluminium guard, rubber grip with finger grooves and a lanyar
 Blade runs along +Y, spine is the +Z edge. LOD0 stays under 3000 triangles.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

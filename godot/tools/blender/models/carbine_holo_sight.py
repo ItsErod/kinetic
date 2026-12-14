@@ -7,7 +7,7 @@ clamp base, glass window front and rear, thumb screw on the side, battery cap, o
 LOD0 stays under 2500 triangles.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

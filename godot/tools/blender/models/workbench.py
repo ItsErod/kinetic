@@ -12,7 +12,7 @@ LOD0 stays inside 5000 triangles: single segment bevels on large members, small 
 and no more than about 140 objects.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

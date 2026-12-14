@@ -12,7 +12,7 @@ LOD0 stays inside 3500 triangles: single segment bevels on the deck and stringer
 nine sided caps where a round is needed. About 62 objects.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

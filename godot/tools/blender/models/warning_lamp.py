@@ -9,7 +9,7 @@ plate with four bolts, a caged rotor hub, an open bar cage, a translucent lens d
 reflector disc, and an emissive ready disc named bulb. Team neutral: no team marking on this asset.
 """
 import sys, os, math
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()

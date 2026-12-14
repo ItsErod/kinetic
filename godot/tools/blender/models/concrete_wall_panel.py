@@ -12,7 +12,7 @@ LOD0 stays inside 1500 triangles: chamfer carried by the front face profile, sin
 the painted detail strips and tie bosses, nine sided cylinder caps. About 24 objects.
 """
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kinetic_lib as kl
 
 A = kl.args()
