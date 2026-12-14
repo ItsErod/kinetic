@@ -223,3 +223,69 @@ Shell differences only; the core (model.rs, collect/*, control.rs) is shared:
 - ui/logpanel.js: WM.logpanel.render(container, lines, opts) where opts = { follow: bool, max: number }; colours lines with
   "error", "fail" or "FAIL" red, "pass", "done" or "DONE" green, "limit" amber; keeps the scroll at the bottom when follow is true.
   detail.js uses WM.logpanel.render for the Live log tab when WM.logpanel exists, else WM.w.logLines.
+
+
+## Transport v2 (KINETIC decision, Dec 14 2026 5:49 PM). Supersedes the ssh-to-M1 and ssh-to-PC parts above.
+No OpenSSH Server on the PC and no Remote Login on the M1, ever. Do not add code that needs either.
+- Hub: the existing tailnet hub on desktop-6mubulu, bots-proxy.py on 127.0.0.1:8787, published only by
+  "tailscale serve" at https://desktop-6mubulu.tailce0fe0.ts.net (tailnet only, never Funnel).
+  A new module tools/worker-monitor/hub/wm_hub.py adds routes under /wm/ . KINETIC Pipeline deploys it to
+  C:\Users\ethan\kinetic-refs\pipeline\ with a small hook in bots-proxy.py, after review and never during a release.
+- Xeon: still outbound ssh from the PC (works today). On the Mac the Xeon is read through the hub too.
+- M1: no inbound connections. A small agent on the M1 (tools/worker-monitor/agents/wm_m1_agent.py, launchd every 5 s)
+  POSTs its raw status bundle to the hub and pulls pending control actions for itself, applies them to its own G*.md
+  headers and flags with the DESIGN.md control rules, and POSTs the results.
+- M5 (Mac app host): reads itself with local shell commands. Everything else comes from the hub.
+
+### Bundles (one format everywhere)
+A bundle is plain text: sections that start with a line "@@<name>" (status, jobs, log, hw, flags, code, preview), exactly
+the output format of the ssh section scripts in remote.rs. The Rust core parses bundles with the same functions whatever
+the transport, so collectors are split into fetch (local files, ssh, or hub) and parse (shared).
+
+### Hub routes (wm_hub.py)
+- GET  /wm/bundle/pc     PC lanes as a bundle, built from the local files listed in "Data sources" (cached 2 s).
+- GET  /wm/bundle/xeon   Xeon bundle via the PC's outbound ssh (cached 6 s).
+- GET  /wm/bundle/m1     the newest bundle the M1 agent pushed, plus "@@age <seconds>" (stale after 60 s).
+- POST /wm/bundle/m1     the M1 agent pushes its bundle (max 256 KB).
+- POST /wm/control       body ControlReq. machine pc: applied on the PC with the same rules as control.rs (claude, astra
+  queue.txt, m5-disabled.flag). machine xeon: applied over the PC's outbound ssh. machine m1: stored in the spool
+  C:\Users\ethan\kinetic-refs\hub-logs\godot\wm-spool\m1\<time>-<rand>.json and answered {"ok": true, "message": "queued for m1"}.
+- GET  /wm/actions/m1    the M1 agent takes its pending actions (moved to wm-spool\m1\taken\).
+- POST /wm/results/m1    the M1 agent reports results; the hub logs them to worker-monitor-actions.log.
+- GET  /wm/health        {"ok": true, "version": ...}, no auth, no data.
+Every other /wm/ path returns 404. Never forward /wm/ to bots.erod.dev.
+
+### Auth (every /wm/ route except health)
+1. Tailnet only: the request must come from 127.0.0.1 (tailscale serve) and carry the Tailscale-User-Login header, and that
+   login must be in the allowlist file. Requests without it get 403.
+2. Per-device token, never copied between machines: each client (Windows app, Mac app, M1 agent) creates its own random
+   token on first run in a local file outside the repo (Windows %APPDATA%\KineticWorkerMonitor\token, macOS
+   ~/.kinetic-wm/token, mode 600) and sends it as "Authorization: Bearer <token>". The hub stores only SHA-256 hashes in
+   C:\Users\ethan\.kinetic-wm\clients.json. An unknown hash is recorded as pending (with the device label from the
+   X-WM-Client header and the Tailscale login) and gets 403 until it is approved on the PC by KINETIC Pipeline
+   (tools/worker-monitor/hub/approve-client.ps1 flips pending to approved by hash prefix). Tokens are never printed or logged;
+   logs show only the first 8 hex chars of the hash.
+3. Rate limit 20 control requests per minute per client. Bodies over the size limits get 413.
+4. Writes: only the queue files and flags in the control rules, through the same backup and action-log steps. Never git,
+   never the gate, never godot/ files, never build or merge scripts.
+
+### Shared control rules
+tools/worker-monitor/tests/control-vectors.json holds input queue, action, expected queue cases. control.rs tests and
+wm_hub.py tests (hub/test_wm_hub.py, python unittest) and the M1 agent tests all run the same vectors so the three
+implementations cannot drift.
+
+### Client transport by platform
+| Data | Windows app on the PC | Mac app on the M5 |
+|---|---|---|
+| PC | local files | hub /wm/bundle/pc |
+| M1 | hub on 127.0.0.1:8787 /wm/bundle/m1 | hub /wm/bundle/m1 |
+| Xeon | outbound ssh | hub /wm/bundle/xeon |
+| M5 | M5 status from bots status (read only) | local shell |
+| Controls | pc local, xeon ssh, m1 hub | all through hub POST /wm/control |
+
+### New and changed jobs (Claude on the Xeon, after the 9:30 PM reset)
+- xwm04_collect_remote: fetch and parse split, M1 from the hub (no ssh to the M1), Xeon via ssh on Windows and hub on macOS.
+- xwm05_control: m1 actions through hub POST /wm/control; on macOS every action goes through the hub; writes control-vectors.json tests.
+- xwm07_mac_core: Mac collectors use the hub for PC, M1 and Xeon (no ssh to the PC).
+- xwm08_hub: hub/wm_hub.py, hub/approve-client.ps1, hub/test_wm_hub.py, hub/DEPLOY.md (the exact hook lines for bots-proxy.py). Not deployed by the job.
+- xwm09_m1_agent: agents/wm_m1_agent.py, agents/dev.erod.kinetic-wm-agent.plist template, agents/test_wm_m1_agent.py. Not installed by the job.
