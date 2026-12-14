@@ -49,3 +49,8 @@ Player visible work only (Ethan, 12:22 PM): tool and tuner jobs are cut. Start w
 - [i08_hub_demo.md](i08_hub_demo.md): THE HUB DEMO (Ethan, 12:57 PM, wanted this week): demo definition and shot list, hub layout (range, armory, team locker, briefing room, yard), life (idle soldiers, course runners, technicians, drones), ambient sound, and the demo first queue that re-orders i00 to i07
 
 Demo first (Dec 14 2026, 1:20 PM ET): follow i08 section 5 for the queue order. Arsenal: carbine, pistol, SMG and knife only. Soldiers: light tactical runners with small team coloured accents; always first person with the full body visible.
+
+## Asset pipeline, numbers first (KINETIC Art, Dec 14 2026, 2:05 PM ET)
+
+- [../specs/asset-pipeline-numbers-first.md](../specs/asset-pipeline-numbers-first.md): parts.json and ortho views for code-built models (SMG, carbine, pistol, knife, props), numeric clip checks (sprint at 9.4 m/s, k04 zipline), rig weight rules and pose test, Hunyuan3D characters, Hunyuan3D licence verdict (Canada is inside the Territory)
+- [../specs/hunyuan3d-local-server.md](../specs/hunyuan3d-local-server.md): the local Hunyuan3D server (start, stop, status), the watchdog (fullscreen, games, RAM floor, GPU lock) and the multiview usage example

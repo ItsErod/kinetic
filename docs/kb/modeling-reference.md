@@ -4,6 +4,7 @@ For anyone making KINETIC models or textures (Claude Code, Duet, Astra, the Gami
 Read this before any model, armor, weapon, prop or texture job. Written Dec 13 2026, 11:10 PM ET by the KINETIC bot.
 Full image gallery with palettes: [concept/README.md](concept/README.md). Player model plan: [briefs/player-model.md](briefs/player-model.md).
 Texture jobs: [briefs/textures.md](briefs/textures.md).
+Numbers first (reference views, parts.json, clip checks, rig weight rules, Hunyuan3D characters, licence verdict): [specs/asset-pipeline-numbers-first.md](specs/asset-pipeline-numbers-first.md). Local generator server: [specs/hunyuan3d-local-server.md](specs/hunyuan3d-local-server.md).
 
 ## Realism rules
 
@@ -123,3 +124,7 @@ These override the weapon concepts where they differ. Reason: Ethan asked for th
 ## Raised budgets proposed (Dec 14 2026, 12:50 PM ET)
 
 See specs/render-photoreal-4k.md section 11b. PROPOSED only, pending the KINETIC lead; the Budgets table above stays in force until then.
+
+## Numbers first for every model and clip (Dec 14 2026, 2:05 PM ET)
+
+Guns, props and buildings are code-built in Blender from flat orthographic views and a parts.json (cm, written before any geometry, one part per prompt, at most 3 fix rounds). Every clip gets position checks (foot slide, lowest vertex, hip height, loop closure) next to the kimodo_validate.gd rotation delta check. Generated characters are split into tagged parts, weighted by rule and pose tested. Soldier and technician bodies use local Hunyuan3D 2.0, never Tripo without Ethan's OK. Full spec: [specs/asset-pipeline-numbers-first.md](specs/asset-pipeline-numbers-first.md).
