@@ -280,7 +280,7 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D09 | Ping system | done, awaiting review |
 | D10 | Team light rig | done, awaiting review |
 | D11 | Duet architecture doc | done, awaiting review |
-| D12 | Tablet loadout page | done, awaiting review (5f28560) |
+| D12 | Tablet loadout page | done, four slots per Ethan's 10:00 PM ET decision (fix commit after 5f28560) |
 | D13 | Tablet stats page | done, awaiting review (6375206) |
 | D14 | Tablet map page | done, awaiting review (a06371c) |
 | D15 | Nanobot assembly effect | done, awaiting review (2148b98) |
