@@ -321,7 +321,8 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 - Frame time stats are uploaded to the bot site. Gate budget: 16.7 ms p95 in the scripted playtest.
 - A playtest bot runs a scripted route and replays Ethan's recorded runs (F10 record, F11 replay).
 - Feedback also comes through chat, voice notes and a form on the bot site.
-- Performance targets: as high as possible (uncapped) on the RTX 5080 at ultra; 90 fps on low at minimum spec
+- Performance targets: 240 fps on the RTX 5080 (Competitive preset, 2560x1440, about 4.17 ms a frame, 1 percent lows 144 or more;
+  round 6), 60 to 120 fps on the Max Quality 4K preset; 90 fps on low at minimum spec
   (GTX 1660 or RX 580 class).
 - Accessibility: colorblind modes for the team glow, subtitles, motion reduction, full key rebinding.
 
@@ -352,15 +353,29 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 7. **P7 Sound:** guns and movement first.
 8. **P8 to P11 Tester tools:** version tag, what's new and what to test, F9 feedback, frame stats upload, playtest bot.
 
-## 15. How Duet fits the process
+## 15. How the work runs now (workers and bots, Dec 14 2026)
 
-- The [job board](03-job-board.md) is the single source of what is done and who owns what. Update your rows.
-- Claude Code reviews everything and merges in batches every 30 minutes. A batch that breaks the gate gets reverted with a
-  plain revert commit and fixed on the side. Plain commits only, one job per commit.
-- Contested files get split, never fought over (see 01-rules.md).
-- Tuning lives in godot/scripts/tuning.gd (integrator owned) and godot/scripts/game/anim_tuning.gd (Duet).
-- No third-party asset files in the repo; code that loads them checks ResourceLoader.exists so a clean clone still runs.
-- Bots may invent jobs freely, as long as they do not overlap the board. Failed jobs escalate to a stronger worker.
+- **Bots.** The KINETIC lead owns vision, design, decisions, story and releases. KINETIC Pipeline owns workers, queues, scripts,
+  machine health, builds, rules and checks. KINETIC Art owns visuals, Blender, Kimodo animation, weapons, specs, concepts and
+  modeling. Each bot owns its kb sections; everyone else sends changes to the owner.
+- **Coding workers** (all on Ethan's machines or plan, the bots write briefs and review): Claude Code on the PC (hardest jobs
+  only, inside the plan), Astra (Codex, heavy jobs, Claude's queue while Claude is limited, merge fixes), Claude Duet (cloud,
+  Godot-only jobs from its inbox and the Duet feeder), Strata on the PC (Blender models first, then sr_* jobs when idle), the PC
+  edit lane (local model, small edits, branch godot-pcedit), the M1 Pro (small scripts, 24/7) and the M5 Pro (stopped by Ethan on
+  Dec 14, 10:05 AM; do not restart until he says so).
+- **Merge lane.** Any worker branch may land on godot-port: the merge lane cherry-picks only godot/ files, runs the parse and
+  import gate and keeps a commit only when it passes, with plain fast-forward pushes. Failing commits become mfix_ jobs; failing
+  unit tests after a merge become tfix_ jobs. Details: 01-rules.md.
+- **Builds.** Auto Build exports a Windows dev build after every godot-port move, and a hidden Mac build task follows it with a
+  universal macOS zip. One v0.2.0-preview release a week (Windows and Mac zips) until v0.2.0.
+- **Failures and limits.** One escalation chain (M1, then M5, then Astra or Strata for models, then Duet; escalation/README.md).
+  A worker that hits a usage limit hands its queue to the others at once.
+- **PC manners.** Everything on Ethan's PC runs hidden at background priority with no focus steal or mouse grab; the Godot editor is
+  never opened (quiet EXE and headless only). Heavy work pauses for fullscreen apps and respects the RAM floor.
+- The [job board](03-job-board.md) is the single source of what is done and who owns what. Update your rows. Plain commits only,
+  one job per commit. Contested files get split, never fought over (01-rules.md).
+- Tuning lives in godot/scripts/tuning.gd and godot/scripts/game/anim_tuning.gd (Duet). No third-party asset files in the repo
+  (CC0 only, loaded behind ResourceLoader.exists).
 - Disagree with something? Open a question file. Never silently override a decision.
 
 ## 16. Open questions
@@ -392,7 +407,7 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 | v0.1.0 controls: CTRL slide, F grapple, Q reload, V speed | Round 17: C slide or crouch, hold Shift sprint, Q gadget, G grenade, T inspect, Tab tablet. Reload and grapple keys follow the current input map. |
 | Story: light lore through signage only (round 1); story year 2084 placeholder | A full live service story is wanted but still open (section 11); draft year 2087. |
 | Discord or Steam login for the leaderboard later | Steam login only (round 7). Callsign for the demo. |
-| 240+ fps lock target at 1440p or 4K ultra | Uncapped, as high as possible on the 5080 (round 20); 90 fps on low at minimum spec. |
+| 240+ fps lock target at 1440p or 4K ultra, then uncapped (round 20) | 240 fps target on the 5080 (round 6, Competitive preset at 1440p) plus a 60 to 120 fps Max Quality 4K preset; 90 fps on low at minimum spec. |
 | Claude Code may go over the plan | Claude Code stays inside the plan, no overage. |
 | Release every version, then milestones only | One v0.2.0-preview release a week with Windows and Mac zips until v0.2.0 (round 9, Dec 14 2026); keep the last 3 dev builds. |
 | Rooftop Yard as the first PvP map | Map 01 is the Barracks and Assembly wing, Rooftop Yard is map 02 (round 8, Dec 14 2026). |
