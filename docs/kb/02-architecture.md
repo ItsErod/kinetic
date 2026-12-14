@@ -85,6 +85,13 @@ G grenade, T inspect.
 | `team_red`, `team_blue` | team members | team_manager.gd |
 | `spawn_red`, `spawn_blue` | team spawn points | hub or map builder |
 | `game_events` | any node that emits game event signals | emitters (see below) |
+| `tablet_pages` | Control pages for the wrist tablet (page_title, refresh(), handle_action(action)) | tablet/page_*.gd (godot-duet) |
+| `bot_nav` | waypoint graph and cover picker | ai/bot_nav.gd (godot-duet) |
+| `bot_waypoints`, `bot_cover` | Node3D nav points; a cover node's -Z points at its wall | level builders, ai/bot_squad.gd (godot-duet) |
+| `neon_sign_builder`, `neon_signs` | sign builder and each built sign (meta team, flicker) | hub/neon_signs.gd (godot-duet) |
+| `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
+| `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
+| `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
 
 ## Game event signals
 

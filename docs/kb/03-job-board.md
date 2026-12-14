@@ -130,15 +130,25 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D09 | Ping system | done, awaiting review |
 | D10 | Team light rig | done, awaiting review |
 | D11 | Duet architecture doc | done, awaiting review |
-| D12 | Tablet loadout page | done, awaiting review |
-| D13 | Tablet stats page | in progress |
-| D14 | Tablet map page | queued |
-| D15 | Nanobot assembly effect | queued |
-| D16 | Neon sign builder | queued |
-| D17 | Range bot waypoint navigation and cover | queued |
-| D18 | Team score banner | queued |
+| D12 | Tablet loadout page | done, awaiting review (5f28560) |
+| D13 | Tablet stats page | done, awaiting review (6375206) |
+| D14 | Tablet map page | done, awaiting review (a06371c) |
+| D15 | Nanobot assembly effect | done, awaiting review (2148b98) |
+| D16 | Neon sign builder | done, awaiting review (0eedda7) |
+| D17 | Range bot waypoint navigation and cover | done, awaiting review (92f5b74; KB edits in the next commit) |
+| D18 | Team score banner | in progress |
 | D19 | Offline leaderboard mock | queued |
 | D20 | docs/duet-handoff.md | queued |
+| D21 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | queued |
+| D22 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued |
+| D23 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued |
+| D24 | Run submitter: best times to profile and leaderboard (online/run_submitter.gd) | queued |
+| D25 | Ghost race against your best run (game/ghost_race.gd) | queued |
+| D26 | Tablet leaderboard page (tablet/page_leaderboard.gd) | queued |
+| D27 | Tablet profile page: callsign and team preference (tablet/page_profile.gd) | queued |
+| D28 | Spawn protection shield and nanobot spawn effect (fx/spawn_protection_fx.gd) | queued |
+| D29 | Duet end to end integration test (tests/duet/test_duet_integration.gd) | queued |
+| D30 | Duet architecture doc update for D12 to D29 (godot/docs/duet-architecture.md) | queued |
 
 ## Unassigned ideas
 
