@@ -1,0 +1,11 @@
+# Job mv_s000_V01_fetch_pbr_textures
+
+Fed to Duet by the KINETIC Duet feeder (Duet must never run dry). Work on branch godot-duet, same gate and rules as your other jobs. Godot only, no Blender.
+
+---
+
+FILE: godot/tools/fetch_pbr_textures.ps1
+Look to match: docs/kb/concept/README.md (the locked concept art, approved by Ethan Dec 13, 10:31 PM: arena, soldiers, tablet menu, weapons). In short: concrete and white panel architecture, volumetric haze, strong red vs blue key lighting, dark matte armor with team emissive trim strips, worn dark weapons with a thin emissive accent. Read that README and open its images before you build anything; where this brief and the concept page disagree on look, the concept page wins.
+Create godot/tools/fetch_pbr_textures.ps1, a PowerShell script that downloads CC0 PBR texture sets from Poly Haven (https://polyhaven.com, public API https://api.polyhaven.com) at 2K, jpg, into the git-ignored folder godot/assets/thirdparty/pbr/<kind>/ with files albedo.jpg, normal.jpg (use the GL normal map), roughness.jpg, ao.jpg when present, metallic.jpg when present. Kinds and what to search for with https://api.polyhaven.com/assets?t=textures&c=<category>: concrete_floor (category concrete, worn floor), concrete_wall (concrete, wall), metal_panel (metal, plates), metal_painted (painted metal), metal_rusty (rusty metal), asphalt, rubber (rubber or tire), plastic_dark. For each kind pick the first asset whose name matches a keyword list inside the script, read https://api.polyhaven.com/files/<asset id> to get the 2k jpg URLs for the maps Diffuse, nor_gl, Rough, AO, Metal, then Invoke-WebRequest each file. Also download one dusk or overcast HDRI at 2k to godot/assets/thirdparty/hdri/dusk.hdr (category hdris, keywords dusk, sunset, overcast). Skip files that already exist, print one line per file, never fail the whole run when one download fails, never write outside godot/assets/thirdparty. Append a CC0 credit line per asset (name, Poly Haven URL, license CC0) to godot/CREDITS.md only if not already there. Run the script once when done. Do not commit anything under godot/assets/thirdparty.
+Acceptance: script runs, the folders exist, git status shows no files under assets/thirdparty, gate passes.
+Never open the Godot engine or editor to look at things; headless only for tests.

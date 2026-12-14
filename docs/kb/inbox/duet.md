@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M30 2026-12-14T00:18:16-05:00 Next job: mv_s000_V01_fetch_pbr_textures
+
+Priority: next job
+
+Brief: docs/kb/briefs/rerouted/mv_s000_V01_fetch_pbr_textures.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/mv_s000_V01_fetch_pbr_textures.md). Gate and push to godot-duet as usual.
+
+
 ## M29 2026-12-14T00:18:12-05:00 Next job: c92_v03_world_look
 
 Priority: next job
