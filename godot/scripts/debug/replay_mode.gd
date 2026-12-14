@@ -6,7 +6,7 @@ extends Node
 ## Steps run one after another, timed in physics ticks so a run is the same on every machine. Step types:
 ##   wait {for}, warp {pos, face, space}, face {at, space}, pitch {deg}, hold {actions, for, taps, until},
 ##   tap {action}, goto {pos, space, timeout, radius}, shot {name}, mark {name}, bots {per_team}, bots_stop,
-##   weapon {id}, fov {deg}, inject_error. space is "world" (default) or "course" (local to the parkour course node).
+##   weapon {id}, fov {deg}, cam {pos, look_at, fov | off}, hud {on}, inject_error. space is "world" (default) or "course" (local to the parkour course node).
 ## --replay-inject-error makes the run raise a real SCRIPT ERROR on purpose (to test that the gate fails).
 
 const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
@@ -287,6 +287,10 @@ func _start_step() -> void:
 				bm.call("stop_match")
 		"weapon":
 			_weapon(str(_step.get("id", "")))
+		"cam":
+			_judge_cam(_step)
+		"hud":
+			_set_hud(bool(_step.get("on", true)))
 		"fov":
 			# Gauntlet fixed judge cameras (KINETIC Pipeline, Dec 14 2026): same FOV every build.
 			var deg := float(_step.get("deg", 75.0))
@@ -442,6 +446,42 @@ func _weapon(id: String) -> void:
 		_mark("weapon " + id + " via " + act)
 		return
 	_notes.append("weapon " + id + ": no weapon switch in this build, skipped")
+
+
+## Gauntlet judge camera (KINETIC Pipeline, Dec 14 2026): a free Camera3D at an exact world position and look-at with a
+## vertical FOV, as in docs/kb/specs/hub-judge-angles.md. {"do": "cam", "pos": [x,y,z], "look_at": [x,y,z], "fov": 55}.
+## {"do": "cam", "off": true} hands the view back to the player camera.
+var _jcam: Camera3D = null
+var _prev_cam: Camera3D = null
+
+
+func _judge_cam(s: Dictionary) -> void:
+	if bool(s.get("off", false)):
+		if _jcam != null:
+			_jcam.current = false
+		if _prev_cam != null and is_instance_valid(_prev_cam):
+			_prev_cam.current = true
+		return
+	if _jcam == null:
+		_prev_cam = get_viewport().get_camera_3d()
+		_jcam = Camera3D.new()
+		_jcam.name = "GauntletJudgeCam"
+		_jcam.near = 0.05
+		_jcam.far = 600.0
+		get_tree().current_scene.add_child(_jcam)
+	var p := _to_world(s.get("pos", [0, 1.7, 0]), "world")
+	var t := _to_world(s.get("look_at", [0, 1.5, -10]), "world")
+	_jcam.global_position = p
+	if p.distance_to(t) > 0.01:
+		_jcam.look_at(t, Vector3.UP)
+	_jcam.fov = float(s.get("fov", 80.0))
+	_jcam.current = true
+	_fps_skip = FPS_SKIP_AFTER_WARP
+
+
+func _set_hud(on: bool) -> void:
+	for n in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		(n as CanvasLayer).visible = on
 
 
 func _raise_script_error() -> void:
