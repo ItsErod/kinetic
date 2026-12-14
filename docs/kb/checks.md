@@ -48,7 +48,7 @@ Checks are quiet and hidden: no windows, no mouse, no focus. Godot only ever run
 
 A shot fails when any of these is true: mean luminance under 0.16, more than 30 percent of pixels near black (luma under 15 of 255), or fewer than 25 percent readable pixels (luma 40 or more). Mean luminance over 0.80 also fails (blown out). A median of per-shot means under 0.22 is reported as "dim" (a note, not a flag).
 
-**Look target (KINETIC lead decision, Dec 14 2026):** the median of per-shot mean luminance should sit between 0.30 and 0.40 on every build, the same number as the render spec and the look pass. The fail limits above stay as the safety floor and ceiling; a median outside 0.30 to 0.40 should be reported as off target. The BRIGHT dict in kinetic_gates.py still needs a matching target entry (KINETIC Pipeline). Tune them in the `BRIGHT` dict in `kinetic_gates.py`.
+**Look target (KINETIC lead decision, Dec 14 2026):** the median of per-shot mean luminance should sit between 0.30 and 0.40 on every build, the same number as the render spec and the look pass. The fail limits above stay as the safety floor and ceiling; a median outside 0.30 to 0.40 should be reported as off target. kinetic_gates.py has it as `median_target_lo` 0.30 and `median_target_hi` 0.40 in the BRIGHT dict (Dec 14 2026): a median outside the band adds a "WARN ... (off target)" line to the summary and a `warnings` list, never a fail on its own, and probe-report.py writes it as a note. Tune them in the `BRIGHT` dict in `kinetic_gates.py`.
 
 Numbers for dev.545 (1280x720 probe PNGs) against those limits:
 

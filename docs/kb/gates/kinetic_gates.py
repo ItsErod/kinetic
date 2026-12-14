@@ -271,7 +271,11 @@ def neon_gate(repo, rels, scan_all=False, old_ref='HEAD'):
 # ---------------------------------------------------------------- gate 2: brightness
 # Calibrated on dev.545 (Ethan: "I feel like I can barely see anything"): gameplay shots had mean luminance 0.091 to 0.114,
 # 33.8 to 44.9 percent near-black pixels (luma under 15) and only 11 to 18 percent readable pixels (luma 40 or more). See docs/kb/checks.md.
-BRIGHT = {'mean_fail': 0.16, 'mean_warn': 0.22, 'black_fail_pct': 30.0, 'visible_min_pct': 25.0, 'mean_max': 0.80, 'shot_fail_share': 0.5}
+# Look target (KINETIC lead decision, Dec 14 2026; checks.md C22 and specs/render-photoreal-4k.md): the median of per-shot mean
+# luminance should sit between 0.30 and 0.40. Outside that band is a WARN (off target), never a fail on its own; the fail limits
+# above (mean_fail, black_fail_pct, visible_min_pct, mean_max) stay the hard floor and ceiling.
+BRIGHT = {'mean_fail': 0.16, 'mean_warn': 0.22, 'black_fail_pct': 30.0, 'visible_min_pct': 25.0, 'mean_max': 0.80, 'shot_fail_share': 0.5,
+          'median_target_lo': 0.30, 'median_target_hi': 0.40}
 SKIP_SHOT = re.compile(r'(?i)boot|loading|splash|menu_black|f0000')
 
 def shot_stats(path):
@@ -301,6 +305,13 @@ def neon_pixel_share(path):
         if raw[i + 1] >= 140 and raw[i + 2] >= 140 and (165 <= deg <= 200 or 260 <= deg <= 340): n += 1
     return round(n * 100.0 / max(1, tot), 2)
 
+def median_target(med_mean):
+    """Returns (status, warning or None) for the 0.30 to 0.40 look target. A warning only, never a fail."""
+    lo, hi = BRIGHT['median_target_lo'], BRIGHT['median_target_hi']
+    if med_mean < lo: return 'under target', 'WARN median of means %.3f is under the %.2f to %.2f target (off target)' % (med_mean, lo, hi)
+    if med_mean > hi: return 'over target', 'WARN median of means %.3f is over the %.2f to %.2f target (off target)' % (med_mean, lo, hi)
+    return 'on target', None
+
 def brightness_gate(paths):
     """Returns dict: verdict ok or too dark, per shot numbers, summary line."""
     shots = []
@@ -326,7 +337,10 @@ def brightness_gate(paths):
     verdict = 'too dark' if (len(dark) / float(len(good)) >= BRIGHT['shot_fail_share'] or med_mean < BRIGHT['mean_fail']) else ('dim' if med_mean < BRIGHT['mean_warn'] else 'ok')
     summ = '%s: %d of %d gameplay shots fail, median of means %.3f, near-black %.1f to %.1f percent' % (
         verdict, len(dark), len(good), med_mean, min(s['near_black_pct'] for s in good), max(s['near_black_pct'] for s in good))
-    return {'verdict': verdict, 'shots': shots, 'summary': summ, 'median_mean': med_mean}
+    tstat, twarn = median_target(med_mean)
+    warnings = [twarn] if twarn else []
+    if twarn: summ += '; ' + twarn
+    return {'verdict': verdict, 'shots': shots, 'summary': summ, 'median_mean': med_mean, 'target': tstat, 'warnings': warnings}
 
 # ---------------------------------------------------------------- CLI
 def cmd_parse(a):
@@ -375,6 +389,7 @@ def cmd_bright(a):
     r = brightness_gate(a.images)
     for s in r['shots']: print(json.dumps(s))
     print(r['summary'])
+    for w in r.get('warnings', []): print('BRIGHTNESS ' + w)
     return 1 if r['verdict'] == 'too dark' else 0
 
 def selftest():
@@ -399,6 +414,9 @@ def selftest():
     f, w = neon_lint_text('godot/scripts/x.gd', 'var a = Color(0.0, 0.9, 1.0)\nvar team_blue = Color(0.1, 0.4, 1.0)\n')
     chk('neon: a team colour on the NEXT line does not exempt this one', len(w) == 1)
     chk('hint: InterpolationType', 'INTERPOLATION' in hint_for('Identifier "InterpolationType" not declared in the current scope.'))
+    chk('bright: median 0.35 is on target', median_target(0.35) == ('on target', None))
+    chk('bright: median 0.27 warns under target', median_target(0.27)[0] == 'under target' and median_target(0.27)[1].startswith('WARN'))
+    chk('bright: median 0.45 warns over target', median_target(0.45)[0] == 'over target')
     print('SELFTEST ' + ('PASS' if ok else 'FAIL')); return 0 if ok else 1
 
 def main():

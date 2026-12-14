@@ -362,13 +362,17 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
   only, inside the plan), Astra (Codex, heavy jobs, Claude's queue while Claude is limited, merge fixes), Claude Duet (cloud,
   Godot-only jobs from its inbox and the Duet feeder), Strata on the PC (Blender models first, then sr_* jobs when idle), the PC
   edit lane (local model, small edits, branch godot-pcedit), the M1 Pro (small scripts, 24/7) and the M5 Pro (stopped by Ethan on
-  Dec 14, 10:05 AM; do not restart until he says so).
+  Dec 14, 10:05 AM; its open jobs moved to the M1, Duet and Claude; nothing on it restarts until he says so).
 - **Merge lane.** Any worker branch may land on godot-port: the merge lane cherry-picks only godot/ files, runs the parse and
   import gate and keeps a commit only when it passes, with plain fast-forward pushes. Failing commits become mfix_ jobs; failing
   unit tests after a merge become tfix_ jobs. Details: 01-rules.md.
-- **Builds.** Auto Build exports a Windows dev build after every godot-port move, and a hidden Mac build task follows it with a
-  universal macOS zip. One v0.2.0-preview release a week (Windows and Mac zips) until v0.2.0.
-- **Failures and limits.** One escalation chain (M1, then M5, then Astra or Strata for models, then Duet; escalation/README.md).
+- **Builds.** Auto Build exports a Windows dev build after every godot-port move, then kicks the separate hidden KINETIC Mac Build
+  task, which exports the same commit as a universal macOS zip with the same version name (ad-hoc signed, no Apple Developer ID).
+  When builds come fast, some dev versions get no Mac zip. Downloads are on the tailnet /builds page, the real builds site;
+  bots.erod.dev is only a private notice. Every tagged version ships Windows and Mac zips: one v0.2.0-preview release a week until
+  v0.2.0. The M5 Desktop copy stays off while the M5 is stopped (pipeline-macos-builds.md).
+- **Failures and limits.** One escalation chain (M1, then M5, then Astra, or Strata for Blender model jobs, then Duet;
+  the M5 is skipped while it is stopped; escalation/README.md).
   A worker that hits a usage limit hands its queue to the others at once.
 - **PC manners.** Everything on Ethan's PC runs hidden at background priority with no focus steal or mouse grab; the Godot editor is
   never opened (quiet EXE and headless only). Heavy work pauses for fullscreen apps and respects the RAM floor.

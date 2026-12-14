@@ -6,7 +6,7 @@ worker is handed to the next worker up, skipping workers that are paused, stoppe
 question file is opened in docs/kb/questions/ for the KINETIC bot and Ethan.
 
 Older hop files here named m5-to-strata, strata-taken and strata-to-claude come from the earlier chain (M1, M5, Strata, Claude) and
-stay as history. kinetic-escalate.py follows the new chain since Dec 14 2026 (KINETIC Pipeline): Mac failures go to m5 or, while the M5 is away, straight to astra (hop files named m1-to-astra and m5-to-astra; Blender model jobs use -to-strata), and Strata or Astra give-ups write a -to-duet hop file plus a question file. Hop files named -to-strata are still ingested into the Astra lane.
+stay as history. kinetic-escalate.py follows the new chain since Dec 14 2026 (KINETIC Pipeline): Mac failures go to m5 or, while the M5 is away, straight to astra (hop files named m1-to-astra and m5-to-astra; Blender model jobs use -to-strata), and Strata or Astra give-ups write a -to-duet hop file plus a question file. Hop files named -to-strata for Blender model jobs (file under tools/blender, or a MODEL JOB spec) become sm000fix_ repair briefs for Strata; other -to-strata hops still go to the Astra lane. The script skips the M5 while it is stopped: ~/kinetic-m5-worker/STOPPED-BY-ETHAN on the M5, ~/m5-away.flag on the M1, or "m5_stopped": true in ~/kinetic-escalate-config.json.
 
 ## Files (this folder, written once, never edited)
 
@@ -28,7 +28,7 @@ stay as history. kinetic-escalate.py follows the new chain since Dec 14 2026 (KI
 
 - M5 adds a priority 1 job to its queue (id continues M5xxx, field `origin` keeps the original id).
 - Astra gets the job at the front of its queue (`a00_<JOB>_<slug>.md`).
-- Strata (model jobs only) writes a brief named `s00_<JOB>_<slug>.md` (sorts first, so it runs next).
+- Strata (model jobs only) gets a repair brief named `sm000fix_<JOB>_<slug>.md` (model briefs run before sr_* briefs).
 - Duet gets it through the Duet feeder or the KINETIC bot's inbox.
 - Claude Code takes the hardest jobs only (01-rules Who does what), not a chain step.
 
