@@ -125,7 +125,7 @@ func _build_viewmodel() -> void:
 	var metal := StandardMaterial3D.new()
 	metal.albedo_color = Color(0.12, 0.12, 0.13)
 	metal.roughness = 0.5
-	metal.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	metal.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	var strip := StandardMaterial3D.new()
 	strip.albedo_color = Color(1, 0.15, 0.1)
@@ -212,7 +212,7 @@ func _build_effect_resources() -> void:
 	_decal_mat.albedo_color = Tuning.DECAL_COLOR
 	_decal_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_decal_mat.roughness = 1.0
-	_decal_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_decal_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	_spark_process = ParticleProcessMaterial.new()
 	_spark_process.direction = Vector3(0.0, 0.0, 1.0)

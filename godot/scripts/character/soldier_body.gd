@@ -156,7 +156,7 @@ func _build_materials() -> void:
 	strip.emission_enabled = true
 	strip.emission_energy_multiplier = 3.0
 	for m in [fabric, armor, dark, visor, strip]:
-		(m as StandardMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		(m as StandardMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_mat = {"fabric": fabric, "armor": armor, "dark": dark, "visor": visor, "strip": strip}
 
 
@@ -266,7 +266,7 @@ func _build_parts() -> void:
 
 
 ## A box whose bottom face is bottom (x, z) and top face top (x, z), height h, centered on c. 12 triangles,
-## flat normals (the PSX look wants hard edges).
+## flat normals along the armor plate edges.
 static func _add_tapered_box(st: SurfaceTool, c: Vector3, bottom: Vector2, top: Vector2, h: float) -> void:
 	var y0 := c.y - h * 0.5
 	var y1 := c.y + h * 0.5

@@ -42,7 +42,7 @@ func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_STOP
-	_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_root)
 
 	var bg := ColorRect.new()
@@ -105,11 +105,10 @@ func _label(text: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 1))
 	l.add_theme_constant_override("shadow_offset_x", 3)
 	l.add_theme_constant_override("shadow_offset_y", 3)
-	l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	# Chunky PSX look: no antialiasing, no hinting on the default font.
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var font := SystemFont.new()
-	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	font.hinting = TextServer.HINTING_NONE
+	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	font.hinting = TextServer.HINTING_LIGHT
 	font.font_weight = 800
 	l.add_theme_font_override("font", font)
 	return l

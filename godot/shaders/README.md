@@ -1,3 +1,3 @@
 # shaders
 
-Godot shader files (.gdshader). The PSX post process lives here.
+Godot material and visual effect shaders (.gdshader). Rendering stays at native resolution.
