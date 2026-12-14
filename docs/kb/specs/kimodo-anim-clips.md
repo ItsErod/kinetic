@@ -49,4 +49,40 @@ Retargeted clips are in `C:\Users\ethan\kinetic-refs\assets\anims\kimodo\godot\g
 - tablet_raise: hold trimmed from 2.2 s to 1.0 s, wrist moved from 0.15 m to 0.33 m from the eyes (rig scale), palm turned to the eyes. Total 2.7 s.
 - Natural speeds: walk 1.5 m/s, run 2.3, sprint 4.6, against tuning.gd WALK_SPEED 4.6 and SPRINT_SPEED 9.4, so cycle rates clamp and feet skate at full speed. Cadence decision (Dec 14 2026): each locomotion clip plays at ground speed / authored speed (walk 1.5, run 2.3, sprint 4.6 m/s), clamped 0.55 to 1.6x; walk blends to run between 1.5 and 2.3 m/s and run to sprint between 2.3 and 4.6 m/s, so 4.6 m/s plays sprint at 1.0x and 9.4 m/s plays sprint clamped at 1.6x (about 22 percent slip). Wired by k01 step 4.
 - v0.2.0 animation scope (Ethan, Dec 14 2026, round 10): first person arms and body plus third person locomotion for bots.
-- Still needs cleanup: vault, mantle, wall_climb (no obstacle in the source), slide (loop is a ping pong around the lowest hips frame).
+- Cleanup of vault, mantle and wall_climb is done, see Round 3 fix below; the slide loop is still a ping pong around the lowest hips frame.
+
+
+## Round 3 fix (Dec 14, 2026): obstacle clips, twist flip bug, per frame delta check
+
+Files (not in the repo): PC C:\Users\ethan\kinetic-refs\assets\anims\kimodo\godot\glb\ (18 glb; the round 3 original of every changed clip beside it as <name>_r3bak.glb; probes.json, godot_validate.txt and README.txt one folder up). Box copy with scripts, previews and the three chosen Kimodo npz files: /workspace/kinetic-review/kimodo/kinetic-clips/round3-fix/ (glb/, previews/, scripts/, k3_npz/, godot_validate.txt, README.txt). File names are unchanged, so sync-clips.ps1 and the k01 brief still apply.
+
+### Obstacle sizes (rig metres, proxy geometry used for the fit)
+- vault: box with its top at 1.00 m, 0.5 m deep (hands at x +-0.21 from the hips, on the top near its middle). Two hand plant for 0.20 to 0.23 s.
+- mantle: ledge top at 1.60 m (hands on the edge at 1.63 m for 0.6 s, then onto the top). The game's MANTLE_LOW is 1.15 and MANTLE_HIGH is 2.2, so this sits in the middle of the range.
+- wall_climb: wall with its top edge at 2.20 m (equal to MANTLE_HIGH), wall face about 0.1 m in front of the toes. Hands on the top edge for about 1.0 s while the feet walk up the face, then onto the top and stand.
+- Clip lengths: vault 3.97 s (was 3.80), mantle 3.70 s (was 3.13), wall_climb 3.97 s. Hips y modes unchanged (vault absolute, mantle and wall_climb hips above the lowest foot).
+
+### Cause of the original problem
+The Kimodo scenes had no obstacle, so hands and feet touched nothing. The round 1 motions also implied obstacles of other sizes (about 1.2 m for the mantle; for wall_climb a slope, the hips travelled 2.6 m forward while climbing), so pinning hands onto the old motion could not work: the pin targets were 25 to 45 cm out of reach.
+
+### Method (same for all three)
+1. Design the root path and hand and foot targets on the proxy obstacle (scripts/make_pins.py) and convert them to the Kimodo world.
+2. Kimodo end effector constraints (one EndEffectorConstraintSet per joint: LeftHand, RightHand, LeftFoot, RightFoot, with the hips moved at the same key frames), 4 seeds per clip, 100 steps, same prompts as round 1 (scripts/k3.py and k3.ps1). Kimodo followed the constraints only loosely (hands 13 to 48 cm off), so they steer the motion; the contact itself comes from step 3.
+3. Rig space cleanup after the retarget (scripts/fix2.py, fixlib.py): designed hips path keys, hands pinned to the obstacle top by two bone IK and released automatically where the arm reaches full length, feet pushed out of the obstacle and planted on the surface they touch, knees and elbows turned out of the wall. Chosen seeds: vault 99, mantle 123, wall_climb 7 (least penetration, best contact).
+4. Result: no joint inside the vault box; mantle one frame with a foot 3.7 cm inside; wall_climb 9 frames with an elbow up to 4.4 cm inside the wall. Hand pin error 0.0 cm while held.
+- Same pass: tablet_raise (wrist brought up in front of the face, 0.33 m from the eyes and 0.09 m below eye level, palm to the eyes, hold unchanged at 1.0 s) and walk, walk_strafe_left, walk_strafe_right, run (the forearms were held up by the face; the arms now hang and swing against the legs: elbow 25 degrees for walk and strafes, 85 degrees for run).
+
+### The twist flip bug and the new check
+- Bug: in the round 3 retarget the thigh, shin and foot bones (and in the wall run _full clips the upper and lower arm) flipped their twist about their own axis by 100 to 180 degrees between two consecutive frames (walk 152, run 176, sprint 178, slide_low_full 60 flipped frames). Joint positions were right, so the forward kinematics check passed, but on the skinned soldier it shows as the limb mesh twisting and popping. Cause: the leg frame came from the foot axis and the arm frame from the palm normal, and both flip when the knee or elbow passes near straight.
+- Fix (scripts/final.py and fix_rest.py): shin and thigh x axis rebuilt from the knee hinge (cross product of the thigh and shin directions) with sign continuity over time, the previous axis held when the leg is nearly straight, foot x taken from the shin. Arms of the wall run _full clips the same way from the elbow hinge, with the hand orientation kept and its local rotation smoothed over a few frames where the lower arm twist changes. Bone positions change by less than 1e-14 m. In vault, mantle and wall_climb the fast arm turns before contact (up to 67 degrees in one frame) were smoothed over 4 frames.
+- All 18 clips now have a maximum bone rotation step of 56 degrees or less per frame (before: up to 180). Loop seams are unchanged.
+- New automated check: kimodo_validate.gd compares the rotation of every bone between each pair of consecutive keys, lists every step over 60 degrees as a DELTA_FLAG line (clip, bone, frame, degrees), prints maxStepDeg and deltaFlags per clip, adds deltaFlags to the SUMMARY line, and counts a clip with any flag as a FAIL. Run on the round 3 files (godot_validate_round3_files_flagged.txt) it reports 265 flags and 14 failing clips; on the fixed files: SUMMARY clips=18 fails=0 worstErr_m=0.00000 deltaFlags=0. Run it after every regeneration or retarget.
+- Previews: previews/twist_flip_check_all_clips.jpg (worst bone step per frame, before and after, all 18 clips) and previews/twist_axis_*.jpg (twist axis ticks before and after).
+
+### Remaining known issues
+- Kimodo constraints are followed only loosely; contact is made by the rig space IK. In place, mantle and wall_climb (hips above the lowest foot mode) look crouched near the floor while hanging; the game capsule has to carry the climb. Hips y of those two is a modelled value.
+- Wall run: the wall arm is already bent 45 to 61 degrees in the shipped loop clips (elbow low and behind the hand); it only looks straight from the front. The _full clips bend 28 to 145 degrees. Not changed.
+- Slide loop: feet stay at least 0.15 m apart and knees 0.30 m apart (no crossing); the extended leg passes in front of the other in side views. Not changed.
+- Loop seams: wallrun_right closes with a 38 degree hand step, sprint 29 degrees, run and slide about 20 degrees (round 3 loop closing blend, below the 60 degree limit).
+- tablet_raise has not been checked in first person in the built EXE yet.
+- Only walk, strafes and run got the arm rework; sprint, run_start, run_stop and walk_backpedal keep the round 3 arm poses (only their leg twist was fixed).
