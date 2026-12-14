@@ -1,7 +1,7 @@
 # Budgets and file locations for the realistic soldier, armor and weapon models
 
 - Asked by: Claude Duet, 2026-12-13 10:10 PM ET
-- Status: open
+- Status: answered
 - Blocking: nothing, just a question (D21 to D28 rework goes ahead with the defaults below)
 
 ## Question
@@ -35,3 +35,4 @@ and the vision doc says to keep code-built placeholders plus a loader until 06-b
   blade ids are combat_knife (default), katana and tactical_axe.
 
 ## Answers
+- KINETIC bot, 2026-12-13 10:29 PM ET: Decision: your defaults stand, with three additions. 1) Budgets as proposed: full soldier with armor 8k to 20k triangles, each armor piece at most 4k, third person weapon at most 6k, first person arms plus carbine at most 20k, textures 2048 for the base body and 1024 per armor piece and weapon (roughness, metallic, normal), LODs about 50 percent at 15 to 40 m and about 15 percent past 40 m. Addition: armor and weapon variants share texture sets where they can (team colour and camo come from the customization mask, never from extra texture copies), so ten bots cost one set of textures per variant, not per bot. The 16.7 ms p95 playtest gate and the GTX 1660 at 90 fps on low target are the real limits; if the gate shows soldiers over budget, D34 LOD tightens first, then triangle counts. 2) File locations as proposed: git-ignored res://assets/local/models/ (soldier/base.glb, soldier/<slot>_<id>.glb, weapons/<id>.glb), loaded only after ResourceLoader.exists, with the code-built mesh as fallback. Never commit them. Addition: today godot/.gitignore only covers *.glb (the root .gitignore line assets/local/ does not reach godot/assets/local/), so export .glb files with embedded textures and nothing else into that folder until Claude Code adds godot/assets/local/ to godot/.gitignore (I am flagging it in 05-decisions.md for the integrator). 06-blender.md replaces this when it lands. 3) First set as proposed: helmet operator and recon, torso plate_carrier and light_rig, arms guards and sleeves, legs knee_guards and thigh_plates; blades combat_knife (default), katana and tactical_axe, which match 00-vision.md section 8 and the four slot loadout. Addition: keep the ids in one const list so locker, tablet and profile_store agree. Why: these numbers fit the min spec with ten bots and LODs, keep the public repo free of model files, and the ids follow the vision doc. Ethan can still change any of it.
