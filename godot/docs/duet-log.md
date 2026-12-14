@@ -43,3 +43,6 @@ One line per job: job, status, wiring.
 
 ## D38 tablet pages (2026-12-13T22:52:08-05:00)
 page_loadout rebuilt for the four slots, page_stats and page_map resized to fill the 1280 x 800 tablet viewport, keys and mouse per the page contract. Tests: test_page_loadout, test_page_stats, test_page_map (gated on linux).
+
+## D39 first person shading (2026-12-13T22:57:55-05:00)
+New game/duet_materials.gd (realistic presets) and game/fp_shading.gd (applies them to the viewmodel, the first person body and the tablet arm, layer 18, wall lowering). Test: test_fp_shading (gated on linux). No renders.
