@@ -180,15 +180,16 @@ NEON_TERMS = re.compile(r'(?i)\b(neon|synthwave|vaporwave|retrowave|outrun|cyber
 NEGATION = re.compile(r'(?i)\b(no|never|not|without|drop(ped)?|remove[sd]?|ban(ned)?|forbid(den)?|reject(s|ed)?|retire[sd]?|lint|gate)\b')
 COLOR_CALL = re.compile(r'Color8?\s*\(\s*([^()]*?)\s*\)')
 COLOR_HTML = re.compile(r'Color(?:\.html)?\s*\(\s*"#?([0-9a-fA-F]{6,8}|[0-9a-fA-F]{3,4})"\s*\)')
-NAMED = re.compile(r'\bColor\.(MAGENTA|FUCHSIA|CYAN|AQUA|PURPLE|VIOLET|HOT_PINK|DEEP_PINK|ORCHID|MEDIUM_ORCHID|DARK_ORCHID|DARK_MAGENTA|DARK_VIOLET|MEDIUM_PURPLE|BLUE_VIOLET|PINK|TURQUOISE|DARK_TURQUOISE|DEEP_SKY_BLUE|LIGHT_SEA_GREEN)\b')
+NAMED = re.compile(r'\bColor\.(MAGENTA|FUCHSIA|CYAN|AQUA|PURPLE|VIOLET|HOT_PINK|DEEP_PINK|ORCHID|MEDIUM_ORCHID|DARK_ORCHID|DARK_MAGENTA|DARK_VIOLET|MEDIUM_PURPLE|BLUE_VIOLET|PINK|TURQUOISE|DARK_TURQUOISE|DEEP_SKY_BLUE|LIGHT_SEA_GREEN|GREEN|LIME|LIME_GREEN|CHARTREUSE|SPRING_GREEN|MEDIUM_SPRING_GREEN|LAWN_GREEN|GREEN_YELLOW)\b')
 TEAM_CTX = re.compile(r'(?i)\b(team|blue_team|red_team|ally|allies|enemy|friendly|hostile|faction|TEAM_\w+)\b|team_?(color|colour|light|mat)')
 EMISSIVE_CTX = re.compile(r'(?i)emission|emissive|glow|light_color|light_energy|energy|self_modulate|OmniLight|SpotLight|DirectionalLight|bloom|sign|strip|rim')
 
 def hue_flags(r, g, b):
-    """True when the colour is a saturated neon hue: magenta, pink, purple or cyan. Team red and team blue are allowed."""
+    """True when the colour is a saturated neon hue: magenta, pink, purple, cyan or green. Team red and team blue are allowed."""
     h, s, v = colorsys.rgb_to_hsv(max(0.0, min(1.0, r)), max(0.0, min(1.0, g)), max(0.0, min(1.0, b)))
     deg = h * 360.0
     if s < 0.55 or v < 0.45: return None
+    if 75 <= deg < 165: return 'green'   # Dec 14: saturated green (chartreuse to spring green) is neon too; Art's a04 found green signage passing at 0 percent
     if 165 <= deg <= 200: return 'cyan'
     if 260 <= deg < 300: return 'purple'
     if 300 <= deg <= 340: return 'magenta or pink'
@@ -214,7 +215,7 @@ def colors_in_line(line):
         found.append((m.group(0), vals))
     for m in NAMED.finditer(line):
         n = m.group(1)
-        kind = 'cyan' if n in ('CYAN', 'AQUA', 'TURQUOISE', 'DARK_TURQUOISE', 'DEEP_SKY_BLUE', 'LIGHT_SEA_GREEN') else ('purple' if 'PURPLE' in n or 'VIOLET' in n or 'ORCHID' in n else 'magenta or pink')
+        kind = 'green' if n in ('GREEN', 'LIME', 'LIME_GREEN', 'CHARTREUSE', 'SPRING_GREEN', 'MEDIUM_SPRING_GREEN', 'LAWN_GREEN', 'GREEN_YELLOW') else 'cyan' if n in ('CYAN', 'AQUA', 'TURQUOISE', 'DARK_TURQUOISE', 'DEEP_SKY_BLUE', 'LIGHT_SEA_GREEN') else ('purple' if 'PURPLE' in n or 'VIOLET' in n or 'ORCHID' in n else 'magenta or pink')
         found.append((m.group(0), kind))
     return found
 
@@ -294,7 +295,7 @@ def shot_stats(path):
     return {'mean': round(mean, 3), 'near_black_pct': round(black, 1), 'visible_pct': round(visible, 1), 'median': round(med, 3)}
 
 def neon_pixel_share(path):
-    """Share of pixels that are strongly saturated magenta, purple or cyan. A warning only: team red and blue are allowed."""
+    """Share of pixels that are strongly saturated magenta, purple, cyan or green (Dec 14: green added). A warning only: team red and blue are allowed."""
     from PIL import Image
     im = Image.open(path).convert('RGB')
     if im.width > 320: im = im.resize((320, max(1, int(im.height * 320 / im.width))))
@@ -302,7 +303,7 @@ def neon_pixel_share(path):
     raw = hsv.tobytes()
     for i in range(0, len(raw) - 2, 3):
         deg = raw[i] * 360.0 / 255.0
-        if raw[i + 1] >= 140 and raw[i + 2] >= 140 and (165 <= deg <= 200 or 260 <= deg <= 340): n += 1
+        if raw[i + 1] >= 140 and raw[i + 2] >= 140 and (75 <= deg < 165 or 165 <= deg <= 200 or 260 <= deg <= 340): n += 1
     return round(n * 100.0 / max(1, tot), 2)
 
 def median_target(med_mean):
@@ -311,6 +312,17 @@ def median_target(med_mean):
     if med_mean < lo: return 'under target', 'WARN median of means %.3f is under the %.2f to %.2f target (off target)' % (med_mean, lo, hi)
     if med_mean > hi: return 'over target', 'WARN median of means %.3f is over the %.2f to %.2f target (off target)' % (med_mean, lo, hi)
     return 'on target', None
+
+def green_pixel_share(path):
+    """Share of pixels that are strongly saturated green (hue 75 to 165 degrees, S and V at least 0.55). Included in neon_px_pct, reported on its own too."""
+    from PIL import Image
+    im = Image.open(path).convert('RGB')
+    if im.width > 320: im = im.resize((320, max(1, int(im.height * 320 / im.width))))
+    hsv = im.convert('HSV'); tot = hsv.width * hsv.height; raw = hsv.tobytes(); n = 0
+    for i in range(0, len(raw) - 2, 3):
+        deg = raw[i] * 360.0 / 255.0
+        if raw[i + 1] >= 140 and raw[i + 2] >= 140 and 75 <= deg < 165: n += 1
+    return round(n * 100.0 / max(1, tot), 2)
 
 def brightness_gate(paths):
     """Returns dict: verdict ok or too dark, per shot numbers, summary line."""
@@ -321,7 +333,7 @@ def brightness_gate(paths):
         try: st = shot_stats(p)
         except Exception as e:
             shots.append({'shot': name, 'error': str(e)[:80]}); continue
-        try: st['neon_px_pct'] = neon_pixel_share(p)
+        try: st['neon_px_pct'] = neon_pixel_share(p); st['green_px_pct'] = green_pixel_share(p)
         except Exception: pass
         reasons = []
         if st['mean'] < BRIGHT['mean_fail']: reasons.append('mean luminance %.3f under %.2f' % (st['mean'], BRIGHT['mean_fail']))
@@ -414,6 +426,24 @@ def selftest():
     f, w = neon_lint_text('godot/scripts/x.gd', 'var a = Color(0.0, 0.9, 1.0)\nvar team_blue = Color(0.1, 0.4, 1.0)\n')
     chk('neon: a team colour on the NEXT line does not exempt this one', len(w) == 1)
     chk('hint: InterpolationType', 'INTERPOLATION' in hint_for('Identifier "InterpolationType" not declared in the current scope.'))
+    f, w = neon_lint_text('godot/scripts/x.gd', 'var m = StandardMaterial3D.new()\nm.emission = Color(0.1, 1.0, 0.2)\n')
+    chk('neon: saturated green emission fails', len(f) == 1 and 'green' in f[0])
+    f, w = neon_lint_text('godot/scripts/x.gd', 'var c = Color(0.0, 0.9, 0.1)  # ui accent\n')
+    chk('neon: saturated green outside emission only warns', not f and len(w) == 1 and 'green' in w[0])
+    f, w = neon_lint_text('godot/scripts/x.gd', 'sign_label.modulate = Color("#00ff44")\nvar lamp = Color.LIME\n')
+    chk('neon: green hex and Color.LIME are caught', len(f) + len(w) == 2)
+    f, w = neon_lint_text('godot/scripts/x.gd', 'var olive = Color(0.30, 0.38, 0.22)\nvar fern = Color(0.25, 0.42, 0.22)\n')
+    chk('neon: muted olive and dull green pass', not f and not w)
+    f, w = neon_lint_text('godot/scripts/x.gd', 'var ally = Color(0.1, 0.9, 0.2)\n')
+    chk('neon: team context still exempt', not f and not w)
+    try:
+        from PIL import Image
+        import tempfile
+        d = tempfile.mkdtemp(); gp = os.path.join(d, 'green.png'); gy = os.path.join(d, 'grey.png')
+        Image.new('RGB', (64, 64), (20, 230, 40)).save(gp); Image.new('RGB', (64, 64), (120, 120, 120)).save(gy)
+        chk('neon: saturated green sample counts as neon pixels', neon_pixel_share(gp) > 90 and green_pixel_share(gp) > 90)
+        chk('neon: grey sample is 0 percent', neon_pixel_share(gy) == 0 and green_pixel_share(gy) == 0)
+    except ImportError: print('SKIP green pixel sample (Pillow missing)')
     chk('bright: median 0.35 is on target', median_target(0.35) == ('on target', None))
     chk('bright: median 0.27 warns under target', median_target(0.27)[0] == 'under target' and median_target(0.27)[1].startswith('WARN'))
     chk('bright: median 0.45 warns over target', median_target(0.45)[0] == 'over target')
