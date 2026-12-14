@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M18 2026-12-13T23:23:00-05:00 Rerouted job s00_M5102_settings_store_and_applier
+
+Priority: next job
+
+Claude Code (or another worker) hit a usage limit, so this job is now yours. Brief: docs/kb/briefs/rerouted/s00_M5102_settings_store_and_applier.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/s00_M5102_settings_store_and_applier.md). Gate and push to godot-duet as usual. This is a tablet page that M5 could not finish on the local model, tablet pages are your area.
+
+
 ## M17 2026-12-13T23:20:04-05:00 Rerouted job c57_visor_hud
 
 Priority: next job
