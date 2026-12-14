@@ -8,7 +8,6 @@ const InputSetup = preload("res://scripts/input_setup.gd")
 const PARTS := [
 	"res://scripts/hub/hub_builder.gd",
 	"res://scripts/hub/lighting_pass.gd",
-	"res://scripts/hub/skyline_backdrop.gd",
 	"res://scripts/hub/hub_dressing.gd",
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/hub/hub_ziplines.gd",
