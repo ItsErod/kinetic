@@ -22,7 +22,7 @@ That copies the glb files into `res://assets/local/anims/` (the existing externa
    - Add `func has_clip(n: String) -> bool` and `func get_clip(n: String) -> Animation` (null when absent) so other code can read them. tablet_raise is a full body clip: its consumer (the wrist tablet) should use only the LeftShoulder, LeftUpperArm, LeftLowerArm and LeftHand tracks.
 3. Durations. The generated one shots are much longer than the coded ones (mantle 3.13 s, vault 3.80 s against LEN 0.36). For states in external_loaded that are not in AnimClips.LOOPING, set the playback rate in _apply_rates to clip_length(s) / AnimTuning.LEN[s], clamped to 0.5 to 8.0, so the move still takes the designed time. For looping states that came from a file multiply the existing cycle rate by clip_length(s) / AnimTuning.LEN[s] so the cadence stays the designed one. Leave code clips (not in external_loaded) exactly as they are.
 
-Report only, do not fix: the clips were generated at natural speed (walk about 1.5 m/s, run 2.3, sprint 4.6) while tuning.gd has WALK_SPEED 4.6 and SPRINT_SPEED 9.4, so cycle_rate will clamp at CYCLE_RATE_MAX and feet will skate at full speed. Put the numbers in the commit message; Ethan decides the cadence.
+Report only, do not fix: the clips were generated at natural speed (walk about 1.5 m/s, run 2.3, sprint 4.6) while tuning.gd has WALK_SPEED 4.6 and SPRINT_SPEED 9.4, so cycle_rate will clamp at CYCLE_RATE_MAX and feet will skate at full speed. Put the numbers in the commit message. The cadence is decided (Dec 14 2026): step cadence scales with ground speed, capped at 1.6x; a follow-up job applies it.
 
 Acceptance:
 - The merge gate passes with and without the clips synced (the loader must keep working when the folder is empty).
