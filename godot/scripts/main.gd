@@ -41,6 +41,11 @@ const PARTS := [
 	"res://scripts/bots/bot_manager.gd",
 	"res://scripts/match/tdm_match_flow.gd",
 	"res://scripts/audio/ui_sounds.gd",
+	"res://scripts/ui/version_tag.gd",
+	"res://scripts/ui/whats_new_popup.gd",
+	"res://scripts/ui/test_checklist.gd",
+	"res://scripts/ui/controls_overlay.gd",
+	"res://scripts/debug/perf_overlay.gd",
 ]
 
 
