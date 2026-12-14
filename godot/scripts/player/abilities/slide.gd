@@ -48,10 +48,13 @@ func physics(p, delta: float) -> bool:
 
 	p.camera_roll = deg_to_rad(-4.0)
 
-	if p.consume_jump():
-		p.velocity.y = Tuning.JUMP_SPEED
+	# Slide hop: only from the ground (or coyote), keeps horizontal speed plus a small boost.
+	if (on_floor or p.coyote > 0.0) and p.consume_jump():
+		_slide_hop(p)
 		_end(p)
-		return false
+		# Move here so the normal ground move does not apply a frame of friction.
+		p.move_and_slide()
+		return true
 
 	if p.horizontal_speed() < Tuning.SLIDE_MIN_KEEP \
 			or t > Tuning.SLIDE_MAX_TIME \
@@ -67,3 +70,15 @@ func _end(p) -> void:
 	sliding = false
 	p.set_crouched(Input.is_action_pressed("crouch"))
 	p.camera_roll = 0.0
+
+
+func _slide_hop(p) -> void:
+	var h := Vector3(p.velocity.x, 0.0, p.velocity.z)
+	var speed: float = h.length()
+	if speed > 0.0001:
+		# Boost up to the cap, but never take away speed the player already has.
+		var hop_speed: float = max(speed, min(speed + Tuning.SLIDE_HOP_BOOST, Tuning.SLIDE_HOP_MAX_SPEED))
+		h = h / speed * hop_speed
+		p.velocity.x = h.x
+		p.velocity.z = h.z
+	p.velocity.y = Tuning.JUMP_SPEED

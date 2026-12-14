@@ -1,6 +1,8 @@
 extends Node
 ## Titanfall style wall run. Hold jump near a "wallrun" wall while airborne and fast enough:
-## hold altitude briefly, then dip off. Press jump again to kick off the wall.
+## hold altitude briefly, then dip off. Press jump again to kick off the wall (out and forward).
+## One wall jump per wall touch; a short grace window after leaving the wall still allows it.
+## Crouch drops off the wall.
 
 const Tuning = preload("res://scripts/tuning.gd")
 
@@ -10,6 +12,9 @@ var normal := Vector3.ZERO
 var side := 0.0
 var lockout_wall = null
 var lockout_t := 0.0
+var wall = null
+var kick_available := false
+var grace_t := 0.0
 
 
 ## Returns a Dictionary with "normal", "side" and "collider", or an empty Dictionary.
@@ -42,9 +47,33 @@ func _wall_check(p: CharacterBody3D) -> Dictionary:
 
 
 func _end(p: CharacterBody3D) -> void:
+	if running and kick_available:
+		grace_t = Tuning.WALL_JUMP_GRACE
 	running = false
 	t = 0.0
 	p.camera_roll = 0.0
+
+
+func _kick(p: CharacterBody3D) -> void:
+	# Forward: the along-wall part of our motion, or the look direction projected on the wall.
+	var horiz := Vector3(p.velocity.x, 0.0, p.velocity.z)
+	var tangent := horiz - normal * horiz.dot(normal)
+	tangent.y = 0.0
+	if tangent.length_squared() < 0.01:
+		var fwd: Vector3 = -p.global_basis.z
+		tangent = fwd - normal * fwd.dot(normal)
+		tangent.y = 0.0
+	tangent = tangent.normalized() if tangent.length_squared() > 0.0001 else Vector3.ZERO
+	p.velocity = tangent * Tuning.WALL_KICK_FORWARD + normal * Tuning.WALL_KICK_OUT + Vector3.UP * Tuning.WALL_KICK_UP
+	kick_available = false
+	grace_t = 0.0
+	if wall != null:
+		lockout_wall = wall
+	lockout_t = Tuning.WALL_RELATCH
+	running = false
+	t = 0.0
+	p.camera_roll = 0.0
+	p.move_and_slide()
 
 
 func physics(p: CharacterBody3D, delta: float) -> bool:
@@ -52,36 +81,40 @@ func physics(p: CharacterBody3D, delta: float) -> bool:
 	if lockout_t <= 0.0:
 		lockout_wall = null
 
+	grace_t = max(grace_t - delta, 0.0)
+	if p.is_on_floor():
+		grace_t = 0.0
+		kick_available = false
+
 	var hit := _wall_check(p)
 
 	if not running:
+		# Late wall jump: just left the wall and still have this touch's kick.
+		if grace_t > 0.0 and kick_available and not p.is_on_floor() and p.consume_jump():
+			_kick(p)
+			return true
 		if p.is_on_floor() or not Input.is_action_pressed("jump"):
 			return false
 		if p.horizontal_speed() < Tuning.WALL_RUN_MIN_SPEED or hit.is_empty():
 			return false
 		running = true
 		t = 0.0
+		kick_available = true
+		grace_t = 0.0
+		wall = hit.get("collider")
+		normal = hit["normal"]
+		normal.y = 0.0
+		if normal.length_squared() > 0.0001:
+			normal = normal.normalized()
 		# Clear the buffered press that started the run so it does not count as a kick.
 		p.consume_jump()
 	else:
-		# Wall kick
-		if Input.is_action_just_pressed("jump") or p.consume_jump():
-			var horiz := Vector3(p.velocity.x, 0.0, p.velocity.z)
-			var tangent := horiz.normalized() if horiz.length_squared() > 0.0001 else Vector3.ZERO
-			if tangent == Vector3.ZERO:
-				var fwd: Vector3 = -p.global_basis.z
-				tangent = (fwd - normal * fwd.dot(normal))
-				tangent.y = 0.0
-				tangent = tangent.normalized()
-			p.velocity = tangent * Tuning.WALL_KICK_FORWARD + normal * Tuning.WALL_KICK_OUT + Vector3.UP * Tuning.WALL_KICK_UP
-			if not hit.is_empty():
-				lockout_wall = hit["collider"]
-			lockout_t = Tuning.WALL_RELATCH
-			_end(p)
-			p.move_and_slide()
+		# Wall kick: press jump again while running.
+		if p.consume_jump() and kick_available:
+			_kick(p)
 			return true
 
-		if hit.is_empty() or p.is_on_floor() or t > Tuning.WALL_RUN_MAX or not Input.is_action_pressed("jump"):
+		if hit.is_empty() or p.is_on_floor() or t > Tuning.WALL_RUN_MAX or Input.is_action_pressed("crouch"):
 			_end(p)
 			return false
 
@@ -90,6 +123,7 @@ func physics(p: CharacterBody3D, delta: float) -> bool:
 	if normal.length_squared() > 0.0001:
 		normal = normal.normalized()
 	side = hit["side"]
+	wall = hit.get("collider")
 	if lockout_t <= 0.0:
 		lockout_wall = null
 

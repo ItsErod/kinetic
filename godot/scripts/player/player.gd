@@ -24,6 +24,15 @@ var jump_buffer := 0.0
 var target_eye := Tuning.EYE_STAND
 var mouse_sensitivity := Tuning.MOUSE_SENSITIVITY
 
+# Feel: landing dip spring (positive = head lower), fov kick, eye height without dip.
+var base_fov := Tuning.BASE_FOV
+var land_dip := 0.0
+var land_dip_vel := 0.0
+var eye_height := Tuning.EYE_STAND
+var _fov_written := Tuning.BASE_FOV
+var _was_on_floor := true
+var _fall_speed := 0.0
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -42,7 +51,8 @@ func _ready() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = 95.0
+	camera.fov = base_fov
+	_fov_written = base_fov
 	camera.near = 0.05
 	camera.add_to_group("player_camera")
 	head.add_child(camera)
@@ -100,6 +110,53 @@ func set_crouched(on: bool) -> void:
 	target_eye = Tuning.EYE_SLIDE if on else Tuning.EYE_STAND
 
 
+## Lets a settings menu change the base fov; the sprint kick is added on top.
+func set_base_fov(value: float) -> void:
+	base_fov = value
+	if camera != null:
+		camera.fov = value
+		_fov_written = value
+
+
+## Pushes the head down by an amount scaled by the impact speed, then springs back.
+func apply_land_dip(fall_speed: float) -> void:
+	if fall_speed < Tuning.LAND_DIP_MIN_SPEED:
+		return
+	var amount: float = min(fall_speed * Tuning.LAND_DIP_SCALE, Tuning.LAND_DIP_MAX)
+	# Critically damped spring: an impulse v peaks at v / (k * e), so scale by k * e.
+	land_dip_vel += amount * Tuning.LAND_DIP_RETURN * exp(1.0)
+
+
+func _update_land_dip(delta: float) -> void:
+	var k: float = Tuning.LAND_DIP_RETURN
+	var accel: float = -k * k * land_dip - 2.0 * k * land_dip_vel
+	land_dip_vel += accel * delta
+	land_dip += land_dip_vel * delta
+	if land_dip > Tuning.LAND_DIP_MAX:
+		land_dip = Tuning.LAND_DIP_MAX
+		land_dip_vel = min(land_dip_vel, 0.0)
+	elif land_dip < 0.0 and land_dip_vel < 0.0 and absf(land_dip) < 0.0005:
+		land_dip = 0.0
+		land_dip_vel = 0.0
+
+
+func _update_fov(delta: float) -> void:
+	if camera == null:
+		return
+	# Someone else (settings menu) wrote the fov: adopt it as the new base.
+	if absf(camera.fov - _fov_written) > 0.01:
+		base_fov = camera.fov
+		_fov_written = camera.fov
+	var span: float = Tuning.SLIDE_HOP_MAX_SPEED - Tuning.SPRINT_SPEED
+	var u := 0.0
+	if span > 0.0001:
+		u = clampf((horizontal_speed() - Tuning.SPRINT_SPEED) / span, 0.0, 1.0)
+	var target_fov: float = base_fov + Tuning.SPRINT_FOV_KICK * u
+	var w: float = 1.0 - exp(-Tuning.FOV_SMOOTH * delta)
+	camera.fov = lerp(camera.fov, target_fov, w)
+	_fov_written = camera.fov
+
+
 func _physics_process(delta: float) -> void:
 	# Timers
 	if Input.is_action_just_pressed("jump"):
@@ -126,9 +183,20 @@ func _physics_process(delta: float) -> void:
 	if not handled:
 		_normal_move(delta)
 
+	# Landing detection: remember the fall speed while airborne, dip on touchdown.
+	var on_floor_now := is_on_floor()
+	if on_floor_now and not _was_on_floor:
+		apply_land_dip(_fall_speed)
+	if not on_floor_now:
+		_fall_speed = max(-velocity.y, 0.0)
+	_was_on_floor = on_floor_now
+
 	if camera != null:
-		camera.rotation.z = lerp(camera.rotation.z, camera_roll, clamp(10.0 * delta, 0.0, 1.0))
-	head.position.y = lerp(head.position.y, target_eye, clamp(10.0 * delta, 0.0, 1.0))
+		camera.rotation.z = lerp(camera.rotation.z, camera_roll, clamp(Tuning.CAMERA_ROLL_RATE * delta, 0.0, 1.0))
+	_update_land_dip(delta)
+	eye_height = lerp(eye_height, target_eye, clamp(Tuning.EYE_LERP_RATE * delta, 0.0, 1.0))
+	head.position.y = eye_height - land_dip
+	_update_fov(delta)
 
 
 func _accelerate(wish_speed: float, accel: float, delta: float) -> void:

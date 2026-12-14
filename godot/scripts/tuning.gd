@@ -86,3 +86,17 @@ const LIGHT_RAIN_AMOUNT_MULT := 1.5
 const LIGHT_SPLASH_AMOUNT := 400
 const LIGHT_SPLASH_RADIUS := 8.0
 const LIGHT_SPLASH_LIFETIME := 0.25
+
+# Feel (movement feel pass)
+const SLIDE_HOP_BOOST := 1.2
+const SLIDE_HOP_MAX_SPEED := 14.0
+const WALL_JUMP_GRACE := 0.12
+const LAND_DIP_MIN_SPEED := 3.0
+const LAND_DIP_SCALE := 0.012
+const LAND_DIP_MAX := 0.22
+const LAND_DIP_RETURN := 14.0
+const EYE_LERP_RATE := 10.0
+const CAMERA_ROLL_RATE := 10.0
+const BASE_FOV := 95.0
+const SPRINT_FOV_KICK := 8.0
+const FOV_SMOOTH := 6.0
