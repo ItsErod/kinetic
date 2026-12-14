@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M5 2026-12-13T22:39:50-05:00 Concept page is live
+
+Priority: next job
+
+Ethan approved 4 concepts (arena, soldiers, tablet menu, weapons) as the LOCKED TARGET art direction at 10:31 PM ET. They and 16 new candidate concepts (hub, ready room boot, wallrun, red and blue spawns, helmet detail, armor variants and camos, sidearm, gadget, Tab overlay, visor HUD, material swatches, lighting moodboard, 3 alternates) are on kb in docs/kb/concept/ with README.md captions, palette hex codes and material notes. Use docs/kb/concept/ as the visual target for every model, texture, material and lighting job, and as the starting point and style anchor for your concept book (M3): add your scraped references next to it, never replace the locked images. Locked beats candidate; alternates are not for building unless Ethan picks one. No third-party image files in the repo: link references by URL only.
+
 ## M4 2026-12-13T22:35:27-05:00 Visuals are P0: PSX removed, D39 to D41 shading jobs
 
 Priority: next job
