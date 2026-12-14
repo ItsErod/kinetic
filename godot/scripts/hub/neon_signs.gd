@@ -10,24 +10,22 @@ signal sign_built(sign_node: Node3D)
 
 const RED := Color("#ff2a3a")
 const BLUE := Color("#2a7bff")
-const MAGENTA := Color(1.0, 0.1, 0.8)
-const CYAN := Color(0.1, 0.9, 1.0)
 const FLICKER_MODES: Array[String] = ["steady", "buzz", "broken"]
 ## Default sets: [text, color, flicker]. Colors stay inside each team's family so sides read at a glance.
 const RED_SET := [
 	["RED SECTOR", RED, "steady"],
 	["ARMORY", RED, "buzz"],
-	["NO RETREAT", MAGENTA, "steady"],
+	["NO RETREAT", RED, "steady"],
 	["VOLT BAR", RED, "broken"],
 ]
 const BLUE_SET := [
 	["BLUE SECTOR", BLUE, "steady"],
-	["SYNC LAB", CYAN, "buzz"],
+	["SYNC LAB", BLUE, "buzz"],
 	["HOLD THE LINE", BLUE, "steady"],
-	["DATA CAFE", CYAN, "broken"],
+	["DATA CAFE", BLUE, "broken"],
 ]
 
-@export var auto_build := true
+@export var auto_build := false
 ## Hub half size in meters; default sets sit on the walls at x = -half and x = +half.
 @export var hub_half := 60.0
 @export var sign_height := 5.2
