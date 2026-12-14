@@ -98,10 +98,14 @@ func _build_floor() -> void:
 
 func _build_perimeter() -> void:
 	var y := WALL_H * 0.5
-	_box(Vector3(120, WALL_H, 1), Vector3(0, y, -HALF - 0.5), CONCRETE)
-	_box(Vector3(120, WALL_H, 1), Vector3(0, y, HALF + 0.5), CONCRETE)
-	_box(Vector3(1, WALL_H, 122), Vector3(-HALF - 0.5, y, 0), CONCRETE)
-	_box(Vector3(1, WALL_H, 122), Vector3(HALF + 0.5, y, 0), CONCRETE)
+	var wall1 := _box(Vector3(120, WALL_H, 1), Vector3(0, y, -HALF - 0.5), CONCRETE)
+	wall1.set_meta("surface", "concrete_wall")
+	var wall2 := _box(Vector3(120, WALL_H, 1), Vector3(0, y, HALF + 0.5), CONCRETE)
+	wall2.set_meta("surface", "concrete_wall")
+	var wall3 := _box(Vector3(1, WALL_H, 122), Vector3(-HALF - 0.5, y, 0), CONCRETE)
+	wall3.set_meta("surface", "concrete_wall")
+	var wall4 := _box(Vector3(1, WALL_H, 122), Vector3(HALF + 0.5, y, 0), CONCRETE)
+	wall4.set_meta("surface", "concrete_wall")
 
 
 func _build_team_lighting() -> void:
