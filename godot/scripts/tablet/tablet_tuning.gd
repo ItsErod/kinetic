@@ -61,3 +61,7 @@ const PLAY_WIPE_IN := 0.5
 const PLAY_PARTS_PER_FRAME := 4
 ## --autoplay waits this long in the ready room before pressing Play.
 const AUTOPLAY_DELAY := 1.0
+
+# --- Tablet tour (c56) ---
+## Frames each page stays up during the --tablet-tour debug run.
+const TOUR_FRAMES := 20
