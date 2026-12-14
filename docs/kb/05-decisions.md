@@ -9,7 +9,7 @@ a later entry can replace an earlier one by saying so.
   GDScript, Forward+. Bevy is frozen and the Rust crates stay untouched, kept only as reference for tuning and design.
   The Godot project lives in `godot/`. Why: faster iteration toward a playable game.
 - **Render mode: PSX with modern lighting** (Ethan). Chunky low-poly models and low-res nearest textures with
-  volumetric fog, glow, wet reflections, rain and neon. Rainy neon dusk. Red west, blue east.
+  volumetric fog, glow and wet reflections. (Superseded: the PSX look was removed Dec 13 and the rain, neon and dusk look was dropped Dec 14, see the Dec 14 7:50 AM entry.) Red west, blue east.
 - **First playable scope** (Ethan). The hub, movement and parkour (sprint, slide, wall run, mantle), one carbine with
   range targets, and the wrist tablet screen.
 - **Parts architecture** (KINETIC bot). `main.gd` instances part scripts from a PARTS list; parts build nodes in code,
@@ -109,9 +109,22 @@ a later entry can replace an earlier one by saying so.
 - **Spoiler guard.** Season 0 text never reveals S1 or later secrets (reveal schedule in the story bible section 8). A unit test (M5421) scans the lore data files for the Remnant, the Uplink, Sato's secret and the Halcyon training reveal, and for em dashes.
 
 
+<<<<<<< HEAD
 ## Overnight idle fix, Mac refills and Strata base (KINETIC bot, Dec 14 2026, 7:35 AM ET)
 - **M5 refill crash** (Ethan: no downtime). The M5 refill prompt (about 6300 tokens, max_tokens 4000) crashed the LM Studio MLX backend 47+ times, so M5 sat idle from 06:07. LM Studio context is 16384 with parallel 1, which is fine. Fix: the refill (worker.py and kinetic-refill.py) now promotes ready made job files from ~/kinetic-ready/m5 first (no model call), and only then asks the model with a short prompt (folders and script names only, 5 jobs, max_tokens 1500).
 - **M1 refill** adds 0 jobs: same ready folder first (~/kinetic-ready/m1), a shorter prompt, and the log now says why items were rejected. M1 also got a Godot 4.8 syntax cheat sheet appended to its RULES.md and M5's pitfalls list.
 - **Hand queued work**: M5 78 jobs (21 movement, perf and playtest logic scripts, 57 unit tests for untested scripts), M1 39 small scripts (minimal diegetic HUD widgets, fx, world, audio), plus 90 reserve test jobs for M5 and 30 reserve scripts for M1 in the ready folders.
 - **Strata base**: godot-strata now contains origin/godot-port (merge commit d97f092, the only conflict was godot/scripts/hub/stencil_decal.gd.uid, resolved with the godot-port version, no force push). Codex timeout for Strata model jobs raised from 15 to 35 minutes (refs/codex-timeout-min.txt).
 - **Releases**: ItsErod/kinetic has no tags and no GitHub releases yet. The v0.1.0 and v0.2.0 milestone releases with Windows zips still have to be created (not done here).
+=======
+## 2026-12-14, 7:55 AM ET (photoreal 4K look, no neon, grim hazy art direction, KINETIC bot; authorized by Ethan: "I meant moreso the 4k realistic graphics", "Drop the whole neon stuff", "Just make it a grim place like blade runner")
+
+- **Art direction (locked):** grim, hazy, brutalist military facility in the daytime under an overcast sky, the Blade Runner 2049 mood without the neon: dusty air, heavy concrete, stained and corroded steel, muted desaturated greys, browns and dull amber, thick grey or amber volumetric fog with depth falloff. The red and blue team lighting is the only saturated color. Fog is for mood, never for darkness.
+- **Hard rule: no neon.** No neon skyline or glowing window towers, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Practical industrial lights only. Rule 10 in 01-rules.md. The wrist tablet keeps thin cyan UI lines as a screen (pending Ethan if he wants it neutral).
+- **Overrides:** the rainy neon dusk, golden hour and purple synthwave grade in VISUAL_AND_RENDER_SPEC.md, visuals-overhaul.md, 00-vision.md and the c92 to c99 briefs are superseded. The rainy_neon_dusk preset variant (c127) is deleted, not kept.
+- **Render spec:** [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Forward+, SDFGI (not VoxelGI or LightmapGI), AgX tonemap with exposure 1.6, readable floor and weapon floors, procedural 32 cube grading LUT, wide soft bloom, no chromatic aberration, light sway only, DoF only when aiming. Two presets: Max Quality 4K (native or FSR 2 Quality, 60 to 120 fps) and Competitive (2560x1440, 240 fps average, 1 percent lows 144 or more).
+- **Why now:** Ethan on dev.545: "I feel like I can barely see anything". Quick jobs M5801, G801 to G804 and M5802 go to the front of the Mac queues for the first dev build after dev.546.
+- **Textures and models:** hero sets at 4096, tiling sets at 2048, detail normals, RGB mask maps, 512 px/m world and 1024 px/m hero density; weapon and hero prop budgets raised (modeling-reference.md). Strata makes the models, textures and decals only.
+- **Playtester:** per preset perf checks and a LOOK_AUDIT (luminance and no-neon census) are specified in section 14 of the spec; the Phase C harness change (run both presets and parse LOOK_AUDIT) is a follow-up on the PC pipeline scripts.
+- **Held back for Ethan:** whether the tablet UI cyan should go neutral, and whether the Rooftop Yard keeps any skyline at all.
+>>>>>>> 6419a00 (docs(kb): photoreal 4K render spec, no neon rule, grim hazy art direction, quick brightness jobs, job board and decisions)

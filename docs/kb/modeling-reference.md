@@ -12,7 +12,7 @@ Ethan, Dec 13 2026: "I want them to look less like AI". The locked concepts are 
 - Grounded and real: real special forces gear with light armor, real brutalist concrete and real industrial facilities.
 - Matte, believable materials with honest wear: scuffed edges, dust in crevices, chipped paint, faded fabric. No glossy CGI plastic.
 - Restrained, desaturated palette. The only strong colour is the red or blue team accent.
-- At most one thin emissive accent per item (a visor slit, a status LED, one trim line). No glowing strips everywhere.
+- At most one thin emissive accent per item (a visor slit, a status LED, one trim line). No glowing strips everywhere. No neon: no magenta, cyan or purple emissive on anything (Ethan, Dec 14 2026).
 - Clean, readable silhouettes in the Mirror's Edge 2008 manner. No greeble for its own sake, no overdetailed panel lines.
 - Real proportions and scale (1 Godot unit = 1 m; soldier about 1.80 m tall with boots).
 - No third party asset files in the repo; CC0 sources only for anything you pull in, and output stays in the git-ignored local folders.
@@ -20,13 +20,24 @@ Ethan, Dec 13 2026: "I want them to look less like AI". The locked concepts are 
 
 ## Budgets
 
-| Asset | Triangles | Textures |
+Updated Dec 14 2026 for 4K fidelity (the numbers in docs/kb/specs/render-photoreal-4k.md section 11 win if they ever differ).
+
+| Asset | LOD0 triangles | Textures |
 | --- | --- | --- |
-| Full soldier (body plus gear, rigged) | 8k to 20k tris total | 2048 for the body, 1024 per armor piece |
-| First person arms plus carbine | up to 20k tris combined | 2048 arms, 2048 carbine |
+| FP carbine and SMG (hero weapons) | up to 35k each | 4096 body, 2048 attachments |
+| FP sidearm | up to 20k | 4096 |
+| FP knife, grenade, gadget | up to 12k, 6k, 15k | 2048 |
+| FP arms with tablet cradle | up to 25k | 4096 |
+| FP arms plus current weapon on screen | at most 60k combined | |
+| Full soldier (body plus gear, rigged) | 30k to 40k total | 2048 for the body, 1024 per armor piece |
 | Wrist tablet | inside the arms budget | 1024 plus the screen viewport socket |
-| Props and weapons on the world | keep under 5k each unless hero | 1024 to 2048 |
-| LODs | LOD1 at about 50 percent, LOD2 at about 15 percent of LOD0 | same textures |
+| Hero props (armory cage, workbench, blast door, locker bank) | 10k to 20k | 2048 |
+| Standard props | 3k to 8k | 1024 to 2048 |
+| Modular level pieces (wall panel, pillar, catwalk, door frame, vent, pipe run) | 1k to 6k | shared tiling sets |
+| Practical light fixtures (fluorescent, caged work light, hanging lamp) | 600 to 4k | 1024 |
+| LODs | LOD1 at about 50 percent, LOD2 at about 15 percent, LOD3 at 5 percent for props over 5k | same textures |
+
+Texel density: world architecture 512 px/m, hero and wall-run surfaces 1024 px/m, far background 256 px/m. Tileable sets are 2048, and the five hero sets (board-formed concrete, stained steel, worn gunmetal, worn polymer, rubber grip) are 4096. Detail normal 1024 at 0.25 m, mask map RGB (R wetness, G grime, B edge wear).
 
 Texture files follow [briefs/textures.md](briefs/textures.md): <name>_albedo.png (sRGB), <name>_normal.png (OpenGL), <name>_orm.png
 (R = AO, G = roughness, B = metallic), <name>_emissive.png only when needed.

@@ -223,6 +223,9 @@ Sound pass 2, guns and movement first (Ethan's sound priority). Edit godot/scrip
 
 ## c39_skyline_backdrop: Dusk sky and city skyline backdrop
 
+> **CANCELLED Dec 14 2026 (Ethan: drop the neon).** The neon skyline is removed from the game (jobs G803 and M5818). Do not build or restore skyline_backdrop.gd.
+
+
 Ethan priority: P6 look
 Main file: `godot/scripts/hub/skyline_backdrop.gd`
 

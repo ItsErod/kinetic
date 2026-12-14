@@ -25,7 +25,7 @@ Proposed layout (numbers are starting values for the layout data job, meters, Y 
 
 ## Rooftop Yard spec (canon from round 22, held)
 
-Canon: medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, neon megacity skyline, scoreboard only inside the tablet. Default mood rainy dusk with lighting and weather variants (round 12). Falling off the roof was a grapple save then death; v0.2.0 has no grapple (conflict C4), so the roof edge is plain death.
+Canon: medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (no neon, Dec 14), scoreboard only inside the tablet. Default mood overcast daytime haze, no neon and no rain (Dec 14); older round 12 asked for rainy dusk. Falling off the roof was a grapple save then death; v0.2.0 has no grapple (conflict C4), so the roof edge is plain death.
 
 Proposed layout: footprint 90 m by 60 m, three lanes (left, middle, right) separated by HVAC blocks and low walls, the crane tower in the middle lane with a ladder and a climb path (wall climb) to the boom, a mid-level catwalk linking the lanes, a short stair or climb to each team's spawn, a roof parapet around the edge with kill volumes below it. The neon megacity skyline is a backdrop (c39), see the open question about the skyline in conflicts C5.
 

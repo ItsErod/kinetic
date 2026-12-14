@@ -1,3 +1,5 @@
+> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu keeps its thin cyan UI lines because it is a screen, never a world light. Numbers: docs/kb/specs/render-photoreal-4k.md.
+
 # KINETIC concept page
 
 The visual target for every model, texture, material, lighting pass and UI screen in KINETIC.
@@ -276,7 +278,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 - Palette: `#E1E3E8` white, `#C1302C` red, `#2F66C8` blue
 - Materials: Smooth white concrete, glass.
 
-### Alternate C: neon city night (LOCKED, alternate)
+### Alternate C: neon city night (RETIRED Dec 14 2026, Ethan dropped all neon; do not use)
 
 ![Alternate C: neon city night](alt_C_neon_night.jpg)
 

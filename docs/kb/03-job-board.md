@@ -126,7 +126,7 @@ Duet owns the animation system itself. Claude only exposes the data (anim state 
 | c36 | Bot manager: team deathmatch bots | P5 team deathmatch | queued | brief: c36_bot_manager_tdm; main file godot/scripts/bots/bot_manager.gd |
 | c37 | Team deathmatch match flow | P5 team deathmatch | queued | brief: c37_tdm_match_flow; main file godot/scripts/ui/wrist_tablet.gd |
 | c38 | Sound integration pass (guns and movement first) | P7 sound | queued | brief: c38_sound_integration; main file godot/scripts/audio/sfx.gd |
-| c39 | Dusk sky and city skyline backdrop | P6 look | queued | brief: c39_skyline_backdrop; main file godot/scripts/hub/skyline_backdrop.gd |
+| c39 | Dusk sky and city skyline backdrop | P6 look | cancelled Dec 14 (no neon) | brief: c39_skyline_backdrop; main file godot/scripts/hub/skyline_backdrop.gd |
 | c40 | Version tag, whats new and what to test wiring | P8 build info | queued | brief: c40_build_info_wiring; main file godot/scripts/main.gd |
 | c41 | Wire F9 feedback, frame stats, playtest bot and gate stages | P9 P10 P11 | queued | brief: c41_feedback_perf_playtest_wiring; main file godot/tools/gate.ps1 |
 | c42 | Wire Duet's animation parts (pass C) and final check | P1 animations | queued | brief: c42_duet_anim_wiring_c; main file godot/scripts/main.gd |
@@ -295,10 +295,10 @@ The M5 worker asks its model for 10 more jobs when its queue is empty (priority 
 | M5043 | Synth recipes library | P7 sound | queued | file godot/scripts/audio/sfx_recipes.gd |
 | M5044 | Hit feedback sounds | P7 sound | queued | file godot/scripts/audio/hit_feedback_sfx.gd |
 | M5045 | Reverb zones | P7 sound | queued | file godot/scripts/audio/reverb_zones.gd |
-| M5046 | Storm lightning | P6 look | queued | file godot/scripts/world/storm_lightning.gd |
+| M5046 | Storm lightning | P6 look | retired Dec 14 (no neon), file deleted by M5818 | file godot/scripts/world/storm_lightning.gd |
 | M5047 | Fog mood controller | P6 look | queued | file godot/scripts/world/fog_mood_controller.gd |
 | M5048 | Steam vents | P6 look | queued | file godot/scripts/world/steam_vent_fx.gd |
-| M5049 | Sweeping searchlights | P6 look | queued | file godot/scripts/world/searchlight_sweep.gd |
+| M5049 | Sweeping searchlights | P6 look | retired Dec 14 (no neon), file deleted by M5818 | file godot/scripts/world/searchlight_sweep.gd |
 | M5050 | Feedback capture (F9) | P9 feedback | queued | file godot/scripts/debug/feedback_capture.gd |
 | M5051 | Frame stats recorder | P10 frame stats | queued | file godot/scripts/debug/frame_stats.gd |
 | M5052 | Performance budget evaluator | P10 frame stats | queued | file godot/scripts/systems/perf_budget.gd |
@@ -542,3 +542,58 @@ Another helper queued those jobs at about the same time (recorded in 05-decision
 ### Overlap result and live load (KINETIC bot, Dec 14 12:45 AM ET)
 
 Applied the table above against the round 5 and 6 jobs. Dropped as duplicates and merged into the surviving brief (the lore brief text is appended to it in the live queue): c120 into tune01, c121 into tune02, c122 into tune04 (tune04 creates wallclimb.gd if missing), c124 into tune06, c125 into tune05 and tune06, c126 into pt01 (chain speed assertion), c128 into map02, c129 into hud01, c132 into map01 (lore-maps.md layout numbers win, read from M5415), M5418 into pt03 (pt03 writes perf_targets.gd), sm101 into sm050, sm102 into sm056, sm103 into sm054, sm105 into sm055 (variants and dimensions kept as notes). Kept: c123 (now after tune04), c127, M5413 to M5415, M5417, sm104, sm106 to sm109. Held, not loaded: c133 and M5416 (M5416 sits in the M5 queue with status hold, c133 brief in hub-logs/godot/briefs/held). Live load: Strata 30 model, texture and decal briefs, Astra 10 jobs (inserted after the tune and tablet jobs, before fx01), M5 21, M1 12 (all pass the godot/scripts/*.gd path rule), Duet 6 by inbox. Texture sets and decal atlases (sm130 to sm136, sm142) keep their sets/ and decals/ paths; the model runner now builds those folders too and accepts PNG output for them.
+
+
+## Photoreal 4K and no neon jobs (KINETIC bot, Dec 14 2026, 7:55 AM ET)
+
+Spec: [specs/render-photoreal-4k.md](specs/render-photoreal-4k.md). Authorized by Ethan: "I meant moreso the 4k realistic graphics" (7:27 AM), "Drop the whole neon stuff" and "Just make it a grim place like blade runner" (7:31 AM), "I feel like I can barely see anything" (dev.545). Bugs, the player model, FP arms and the tablet stay first, except the QUICK brightness and neon removal jobs Ethan flagged (queue priority 0, front of the Mac queues). Mac job files live in each Mac queue folder (~/kinetic-m5-worker/queue and ~/kinetic-godot-queue); PC briefs in hub-logs/godot/briefs.
+
+| ID | Logical | Title | Worker | Queue priority | Status |
+| --- | --- | --- | --- | --- | --- |
+| M5801 | vis01 | QUICK: grim_day_look.gd (overcast sky and sun, exposure 1.6, ambient sky fill, SDFGI plus SSIL bounce, light haze, clears skyline and rain) | M5 Pro | 0 (front) | queued |
+| G801 | vis02a | QUICK: hub_builder.gd overcast sky and sun, no rain, red and blue strips only, brighter floor and walls | M1 Pro | 0 (front) | queued |
+| G802 | vis02b | QUICK: lighting_pass.gd and tuning LIGHT_ consts: no magenta or cyan strips, no rain boost, grey fog and ambient, no black mirror floor | M1 Pro | 0 (front) | queued |
+| G803 | vis02c | QUICK: remove skyline_backdrop from main.gd PARTS and ready_room.gd | M1 Pro | 0 (front) | queued |
+| G804 | vis01b | QUICK: weapon_material.gd readable gun (no black placeholder) | M1 Pro | 0 (front) | queued |
+| M5802 | vis02d | QUICK: hub_dressing.gd and neon_signs.gd no neon signs | M5 Pro | 0 (front) | queued |
+| M5810 | rp01 | Render preset data table (max4k, competitive) | M5 Pro | 2 | queued |
+| M5811 | rp02 | Render preset applier | M5 Pro | 2 | queued, after M5810 |
+| G810 | rp03 | Tablet Graphics page render preset toggle | M1 Pro | 2 | queued, after M5811 |
+| M5817 | rp15 | look_audit.gd (scene census, luminance, no neon check) | M5 Pro | 2 | queued |
+| M5818 | rp14 | Retire neon, rain, storm and searchlight scripts and tests | M5 Pro | 2 | queued |
+| c127 | rp04 | world_look.gd single owner of environment, sun, camera attributes (merged with c92) | Astra, Claude when back | 2 | merged brief, queued |
+| c91 | rp01b | project.godot Max Quality defaults (merged with the spec numbers) | Astra, Claude when back | 2 | merged brief, queued |
+| M5812 | rp05 | Color grading LUT builder | M5 Pro | 3 | queued |
+| M5813 | rp06 | Wet surface shader | M5 Pro | 3 | queued |
+| G811 | rp07 | Grime and wear decal set placer | M1 Pro | 3 | queued |
+| M5814 | rp08 | PBR material upgrade pass (4K sets, detail normals) | M5 Pro | 3 | queued, needs the Strata sets |
+| M5815 | rp10 | Per preset perf budgets | M5 Pro | 3 | queued |
+| M5816 | rp11 | Light budget part | M5 Pro | 3 | queued |
+| G812 | rp12 | Lens FX: chromatic aberration off, grain, vignette, ADS depth of field | M1 Pro | 3 | queued |
+| G813 | rp13 | Probe --render-preset argument | M1 Pro | 3 | queued |
+| sm150 | rp08a | Strata: board-formed concrete hero set 4096 | Strata | 3 | queued |
+| sm151 | rp08b | Strata: stained corroded steel set 4096 | Strata | 3 | queued |
+| sm152 | rp08c | Strata: rubber grip hero set 4096 | Strata | 3 | queued |
+| sm153 | rp08d | Strata: detail normal pack 1024 | Strata | 3 | queued |
+| sm154 | rp06b | Strata: wetness, grime and edge wear mask maps | Strata | 3 | queued |
+| sm155 | rp08e | Strata: facility floor concrete dry plus puddle 2048 | Strata | 3 | queued |
+| sm156 | rp07a | Strata: water stain decal atlas | Strata | 3 | queued |
+| sm157 | rp07b | Strata: rust and corrosion decal atlas | Strata | 3 | queued |
+| sm160 | rp09a | Strata: carbine hero pass 35k | Strata | 3 | queued |
+| sm161 | rp09b | Strata: sidearm hero pass 20k | Strata | 3 | queued |
+| sm162 | rp09c | Strata: SMG hero model 35k | Strata | 3 | queued |
+| sm163 | rp09d | Strata: combat knife hero pass 12k | Strata | 3 | queued |
+| sm164 | rp09e | Strata: impulse grenade hero pass 6k | Strata | 3 | queued |
+| sm165 | rp09f | Strata: armory cage hero 15k | Strata | 3 | queued |
+| sm166 | rp09g | Strata: workbench hero 12k | Strata | 3 | queued |
+| sm167 | rp09h | Strata: blast door hero 20k | Strata | 3 | queued |
+| sm168 | rp09i | Strata: caged work light (practical fixture) 3k | Strata | 3 | queued |
+
+### Dedupe and cancellations (Dec 14, 7:55 AM ET)
+
+- c91_v02_render_settings and c127_look_overcast_preset: brief rewritten in place with the spec numbers (merged, no new job). c127 also absorbs c92_v03_world_look.
+- c92_v03_world_look and c93_v04_hub_materials: cancelled (c92 and c93 were already fed to Duet as inbox M29 and M27, the cancel is Duet inbox M33). c39_skyline_backdrop (skyline) cancelled; M5046 storm lightning and M5049 searchlights retired.
+- fx01 (fog), fx02 (reflections), fx03 (bloom), fx04 (240 fps pass): briefs extended with a SPEC UPDATE paragraph, no new jobs. fx04 owns the Competitive preset numbers.
+- tx03 gunmetal and tx04 worn polymer: bake at 4096 (appended). sm014 hanging lamp, sm054 ceiling light strip, sm029 warning lamp: appended colour rules (practical white or dull amber only).
+- M5202 wet_surface_material.gd, G204 puddle_decals.gd and c98 quality_presets.gd stay and are extended by M5813, G811 and M5810 to M5811.
+- Not duplicated: the existing weapon models sm001 (carbine, 12k), sm004 (knife), sm005 (sidearm) stay for the LOD and low spec path; the hero files are new names.

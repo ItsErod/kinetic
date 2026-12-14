@@ -1,3 +1,5 @@
+> **SUPERSEDED Dec 14 2026 7:50 AM ET by docs/kb/specs/render-photoreal-4k.md.** The look is now a grim hazy overcast daytime with NO neon, no purple, no rain and no skyline. Use this page only for the diagnosis history; where it says rainy neon dusk, golden hour or purple fog, follow the new spec.
+
 # Visuals overhaul (priority P0, Ethan Dec 13 2026, 10:16 PM)
 
 Ethan: "the game still looks like shit, we NEED TO FOCUS ON VISUALS." Visuals are priority P0 for every worker, above everything else except the wrist tablet jobs, which alternate with these. Target look: [00-vision.md](../00-vision.md) section on art and lighting: realistic models and materials in Mirror's Edge (2008) style (clean, uncluttered forms, neutral bases, bold red vs blue team accents) with realistic PBR materials and global illumination lighting, Blade Runner 2049 atmosphere (amber haze, wet concrete, neon that really lights things), Titanfall facility wear. The PSX and low poly look is removed entirely (Ethan, 10:20 PM: "get rid of the poly view, I don't like it").

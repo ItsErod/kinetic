@@ -17,6 +17,7 @@ Every agent follows these. Review rejects work that breaks them.
 7. Every version is tagged (v0.1.0, v0.2.0, ...) and released on GitHub with a Windows zip build.
 8. Do not copy credentials between machines. Do not touch other agents' worktrees.
 9. No files over 5 MB.
+10. No neon (Ethan, Dec 14 2026, 7:31 AM ET). No neon skyline, no magenta, cyan or purple world light, no floating neon signs or holo panels, no purple or night sky, no rain particles. Overcast daytime, grounded concrete and steel, practical industrial lighting, and the red and blue team light as the only saturated color. Full list and numbers: docs/kb/specs/render-photoreal-4k.md section 0.
 
 ## Code rules (Godot)
 

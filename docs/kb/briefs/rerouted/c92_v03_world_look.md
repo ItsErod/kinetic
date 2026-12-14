@@ -1,3 +1,5 @@
+> **CANCELLED Dec 14 2026 7:50 AM ET (superseded).** Do not work on this job. c92 became c127 (world_look.gd, grim hazy overcast, no neon) and c93 is replaced by the PBR upgrade jobs M5814 and the Strata texture sets. See docs/kb/specs/render-photoreal-4k.md. Duet inbox message M33 says the same.
+
 # Job c92_v03_world_look
 
 Fed to Duet by the KINETIC Duet feeder (Duet must never run dry). Work on branch godot-duet, same gate and rules as your other jobs. Godot only, no Blender.

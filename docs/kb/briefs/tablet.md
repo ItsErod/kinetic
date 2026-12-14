@@ -1,3 +1,5 @@
+> **UI note Dec 14 2026:** the wrist tablet and HUD screens keep thin cyan UI lines (concept/locked_tablet_menu.jpg) because they are screens. They must never cast cyan light into the world. Pending Ethan: neutralize to off-white if he asks. Everything else follows the no neon rule in docs/kb/specs/render-photoreal-4k.md.
+
 # Wrist tablet as the game shell (briefs)
 
 Written by the KINETIC bot, Dec 13, 2026, 10:30 PM ET, from Ethan's words: the game loads up automatically with your left arm looking at the tablet like a military guy would, the tablet shows the main menu, Play takes you to the hub (the social space), and everything (any information you need) lives in tablet menus and submenus. Tab opens it in game, the camera dips slightly as the arm raises, it fills about 75 to 80 percent of the screen, the background blurs a little (vision doc section 9). HUD is a cool Fallout 4 power armor or Iron Man visor with customizable colours.

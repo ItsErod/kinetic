@@ -1,3 +1,5 @@
+> **NO NEON (Ethan, Dec 14 2026, 7:31 AM ET).** Grim hazy overcast daytime, red and blue team light is the only saturated color. See docs/kb/specs/render-photoreal-4k.md.
+
 # Job c94_v05_wire_visual_parts_a
 
 Fed to Duet by the KINETIC Duet feeder (Duet must never run dry). Work on branch godot-duet, same gate and rules as your other jobs. Godot only, no Blender.

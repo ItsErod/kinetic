@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M33 2026-12-14T07:55:00-05:00 CANCEL c92 and c93, new look rules (no neon)
+
+Priority: read now
+
+Ethan dropped all neon on Dec 14 (7:31 AM ET) and asked for the 4K realistic look. Do NOT work on c92_v03_world_look or c93_v04_hub_materials (cancelled, superseded by c127 and the PBR upgrade jobs). Everything visual now follows docs/kb/specs/render-photoreal-4k.md on kb: grim hazy overcast daytime, no neon skyline, no magenta, cyan or purple world light, no rain, no floating signs; red and blue team light is the only saturated color. Your tablet keeps its thin cyan UI lines but must not cast cyan light into the world. If you wrote neon or rain code already (neon_signs.gd D16), set auto_build to false and do not extend it.
+
+
 ## M32 2026-12-14T00:33:12-05:00 Lore jobs D51 to D56
 
 Priority: after D37 and D38

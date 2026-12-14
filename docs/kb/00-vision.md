@@ -20,7 +20,7 @@ into one place. When two sources disagree, the newest decision wins, and the old
 
 KINETIC is a grounded near-future sci-fi military parkour arena shooter for Windows, built for an RTX 5080 first.
 You are a contractor fighting for one of two rival private military corps, red Kestrel Tactical or blue Bastion
-Security, inside Blackwater Ridge, a battle-tested military training facility under a rainy neon dusk. Movement feels like
+Security, inside Blackwater Ridge, a battle-tested military training facility under a grim, hazy overcast sky. Movement feels like
 Mirror's Edge: fast, grounded, readable, and all about flow (wall runs, slide hops, mantles, vaults). Guns feel tight and
 punchy, with the carbine tuned to feel like the M4 in Call of Duty. The look is Blade Runner 2049 meets Titanfall,
 built with clean, realistic, Mirror's Edge (2008) style models under realistic lighting, with bold illuminated red vs
@@ -98,15 +98,15 @@ What that means in practice:
 - **Forms:** realistic proportions and real-world scale. Clean, uncluttered, readable shapes with chamfered or beveled edges
   that catch specular highlights. No chunky low poly, no PSX wobble, no cartoon proportions, no greebled noise.
 - **Colour:** neutral bases (concrete greys, off whites, gunmetal, desaturated steel) with **bold accent colour** used on
-  purpose. Red and blue are the team accents. Cyan and amber are holo and hazard accents. Keep large surfaces calm.
+  purpose. Red and blue are the team accents. Dull amber is the hazard accent; cyan is allowed only as thin wrist tablet UI lines, never as world light (Dec 14, no neon). Keep large surfaces calm.
 - **Materials:** physically based (metallic and roughness), real surface detail (concrete micro pitting, brushed and painted
   steel, polymer weapon bodies, glass optics) with normal and roughness maps. Wear (chipped paint, scuffs, scorch, bullet
   scars) stays tasteful and readable, so the battle-tested condition shows without breaking the clean look.
 - **Lighting:** realistic. PBR materials, global illumination with soft bounce light, real reflections (reflection probes
   plus screen-space reflections on wet floors, puddles and metal), soft shadows, ambient occlusion, volumetric fog and light
   shafts. Every light has a physical fixture. Physically based intensities with deliberate colour temperatures: cool
-  overcast skylight vs warm sodium and amber practicals vs crisp cyan holo emitters.
-- **Mood:** rainy neon dusk by default. Red team lighting on the west side (negative X), blue on the east side (positive X).
+  overcast skylight vs warm sodium and amber practicals vs cool white fluorescent tubes (no neon, no colored holo emitters).
+- **Mood:** grim hazy overcast daytime by default, the Blade Runner 2049 mood without neon (Ethan, Dec 14 2026): dusty air, brutalist concrete, stained steel, muted greys, browns and dull amber, thick grey or amber volumetric fog. Full spec: docs/kb/specs/render-photoreal-4k.md. Red team lighting on the west side (negative X), blue on the east side (positive X).
   Each map later gets lighting and weather variants.
 - **Characters:** high-contrast emissive red vs blue on visors, shoulder and chest rig strips, and rim-lit armor accents.
   Team colours in code: red #ff2a3a, blue #2a7bff (team_manager.gd). The Remnant (later season) is white.
@@ -132,7 +132,7 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
   Keshtan): compact, chunky receivers, integrated optics and rails, dark polymer and gunmetal with small orange or yellow
   accents. Palette: warm and cool greys, near black, muted brown and khaki.
 - **Red vs blue, wrist UI and identity board:** Titanfall 2 pilots (lean armored soldiers, olive and grey gear, red hoods and
-  lit visor accents), a Marathon stealth runner silhouetted in blue smoke with neon accents, a rugged sci-fi wrist device and a
+  lit visor accents), a Marathon stealth runner silhouetted in blue smoke with team accents, a rugged sci-fi wrist device and a
   "time gauntlet" wrist moodboard (chunky bracer that projects a hologram), the Meridian Security Group in-world graphic kit
   (bold chevron logos, stencil "PROPERTY OF" markings, military branding on vehicles and crates), and Marathon Gaius (a
   saturated red graphic wall). Palette: stone grey, off white, near black, steel blue, deep navy, maroon red.
@@ -178,8 +178,8 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
 
 ### Maps
 
-- First PvP map: **Rooftop Yard**: medium, built for 6v6, three lanes, a climbable construction crane, neon megacity
-  skyline, falling off gives a short grapple save window then death.
+- First PvP map: **Rooftop Yard**: medium, built for 6v6, three lanes, a climbable construction crane, grey hazy city
+  skyline (no neon), falling off gives a short grapple save window then death.
 - Themes wanted: CQB kill house, rooftop yard, tall vertical tower, hangar with climbable parked mechs, flooded sublevel.
   3 to 4 maps for early access.
 - Destruction: breakable glass and small props only. Interactives: jump pads, moving platforms and lifts, power switches that
@@ -225,7 +225,7 @@ haze and scale. Mirror's Edge supplies the clean forms and bold colour accents; 
   Parts snap together at named attachment points (sockets), so any compatible part swaps without new art.
 - Attachment set from the spec: optics (irons, holo, red dot, 2x sci-fi), muzzle and barrel (suppressor, compensator,
   extended), underbarrel (angled grip, vertical grip, laser), mags (fast, extended).
-- Finishes and skins: matte, carbon, digital, gold, military camo, neon and holographic, animated, corp-branded faction skins.
+- Finishes and skins: matte, carbon, digital, gold, military camo, foil and holographic print (no glow), animated, corp-branded faction skins.
   Charms and stickers too.
 
 ### Modular soldiers
@@ -322,7 +322,7 @@ Ethan has **about 5 minutes per test**, so every build must be quick to judge.
 3. **P3 Range** that feels good, scored on fastest time.
 4. **P4 Carbine** that feels like the CoD M4.
 5. **P5 First match:** TDM against bots that parkour.
-6. **P6 Look:** the realistic Mirror's Edge style with realistic lighting, rainy neon dusk, red west and blue east.
+6. **P6 Look:** the realistic Mirror's Edge style with realistic lighting, grim hazy overcast day, red west and blue east.
 7. **P7 Sound:** guns and movement first.
 8. **P8 to P11 Tester tools:** version tag, what's new and what to test, F9 feedback, frame stats upload, playtest bot.
 

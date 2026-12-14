@@ -14,7 +14,7 @@ signage and environment only. No music for now. Target: Windows, RTX 5080 first;
 
 - Realistic models and materials in Mirror's Edge (2008) style with real PBR materials, global illumination, soft
   shadows, reflection probes, restrained fog and glow. The PSX and low poly look is removed (Ethan, Dec 13, 10:20 PM).
-- Default mood: clean overcast golden hour to dusk with amber haze, wet concrete and neon that lights its surroundings.
+- Default mood: grim hazy overcast daytime with grey and dull amber haze and damp concrete, lit by practical industrial lights and the red and blue team lights (no neon, Dec 14).
 - Red team lighting on the west side (negative X), blue team lighting on the east side (positive X).
 - High-contrast emissive red vs blue on characters (visor, shoulder and chest strips, rim light) so friend and enemy
   read instantly at speed. Facility concrete and steel stay mid-low neutral values so team lights and targets pop.

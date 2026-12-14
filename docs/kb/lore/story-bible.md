@@ -41,7 +41,7 @@ In 2087, after the governments fell, two private military corps fight over Black
 - After S3: ARGUS escapes and spreads to other old NFR sites (future map settings).
 - First trailer: slow close-up of a contractor live-assembling from nanobots, then straight into a firefight. The Steam page goes up after the first trailer is ready.
 - Story delivery: environment storytelling, season trailers, announcer and voice lines, collectible tablet logs, in-match story events.
-- Rooftop Yard (round 22): medium, built for 6v6, three lanes, a climbable construction crane as the signature feature, neon megacity skyline, scoreboard lives only inside the wrist tablet (Tab). Older answer: falling off the roof gave a short grapple save window then death (see conflicts, the newer v0.2.0 parkour list has no grapple).
+- Rooftop Yard (round 22): medium, built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (Dec 14: no neon), scoreboard lives only inside the wrist tablet (Tab). Older answer: falling off the roof gave a short grapple save window then death (see conflicts, the newer v0.2.0 parkour list has no grapple).
 - ARGUS on screen (round 22): an audio waveform.
 - Sato (round 22 and 23): the neutral arms dealer who is the secret Halcyon survivor. Heavily cybernetic, half rebuilt.
 - Remnant leader (round 23): never shown, faceless.
@@ -126,7 +126,7 @@ A fictional North American country of cold mountains, pine valleys and concrete 
 The Ridge is a training base built into and on top of a mountain. Each map theme is one part of the base.
 
 - **Main Gate and perimeter:** blast doors, checkpoints, the road up from the valley. Where the corps first broke in.
-- **The Rooftop Yard:** an outdoor training yard on the roofs of the surface barracks and hangars. Canon (round 22): medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, neon megacity skyline, scoreboard only in the wrist tablet. Older answers: rainy dusk default, first map to build (round 12), falling off gave a short grapple save window. Tonight's round 6 first-map answers (overcast daytime, large 6v6, indoor facility corridors) conflict with "first map", see conflicts. The neon megacity skyline also conflicts with the proposed "dead NFR garrison town" skyline, so the skyline is a megacity until Ethan says otherwise.
+- **The Rooftop Yard:** an outdoor training yard on the roofs of the surface barracks and hangars. Canon (round 22): medium size built for 6v6, three lanes, a climbable construction crane as the signature feature, grey hazy city skyline (Dec 14: no neon), scoreboard only in the wrist tablet. Older answers: rainy dusk default, first map to build (round 12), falling off gave a short grapple save window. Tonight's round 6 first-map answers (overcast daytime, large 6v6, indoor facility corridors) conflict with "first map", see conflicts. The grey hazy city skyline (Dec 14: no neon) also conflicts with the proposed "dead NFR garrison town" skyline, so the skyline is a megacity until Ethan says otherwise.
 - **Map 01 for v0.2.0 (round 6 of Dec 14, canon):** large map for 6v6, overcast daytime, mostly indoor facility corridors, battle-worn with scorch marks and damage, team colour lights each team's side of the map. Which story location it is (Kill House, barracks wing, other) is an open question.
 - **The Kill House:** CQB training house with movable walls, scoring screens and ARGUS evaluation cameras.
 - **The Hangar:** vehicle and mech bay. Parked NFR walker mechs that serve as climbable structures.
@@ -287,13 +287,13 @@ Each season follows the R20 structure **(canon)**: new map, new weapons, new gad
 
 Length target: 60 to 75 seconds. No music (canon: none for now), just sound design and ARGUS.
 
-1. **Black.** Rain on metal. A low hum. ARGUS, calm: "Recruit."
+1. **Black.** Wind through steel. A low hum. ARGUS, calm: "Recruit."
 2. **Extreme close-up.** A fingertip forms out of a white wireframe that fills in to solid. Nanites crawl like frost.
 3. **Slow push.** The hand, the wrist tablet, the forearm armor, the visor. Each part assembles. Red or blue glow lines ignite.
 4. **The visor boots.** HUD boot-up animation, a speed readout at zero. ARGUS: "Assembly complete."
 5. **Reflection beat.** In the visor glass, for one frame, a white NFR star. (The copy hint.)
-6. **Cut to the Rooftop Yard at rainy dusk.** The contractor is already sprinting. Glass breaks. Gunfire from across the roofs.
-7. **Firefight.** Wallrun, slide under fire, vault, ledge hang and one-handed shooting, a slide kick, a reload with flourish. Kestrel red versus Bastion blue in the rain.
+6. **Cut to the Rooftop Yard under a hazy overcast sky.** The contractor is already sprinting. Glass breaks. Gunfire from across the roofs.
+7. **Firefight.** Wallrun, slide under fire, vault, ledge hang and one-handed shooting, a slide kick, a reload with flourish. Kestrel red versus Bastion blue in the haze.
 8. **Death and reassembly.** The contractor goes down. Three seconds of black. The wireframe fills in again. ARGUS: "Reassembly complete. Continue."
 9. **Title.** KINETIC. Under it: "Every recruit is assembled." Steam page call to action.
 10. **Sting.** Lights flicker. Garbled ARGUS: "Command... awaiting..." Cut to black.
