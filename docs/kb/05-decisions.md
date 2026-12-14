@@ -1,0 +1,31 @@
+# Decision log
+
+Append new entries at the bottom: date, time with zone, who decided, the decision, and why. Never rewrite an entry;
+a later entry can replace an earlier one by saying so.
+
+## 2026-12-13
+
+- **Bevy to Godot move** (Ethan). KINETIC moves from Rust + Bevy to Godot 4.8 stable (standard build, no .NET),
+  GDScript, Forward+. Bevy is frozen and the Rust crates stay untouched, kept only as reference for tuning and design.
+  The Godot project lives in `godot/`. Why: faster iteration toward a playable game.
+- **Render mode: PSX with modern lighting** (Ethan). Chunky low-poly models and low-res nearest textures with
+  volumetric fog, glow, wet reflections, rain and neon. Rainy neon dusk. Red west, blue east.
+- **First playable scope** (Ethan). The hub, movement and parkour (sprint, slide, wall run, mantle), one carbine with
+  range targets, and the wrist tablet screen.
+- **Parts architecture** (KINETIC bot). `main.gd` instances part scripts from a PARTS list; parts build nodes in code,
+  no .tscn edits except by the integrator, all tuning in `scripts/tuning.gd`. Why: lets many workers code in parallel
+  without scene merge conflicts.
+- **Third-party assets stay local** (Ethan). git-ignored under `godot/assets/thirdparty/`, packed only into builds,
+  because several pack licences ban redistributing raw files and the repo is public.
+- **Coding is done on Ethan's machines** (Ethan). The KINETIC bot writes briefs, launches work and reviews.
+- **Strata paused** (Ethan, about 9:00 PM ET). Strata had not passed a chunk, so all chunks moved to Claude Code.
+- **Claude Code takes all chunks** (Ethan). Claude Code on the PC does c01 to c20, fast-forwards godot-port, and runs
+  the review and merge pass over godot-mac, godot-m5 and godot-duet. First playable pushed to godot-port at
+  9:01 PM ET (1358e1d).
+- **Auto-builder** (Ethan). Every godot-port commit is exported to a Windows EXE on Ethan's desktop, versioned
+  v0.2.0-dev.N. First build: v0.2.0-dev.47 at 9:03 PM ET.
+- **Strata fixed** (KINETIC bot). Two bugs: the driver read a harmless Godot certificate warning as a crash, and the
+  model ran in thinking mode. Both fixed; a test chunk passed in about 4 minutes. Strata restarts on s-prefixed jobs.
+- **Live status page** at https://bots.erod.dev (public, Ethan's choice).
+- **Knowledge base in docs/kb/** (Ethan). Docs in the repo, readable and writable by Claude Duet and the KINETIC bot.
+  Job board grouped by worker; questions as one file each, to avoid merge conflicts.
