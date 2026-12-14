@@ -155,3 +155,8 @@ const RELOAD_PHASE_DOWN := 0.2
 const RELOAD_PHASE_MAG_OUT := 0.25
 const RELOAD_PHASE_MAG_IN := 0.3
 const SPARK_CLEANUP_MARGIN := 0.3
+
+# Anim state (player anim contract read by the animation system and bots)
+const ANIM_SPRINT_MIN_SPEED := 5.5
+const ANIM_FIRING_WINDOW := 0.12
+const ANIM_AIM_THRESHOLD := 0.5

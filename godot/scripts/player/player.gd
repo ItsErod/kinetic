@@ -4,6 +4,19 @@ extends CharacterBody3D
 
 const Tuning = preload("res://scripts/tuning.gd")
 
+# Player anim contract signals (owner is also in group "game_events").
+signal jumped(runner)
+signal landed(runner, impact_speed)
+signal slide_started(runner)
+signal slide_ended(runner)
+signal wall_run_started(runner, side)
+signal wall_run_ended(runner, meters)
+signal mantle_started(runner)
+signal mantled(runner)
+signal vault_started(runner)
+signal died(runner, killer)
+signal respawned(runner)
+
 const ABILITY_PATHS := [
 	"res://scripts/player/abilities/mantle.gd",
 	"res://scripts/player/abilities/wallrun.gd",
@@ -33,9 +46,17 @@ var _fov_written := Tuning.BASE_FOV
 var _was_on_floor := true
 var _fall_speed := 0.0
 
+# Anim state tracking
+var wish_input := Vector2.ZERO
+var air_time := 0.0
+var turn_rate := 0.0
+var _impact_speed := 0.0
+var _last_yaw := 0.0
+
 
 func _ready() -> void:
 	add_to_group("player")
+	add_to_group("game_events")
 
 	capsule = CapsuleShape3D.new()
 	capsule.radius = Tuning.RADIUS
@@ -63,6 +84,7 @@ func _ready() -> void:
 		global_transform = (spawns[0] as Node3D).global_transform
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_last_yaw = rotation.y
 
 	for path in ABILITY_PATHS:
 		if ResourceLoader.exists(path):
@@ -92,10 +114,14 @@ func horizontal_speed() -> float:
 	return Vector2(velocity.x, velocity.z).length()
 
 
-func consume_jump() -> bool:
+## Consumes a buffered jump press. announce = false when the press is not a real jump
+## (for example a wall run latch clearing the buffer).
+func consume_jump(announce: bool = true) -> bool:
 	if jump_buffer > 0.0:
 		jump_buffer = 0.0
 		coyote = 0.0
+		if announce:
+			jumped.emit(self)
 		return true
 	return false
 
@@ -173,6 +199,7 @@ func _physics_process(delta: float) -> void:
 	var dir := basis_flat * Vector3(input_x, 0.0, input_z)
 	dir.y = 0.0
 	wish_dir = dir.normalized() if dir.length_squared() > 0.0001 else Vector3.ZERO
+	wish_input = Vector2(input_x, input_z)
 
 	var handled := false
 	for a in abilities:
@@ -187,9 +214,19 @@ func _physics_process(delta: float) -> void:
 	var on_floor_now := is_on_floor()
 	if on_floor_now and not _was_on_floor:
 		apply_land_dip(_fall_speed)
+		landed.emit(self, _impact_speed)
 	if not on_floor_now:
 		_fall_speed = max(-velocity.y, 0.0)
+		_impact_speed = absf(velocity.y)
+		air_time += delta
+	else:
+		air_time = 0.0
 	_was_on_floor = on_floor_now
+
+	# Yaw turn rate for animation (radians per second).
+	if delta > 0.0:
+		turn_rate = wrapf(rotation.y - _last_yaw, -PI, PI) / delta
+	_last_yaw = rotation.y
 
 	if camera != null:
 		camera.rotation.z = lerp(camera.rotation.z, camera_roll, clamp(Tuning.CAMERA_ROLL_RATE * delta, 0.0, 1.0))
@@ -237,3 +274,108 @@ func _normal_move(delta: float) -> void:
 		set_crouched(Input.is_action_pressed("crouch"))
 
 	move_and_slide()
+
+
+func _ability_with(prop: String) -> Object:
+	for a in abilities:
+		if a != null and is_instance_valid(a) and prop in a:
+			return a
+	return null
+
+
+func _ability_bool(prop: String) -> bool:
+	var a := _ability_with(prop)
+	if a == null:
+		return false
+	return bool(a.get(prop))
+
+
+## Player anim contract: the animation system and bots read exactly these keys.
+func get_anim_state() -> Dictionary:
+	var on_floor_now := is_on_floor()
+	var yaw_basis := Basis(Vector3.UP, rotation.y)
+	var vel_local: Vector3 = yaw_basis.inverse() * velocity
+
+	var wallrun_side := 0
+	var wr := _ability_with("running")
+	if wr != null and bool(wr.get("running")) and "side" in wr:
+		wallrun_side = int(signf(float(wr.get("side"))))
+
+	var mantling := false
+	var mantle_t := 0.0
+	var mt := _ability_with("active")
+	if mt != null and bool(mt.get("active")):
+		mantling = true
+		if "t" in mt and Tuning.MANTLE_DURATION > 0.0:
+			mantle_t = clampf(float(mt.get("t")) / Tuning.MANTLE_DURATION, 0.0, 1.0)
+
+	var sliding := _ability_bool("sliding")
+	var speed := horizontal_speed()
+	var walking := Input.is_action_pressed("walk")
+	var sprinting: bool = on_floor_now and not crouched and not sliding and not walking \
+		and speed >= Tuning.ANIM_SPRINT_MIN_SPEED
+
+	var aiming := false
+	var aim_amount := 0.0
+	var firing := false
+	var reloading := false
+	var inspecting := false
+	var tree := get_tree()
+	var gun: Object = null
+	if tree != null:
+		gun = tree.get_first_node_in_group("gun")
+	if gun != null and is_instance_valid(gun):
+		if "aim_amount" in gun:
+			aim_amount = clampf(float(gun.get("aim_amount")), 0.0, 1.0)
+		elif "ads" in gun:
+			aim_amount = clampf(float(gun.get("ads")), 0.0, 1.0)
+		if "aiming" in gun:
+			aiming = bool(gun.get("aiming"))
+		else:
+			aiming = aim_amount >= Tuning.ANIM_AIM_THRESHOLD
+		if "firing" in gun:
+			firing = bool(gun.get("firing"))
+		elif "since_shot" in gun:
+			firing = float(gun.get("since_shot")) < Tuning.ANIM_FIRING_WINDOW
+		if "reloading" in gun:
+			reloading = bool(gun.get("reloading"))
+		if "inspecting" in gun:
+			inspecting = bool(gun.get("inspecting"))
+
+	var health_ratio := 1.0
+	var dead := false
+	if "health" in self and "max_health" in self:
+		var mh := float(get("max_health"))
+		if mh > 0.0:
+			health_ratio = clampf(float(get("health")) / mh, 0.0, 1.0)
+	if "dead" in self:
+		dead = bool(get("dead"))
+
+	var team := ""
+	if has_meta("team"):
+		team = str(get_meta("team"))
+
+	return {
+		"speed": speed,
+		"vel_local": vel_local,
+		"wish_local": wish_input,
+		"on_floor": on_floor_now,
+		"crouched": crouched,
+		"sprinting": sprinting,
+		"sliding": sliding,
+		"wallrun_side": wallrun_side,
+		"mantling": mantling,
+		"mantle_t": mantle_t,
+		"vaulting": _ability_bool("vaulting"),
+		"air_time": air_time,
+		"look_pitch": head.rotation.x if head != null else 0.0,
+		"turn_rate": turn_rate,
+		"aiming": aiming,
+		"aim_amount": aim_amount,
+		"firing": firing,
+		"reloading": reloading,
+		"inspecting": inspecting,
+		"health_ratio": health_ratio,
+		"dead": dead,
+		"team": team,
+	}
