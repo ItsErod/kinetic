@@ -30,6 +30,9 @@ var _props := 0
 var _lights := 0
 
 
+var _hero_can := false
+
+
 func _ready() -> void:
 	_palette()
 	_shell()
@@ -446,6 +449,8 @@ func _can(pos: Vector3, large: bool) -> void:
 	_box(can, Vector3(0, 0.335, 0), Vector3(0.2, 0.01, 0.04), "edge")
 	_box(can, Vector3(-0.19, 0.24, 0.15), Vector3(0.045, 0.15, 0.02))
 	_label(can, Vector3(0.02, 0.14, 0.148), "5.56" if large else "9MM", 0.0036)
+	if not _hero_can:
+		_hero_can = HunyuanHero.swap(can, "prop_ammo_crate", 0.252, Vector3(0, 0.113, 0), "metal_painted", Color(0.27, 0.29, 0.24))
 
 
 func _cart() -> void:
