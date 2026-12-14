@@ -344,3 +344,11 @@ const BOT_COVER_HEALTH := 0.35          # health ratio under which the bot looks
 const BOT_COVER_RADIUS := 25.0          # waypoints this close are cover candidates (m)
 const BOT_COVER_HOLD := 3.0             # seconds to stay in cover once there
 const BOT_COVER_COOLDOWN := 8.0         # seconds before cover can be sought again
+
+# Bot match (scripts/bots/bot_manager.gd)
+const BOT_MATCH_PER_TEAM := 5           # team size including the player
+const BOT_MATCH_DIFFICULTY := 0.5       # 0 easy .. 1 hard
+const BOT_RESPAWN_DELAY := 3.0          # seconds a dead bot waits before respawning
+const BOT_SPAWN_SIDE_X := 30.0          # fallback spawn: red at -X, blue at +X (m from the player spawn)
+const BOT_SPAWN_SPREAD := 2.5           # fallback spawn: spacing between bots on a side (m)
+const BOT_SPAWN_JITTER := 1.5           # random offset around a chosen spawn point (m)
