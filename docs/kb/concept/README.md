@@ -1,4 +1,4 @@
-> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu UI is tinted to the local player's team color (Ethan, Dec 14, 7:49 AM), not cyan. Red and blue team light is the only saturated color. Wear is medium battle-worn: scorch, chipped paint, debris near breaches (round 9). Team color hex values are pending Ethan's side by side pick (round 8). Numbers: docs/kb/specs/render-photoreal-4k.md.
+> **Dec 14 2026 art direction update:** grim hazy overcast daytime, Blade Runner 2049 mood without neon. Alternate C (neon city night) is RETIRED and must not be used as a target; it and the retired holo HUD 5 now live in concept/superseded/. Alternate A (overgrown ruin) rain and moss are not used. The tablet menu UI is tinted to the local player's team color (Ethan, Dec 14, 7:49 AM), not cyan. Red and blue team light is the only saturated color. Wear is medium battle-worn: scorch, chipped paint, debris near breaches (round 9). Team color hex values are pending Ethan's side by side pick (round 8). Numbers: docs/kb/specs/render-photoreal-4k.md.
 
 # KINETIC concept page
 
@@ -280,7 +280,7 @@ Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of th
 
 ### Alternate C: neon city night (RETIRED Dec 14 2026, Ethan dropped all neon; do not use)
 
-![Alternate C: neon city night](alt_C_neon_night.jpg)
+![Alternate C: neon city night](superseded/alt_C_neon_night.jpg)
 
 - Caption: Rooftop structure at night in orange smog, rain, team work lights.
 - Palette: `#C8702A` smog, `#C1302C` red, `#3FD4FF` cyan
@@ -338,7 +338,7 @@ Any letters in these images are placeholders; real HUD copy and numbers come fro
 
 ### HUD 5: hybrid with wrist hologram (retired)
 
-![HUD 5](hud_5_hybrid_holo.jpg)
+![HUD 5](superseded/hud_5_hybrid_holo.jpg)
 
 - Caption: Minimal screen HUD plus a holographic map and team score projection above the wrist tablet when the arm is raised.
 - Palette: `#6FB4FF` hologram blue, `#F2F2F2` UI white
