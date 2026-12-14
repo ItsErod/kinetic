@@ -12,7 +12,7 @@ Subcommands (all exit 1 on a hard failure, 0 otherwise, and print one PASS or FA
 
 Never opens the Godot editor: only "--headless --check-only --script" and "--headless --import". No window, no mouse, no focus.
 """
-import argparse, colorsys, json, os, re, subprocess, sys
+import argparse, colorsys, json, os, re, shutil, subprocess, sys, tempfile
 
 EM = chr(0x2014)
 
@@ -74,17 +74,55 @@ def class_names_declared(proj, rels):
         if re.search(r'(?m)^\s*class_name\s+\w+', t): return True
     return False
 
+_BIN_EXT = ('*.glb', '*.gltf', '*.fbx', '*.blend', '*.obj', '*.png', '*.jpg', '*.jpeg', '*.webp', '*.exr', '*.hdr', '*.wav', '*.ogg', '*.mp3', '*.mp4', '*.ttf', '*.otf')
+
+def refresh_class_cache(godot, proj, timeout=900):
+    """Rebuild .godot/global_script_class_cache.cfg from a SCRATCH COPY of the project. Never run --import in the live worktree: Godot 4.8
+    writes a .uid file next to every script it imports, which shows up as unexpected untracked changes and fails the worker's job."""
+    tmp = tempfile.mkdtemp(prefix='kgates-')
+    try:
+        dst = os.path.join(tmp, 'p')
+        shutil.copytree(proj, dst, ignore=shutil.ignore_patterns('.godot', 'thirdparty', *_BIN_EXT))
+        run([godot, '--headless', '--path', dst, '--import'], timeout=timeout)
+        src = os.path.join(dst, '.godot'); out = os.path.join(proj, '.godot'); os.makedirs(out, exist_ok=True)
+        ok = False
+        for f in ('global_script_class_cache.cfg', 'uid_cache.bin', 'extension_list.cfg'):
+            if os.path.exists(os.path.join(src, f)):
+                shutil.copy2(os.path.join(src, f), os.path.join(out, f)); ok = ok or f.startswith('global_script')
+        return ok
+    except Exception:
+        return False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+def declared_classes(proj):
+    names = set()
+    for dp, dn, fn in os.walk(proj):
+        dn[:] = [d for d in dn if d not in ('.godot', 'thirdparty', 'addons')]
+        for f in fn:
+            if f.endswith('.gd'):
+                for m in re.finditer(r'(?m)^\s*class_name\s+(\w+)', read_text(os.path.join(dp, f))): names.add(m.group(1))
+    return names
+
 def ensure_class_cache(godot, proj, force=False, timeout=900):
-    """check-only resolves global class_name types from .godot/global_script_class_cache.cfg. Refresh it when missing or when a
-    changed file declares a class_name (so a new class used by another changed file is not reported as not declared)."""
+    """check-only resolves global class_name types from .godot/global_script_class_cache.cfg. Build it when missing (the Mac worktrees never had it,
+    so QuietMode and friends were reported as not declared) or when forced."""
     cache = os.path.join(proj, '.godot', 'global_script_class_cache.cfg')
     if force or not os.path.exists(cache):
-        try:
-            run([godot, '--headless', '--path', proj, '--import'], timeout=timeout)
-        except Exception:
-            pass
+        refresh_class_cache(godot, proj, timeout)
 
-def godot_check(godot, proj, rel_in_proj, timeout=120):
+def stale_cache_suspect(proj, errs):
+    """True when an error names a class_name that exists in the project but is missing from the cache (a class added after the cache was built)."""
+    cache = read_text(os.path.join(proj, '.godot', 'global_script_class_cache.cfg'))
+    declared = None
+    for e in errs:
+        m = re.search(r'(?:Identifier|type) "(\w+)"', e['msg'])
+        if m and ('not declared' in e['msg'] or 'Could not find type' in e['msg']):
+            if declared is None: declared = declared_classes(proj)
+            if m.group(1) in declared and m.group(1) not in cache: return True
+    return False
+
+def godot_check(godot, proj, rel_in_proj, timeout=120, _retry=True):
     """Run the headless parse check on one script (path relative to the godot project dir, forward slashes). Returns list of error dicts."""
     try:
         r = run([godot, '--headless', '--path', proj, '--check-only', '--script', 'res://' + rel_in_proj], timeout=timeout)
@@ -108,6 +146,9 @@ def godot_check(godot, proj, rel_in_proj, timeout=120):
     if not errs and r.returncode != 0:
         tail = ' '.join(l.strip() for l in lines if l.strip() and 'Godot Engine v' not in l)[:200]
         errs.append({'file': rel_in_proj, 'line': 0, 'msg': 'Godot exited with code %s: %s' % (r.returncode, tail), 'src': '', 'hint': ''})
+    if errs and _retry and stale_cache_suspect(proj, errs):
+        refresh_class_cache(godot, proj)
+        return godot_check(godot, proj, rel_in_proj, timeout, _retry=False)
     # de-duplicate identical (line, msg)
     seen = set(); out = []
     for e in errs:
