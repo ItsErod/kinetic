@@ -143,3 +143,13 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Strata writes Blender Python scripts (godot/tools/blender/models/<name>.py), one asset per brief (briefs sm001 to sm048). It never gets GDScript or tooling jobs. All Blender runs only through run-blender.ps1 in the background, by the model runner task, which builds scripts into the git-ignored C:\Users\ethan\kinetic-refs\assets\models\<name>\ (GLB, LODs, json, preview). Never commit GLB, PNG, JPG or blend files.
 - The model runner needs 14 GB free RAM to start a build and stops Blender if free RAM drops under 6 GB. Order: weapons, hub props, arena block kit (concrete pieces, catwalks, stairs, railings), then textures.
 - Refill rule: Strata only ever gets sm* model briefs (and sm000fix_ repair briefs). Escalated or rerouted non-model jobs go to Astra, never to Strata.
+
+
+## RAM floor and optional heavy work (Dec 14, Ethan)
+- Gaming PC free RAM floor is dynamic: 10 GB while Ethan is using the PC, 3.5 GB while he is away. Away means no keyboard or mouse input for 5 minutes and no fullscreen app.
+- One shared detector: kinetic-refs\pipeline\presence-lib.ps1 (Get-UserIdleSeconds, Test-UserPresent, Get-RamFloorGB). Every PC script dot-sources it. gaming.flag counts as present. user-present.flag forces present.
+- RAM guard order: below the floor sets heavy-pause.flag first (model-runner and other optional Blender batches and Kimodo must not start and should pause), logs the top consumers, and only on the third low check stops the Strata server. Strata restarts at floor + 28 GB free.
+- hub-logs\memlog\mem-yyyymmdd.log: memory sampler every 30 s (free, available, standby, commit, top processes by working set and private bytes, SPIKE lines when near the floor).
+- Blender sessions no longer restart the local models right away: the sweep waits 5 minutes after the last session (blender.last-end) so a burst of short Blender runs does not reload Strata (2 min load, about 28 GB RAM) every time.
+- Limit text for Codex now includes "out of credits" and usage_limit_exceeded, so Astra with no credits is flagged as limited and its queue is handed to other workers instead of looping on "codex timeout".
+

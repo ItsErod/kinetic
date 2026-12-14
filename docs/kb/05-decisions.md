@@ -132,3 +132,11 @@ a later entry can replace an earlier one by saying so.
 - Wrist tablet UI: tint to the local player's team color (red or blue) instead of thin cyan. Readable, no neon glow or bloom. Jobs G820, M5821, Duet D57.
 - Rooftop Yard: huge brutalist megastructures fading into the grey fog as the skyline, no lights or signage. Jobs M5822, G821, Duet D58.
 - Both written into specs/render-photoreal-4k.md section 0.1 and briefs/tablet.md.
+
+
+## Dec 14 RAM and Strata stall findings
+- Strata engine alone holds about 28 GB working set and 44 GB private (page locked expert cache plus arena) on this 64 GB PC. It was not other apps.
+- Strata kept dying from two causes: (1) the RAM guard stopped it when free RAM dipped under 10 GB about 12 minutes after each start, (2) the player model (pm01) Blender runs, 3 seconds each every 2 to 3 minutes, each stopped Strata and Ollama and relaunched them afterwards.
+- Fixes: dynamic floor, optional heavy work paused first, restore debounce of 5 minutes, memory sampler.
+- Astra (gpt-6-astra) had been out of workspace credits since about 04:37 and the driver logged it as "codex timeout". Fixed detection, queue handed to Duet.
+
