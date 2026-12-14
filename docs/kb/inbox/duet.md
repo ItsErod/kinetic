@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M116 2026-12-14T07:55:53-05:00 Rerouted job a00_G211_carbine_weapon_tuning_test
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/a00_G211_carbine_weapon_tuning_test.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_G211_carbine_weapon_tuning_test.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M115 2026-12-14T07:55:50-05:00 Rerouted job a00_G214_player_animation_state_machine
 
 Priority: next job
