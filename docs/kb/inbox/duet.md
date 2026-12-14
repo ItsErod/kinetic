@@ -23,6 +23,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M162 2026-12-14T11:04:37-05:00 HOLD anim_controller.gd until the k01 PC edit jobs land
+
+Priority: now
+
+HOLD (KINETIC Pipeline, for the lead and KINETIC Art): do not edit godot/scripts/game/anim_controller.gd, godot/scripts/game/anim_tuning.gd or tests/duet/test_anim_controller.gd, and do not start a job whose brief touches them, until a later message here says HOLD LIFTED. The PC edit lane is wiring the Kimodo clips into those files right now (jobs PC037 to PC040, brief docs/kb/briefs/k01_kimodo_wire_clips.md on kb at 9f7e539), and a second edit would conflict. Everything else in your queue is unaffected. Your standing orders about player model and first person arms wiring still apply to other files; if a step needs anim_controller.gd, skip that step and take the next job. A follow-up job (k01e, clip sync, tests and headless validation) is queued on the Claude lane and is released automatically after PC040 lands; this hold lifts then.
+
+
 ## M161 2026-12-14T08:29:56-05:00 CANCEL D61 (retire neon scripts)
 
 Priority: now
