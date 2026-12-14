@@ -566,6 +566,27 @@
    "name": "rf_h06_rooms_dressing_delta"
   },
   {
+   "do": "warp",
+   "pos": [
+    29,
+    0.3,
+    -42.5
+   ],
+   "face": [
+    37,
+    1.3,
+    -46
+   ]
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "shot",
+   "name": "rf_h08_weapon_display_variants"
+  },
+  {
    "do": "mark",
    "name": "end"
   }
