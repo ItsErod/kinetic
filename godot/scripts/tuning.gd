@@ -100,7 +100,7 @@ const TARGET_HEALTH := 50.0
 const TARGET_RESPAWN := 1.5
 
 # Lighting (rainy neon dusk pass)
-const LIGHT_VOL_FOG_DENSITY := 0.026
+const LIGHT_VOL_FOG_DENSITY := 0.02
 const LIGHT_VOL_FOG_ALBEDO := Color(0.60, 0.62, 0.64)
 const LIGHT_VOL_FOG_EMISSION := Color(0.004, 0.004, 0.005)
 const LIGHT_FOG_LIGHT_COLOR := Color(0.50, 0.53, 0.56)
