@@ -18,6 +18,7 @@ const PARTS := [
 	"res://scripts/debug_menu.gd",
 	"res://scripts/game/fp_body.gd",
 	"res://scripts/game/viewmodel_arms.gd",
+	"res://scripts/game/soldier_factory.gd",
 ]
 
 

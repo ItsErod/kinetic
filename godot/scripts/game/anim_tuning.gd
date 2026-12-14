@@ -206,3 +206,27 @@ const PK_ROLL_TUCK := 120.0
 ## Slide kick: lead leg extension (thigh deg relative to the reclined pelvis) and the chest crunch (deg).
 const PK_KICK_THIGH := 78.0
 const PK_KICK_CRUNCH := 18.0
+
+# --- Third person upper body (game/anim_aim.gd, D26) ---
+
+## How look pitch spreads over the spine chain (fractions add up to 1, so the head ends at the full pitch).
+const AIM_PITCH_SPREAD := {"Spine": 0.2, "Chest": 0.35, "Neck": 0.15, "Head": 0.3}
+## Pitch limits (degrees) the body follows; the rest is left to the eyes.
+const AIM_PITCH_MAX := 70.0
+## Raising the carbine from low ready to the shoulder while aiming (degrees added at aim_amount 1).
+const AIM_RAISE_R_UPPER := Vector3(28.0, 0.0, 6.0)
+const AIM_RAISE_R_LOWER := Vector3(-18.0, 0.0, 0.0)
+const AIM_RAISE_L_UPPER := Vector3(22.0, 0.0, -4.0)
+const AIM_HEAD_CANT := 6.0
+## Fire kick on the chest (degrees back) and how fast it settles (1/s).
+const AIM_FIRE_KICK := 2.6
+const AIM_FIRE_RECOVER := 14.0
+## Lean into turns: degrees of chest roll per radian per second of turn_rate, capped.
+const AIM_TURN_LEAN := 3.0
+const AIM_TURN_LEAN_MAX := 10.0
+## Reload: the support arm drops toward the mag well (degrees on the left upper arm at the deepest point).
+const AIM_RELOAD_L_UPPER := Vector3(-30.0, 0.0, 10.0)
+## States where the parkour clip owns the upper body, so aiming fades out.
+const AIM_SUPPRESS: Array[String] = ["slide", "mantle", "vault", "ledge_hang", "roll", "slide_kick", "wallrun_left",
+	"wallrun_right"]
+const AIM_FADE := 10.0

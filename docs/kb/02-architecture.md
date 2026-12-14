@@ -92,6 +92,8 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| anim_aim | game/anim_aim.gd (D26) | SkeletonModifier3D on third person soldiers only, after anim_parkour: look_pitch over Spine, Chest, Neck, Head; aim_amount raises the carbine; firing kicks the chest; reloading drops the support arm; turn_rate leans; fades out in AnimTuning.AIM_SUPPRESS states and when dead; amounts dict for debug |
+| soldier_factory | game/soldier_factory.gd (D26) | build_soldier(team, armor := {}) -> Node3D (SoldierBody on layer 20 with AnimController, anim_parkour and anim_aim; set_anim_state(dict) takes the player anim state contract); attach_to(node, team := "", armor := {}) follows node.get_anim_state() and uses node.attach_body(body, false) when present; static controller_of(soldier), aim_of(soldier); signal soldier_built(soldier, team) |
 | `anim_parkour` | parkour procedural layer on a soldier skeleton (SkeletonModifier3D): landing impact scaling, wall run lean by speed, falling arms by air_time, mantle and vault hand plants by two bone IK | game/anim_parkour.gd (godot-duet) |
 | `viewmodel_arms` | first person arms and carbine (fire, reload, equip, inspect; signals fired, reload_started, mag_out, mag_in, bolt_released, reload_finished) | game/viewmodel_arms.gd (godot-duet) |
 | `fp_body` | local first-person body: soldier body under the player, camera bob and head roll tied to the anim state | game/fp_body.gd (godot-duet) |
