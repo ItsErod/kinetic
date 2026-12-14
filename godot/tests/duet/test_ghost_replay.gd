@@ -96,6 +96,14 @@ func _initialize() -> void:
 	check(gr.playing, "looping playback keeps going")
 	gr.stop_playback()
 
+	# A game_events node added later is picked up.
+	var late := _LateBus.new()
+	root.add_child(late)
+	await process_frame
+	late.run_started.emit()
+	check(gr.recording, "late game_events node connected")
+	gr.stop_recording()
+
 	# Recording a target that disappears stops cleanly.
 	var runner := Node3D.new()
 	root.add_child(runner)
@@ -120,3 +128,11 @@ class _Bus:
 	extends Node
 	signal run_started()
 	signal run_finished(time_ms: int)
+
+
+class _LateBus:
+	extends Node
+	signal run_started()
+
+	func _ready() -> void:
+		add_to_group("game_events")

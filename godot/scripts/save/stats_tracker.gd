@@ -37,7 +37,8 @@ func _init() -> void:
 func _ready() -> void:
 	load_from_profile()
 	connect_game_events()
-	get_tree().node_added.connect(_on_node_added)
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
 
 
 static func blank() -> Dictionary:

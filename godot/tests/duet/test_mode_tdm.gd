@@ -98,6 +98,15 @@ func _initialize() -> void:
 		m.advance(0.05)
 	check(m.ended and m.winner == "blue", "internal clock time up gives the leader the win")
 
+	# A game_events node added later is picked up.
+	var late := _LateBus.new()
+	root.add_child(late)
+	await process_frame
+	m.time_limit = 30.0
+	m.start_match()
+	late.match_time_up.emit()
+	check(m.ended and m.winner == "", "late game_events node connected")
+
 	# No time limit: advance does nothing.
 	m.time_limit = 0.0
 	m.start_match()
@@ -119,3 +128,11 @@ class _EventBus:
 	signal kill(killer: Node, victim: Node)
 	signal player_killed(killer: Node, victim: Node, headshot: bool)
 	signal match_time_up()
+
+
+class _LateBus:
+	extends Node
+	signal match_time_up()
+
+	func _ready() -> void:
+		add_to_group("game_events")

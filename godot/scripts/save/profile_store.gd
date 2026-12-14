@@ -79,6 +79,9 @@ func load_profile() -> bool:
 ## Writes the profile as JSON through a temp file, then swaps it in.
 func save_profile() -> bool:
 	profile["schema_version"] = SCHEMA_VERSION
+	var dir := ProjectSettings.globalize_path(path.get_base_dir())
+	if not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
