@@ -7,6 +7,7 @@ const InputSetup = preload("res://scripts/input_setup.gd")
 
 const PARTS := [
 	"res://scripts/hub/hub_builder.gd",
+	"res://scripts/hub/lighting_pass.gd",
 	"res://scripts/hub/hub_dressing.gd",
 	"res://scripts/hub/psx_props.gd",
 	"res://scripts/weapons/range_targets.gd",
