@@ -117,7 +117,12 @@ func _physics_process(delta: float) -> void:
 	if elapsed >= seconds: _finish("simulation time budget")
 
 func _setup() -> void:
-	player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	# Helper systems (stamina, health) also join "player"; pick the actual body.
+	player = null
+	for node in get_tree().get_nodes_in_group("player"):
+		if node is CharacterBody3D and node.has_method("get_anim_state"):
+			player = node
+			break
 	gun = get_tree().get_first_node_in_group("gun")
 	camera = get_tree().get_first_node_in_group("player_camera") as Camera3D
 	if player == null or camera == null or not player.has_method("get_anim_state") or not player.has_method("respawn"):

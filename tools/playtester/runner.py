@@ -192,11 +192,18 @@ def prepare_tree(sha, run):
         matches = [block for block in blocks if f"worktree {BUILD_TREE}\n" in block + "\n"]
         if len(matches) != 1 or "\ndetached" not in matches[0]:
             raise RuntimeError("Build tree is not the registered detached worktree")
-        if command(["git", "-C", WORKER, "worktree", "remove", "--force", BUILD_TREE], run / "build.log", 30):
-            raise RuntimeError("Could not remove prior owned build tree")
-    if command(["git", "-C", WORKER, "worktree", "add", "--detach", BUILD_TREE, sha], run / "build.log", 45):
-        raise RuntimeError("Could not create detached build worktree")
-    marker.write_text(str(WORKER) + "\n")
+        # Reuse the tree so the ignored godot/.godot import cache survives between runs
+        # (a full reimport of the hub is slow). Reset drops the previous overlay edit,
+        # clean -fd drops overlaid untracked files but keeps ignored caches.
+        log = run / "build.log"
+        for step in (["reset", "--hard", "-q"], ["checkout", "-q", "--detach", sha],
+                     ["clean", "-fdq", "-e", ".playtester-owned"]):
+            if command(["git", "-C", BUILD_TREE, *step], log, 60):
+                raise RuntimeError("Could not refresh build tree: git " + " ".join(step))
+    else:
+        if command(["git", "-C", WORKER, "worktree", "add", "--detach", BUILD_TREE, sha], run / "build.log", 90):
+            raise RuntimeError("Could not create detached build worktree")
+        marker.write_text(str(WORKER) + "\n")
     overlay(BUILD_TREE)
 
 
@@ -359,8 +366,9 @@ def run(args):
         # Isolate game writes and caches from the operator's normal game profile.
         env["XDG_DATA_HOME"] = str(run_dir / "user-data")
         env["XDG_CACHE_HOME"] = str(run_dir / "cache")
-        template_result = command([sys.executable, HERE / "runner.py", "--install-templates"], run_dir / "templates.log", min(240, deadline - time.monotonic()))
-        import_result = command([GODOT, "--headless", "--path", BUILD_TREE / "godot", "--import"], run_dir / "import.log", min(100, deadline - time.monotonic()), env)
+        build_deadline = time.monotonic() + args.build_budget
+        template_result = command([sys.executable, HERE / "runner.py", "--install-templates"], run_dir / "templates.log", min(900, build_deadline - time.monotonic()))
+        import_result = command([GODOT, "--headless", "--path", BUILD_TREE / "godot", "--import"], run_dir / "import.log", build_deadline - time.monotonic(), env)
         if import_result:
             summary["infrastructure"].append(f"Headless import returned {import_result}; game launch will provide further evidence")
         export_env = env.copy()
@@ -371,14 +379,21 @@ def run(args):
         (BUILD / "kinetic.pck").unlink(missing_ok=True)
         export_result = 1
         if template_result == 0:
-            export_result = command([GODOT, "--headless", "--path", BUILD_TREE / "godot", "--export-release", "Linux Playtest", binary], run_dir / "export.log", min(80, deadline - time.monotonic()), export_env)
+            export_result = command([GODOT, "--headless", "--path", BUILD_TREE / "godot", "--export-release", "Linux Playtest", binary], run_dir / "export.log", max(120, build_deadline - time.monotonic()), export_env)
+        # override.cfg next to the binary (or in the project for the source fallback)
+        # caps the engine worker pool so the game leaves cores for other agents.
+        override = "[threading]\nworker_pool/max_threads=3\nworker_pool/low_priority_thread_ratio=0.34\n"
         if export_result == 0 and binary.is_file():
             binary.chmod(0o755)
+            (BUILD / "override.cfg").write_text(override, encoding="utf-8")
             game = [str(binary)]
         else:
+            (BUILD_TREE / "godot" / "override.cfg").write_text(override, encoding="utf-8")
             summary["source_fallback"] = True
             summary["infrastructure"].append(f"Linux export unavailable (templates={template_result}, export={export_result}); running directly from source")
             game = [GODOT, "--path", str(BUILD_TREE / "godot")]
+        # The pass budget starts after the build, so a slow first import cannot eat it.
+        deadline = time.monotonic() + args.budget
         with display(run_dir / "xvfb.log") as screen:
             env["DISPLAY"] = screen
             render_args, capture, driver = probe_renderer(run_dir, env, min(65, deadline - time.monotonic()))
@@ -427,14 +442,15 @@ def main():
     parser.add_argument("--sha", default="origin/godot-port")
     parser.add_argument("--seconds", type=float, default=140, help="simulation seconds per pass")
     parser.add_argument("--pass-wall-seconds", type=float, default=165)
-    parser.add_argument("--budget", type=float, default=600, help="build and passes wall budget; publishing gets a separate bounded budget")
+    parser.add_argument("--budget", type=float, default=600, help="wall budget for renderer probe plus the three passes")
+    parser.add_argument("--build-budget", type=float, default=1500, help="wall budget for templates, import and export (first import is slow)")
     parser.add_argument("--install-templates", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.install_templates:
         BASE.mkdir(parents=True, exist_ok=True)
         install_templates()
         return 0
-    for value in (args.seconds, args.pass_wall_seconds, args.budget):
+    for value in (args.seconds, args.pass_wall_seconds, args.budget, args.build_budget):
         if not 5 <= value <= 1800:
             parser.error("time budgets must be between 5 and 1800 seconds")
     return run(args)
