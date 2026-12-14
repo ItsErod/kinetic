@@ -9,7 +9,7 @@ Supersedes the look sections of VISUAL_AND_RENDER_SPEC.md, docs/kb/briefs/visual
 
 **The red vs blue team lighting is the only saturated color in the scene.** Everything else sits at low saturation. Team color lights the players and each team's side of the map (red west, blue east, neutral white-grey in the middle atrium).
 
-**The scene must read clearly.** Fog is for mood and depth, never for darkness. Hard readability floor (checked by the playtester, section 14): mean luminance of the 3D view between 0.30 and 0.45 (sRGB 0 to 1), 5th percentile luminance at least 0.05, floors, walls and the held weapon distinguishable from each other at a glance. Ethan on dev.545: "I feel like I can barely see anything". That is the bug this spec fixes first.
+**The scene must read clearly.** Fog is for mood and depth, never for darkness. Hard readability floor (checked by the playtester, section 14): median luminance of the 3D view between 0.30 and 0.40 (sRGB 0 to 1, the median of the per-shot means across gameplay shots; lead decision Dec 14 2026), 5th percentile luminance at least 0.05, floors, walls and the held weapon distinguishable from each other at a glance. Ethan on dev.545: "I feel like I can barely see anything". That is the bug this spec fixes first.
 
 ### 0.1 Hard rule: no neon (Ethan, Dec 14, 7:31 AM ET)
 
@@ -220,7 +220,7 @@ Phase C (build-probe.ps1 --playtest) runs on the hidden desktop at 1280x720, so 
 2. Record avg frame ms, p95, 1 percent low fps, draw calls, triangles in view, shadowed and total light counts, visible decal count, VRAM used.
 3. Competitive pass criteria at 720p: avg at most 2.5 ms (a quarter of the pixels of 1440p, so well inside the 4.17 ms budget), p95 at most 4.17 ms, shadowed lights at most 6, total at most 48, decals at most 48, triangles at most 4M.
 4. Max Quality pass criteria at 720p: avg at most 8.3 ms, p95 at most 16.7 ms, shadowed lights at most 12, total at most 96, triangles at most 12M.
-5. Look audit (look_audit.gd, job M5817), printed as LOOK_AUDIT lines and parsed by probe-report.py: mean luminance 0.30 to 0.45, p5 luminance at least 0.05, no node in groups neon, rain or skyline, no GPUParticles3D named like rain, no light whose color is magenta, cyan or purple (hue 170 to 330 degrees at saturation over 0.35 except UI), no shader or material with chromatic aberration above 0, share of strongly saturated pixels (S over 0.5) that are not red or blue hue at most 1 percent.
+5. Look audit (look_audit.gd, job M5817), printed as LOOK_AUDIT lines and parsed by probe-report.py: median luminance 0.30 to 0.40 (target, Dec 14 2026), p5 luminance at least 0.05, no node in groups neon, rain or skyline, no GPUParticles3D named like rain, no light whose color is magenta, cyan or purple (hue 170 to 330 degrees at saturation over 0.35 except UI), no shader or material with chromatic aberration above 0, share of strongly saturated pixels (S over 0.5) that are not red or blue hue at most 1 percent.
 6. A failing check files a bug job at the front of Astra's queue (existing rule). The real 1440p 240 fps and 4K 60 to 120 fps checks are Ethan's morning playtest or a night run on the PC while no fullscreen app is open.
 
 ## 15. Dedupe notes (jobs merged into existing ones)
