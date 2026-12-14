@@ -3,7 +3,7 @@ extends RefCounted
 ## flicker and the fade while a tablet is up). Synchronous. Run by tests/duet/test_duet_units.gd on godot-duet.
 
 const VisorHUD = preload("res://scripts/ui/visor_hud.gd")
-const TEST_CFG := "user://test_visor_hud.cfg"
+const Fixture = preload("res://tests/settings_fixture.gd")
 
 
 func _host() -> Node:
@@ -36,17 +36,22 @@ func test_set_style_round_trips() -> bool:
 
 
 func test_reads_settings_file() -> bool:
+	var test_path := Fixture.create_path()
+	if test_path.is_empty():
+		return false
 	var cf := ConfigFile.new()
 	cf.set_value("tablet_settings", "hud_color", "00ff00")
 	cf.set_value("tablet_settings", "hud_opacity", 0.6)
-	cf.save(TEST_CFG)
+	if cf.save(test_path) != OK:
+		Fixture.remove(test_path)
+		return false
 	var v: CanvasLayer = VisorHUD.new()
-	v.call("load_settings", TEST_CFG)
+	v.call("load_settings", test_path)
 	var ok: bool = str(v.call("get_style", "hud_color")) == "00ff00" and is_equal_approx(float(v.call("get_style", "hud_opacity")), 0.6)
 	ok = ok and str(v.call("get_style", "hud_accent")) == "ff4033" and v.call("get_style", "helmet_frame") == true
-	v.call("load_settings", "user://missing_visor_file.cfg")
+	Fixture.remove(test_path)
+	v.call("load_settings", test_path)
 	ok = ok and str(v.call("get_style", "hud_color")) == "4de6ff" and is_equal_approx(float(v.call("get_style", "hud_opacity")), 0.85)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_CFG))
 	v.free()
 	return ok
 

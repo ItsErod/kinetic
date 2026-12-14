@@ -3,26 +3,36 @@ extends RefCounted
 
 const Store = preload("res://scripts/tablet/settings_store.gd")
 const VisorHUD = preload("res://scripts/ui/visor_hud.gd")
-const TEST_PATH := "user://test_settings_store.cfg"
+const Fixture = preload("res://tests/settings_fixture.gd")
 
 
-func _use_test_file() -> String:
+func _use_test_file(test_path: String) -> String:
 	var keep: String = Store.path
-	Store.path = TEST_PATH
+	Store.path = test_path
 	return keep
 
 
 func _restore(keep: String) -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+	Fixture.remove(Store.path)
 	Store.path = keep
 
 
 func test_self_test() -> bool:
-	return Store.self_test()
+	var test_path := Fixture.create_path()
+	if test_path.is_empty():
+		return false
+	var keep: String = Store.path
+	var ok: bool = Store.self_test(test_path)
+	ok = ok and Store.path == keep and not FileAccess.file_exists(test_path)
+	Fixture.remove(test_path)
+	return ok
 
 
 func test_round_trip_and_defaults() -> bool:
-	var keep := _use_test_file()
+	var test_path := Fixture.create_path()
+	if test_path.is_empty():
+		return false
+	var keep := _use_test_file(test_path)
 	var ok: bool = int(Store.get_value("fps_cap")) == 0 and is_equal_approx(float(Store.get_value("fov")), 95.0)
 	Store.set_value("master_db", -12.5)
 	Store.set_value("hud_color", "33ff66")
@@ -33,7 +43,10 @@ func test_round_trip_and_defaults() -> bool:
 
 
 func test_apply_all_headless() -> bool:
-	var keep := _use_test_file()
+	var test_path := Fixture.create_path()
+	if test_path.is_empty():
+		return false
+	var keep := _use_test_file(test_path)
 	var tree := Engine.get_main_loop() as SceneTree
 	var h := Node.new()
 	tree.root.add_child(h)
