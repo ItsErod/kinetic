@@ -125,10 +125,62 @@ func test_back_at_root() -> bool:
 
 func test_legacy_wrapper() -> bool:
 	var ui := _make()
+	ui.call("register_page", "loadout", "res://tests/tablet_page_fixture.gd")
 	ui.call("reset_to", "loadout")
-	# Duet's loadout page reports fills_viewport, so it is not wrapped.
-	var ok: bool = not ui.call("is_legacy_wrapped", "loadout")
+	var page: Control = ui.call("current_page")
+	var holder := page.get_parent() as Control
+	var ok: bool = ui.call("is_legacy_wrapped", "loadout")
+	ok = ok and holder != null and holder.get_parent() == ui.get("content")
+	ok = ok and holder.scale == Vector2.ONE * TabletUI.LEGACY_SCALE
+	ok = ok and page.size == TabletUI.LEGACY_SIZE
+	ui.call("push_page", "status")
+	ui.call("pop_page")
+	ok = ok and ui.call("current_page") == page and page.get_parent() == holder
+	ok = ok and holder.get_parent() == ui.get("content")
 	_done(ui)
+	return ok
+
+
+func test_viewport_page_skips_legacy_wrapper() -> bool:
+	var ui := _make()
+	ui.call("register_page", "loadout", "res://tests/tablet_page_fixture.gd")
+	var page: Control = ui.call("page_for", "loadout")
+	page.set("fills_viewport", true)
+	ui.call("reset_to", "loadout")
+	var ok: bool = not ui.call("is_legacy_wrapped", "loadout")
+	ok = ok and page.get_parent() == ui.get("content") and page.scale == Vector2.ONE
+	_done(ui)
+	return ok
+
+
+func test_cached_pages_are_released_with_shell() -> bool:
+	var ui := _make()
+	for id in ["status", "loadout", "unshown"]:
+		ui.call("register_page", id, "res://tests/tablet_page_fixture.gd")
+	ui.call("reset_to", "status")
+	var visible_page: Control = ui.call("current_page")
+	ui.call("push_page", "loadout")
+	var legacy_page: Control = ui.call("current_page")
+	var holder := legacy_page.get_parent() as Control
+	ui.call("pop_page")
+	var unshown: Control = ui.call("page_for", "unshown")
+	var ok: bool = holder.get_parent() == null and unshown.get_parent() == null
+	_done(ui)
+	# Both active children and detached cache roots must be freed with the shell.
+	ok = ok and not is_instance_valid(visible_page)
+	ok = ok and not is_instance_valid(holder) and not is_instance_valid(legacy_page)
+	ok = ok and not is_instance_valid(unshown)
+	return ok
+
+
+func test_cached_pages_are_released_before_ready() -> bool:
+	var ui: Control = TabletUI.new()
+	ui.call("register_page", "unshown", "res://tests/tablet_page_fixture.gd")
+	var page: Control = ui.call("page_for", "unshown")
+	ui.free()
+	var ok := not is_instance_valid(page)
+	if is_instance_valid(page) and not page.is_queued_for_deletion():
+		page.free()
 	return ok
 
 
