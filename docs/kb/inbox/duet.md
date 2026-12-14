@@ -23,6 +23,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M226 2026-12-14T12:09:28-05:00 Rerouted job a00_G963_carbine_tuning_helper
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/a00_G963_carbine_tuning_helper.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/a00_G963_carbine_tuning_helper.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
+
 ## M225 2026-12-14T12:09:25-05:00 Rerouted job a00_G964_damage_indicator_tuner
 
 Priority: next job
