@@ -317,7 +317,7 @@ func _build_vent(pos: Vector3) -> void:
 
 
 func _build_beacon() -> void:
-	_beacon = _pivot(self, "ArmoryBeacon", Vector3(40, 4, 13.5))
+	_beacon = _pivot(self, "ArmoryBeacon", Vector3(33.5, 4, -30.6))
 	_cylinder(_beacon, Vector3(0, -0.13, 0), 0.19, 0.08)
 	_cylinder(_beacon, Vector3.ZERO, 0.125, 0.21, AMBER)
 	_box(_beacon, Vector3(0, 0, 0.08), Vector3(0.29, 0.23, 0.16))

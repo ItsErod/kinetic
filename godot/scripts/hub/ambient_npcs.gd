@@ -59,15 +59,13 @@ const FOREARM := 0.26
 
 # Seat origins are cushion tops, as in room_briefing. Yaw is in degrees.
 const SLOTS := [
-	[Vector3(-51.75, 0.505, 11.14), 184, "sit"],
-	[Vector3(-50.25, 0.505, 11.14), 176, "sit"],
 	[Vector3(-4.45, 0.529, 18), 176, "sit"],
-	[Vector3(-52.6, 0, 18), 203, "idle"],
 	[Vector3(-4.35, 0, 23.9), 166, "idle"],
 	[Vector3(-50.75, 0, -40), -90, "talk", "speaker"],
 	[Vector3(-49.25, 0, -40), 90, "talk"],
-	[Vector3(50.7, 0, 7.68), 0, "tech_work"],
-	[Vector3(52.35, 0, 7.68), 0, "tech_work"],
+	# Armory benches after i08a2 (room rotated 90 degrees about Y and moved by (20, 0, 9)). Lounge seats removed: the lounge is deferred.
+	[Vector3(27.68, 0, -41.7), 90, "tech_work"],
+	[Vector3(27.68, 0, -43.35), 90, "tech_work"],
 	# x=6 is a divider. Kneel at the adjacent station, behind the firing line.
 	[Vector3(7.8, 0, 28.48), 180, "tech_work", "kneel"],
 	[Vector3(-30, 0, 1.5), -90, "patrol_guard"],

@@ -5,7 +5,6 @@ signal rooms_ready(count: int)
 
 const FIRST_AMBIENT := "res://scripts/hub/ambient_npcs.gd"
 const ROOM_SCRIPTS := [
-	"res://scripts/hub/room_social.gd",
 	"res://scripts/hub/room_range.gd",
 	"res://scripts/hub/room_armory.gd",
 	"res://scripts/hub/room_briefing.gd",
@@ -18,10 +17,14 @@ const ROOM_SCRIPTS := [
 ]
 
 const WALL_HEIGHT := 8.0
+const ARMORY_SCRIPT := "res://scripts/hub/room_armory.gd"
+# i08a2 (KINETIC Art, Dec 14): room_armory.gd is authored at the old i06 spot on top of parkour course B.
+# One parent transform moves it to the i08 footprint: rotate 90 degrees about Y, then move by (20, 0, 9).
+# The door ends up in the wall facing the hub centre at x 33.5, z -31. The lounge (room_social.gd) is deferred and not loaded.
+const ARMORY_TRANSFORM := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(20, 0, 9))
 # Floor plan in XZ, from the minimum corner to the opposite corner.
 const KEEP_CLEAR := {
-	"Lounge": Rect2(-58, 4, 18, 18),
-	"Armory": Rect2(40, 4, 18, 18),
+	"Armory": Rect2(24, -49, 18, 18),
 	"Briefing": Rect2(-58, -26, 18, 20),
 	"TeamLocker": Rect2(-58, -50, 18, 18),
 	"RangeLane": Rect2(-10, 30, 20, 28),
@@ -89,6 +92,8 @@ func _load_part(path: String, main_parts: Array) -> void:
 		_skipped += 1
 		return
 	part.name = part_name
+	if path == ARMORY_SCRIPT and part is Node3D:
+		(part as Node3D).transform = ARMORY_TRANSFORM
 	add_child(part)
 	_loaded.append(part_name)
 
