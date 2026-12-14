@@ -77,8 +77,9 @@ func _run() -> void:
 	check(mat(body, "fabric").normal_texture == DuetMaterials.woven_normal(), "fabric is woven")
 	check(mat(body, "rubber").roughness >= 0.75, "boots and gloves are rubber")
 	check(mat(body, "visor").roughness < 0.15 and mat(body, "visor").clearcoat_enabled, "visor is glossy dark")
-	check(mat(body, "strip").emission.is_equal_approx(DuetMaterials.TEAM_RED), "strips are the locked red")
-	check(mat(body, "strip").emission_energy_multiplier >= 3.0, "strips glow")
+	check(mat(body, "strip").albedo_color.is_equal_approx(DuetMaterials.band_color("red")), "bands are painted red")
+	check(not mat(body, "strip").emission_enabled, "bands do not glow (one accent per item)")
+	check(mat(body, "visor").emission.r > mat(body, "visor").emission.b, "red visor slit is the one accent")
 	check(absf(rim_strength(mat(body, "armor")) - AnimTuning.SHADE_SOLDIER_RIM) < 0.001, "armor has the faint team rim")
 	var rim := mat(body, "armor").next_pass as ShaderMaterial
 	check(Color(rim.get_shader_parameter("rim_color")).is_equal_approx(DuetMaterials.TEAM_RED), "rim is red")
@@ -90,7 +91,7 @@ func _run() -> void:
 	# Team change reshades (and the body's own team code is corrected back to the locked colours).
 	body.set("team", "blue")
 	await process_frame
-	check(mat(body, "strip").emission.is_equal_approx(DuetMaterials.TEAM_BLUE), "blue soldier gets blue strips")
+	check(mat(body, "strip").albedo_color.is_equal_approx(DuetMaterials.band_color("blue")), "blue soldier gets blue bands")
 	check(Color(rim.get_shader_parameter("rim_color")).is_equal_approx(DuetMaterials.TEAM_BLUE), "rim follows the team")
 
 	# Damage flash from the owner's signal.

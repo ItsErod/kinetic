@@ -78,9 +78,19 @@ func materials_of(root: Node) -> Array[Material]:
 	return out
 
 
+## At most one emissive accent per item (docs/kb/modeling-reference.md).
+func check_one_accent(label: String, root: Node) -> void:
+	var glowing: Array[Material] = []
+	for m in materials_of(root):
+		if m is StandardMaterial3D and (m as StandardMaterial3D).emission_enabled and not glowing.has(m):
+			glowing.append(m)
+	check(glowing.size() <= 1, label + " has at most one emissive accent, got " + str(glowing.size()))
+
+
 func check_materials(label: String, root: Node) -> void:
 	var mats := materials_of(root)
 	check(mats.size() > 0, label + " has materials")
+	check_one_accent(label, root)
 	for m in mats:
 		var chain: Material = m
 		while chain != null:

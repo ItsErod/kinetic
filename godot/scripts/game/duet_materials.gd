@@ -14,7 +14,11 @@ extends RefCounted
 ##   var m := DuetMaterials.make("armor_plate", "red")
 ##   DuetMaterials.apply(existing_material, "fabric", "")   # rewrites an existing StandardMaterial3D in place
 ##
-## Kinds: armor_plate, armor_dark, fabric, webbing, rubber, glove, boot, visor, trim, accent, metal,
+## Realism rules (docs/kb/modeling-reference.md, inbox M8): matte and honestly worn, restrained palette, team colour
+## as painted bands (shoulders, helmet, carrier edge, forearm sleeve), and at most one thin emissive accent per item
+## (the visor slit on a soldier, the sight dot on a weapon).
+##
+## Kinds: armor_plate, armor_dark, fabric, webbing, rubber, glove, boot, visor, team_band, trim, accent, metal,
 ## weapon_polymer, cerakote, aluminum, blade, grip, glass, sight_dot.
 ## When godot/scripts/visual/soldier_materials.gd (soldier and body kinds) or godot/scripts/visual/weapon_material.gd
 ## (weapon kinds) exists and has apply(mat, kind, team) -> bool, that script gets the first go and these presets are
@@ -29,6 +33,11 @@ const WEAPON_MATERIAL_PATH := "res://scripts/visual/weapon_material.gd"
 const PLATE := Color("#2C2C31")
 const DEEP := Color("#111214")
 const FABRIC := Color("#1C1E21")
+## Neutral base from the modeling reference: charcoal fatigues and the plate carrier.
+const FATIGUES := Color("#3B3C39")
+const CARRIER := Color("#4E4C44")
+## Team bands with no team: the plain light bands of the player turnaround.
+const BAND_NONE := Color("#B4B6B7")
 const LIGHT := Color("#35373D")
 const WARM := Color("#272122")
 const TEAM_RED := Color("#E3262E")
@@ -37,19 +46,21 @@ const TEAM_NONE := Color(0.75, 0.82, 0.9)
 const UI_CYAN := Color("#3FD4FF")
 
 const SOLDIER_KINDS: Array[String] = ["armor_plate", "armor_dark", "fabric", "webbing", "rubber", "glove", "boot",
-	"visor", "trim", "accent"]
+	"visor", "team_band", "trim", "accent"]
 const WEAPON_KINDS: Array[String] = ["metal", "weapon_polymer", "cerakote", "aluminum", "blade", "grip", "glass",
 	"sight_dot"]
 
 ## Soldier body material keys (game/soldier_body.gd material(kind)) to Duet kinds.
 const BODY_KIND_MAP := {
 	"fabric": "fabric", "webbing": "webbing", "rubber": "rubber", "armor": "armor_plate", "dark": "armor_dark",
-	"metal": "metal", "visor": "visor", "strip": "trim", "accent": "accent",
+	"metal": "metal", "visor": "visor", "strip": "team_band", "accent": "accent",
 }
 
-## Emission strength of team trim and the visor slit (thin strips, so they can be bright).
+## Emission strength of a single thin trim accent, and of the visor slit (the soldier's one accent).
 const TRIM_ENERGY := 3.2
-const VISOR_GLOW := 0.18
+const VISOR_GLOW := 0.35
+## Team bands are matte paint: the team colour a little darker, so it reads as paint and not as light.
+const BAND_DARKEN := 0.18
 ## Scuffed edge colour (worn polymer and cerakote show a lighter grey where they rub).
 const WEAR_COLOR := Color("#5A5D63")
 ## Rim pass defaults: a faint team coloured fresnel added on top (blend add, unshaded).
@@ -80,6 +91,13 @@ static func team_color(team: String) -> Color:
 	if team == "blue":
 		return TEAM_BLUE
 	return TEAM_NONE
+
+
+## The matte paint colour of a team band.
+static func band_color(team: String) -> Color:
+	if team == "red" or team == "blue":
+		return team_color(team).darkened(BAND_DARKEN)
+	return BAND_NONE
 
 
 static func kinds() -> Array[String]:
@@ -124,7 +142,7 @@ static func apply(m: StandardMaterial3D, kind: String, team: String = "") -> boo
 			m.uv1_scale = Vector3(3, 3, 3)
 		"fabric":
 			# Ballistic fabric: woven normal, very rough, a little sheen at grazing angles.
-			m.albedo_color = FABRIC
+			m.albedo_color = FATIGUES
 			m.roughness = 0.92
 			m.normal_enabled = true
 			m.normal_texture = woven_normal()
@@ -134,7 +152,7 @@ static func apply(m: StandardMaterial3D, kind: String, team: String = "") -> boo
 			m.rim = 0.12
 			m.rim_tint = 0.6
 		"webbing":
-			m.albedo_color = WARM
+			m.albedo_color = CARRIER
 			m.roughness = 0.9
 			m.normal_enabled = true
 			m.normal_texture = woven_normal()
@@ -162,8 +180,15 @@ static func apply(m: StandardMaterial3D, kind: String, team: String = "") -> boo
 			m.emission = team_color(team) * VISOR_GLOW
 			m.emission_energy_multiplier = 1.0
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"team_band":
+			# Painted team bands (shoulders, helmet, carrier edge, forearm sleeve): matte, worn, not glowing.
+			m.albedo_color = band_color(team)
+			m.roughness = 0.62
+			m.roughness_texture = _noise_rough()
+			_add_wear(m, 0.3)
+			m.uv1_scale = Vector3(3, 3, 3)
 		"trim":
-			# Thin emissive team strips.
+			# One thin emissive team accent.
 			var c := team_color(team)
 			m.albedo_color = c
 			m.roughness = 0.35
