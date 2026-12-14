@@ -41,8 +41,22 @@ static func swap(model: Node3D, id: String, scale_m: float, offset: Vector3, sur
 static func _apply(node: Node, mat: Material, surface: String) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
+		_fix_normals(mi)
 		mi.material_override = mat
 		mi.set_meta("surface", surface)
 		mi.set_meta("no_material_pass", true)
 	for child in node.get_children():
 		_apply(child, mat, surface)
+
+
+## Raw Hunyuan shape.glb files ship without normals, which renders them black. Build smooth normals once at load.
+static func _fix_normals(mi: MeshInstance3D) -> void:
+	var m := mi.mesh
+	if m == null or m.get_surface_count() == 0:
+		return
+	if m.surface_get_format(0) & Mesh.ARRAY_FORMAT_NORMAL:
+		return
+	var st := SurfaceTool.new()
+	st.create_from(m, 0)
+	st.generate_normals()
+	mi.mesh = st.commit()
