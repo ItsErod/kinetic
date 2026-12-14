@@ -27,7 +27,7 @@ func test_round_trip_and_defaults() -> bool:
 	Store.set_value("master_db", -12.5)
 	Store.set_value("hud_color", "33ff66")
 	ok = ok and is_equal_approx(float(Store.get_value("master_db")), -12.5) and str(Store.get_value("hud_color")) == "33ff66"
-	ok = ok and Store.defaults().has("gamepad_deadzone") and not Store.defaults().has("psx")
+	ok = ok and is_equal_approx(float(Store.defaults().get("gamepad_deadzone", -1.0)), 0.15)
 	_restore(keep)
 	return ok
 
