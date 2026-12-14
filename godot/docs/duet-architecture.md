@@ -319,3 +319,17 @@ parents (REACT_SPREAD) and push away from the shooter; strong hits stagger. Deat
 side_left, side_right or slide_stop from the shot direction and the controller state, ease into a rest pose, emit
 death_finished, and REACT_FADE_DELAY later hand the soldier to group body_assembly to disassemble. Inputs: the
 controller's dead key, the carrier's damaged and died signals, game_events shot_hit.
+
+## Animation event bus (D30)
+
+game/anim_events.gd, group anim_events (not game_events, whose first node is the event bridge). Signals:
+
+| Signal | When |
+| --- | --- |
+| footstep(runner, foot, surface, strength) | a clip passes a foot marker (EVENT_MARKERS), or FootstepPhase steps for the player |
+| reload_mag_out(shooter), reload_mag_in(shooter), reload_bolt(shooter) | viewmodel signals, or the third person reload timeline (EVENT_RELOAD_MARKS) |
+| shell_eject(shooter, position, right_dir) | the viewmodel fires, or a third person soldier's shots or firing edge |
+| weapon_lower(shooter), weapon_raise(shooter) | sprint in and out, tablet up and down |
+| body_land(runner, strength) | a jump or fall lands (fall speed / EVENT_LAND_FULL_SPEED) |
+
+Surface: the floor collider's meta "surface", else one of EVENT_SURFACES as a group, else "concrete".

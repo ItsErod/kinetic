@@ -386,3 +386,30 @@ const REACT_DEATH_POSES := {
 		"LeftUpperLeg": Vector3(-70, 0, -4), "RightUpperLeg": Vector3(-60, 0, 4),
 		"LeftLowerLeg": Vector3(15, 0, 0), "RightLowerLeg": Vector3(40, 0, 0)},
 }
+
+# --- Animation events (D30 anim_events.gd) ---
+
+## Clip markers: state -> [[normalized time, event]]. Footsteps land where the clips plant each foot.
+const EVENT_MARKERS := {
+	"walk": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"sprint": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"crouch": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"wallrun_left": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+	"wallrun_right": [[0.0, "footstep_l"], [0.5, "footstep_r"]],
+}
+## Footstep strength: speed / EVENT_STEP_FULL_SPEED, clamped, times the state factor.
+const EVENT_STEP_FULL_SPEED := 7.0
+const EVENT_STEP_MIN := 0.25
+const EVENT_STEP_STATE := {"crouch": 0.4, "walk": 0.8, "sprint": 1.15, "wallrun_left": 1.0, "wallrun_right": 1.0}
+## Landing: strength = fall speed / this (clamped 0.2 to 1.5). States counted as airborne.
+const EVENT_LAND_FULL_SPEED := 9.0
+const EVENT_AIR_STATES: Array[String] = ["jump", "fall"]
+## Third person reloads (no clip markers yet): times as fractions of the reload length.
+const EVENT_RELOAD_TIME := 2.1
+const EVENT_RELOAD_MARKS := {"reload_mag_out": 0.28, "reload_mag_in": 0.68, "reload_bolt": 0.88}
+## Surface: downward ray length, the default, and the groups or meta values a floor can carry.
+const EVENT_SURFACE_RAY := 1.5
+const EVENT_SURFACE_DEFAULT := "concrete"
+const EVENT_SURFACES: Array[String] = ["concrete", "metal", "grate", "glass", "wood", "water", "dirt", "rubber"]
+## Shell eject point in the viewmodel rig (metres) and the side it flies to.
+const EVENT_EJECT_OFFSET := Vector3(0.035, 0.045, -0.08)
