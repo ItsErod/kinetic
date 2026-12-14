@@ -80,7 +80,7 @@ func handle_action(action: String) -> bool:
 
 func add_message(sender: String, text: String, kind: String = "info") -> void:
 	var time_dict = Time.get_time_dict_from_system()
-	var timestamp = "%02d:%02d" % [time_dict.hour, time_dict.min]
+	var timestamp = "%02d:%02d" % [time_dict.hour, time_dict.minute]
 	var message_text = "%s - %s: %s" % [timestamp, sender, text]
 	var label = Label.new()
 	label.text = message_text
@@ -88,7 +88,9 @@ func add_message(sender: String, text: String, kind: String = "info") -> void:
 	vbox_container.add_child(label)
 	message_buffer.append(message_text)
 	if message_buffer.size() > max_messages:
-		vbox_container.remove_child(vbox_container.get_child(0))
+		var oldest := vbox_container.get_child(0)
+		vbox_container.remove_child(oldest)
+		oldest.queue_free()
 		message_buffer.pop_front()
 	
 	refresh()

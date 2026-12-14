@@ -88,7 +88,7 @@ func _end_glitch() -> void:
 	glitch_ended.emit()
 
 func _try_flicker() -> void:
-	var nodes := get_tree().get_nodes_in_group("neon_flicker")
+	var nodes := get_tree().get_nodes_in_group("practical_flicker")
 	for n in nodes:
-		if n.has_method("flicker"):
-			n.flicker()
+		if n.has_method("blackout"):
+			n.blackout(0.4)

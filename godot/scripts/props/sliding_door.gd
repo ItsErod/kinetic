@@ -128,7 +128,7 @@ func _set_strip(open_state: bool) -> void:
 		return
 	var mat: StandardMaterial3D = _strip.mesh.material
 	if open_state:
-		mat.emission = Color(0.2, 1.0, 0.3)
+		mat.emission = Color(0.34, 0.55, 0.28)
 	else:
 		mat.emission = Color(1.0, 0.25, 0.2)
 

@@ -129,7 +129,7 @@ func _add_label(quad: MeshInstance3D, w: float, h: float) -> void:
 	label.text = _slogans[_rng.randi_range(0, _slogans.size() - 1)]
 	label.position = Vector3(0.0, 0.0, 0.01)
 	label.scale = Vector3(0.001, 0.001, 0.001)
-	label.size = Vector2(w * 0.8, h * 0.15)
+	label.width = w * 0.8 * 1000.0
 	label.font_size = 16
 	label.pixel_size = 0.001
 	label.modulate = Color(1.0, 1.0, 1.0, 0.9)

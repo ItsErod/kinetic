@@ -79,3 +79,21 @@ New game/anim_events.gd with clip markers, reload timeline, shells, weapon raise
 - c55 (inbox M15, Dec 13, 11:44 PM ET): in game tablet part scripts/tablet/tablet_ingame.gd, test tests/unit/test_tablet_ingame.gd (5 tests). Not in PARTS until wrist_tablet.gd is swapped by its owner.
 
 - c56 (inbox M16, Dec 13, 11:46 PM ET): page_registry.gd, tablet_messages_feed.gd (PARTS line), settings at boot and --tablet-tour in game_flow; tests tests/unit/test_tablet_page_wiring.gd and tests/duet/test_tablet_tour.gd.
+
+- c57 (inbox M17, Dec 13, 11:47 PM ET): visor HUD part scripts/ui/visor_hud.gd and shaders/visor.gdshader (PARTS line), test tests/unit/test_visor_hud.gd.
+
+- s00_M5102 (inbox M18, Dec 13, 11:49 PM ET): settings store and applier scripts/tablet/settings_store.gd, test tests/unit/test_settings_store.gd.
+
+- s00_M5103 (inbox M19, Dec 13, 11:50 PM ET): slot card widget scripts/tablet/slot_card.gd, test tests/unit/test_slot_card.gd.
+
+- s00_M5104 (inbox M20, Dec 13, 11:51 PM ET): controls settings page scripts/tablet/page_settings_controls.gd, test tests/unit/test_page_settings_controls.gd.
+
+- s00_M5105 (inbox M21, Dec 13, 11:52 PM ET): leaderboards page scripts/tablet/page_leaderboards.gd, test tests/unit/test_page_leaderboards.gd.
+
+- s00_M5106 (inbox M22, Dec 13, 11:53 PM ET): objectives page scripts/tablet/page_objectives.gd, test tests/unit/test_page_objectives.gd. The tablet tour now opens 6 pages on this branch.
+
+- D32 (Dec 13, 11:56 PM ET): body_assembly.gd and shaders/body_assembly.gdshader, particles only mode on nanobot_assembly.gd, test tests/duet/test_body_assembly.gd.
+
+- D33 (Dec 13, 11:59 PM ET): ledge hang layer scripts/game/anim_ledge.gd, added by anim_controller next to anim_parkour, test tests/duet/test_anim_ledge.gd.
+
+- D34 (Dec 14, 12:01 AM ET): animation LOD scripts/game/anim_lod.gd (PARTS line), test tests/duet/test_anim_lod.gd with 12 soldiers.

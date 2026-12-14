@@ -20,7 +20,7 @@ func _build() -> void:
 	var texs := [floor_tex, wall_tex, edge_tex, oil_tex, crack_tex, soot_tex]
 	for i in range(120):
 		var d := Decal.new()
-		d.texture = texs[i % 6]
+		d.texture_albedo = texs[i % 6]
 		d.albedo_mix = 0.6
 		d.upper_fade = 0.2
 		d.lower_fade = 0.2
@@ -73,7 +73,7 @@ func _tex(col: Color) -> NoiseTexture2D:
 	var g := Gradient.new()
 	g.set_color(0, Color(0, 0, 0, 0))
 	g.set_color(1, col)
-	t.gradient = g
+	t.color_ramp = g
 	t.width = 128
 	t.height = 128
 	return t

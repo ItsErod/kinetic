@@ -24,6 +24,7 @@ const TabletRig = preload("res://scripts/tablet/tablet_rig.gd")
 const TabletUI = preload("res://scripts/tablet/tablet_ui.gd")
 const TabletTuning = preload("res://scripts/tablet/tablet_tuning.gd")
 const ReadyRoom = preload("res://scripts/flow/ready_room.gd")
+const TabletTeamTint = preload("res://scripts/tablet/tablet_team_tint.gd")
 
 const MOVE_ACTIONS: PackedStringArray = ["move_forward", "move_back", "move_left", "move_right", "jump", "crouch",
 		"walk", "sprint", "slide", "tablet", "fire", "aim", "reload"]
@@ -80,6 +81,7 @@ func build() -> bool:
 	_reset_ui()
 	ui.connect("close_requested", lower)
 	ui.connect("action_requested", _on_action)
+	add_child(TabletTeamTint.new())
 	if ui.has_signal("page_changed"):
 		ui.connect("page_changed", _on_page_changed)
 	return true

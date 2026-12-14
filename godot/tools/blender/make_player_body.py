@@ -249,20 +249,32 @@ def shape_body(body, args):
 		waist = math.exp(-((point.z - 1.08) / 0.11) ** 2)
 		point.x *= 1.0 + torso * (0.02 * chest - 0.015 * waist)
 		point.y *= 1.0 + torso * 0.015 * chest
-	# Rotate the entire arm, including hands, around each shoulder. Blend only
-	# the attachment region. This is a rest mesh; the next job supplies the rig.
-	angle = math.radians(45.0 - args.source_arm_down)
-	source_angle = math.radians(args.source_arm_down)
+	# Rotate each whole arm, hand included, rigidly around its shoulder joint.
+	# Membership comes from the angle around the joint in the frontal plane:
+	# the torso and legs hang straight below it, the arm leans outward. Weight
+	# ramps in near the joint so the deltoid and armpit stretch like skin.
+	fits = {}
+	for side, label in ((1.0, "right"), (-1.0, "left")):
+		fits[label] = fit_arm(body, side, args)
+	angle_fit = [fits[label]["down_degrees"] for label in fits]
+	require(all(abs(value - args.source_arm_down) < 8.0 for value in angle_fit),
+		f"Measured source arm angles {angle_fit} disagree with --source-arm-down {args.source_arm_down}")
+	moved_low = 0.0
 	for vertex in body.data.vertices:
 		point = vertex.co.copy()
 		side = 1.0 if point.x >= 0.0 else -1.0
-		outward = abs(point.x) - args.shoulder_x
-		arm_weight = smoothstep((outward + 0.045) / 0.10)
-		arm_line = args.shoulder_height - max(outward, 0.0) * math.tan(source_angle)
-		arm_weight *= smoothstep((point.z - (arm_line - 0.22)) / 0.10)
-		pivot = Vector((side * args.shoulder_x, 0.0, args.shoulder_height))
+		fit = fits["right" if side > 0 else "left"]
+		pivot = Vector((side * fit["pivot_x"], 0.0, args.shoulder_height))
+		weight = arm_weight(point, side, pivot)
+		if weight <= 0.0:
+			continue
+		# Rotate by the measured angle of this side so both arms end at 45.
+		angle = math.radians(45.0 - fit["down_degrees"])
 		rotated = pivot + Matrix.Rotation(side * angle, 3, "Y") @ (point - pivot)
-		vertex.co = point.lerp(rotated, arm_weight)
+		vertex.co = point.lerp(rotated, weight)
+		if point.z < 0.75:
+			moved_low = max(moved_low, (vertex.co - point).length)
+	require(moved_low < 0.001, f"Arm pose moved leg or foot vertices by {moved_low:.4f} m")
 	body.data.update()
 	low, high = bounds(body)
 	require(abs(low[2]) < 0.001 and abs(high[2] - HEIGHT) < 0.001,
@@ -272,10 +284,89 @@ def shape_body(body, args):
 	head = [v.co for v in body.data.vertices if v.co.z > 1.58]
 	head_width = max(v.x for v in head) - min(v.x for v in head)
 	require(0.12 < head_width < 0.28, "Source does not have realistic adult head proportions")
+	posed = {label: fit_arm(body, side, args) for side, label in ((1.0, "right"), (-1.0, "left"))}
+	for label, fit in posed.items():
+		require(abs(fit["down_degrees"] - 45.0) < 4.0,
+			f"{label} arm ended at {fit['down_degrees']:.1f} degrees, expected 45")
+	require(abs(posed["right"]["down_degrees"] - posed["left"]["down_degrees"]) < 2.0
+		and abs(posed["right"]["elbow_bend_degrees"] - posed["left"]["elbow_bend_degrees"]) < 4.0,
+		f"Arms are not symmetric: {posed}")
+	forward = forward_sign(body)
+	require(forward > 0, "Toes do not point to Blender +Y (Godot -Z); check --source-forward")
 	return {"height_m": high[2] - low[2], "bounds_blender": [low, high],
 		"head_width_m": head_width, "source_arm_down_degrees": args.source_arm_down,
+		"source_arm_fit": fits, "posed_arm_fit": posed,
 		"target_arm_down_degrees": 45, "shoulder_pivot_m": [args.shoulder_x, args.shoulder_height],
-		"visual_pose_review": "required", "forward_godot": "-Z", "up_godot": "+Y"}
+		"visual_pose_review": "required", "forward_blender": "+Y", "forward_godot": "-Z", "up_godot": "+Y"}
+
+
+def arm_weight(point, side, pivot):
+	"""1 on the arm, 0 on torso, legs, neck and head, blended at the joint."""
+	dx = side * (point.x - pivot.x)
+	dz = point.z - pivot.z
+	phi = math.degrees(math.atan2(dx, -dz))
+	radius = math.hypot(dx, dz)
+	# Straight down is 0 degrees: torso and thigh sides sit at or below about
+	# 2.5 degrees, the arm surface from about 5 degrees outward.
+	membership = smoothstep((phi - 2.5) / 3.0)
+	# Taper the top of the shoulder cap so the trapezius never moves.
+	membership *= 1.0 - smoothstep((phi - 100.0) / 50.0)
+	# Fingertips sit about 0.72 m from the joint; legs and feet are further
+	# away and lie on nearly the same angle, so they must stay out.
+	membership *= 1.0 - smoothstep((radius - 0.85) / 0.10)
+	return membership * smoothstep((radius - 0.02) / 0.13)
+
+
+def fit_arm(body, side, args):
+	"""Frontal plane line fit of the upper arm and forearm of one side."""
+	from mathutils import Vector
+	pivot = Vector((side * args.shoulder_x, 0.0, args.shoulder_height))
+
+	def segment(low, high):
+		points = []
+		for vertex in body.data.vertices:
+			point = vertex.co
+			dx = side * (point.x - pivot.x)
+			dz = point.z - pivot.z
+			radius = math.hypot(dx, dz)
+			phi = math.degrees(math.atan2(dx, -dz))
+			if low <= radius <= high and 6.0 <= phi <= 80.0:
+				points.append((dx, dz))
+		require(len(points) > 50, "Too few arm vertices to measure the pose")
+		mx = sum(p[0] for p in points) / len(points)
+		mz = sum(p[1] for p in points) / len(points)
+		sxx = sum((p[0] - mx) ** 2 for p in points)
+		szz = sum((p[1] - mz) ** 2 for p in points)
+		sxz = sum((p[0] - mx) * (p[1] - mz) for p in points)
+		theta = 0.5 * math.atan2(2.0 * sxz, sxx - szz)
+		ux, uz = math.cos(theta), math.sin(theta)
+		if uz > 0.0:
+			ux, uz = -ux, -uz
+		return (mx, mz), (ux, uz)
+
+	(umx, umz), (uux, uuz) = segment(0.10, 0.28)
+	(fmx, fmz), (fux, fuz) = segment(0.34, 0.55)
+	(amx, amz), (aux, auz) = segment(0.10, 0.55)
+	down = math.degrees(math.atan2(-auz, aux))
+	bend = math.degrees(math.acos(max(-1.0, min(1.0, uux * fux + uuz * fuz))))
+	# Joint centre: where the fitted arm axis crosses the shoulder height.
+	pivot_x = args.shoulder_x
+	if abs(auz) > 1e-6:
+		pivot_x = args.shoulder_x + amx - amz * aux / auz
+	require(0.12 <= pivot_x <= 0.24, f"Fitted shoulder joint x {pivot_x:.3f} m is unrealistic")
+	return {"down_degrees": round(down, 2), "elbow_bend_degrees": round(bend, 2),
+		"pivot_x": round(pivot_x, 4)}
+
+
+def forward_sign(body):
+	"""+1 when the toes point to Blender +Y, measured against the ankles."""
+	feet = [v.co for v in body.data.vertices if v.co.z < 0.04]
+	ankles = [v.co for v in body.data.vertices if 0.07 < v.co.z < 0.11 and abs(v.co.x) < 0.2]
+	require(feet and ankles, "Cannot find feet to measure the facing direction")
+	ankle_y = sum(v.y for v in ankles) / len(ankles)
+	front = max(v.y for v in feet) - ankle_y
+	back = ankle_y - min(v.y for v in feet)
+	return 1 if front > back else -1
 
 
 def prepare_mesh(bpy, kl, body):
@@ -424,7 +515,7 @@ def build(args, source, receipt):
 		return
 	require(args.body_object and args.source_forward and args.source_arm_down is not None,
 		"Build requires --body-object, --source-forward and --source-arm-down after source inspection")
-	require(0 <= args.source_arm_down <= 45, "Source must have straight arms between T and A pose")
+	require(0 <= args.source_arm_down <= 80, "Source arm angle must be between T pose (0) and 80 degrees down")
 	require(0.14 <= args.shoulder_x <= 0.23 and 1.40 <= args.shoulder_height <= 1.53,
 		"Shoulder settings are outside the realistic adult range")
 	out = external_path(args.out, OUTPUT_DIR)
@@ -453,7 +544,7 @@ def build(args, source, receipt):
 	bpy.ops.wm.save_as_mainfile(filepath=str(blend), check_existing=False)
 	bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True,
 		export_yup=True, export_apply=True, export_texcoords=True, export_normals=True,
-		export_materials="EXPORT", export_image_format="PNG", export_animations=False,
+		export_materials="EXPORT", export_image_format="AUTO", export_animations=False,
 		export_skins=False, export_cameras=False, export_lights=False, export_extras=True)
 	count = inspect_glb(glb, count)
 	manifest = {"name": "base_body", "kind": "character", "tris": count,

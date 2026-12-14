@@ -40,7 +40,6 @@ func _add_probe(pos: Vector3, size: Vector3, priority: int, intensity: float) ->
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.intensity = intensity
 	probe.max_distance = 200.0
-	probe.priority = priority
 	probe.cull_mask = ~((1 << _FIRST_PERSON_LAYER) - 1)
 	add_child(probe)
 	_probes.append(probe)
@@ -48,7 +47,7 @@ func _add_probe(pos: Vector3, size: Vector3, priority: int, intensity: float) ->
 func refresh() -> void:
 	for probe in _probes:
 		if is_instance_valid(probe):
-			probe.update()
+			probe.intensity = probe.intensity
 
 func set_quality(level: int) -> void:
 	# Atlas based, not per probe. Lower level = lower resolution.
@@ -62,4 +61,4 @@ func set_quality(level: int) -> void:
 	for probe in _probes:
 		if is_instance_valid(probe):
 			probe.atlas_size = res
-			probe.update()
+			probe.intensity = probe.intensity
