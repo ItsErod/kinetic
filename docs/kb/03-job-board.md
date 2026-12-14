@@ -137,8 +137,8 @@ Duet edits this section. Live status also in `.duet/status.json` on godot-duet.
 | D16 | Neon sign builder | done, awaiting review (0eedda7) |
 | D17 | Range bot waypoint navigation and cover | done, awaiting review (92f5b74; KB edits in the next commit) |
 | D18 | Team score banner | done, awaiting review (9bef50c) |
-| D19 | Offline leaderboard mock | done, awaiting review |
-| D20 | docs/duet-handoff.md | queued |
+| D19 | Offline leaderboard mock | done, awaiting review (db702f5) |
+| D20 | docs/duet-handoff.md | in progress |
 | D21 | Bridge range bot hits and deaths into game_events (game/duet_event_bridge.gd) | queued |
 | D22 | Team spawn markers on the red and blue sides (game/team_spawn_markers.gd) | queued |
 | D23 | Teamed range bot squad with waypoints and cover (ai/bot_squad.gd) | queued |
