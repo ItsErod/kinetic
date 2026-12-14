@@ -28,6 +28,9 @@ const DEFAULT_COLOR := Color(0.35, 0.95, 1.0)
 ## Drive the effect from _process. Turn off to call tick() yourself (tests do).
 @export var auto_tick := true
 @export var rng_seed := 0
+## Show, hide and fade the target itself. Turn off to play the particles only (D32 body_assembly fades the target
+## with its own material).
+@export var drive_target := true
 
 var target: Node3D
 var reverse := false
@@ -51,15 +54,21 @@ static func assemble(node: Node3D, seconds: float = 1.5, tint: Color = DEFAULT_C
 	return _spawn(node, seconds, tint, false)
 
 
+## Particles only, the target is left alone (D32 body_assembly does its own reveal).
+static func particles(node: Node3D, seconds: float, tint: Color = DEFAULT_COLOR, backwards: bool = false) -> Node3D:
+	return _spawn(node, seconds, tint, backwards, true)
+
+
 ## Breaks target apart into particles and hides it at the end.
 static func disassemble(node: Node3D, seconds: float = 1.5, tint: Color = DEFAULT_COLOR) -> Node3D:
 	return _spawn(node, seconds, tint, true)
 
 
-static func _spawn(node: Node3D, seconds: float, tint: Color, backwards: bool) -> Node3D:
+static func _spawn(node: Node3D, seconds: float, tint: Color, backwards: bool, particles_only: bool = false) -> Node3D:
 	if node == null or not is_instance_valid(node):
 		return null
 	var fx: Node3D = load("res://scripts/fx/nanobot_assembly.gd").new()
+	fx.set("drive_target", not particles_only)
 	fx.set("duration", seconds)
 	fx.set("color", tint)
 	var host: Node = node.get_parent() if node.get_parent() != null else node
@@ -82,8 +91,9 @@ func play(node: Node3D, backwards: bool = false) -> bool:
 	_build_multimesh()
 	if is_inside_tree() and target.is_inside_tree():
 		global_transform = target.global_transform
-	_set_target_fade(1.0 if not reverse else 0.0)
-	target.visible = reverse
+	if drive_target:
+		_set_target_fade(1.0 if not reverse else 0.0)
+		target.visible = reverse
 	assembly_started.emit(target)
 	_apply(0.0)
 	return true
@@ -139,7 +149,7 @@ func _apply(t: float) -> void:
 			s *= clampf(1.0 - (tt - fly_span) / maxf(reveal_portion, 0.001), 0.0, 1.0)
 		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * maxf(s, 0.0001) / 0.01), pos))
 	var reveal := clampf((tt - fly_span) / maxf(reveal_portion, 0.001), 0.0, 1.0)
-	if target != null and is_instance_valid(target):
+	if drive_target and target != null and is_instance_valid(target):
 		target.visible = reveal > 0.0
 		_set_target_fade(1.0 - reveal)
 
@@ -147,8 +157,9 @@ func _apply(t: float) -> void:
 func _finish() -> void:
 	running = false
 	if target != null and is_instance_valid(target):
-		_set_target_fade(0.0)
-		target.visible = not reverse
+		if drive_target:
+			_set_target_fade(0.0)
+			target.visible = not reverse
 		if reverse:
 			disassembly_finished.emit(target)
 		else:
