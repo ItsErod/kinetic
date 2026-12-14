@@ -18,9 +18,11 @@ var speed_label: Label = null
 var ammo_label: Label = null
 var kills_label: Label = null
 var look_label: Label = null
+var challenge_label: Label = null
 
 
 func _ready() -> void:
+	_register_range_start()
 	camera = get_tree().get_first_node_in_group("player_camera") as Camera3D
 	if camera == null:
 		return
@@ -49,7 +51,7 @@ func _build_viewport() -> void:
 	var box := VBoxContainer.new()
 	box.position = Vector2(20, 16)
 	box.size = Vector2(472, 288)
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", 2)
 	root.add_child(box)
 
 	_make_label(box, "KINETIC // WRIST LINK")
@@ -57,6 +59,7 @@ func _build_viewport() -> void:
 	ammo_label = _make_label(box, "AMMO 30")
 	kills_label = _make_label(box, "TARGETS DOWN 0")
 	look_label = _make_label(box, "LOOK PSX")
+	challenge_label = _make_label(box, "ENTER start range challenge")
 	_make_label(box, "TAB lower   F7 look")
 
 
@@ -125,10 +128,23 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("tablet"):
 		_toggle()
+	if raised and InputMap.has_action("range_start") and Input.is_action_just_pressed("range_start"):
+		var ch = get_tree().get_first_node_in_group("range_challenge")
+		if ch != null and ch.has_method("start_challenge"):
+			ch.start_challenge()
 	update_timer += delta
 	if update_timer >= 0.1:
 		update_timer = 0.0
 		_update_labels()
+
+
+func _register_range_start() -> void:
+	if not InputMap.has_action("range_start"):
+		InputMap.add_action("range_start")
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_ENTER
+	if not InputMap.action_has_event("range_start", ev):
+		InputMap.action_add_event("range_start", ev)
 
 
 func _toggle() -> void:
@@ -172,3 +188,20 @@ func _update_labels() -> void:
 		look_label.text = "LOOK -"
 	else:
 		look_label.text = "LOOK PSX" if bool(enabled) else "LOOK MODERN"
+
+	_update_challenge_label(tree)
+
+
+func _update_challenge_label(tree: SceneTree) -> void:
+	if challenge_label == null:
+		return
+	var ch = tree.get_first_node_in_group("range_challenge")
+	if ch == null:
+		challenge_label.text = "RANGE CHALLENGE -"
+		return
+	if bool(ch.get("running")):
+		challenge_label.text = "RUN %d PTS  %.1fs" % [int(ch.get("score")), float(ch.get("time_left"))]
+	elif bool(ch.get("counting_down")):
+		challenge_label.text = "RANGE CHALLENGE GET READY"
+	else:
+		challenge_label.text = "ENTER start range challenge  BEST %d" % int(ch.get("best_score"))
