@@ -343,3 +343,11 @@ RightHandPart bone attachment as "Weapon", replaces the old one, copies the sold
 "weapon". soldier_factory adds the default weapon after set_visual_layer. A GLB at assets/models/weapons/<id>.glb, when
 one exists, replaces the code shape. Note: a later set_visual_layer on the body does not relayer the weapon; call
 attach_to_hand again after a layer change.
+
+## Viewmodel overlay pass (c95)
+
+game/viewmodel_camera.gd (group viewmodel_camera) renders visual layer 18 (the viewmodel, moved there by fp_shading.gd)
+with its own Camera3D at 55 degrees in a SubViewport that shares the world, so the arms and weapon are lit by the same
+sun, sky ambient and probes. The overlay camera uses a copy of the world Environment with a clear background and no
+fog, volumetric fog, glow or screen space effects. It sits on canvas layer -1: above the 3D world, below the HUD. The
+player camera stops drawing layer 18 while the overlay is active, and gets it back when the node is disabled or freed.

@@ -153,8 +153,8 @@ const VM_KICK_ROLL := 1.2
 const VM_KICK_YAW := 0.6
 const VM_RECOIL_STIFF := 900.0
 const VM_RECOIL_DAMP := 52.0
-const VM_FLASH_TIME := 0.035
-const VM_FLASH_ENERGY := 3.5
+const VM_FLASH_TIME := 0.05
+const VM_FLASH_ENERGY := 6.0
 ## Reload (falls back to this when the gun does not report a reload time), equip and inspect.
 const VM_RELOAD_TIME := Tuning.GUN_RELOAD
 const VM_RELOAD_TILT := Vector3(10.0, 0.0, 26.0)
@@ -422,3 +422,13 @@ const WEAPON_HAND_BASIS := Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 
 const WEAPON_HAND_GRIP := Vector3(0.0, -0.07, -0.012)
 ## Most triangles any one third person weapon may have (docs/kb/modeling-reference.md: under 5k unless hero).
 const WEAPON_TRI_MAX := 5000
+
+# Viewmodel render pass (rerouted job c95, game/viewmodel_camera.gd).
+## Canvas layer of the viewmodel overlay: below the HUD (0 and up), above the 3D world.
+const VM_OVERLAY_CANVAS_LAYER := -1
+## Overlay camera fov (degrees), near and far planes (metres). The near plane is small so nothing clips at the barrel.
+const VM_OVERLAY_FOV := 55.0
+const VM_OVERLAY_NEAR := 0.01
+const VM_OVERLAY_FAR := 10.0
+## Range of the viewmodel muzzle flash light (metres). Its time and energy are VM_FLASH_TIME and VM_FLASH_ENERGY.
+const VM_FLASH_RANGE := 6.0
