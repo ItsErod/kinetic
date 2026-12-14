@@ -4,6 +4,9 @@ extends RefCounted
 ##   const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 ## Angles are in degrees, times in seconds, distances in meters, speeds in meters per second.
 ## Owner: Claude Duet (godot-duet). Logged in docs/kb/05-decisions.md (2026-12-13 9:45 PM ET).
+## Values that tuning.gd already has are read from it, so the two never drift.
+
+const Tuning = preload("res://scripts/tuning.gd")
 
 # --- Body visual layers (docs/kb/05-decisions.md, body attach and layers) ---
 
@@ -28,8 +31,8 @@ const XFADE := {
 const IDLE_SPEED := 0.4
 const SPRINT_SPEED_MIN := 6.4
 ## Speed at which the walk, sprint and crouch cycles play at 1x (their play rate follows speed).
-const WALK_CYCLE_SPEED := 4.6
-const SPRINT_CYCLE_SPEED := 9.4
+const WALK_CYCLE_SPEED := Tuning.WALK_SPEED
+const SPRINT_CYCLE_SPEED := Tuning.SPRINT_SPEED
 const CROUCH_CYCLE_SPEED := 2.6
 ## Play rate limits for speed driven cycles.
 const CYCLE_RATE_MIN := 0.55
@@ -41,8 +44,8 @@ const LAND_TIME := 0.22
 ## Fall speed (down, positive) that triggers a landing roll instead of a land (D25).
 const ROLL_FALL_SPEED := 14.0
 const ROLL_TIME := 0.55
-## Ledge height above which a mantle plays instead of a vault (matches Tuning.MANTLE_LOW).
-const VAULT_MAX_HEIGHT := 1.15
+## Ledge height above which a mantle plays instead of a vault.
+const VAULT_MAX_HEIGHT := Tuning.MANTLE_LOW
 
 # --- Clip lengths (game/anim_clips.gd) ---
 
@@ -112,8 +115,11 @@ const VM_ADS_TIME := 0.14
 ## Shoulders (camera space) and arm bone lengths for the two-bone arm solve.
 const VM_SHOULDER_R := Vector3(0.2, -0.3, 0.1)
 const VM_SHOULDER_L := Vector3(-0.1, -0.28, -0.04)
-const VM_UPPER_LEN := 0.36
-const VM_FORE_LEN := 0.34
+const VM_UPPER_LEN := 0.38
+const VM_FORE_LEN := 0.36
+## Share of the carbine's move away from VM_HIP_POS that the shoulders follow, so the arms keep reaching when the
+## gun (or the gun's socket) moves for aim or recoil. A target still out of reach pulls the shoulder along.
+const VM_SHOULDER_FOLLOW := 0.6
 ## Elbow pole directions (camera space): elbows hang down and out.
 const VM_POLE_R := Vector3(1.0, -1.4, 0.4)
 const VM_POLE_L := Vector3(-1.0, -1.4, 0.1)
@@ -139,8 +145,8 @@ const VM_LOOK_SWAY_RETURN := 10.0
 ## ADS keeps this share of sway, bob and recoil.
 const VM_ADS_SWAY_SCALE := 0.15
 const VM_ADS_RECOIL_SCALE := 0.55
-## Recoil per shot (tight and snappy): push back, pitch up, random roll and yaw, and a stiff spring that settles
-## inside one shot at 720 RPM.
+## Recoil per shot (tight and snappy): peak push back (meters), peak pitch up, random roll and yaw (degrees), and a
+## stiff spring that settles inside a few shots at 720 RPM.
 const VM_KICK_BACK := 0.032
 const VM_KICK_PITCH := 3.2
 const VM_KICK_ROLL := 1.2
@@ -150,7 +156,7 @@ const VM_RECOIL_DAMP := 52.0
 const VM_FLASH_TIME := 0.035
 const VM_FLASH_ENERGY := 3.5
 ## Reload (falls back to this when the gun does not report a reload time), equip and inspect.
-const VM_RELOAD_TIME := 1.8
+const VM_RELOAD_TIME := Tuning.GUN_RELOAD
 const VM_RELOAD_TILT := Vector3(10.0, 0.0, 26.0)
 const VM_EQUIP_TIME := 0.42
 const VM_EQUIP_DROP := 0.26
@@ -158,5 +164,9 @@ const VM_EQUIP_PITCH := -40.0
 const VM_INSPECT_TIME := 2.6
 const VM_INSPECT_ROT := Vector3(8.0, 48.0, 34.0)
 const VM_INSPECT_POS := Vector3(-0.06, 0.03, 0.06)
-## Field of view change while aiming (degrees, negative zooms in). Stacks with other fov writers.
+## Empty reload: extra time and the bolt release slap near the end (normalized reload time).
+const VM_EMPTY_RELOAD_EXTRA := 0.35
+const VM_BOLT_SLAP_AT := 0.88
+## Field of view change while aiming (degrees, negative zooms in). Only used when the gun does not report its own
+## aim (aim_amount or ads), since a gun that aims also zooms.
 const VM_ADS_FOV := -12.0
