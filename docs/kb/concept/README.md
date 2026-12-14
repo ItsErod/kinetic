@@ -1,7 +1,7 @@
 # KINETIC concept page
 
 The visual target for every model, texture, material, lighting pass and UI screen in KINETIC.
-Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 10:55 PM ET.
+Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 10:58 PM ET.
 
 ## Realism bar (Ethan, Dec 13 2026, about 10:41 PM ET: "I want them to look less like AI")
 
@@ -14,6 +14,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 - **APPROVED FOR MOOD AND COLOUR**: Ethan's 4 approved images (Dec 13 2026, 10:31 PM ET). Match their mood, colour and composition,
   but not their glossy rendering: the realism bar above is now higher than these images.
+- **LOCKED**: the 20 realism pass concepts Ethan approved on Dec 13 2026, about 10:50 PM ET ("those are perfect", "all of them"). Match these: they are the realism bar.
 - **candidate**: realism pass concepts, not picked yet. Where one disagrees with the approved mood, the approved mood wins.
 - **alternate**: wilder directions for contrast. Do not build toward them unless Ethan picks one.
 - All images are our own generated concept art, 1280 x 720 JPG, safe for the public repo.
@@ -29,7 +30,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Hub
 
-### Hub common hangar (candidate)
+### Hub common hangar (LOCKED)
 
 ![Hub common hangar](hub_social_space.jpg)
 
@@ -37,7 +38,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#5E5C58` concrete, `#3A3D40` steel, `#B02A2A` painted red wall, `#C9D2D8` daylight
 - Materials: Stained concrete floor, painted steel lockers, worn vinyl sofas, fluorescent tubes.
 
-### Hub lounge (candidate)
+### Hub lounge (LOCKED)
 
 ![Hub lounge](hub_lounge.jpg)
 
@@ -45,7 +46,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#4A4E52` concrete, `#3B2A22` leather, `#2E6FD0` blue lamp
 - Materials: Cracked leather, brushed steel counter, painted concrete walls.
 
-### Hub armory (candidate)
+### Hub armory (LOCKED)
 
 ![Hub armory](hub_armory.jpg)
 
@@ -53,7 +54,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#55524D` concrete, `#2B2D30` gunmetal, `#C8332E` red lamp, `#D9C8A0` work lamp
 - Materials: Steel mesh, painted shelving, ammo cans, oily workbench.
 
-### Hub briefing room (candidate)
+### Hub briefing room (LOCKED)
 
 ![Hub briefing room](hub_briefing_room.jpg)
 
@@ -61,7 +62,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#3E4246` walls, `#C7CDD2` projector, `#B8322E` red accent
 - Materials: Plastic chairs, painted block walls, projector screen, venetian blinds.
 
-### Hub shooting range (candidate)
+### Hub shooting range (LOCKED)
 
 ![Hub shooting range](hub_shooting_range.jpg)
 
@@ -71,7 +72,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Boot
 
-### Ready room boot scene (candidate)
+### Ready room boot scene (LOCKED)
 
 ![Ready room boot scene](ready_room_boot.jpg)
 
@@ -81,7 +82,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Parkour
 
-### Arena wallrun (first person) (candidate)
+### Arena wallrun (first person) (LOCKED)
 
 ![Arena wallrun (first person)](arena_wallrun.jpg)
 
@@ -89,7 +90,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#4A4542` concrete, `#B8302C` red, `#3A6BC0` blue
 - Materials: Board-formed concrete, steel railings and catwalks.
 
-### Parkour vault (candidate)
+### Parkour vault (LOCKED)
 
 ![Parkour vault](parkour_vault.jpg)
 
@@ -97,7 +98,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#5A5753` concrete, `#C2342F` red, `#5B6066` steel
 - Materials: Chamfered concrete blocks, steel stairs, light plate carrier.
 
-### Parkour slide (candidate)
+### Parkour slide (LOCKED)
 
 ![Parkour slide](parkour_slide.jpg)
 
@@ -105,7 +106,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#3D4247` concrete, `#5E86C2` blue light, `#B5332E` red far
 - Materials: Dusty concrete, big steel duct, knee pads.
 
-### Wallrun through red and blue light (candidate)
+### Wallrun through red and blue light (LOCKED)
 
 ![Wallrun through red and blue light](parkour_wallrun_redblue.jpg)
 
@@ -115,7 +116,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Spawns
 
-### Red spawn bay (candidate)
+### Red spawn bay (LOCKED)
 
 ![Red spawn bay](red_spawn.jpg)
 
@@ -123,7 +124,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#4E4B48` concrete, `#A8302B` faded red paint, `#E0E4E8` doorway daylight
 - Materials: Painted steel door, chipped wall paint, steel rack.
 
-### Blue spawn bay (candidate)
+### Blue spawn bay (LOCKED)
 
 ![Blue spawn bay](blue_spawn.jpg)
 
@@ -133,7 +134,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Soldiers
 
-### Helmet and upper body (candidate)
+### Helmet and upper body (LOCKED)
 
 ![Helmet and upper body](helmet_closeup.jpg)
 
@@ -141,7 +142,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#6B6658` helmet tan grey, `#4A4A40` carrier, `#B5302B` red band
 - Materials: Matte painted helmet shell, Cordura nylon, mesh, rubber.
 
-### Armor variants (candidate)
+### Armor variants (LOCKED)
 
 ![Armor variants](armor_variants.jpg)
 
@@ -149,7 +150,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#3A3B38` fatigues, `#5A5A50` carriers, `#C0322D` red band, `#2F62C0` blue band
 - Materials: Nylon, ceramic plate shapes, knee pads, rubber boots.
 
-### Camo options (candidate)
+### Camo options (LOCKED)
 
 ![Camo options](armor_camos.jpg)
 
@@ -157,7 +158,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#8A8A86` urban grey, `#3A3A3C` charcoal, `#5C5E44` olive, `#B8A684` sand
 - Materials: Ripstop fabric, helmet cover mesh, velcro patches.
 
-### Heavy armor (candidate)
+### Heavy armor (LOCKED)
 
 ![Heavy armor](armor_heavy.jpg)
 
@@ -167,7 +168,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Weapons
 
-### Sidearm (candidate)
+### Sidearm (LOCKED)
 
 ![Sidearm](sidearm.jpg)
 
@@ -175,7 +176,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#1E1F21` polymer, `#4A4D52` steel, `#D23A32` red lamp
 - Materials: Matte polymer, worn slide finish, scratched bench.
 
-### Grapple gadget (candidate)
+### Grapple gadget (LOCKED)
 
 ![Grapple gadget](tactical_gadget.jpg)
 
@@ -185,7 +186,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## UI
 
-### Tablet Tab overlay (candidate)
+### Tablet Tab overlay (LOCKED)
 
 ![Tablet Tab overlay](tablet_tab_overlay.jpg)
 
@@ -203,7 +204,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 
 ## Boards
 
-### Material swatch board (candidate)
+### Material swatch board (LOCKED)
 
 ![Material swatch board](material_swatches.jpg)
 
@@ -244,3 +245,48 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Caption: Rooftop structure at night in orange smog, rain, team work lights.
 - Palette: `#C8702A` smog, `#C1302C` red, `#3FD4FF` cyan
 - Materials: Wet concrete, steel.
+
+## HUD options (candidate, Ethan picks one)
+
+Five distinct HUD directions, first person in the facility with the carbine in view. Contact sheet: [hud_sheet.jpg](hud_sheet.jpg).
+Any letters in these images are placeholders; real HUD copy and numbers come from the game.
+
+### HUD 1: diegetic only (candidate)
+
+![HUD 1](hud_1_diegetic.jpg)
+
+- Caption: No screen overlay. Ammo lives on a small counter on the carbine, health and minimap on the wrist tablet.
+- Palette: `#2A2724` concrete shadow, `#C1302C` red, `#2F66C8` blue, `#D8D2C4` counter digits
+- Notes: cleanest view; needs the arm or a glance pose to read health.
+
+### HUD 2: helmet visor (candidate)
+
+![HUD 2](hud_2_visor.jpg)
+
+- Caption: Curved visor edge frames the view, thin pale arcs for health, ammo numerals, compass at top, one thin red team accent.
+- Palette: `#E6E8EA` UI white, `#C1302C` team accent, `#141518` visor rim
+- Notes: matches the Fallout 4 power armor and Iron Man brief; colours customizable.
+
+### HUD 3: minimal corners (candidate)
+
+![HUD 3](hud_3_minimal_corners.jpg)
+
+- Caption: Flat clean overlay in a military sans: health bottom left, ammo bottom right, small compass top centre, dot crosshair.
+- Palette: `#F2F2F2` UI white, `#C1302C` team accent
+- Notes: least intrusive screen HUD, easiest to build.
+
+### HUD 4: Titanfall angular (candidate)
+
+![HUD 4](hud_4_titanfall_angular.jpg)
+
+- Caption: Slanted chamfered panels for health and ammo, a movement panel with a speed readout and segmented wallrun meter.
+- Palette: `#DDE6EA` UI pale, `#C1302C` meter accent, `#1C2024` panel fill at 40%
+- Notes: shows parkour state, which suits a movement shooter.
+
+### HUD 5: hybrid with wrist hologram (candidate)
+
+![HUD 5](hud_5_hybrid_holo.jpg)
+
+- Caption: Minimal screen HUD plus a holographic map and team score projection above the wrist tablet when the arm is raised.
+- Palette: `#6FB4FF` hologram blue, `#F2F2F2` UI white
+- Notes: in game the projection comes from the forearm mounted tablet, not a handheld.
