@@ -6,6 +6,25 @@ Demo definition (Ethan, 12:57 PM): a playable hub, wanted THIS WEEK, interior ro
 
 The demo reuses i01 (materials), i02 (lighting), i03 (prop kit), i04 (weapons), i05 (soldiers) and i06 (rooms), re-ordered and trimmed. i06 keeps its room kit but its room table is superseded by section 2 of this brief (the armory moves, the lounge and common hangar are dropped for the demo, a team locker replaces the lounge).
 
+## 0. Status and decisions (updated Dec 14 2026, 1:45 PM ET)
+
+Landed on godot-port (Pipeline report, 1:12 PM; Astra API lane unless noted): i00a duet merge DONE (f632ef9d, Pipeline confirmed; skip it), i02a gi_rig.gd (3188823), i01a material_lib.gd with material_defs folded in (96b84c2), i01b material_pass (9fa26e7), i01e decal_scatter (3655bc4), i02d practical_fixtures.gd (4420b0e), the i03e props crate (f95cd19), door (dc8887f), pickup (a09c7e0) and health pickup (84ae497), i08e room_range.gd (31069a0) and room_armory.gd (4b1588d). In flight on Astra: room_locker, room_briefing, room_social (DEFERRED by this brief, see section 5), yard_dressing, idle soldiers and technicians, drones, course runners, hub_ambience and the hub_rooms loader. The rooms show in a build once PC064 wires hub_rooms.gd into main.gd PARTS. Claude is down until about 4:32 PM, so its wave 1 jobs run on Astra.
+
+Found on review (1:40 PM): room_armory.gd (4b1588d) is built at the OLD i06 spot on top of parkour course B (walls x 40.15 to 57.85, z 4.3 to 21.7, HERO (50.4, 0, 14.45), door in the west wall at z 13.5). That blocks the course (hard fail in specs/hub-judge-angles.md). Fix is step i08a2 in section 5: one parent transform, no rebuild. room_range.gd (31069a0) uses entry z 28, side walls x +-14 and a 6 m roof instead of z 26, +-13 and 7 m; that is fine and stays (the range shots still frame it).
+
+Lead approvals (KINETIC lead, Dec 14 2026, 1:11 PM ET):
+- Sights and skins: 3 sights (iron, holo, reflex) and 3 skins (black, olive, sand). Approved as the small call. The pistol keeps its RMR red dot and takes the 3 skins.
+- Scripted course runners are APPROVED for the demo (real parkour bots come later). On ziplines they use a simple hang pose (ledge_hang code clip, arms up on the trolley, legs together, slight sway) until the k04 zipline clips land; k04 comes after the rooms, before Friday if there is room.
+- The sprint foot slip is NOT accepted (the course runners show it in third person in the demo). A hand authored Blender sprint for 9.4 m/s at 1.6x is in progress in the KINETIC Art lane (run-blender.ps1 only, lower priority than the room work); it ships only when it beats the current clip.
+
+Ethan's answers (Dec 14 2026, 1:11 PM ET, via the lead):
+- (b) Team locker: ONE room that tints to the local team (not two mirrored rooms). The west room flips its wash strip, plates and kiosk tint by the local team.
+- (c) SMG: one reference render goes to Ethan (through the lead) for approval before the full w11 model is built.
+- (d) Ambience: procedural only for the demo. No Freesound and no Sonniss for now. i08l's procedural path is THE plan, not a fallback (section 4).
+- (f) Add a distant ridge or tree line silhouette above the hub walls, overcast and hazy: new step i08o (section 5).
+
+Judge references and fixed judge cameras for Pipeline's gauntlet loop: docs/kb/specs/hub-judge-angles.md (references live outside the repo on the box and Ethan's PC).
+
 ## 1. Demo definition and acceptance
 
 ### 1.1 What "done" means (the demo gate)
@@ -20,7 +39,7 @@ A person who boots the built dev EXE and walks the hub sees, with no console and
 
 ### 1.2 Fixed camera shot list (hidden, muted, 1920x1080 from the built dev EXE)
 
-Taken in three passes: BEFORE (the baseline Pipeline captures with i00c on the current build, copied to /workspace/kinetic-review/baseline-dec14/), PROGRESS (after each wave, folder per job id) and AFTER (the signed off demo build, folder /workspace/kinetic-review/demo-<build>/). Same camera positions in every pass so the pairs compare. Positions are world metres (x east, z south, y up), written as [camera, look target]. They go in a const DEMO_SHOTS array in the new demo_layout.gd (i08a) and are saved as demo_<id>.png. The i00c FIXED_SHOTS (8 shots) stay as they are; these 22 are added.
+Taken in three passes: BEFORE (the baseline Pipeline captures with i00c on the current build, copied to /workspace/kinetic-review/baseline-dec14/), PROGRESS (after each wave, folder per job id) and AFTER (the signed off demo build, folder /workspace/kinetic-review/demo-<build>/). Same camera positions in every pass so the pairs compare. Positions are world metres (x east, z south, y up), written as [camera, look target]. They go in a const DEMO_SHOTS array in the new demo_layout.gd (i08a) and are saved as demo_<id>.png. The i00c FIXED_SHOTS (8 shots) stay as they are; these 23 are added.
 
 | Id | Shot | Camera | Target |
 | --- | --- | --- | --- |
@@ -46,10 +65,13 @@ Taken in three passes: BEFORE (the baseline Pipeline captures with i00c on the c
 | b02 | briefing room, screen and officer | (-43, 1.7, -9) | (-54, 1.4, -24) |
 | b03 | briefing map table | (-46, 1.8, -12) | (-52, 0.9, -17) |
 | d01 | drone over the yard (a drone is placed at its patrol point 3 for this shot) | (0, 2.0, 14) | (0, 6.0, 4) |
+| y09 | NEW (1:45 PM): ridge silhouette over the north wall, from the west catwalk deck (i08o check) | (-16, 5.7, 0) | (-16, 14.0, -60) |
+
+Each DEMO_SHOTS row may carry an optional fov (Camera3D.fov, vertical, default 80 as probe_mode uses today); the judge cameras in specs/hub-judge-angles.md set 55, 45 or 38. The locker shots l01 to l03 are taken twice, local team red and blue (demo_l0N_red.png, demo_l0N_blue.png).
 
 Plus the first person shots of i00c --probe-fp (hip, ADS, reload, sprint, pistol, knife, tablet raised red and blue) and one new one: the player looking straight down at his own legs and boots (pitch -80 degrees) in the yard, to prove the full body (i05).
 
-Timing: 22 shots at 1.5 s each is 33 s plus boot, so the demo probe (below) raises the hard limit to 150 s. The existing probe_mode.gd HARD_LIMIT_MS of 75000 stays for the old route.
+Timing: 23 shots (22 plus y09; the locker pair adds 3) at 1.5 s each is under 40 s plus boot, so the demo probe (below) raises the hard limit to 150 s. The existing probe_mode.gd HARD_LIMIT_MS of 75000 stays for the old route.
 
 ### 1.3 Scripted walk path (the fly-through)
 
@@ -61,7 +83,7 @@ probe_mode.gd does NOT support a moving camera: it teleports to a point, waits P
 
 ### 1.4 Acceptance for each pass (what Pipeline posts)
 
-For the demo sign off Pipeline posts: the 22 y/r/a/l/b/d shots AFTER next to their BEFORE (baseline: grey boxes or empty), the FP shots, walk.mp4 (or the sheets), the LOOK_AUDIT, DRESSING_COVERAGE, GI_RIG and PLAYER_MODEL and FP_WEAPON lines, and a sound list (below) with a note of which cues are CC0 files and which are the procedural fallback. KINETIC Art grades each shot against the concept images and the four references and sends the lead the contact sheet.
+For the demo sign off Pipeline posts: the 23 y/r/a/l/b/d shots (y09 included) AFTER next to their BEFORE (baseline: grey boxes or empty), the FP shots, walk.mp4 (or the sheets), the LOOK_AUDIT, DRESSING_COVERAGE, GI_RIG and PLAYER_MODEL and FP_WEAPON lines, and the sound list (section 4.1) with the HUB_AMBIENCE line (procedural only for the demo, files=0), plus the judge results per area from specs/hub-judge-angles.md.
 
 ## 2. Hub layout
 
@@ -113,7 +135,7 @@ East walls of the locker and briefing sit at x = -41 so the x = -40 columns stan
 - Armorer: one technician behind the counter (section 3).
 - Later (not the demo): the racks become the gunsmith interactable of the tablet.
 
-#### Team locker (customization)
+#### Team locker (customization; ONE room tinted to the local team, Ethan 1:11 PM)
 
 - West wall (x -58): a bank of 10 lockers (locker_bank, 0.6 m wide each, doors dented and a few open with gear inside, small taped photos and number plates in the local team colour). North wall (z 4): 6 lockers. Centre: two long benches with boot racks underneath; a rack of helmets and caps on the south wall shelf; armor pieces (slim plate carrier, gloves, knee pads) on hooks.
 - Customization corner (south east, around x -48, z 17): a plinth 1.6 m across and 0.2 m high with a mannequin or soldier posed in a runner stance (weight forward, hands relaxed), slowly rotating (6 degrees per second) while the player is within 4 m, lit by a white spot from above and a team coloured wash strip on the ceiling edge (the room's team bounce for SDFGI); a wall mirror (dark glass, rough 0.15, no holo glow); a kiosk (a slanted counter with a neutral grey screen tinted to the team colour by TabletTheme.accent(); a01) where customization will go later. Today it only displays and cycles through two loadout looks every 8 s (light runner variants from i05).
@@ -195,6 +217,8 @@ The real bots (bot_agent.gd) only walk, sprint, jump and crouch (its get_anim_st
 - Because the soldier root follows a curve, not physics, the runner has no collision body and the player passes through it; mark it group "demo_actor", not "bot", so bot_manager, the kill feed and the match do not count it. The ghost or capsule is never used.
 - Foot contact and the 5 cm foot float limit are checked with the probe frame stats like i05.
 - Check item: with k01e landed, the clips shown are the Kimodo ones (run, sprint, slide, vault, mantle, wall_climb, wallrun).
+- Ziplines (lead, 1:11 PM): a runner that rides a zipline uses a simple hang pose (ledge_hang code clip with the hands on the trolley point, legs together, a 2 degree sway at 0.6 Hz) moved along the cable by the zipline's own path, until the k04 zipline clips land after the rooms. Then course_runner switches to the k04 clips through AnimController.has_clip, no other change.
+- Sprint (lead, 1:11 PM): the foot slip at full speed is not accepted; the runners keep the current sprint clip until the hand authored Blender sprint (9.4 m/s at 1.6x) beats it, then the clip file is swapped with no code change.
 - A second runner on lane A (hub_builder wall run slabs) is optional (i08j2) and only if the first is done.
 
 #### Drones (patrol_drone.gd)
@@ -209,7 +233,7 @@ The real bots (bot_agent.gd) only walk, sprint, jump and crouch (its get_anim_st
 
 ## 4. Ambient sound
 
-Spec basis: specs/audio.md (CC0 only, no raw files in the repo, a procedural fallback so a fresh clone is never silent, credits in godot/CREDITS.md). Existing: audio/ambient_loop.gd (generated hum and rain), world/ambience_controller.gd (rain and wind), audio/reverb_zones.gd (outdoor, hangar, corridor presets on the SFX bus), audio/sfx.gd and sfx_recipes.gd (procedural), footstep_surfaces.gd. The hub art direction has no rain, so set the rain intensity to 0 here (rain_intensity export, set by hub_ambience).
+DEMO DECISION (Ethan, Dec 14 2026, 1:11 PM ET): procedural ambience only for the demo. No Freesound and no Sonniss downloads for now. Every cue below is built procedurally from sfx_recipes.gd; that is the plan, not a fallback. Spec basis otherwise unchanged: specs/audio.md (no raw files in the repo, credits in godot/CREDITS.md if files are ever added). Existing: audio/ambient_loop.gd (generated hum and rain), world/ambience_controller.gd (rain and wind), audio/reverb_zones.gd (outdoor, hangar, corridor presets on the SFX bus), audio/sfx.gd and sfx_recipes.gd (procedural), footstep_surfaces.gd. The hub art direction has no rain, so set the rain intensity to 0 here (rain_intensity export, set by hub_ambience).
 
 ### 4.1 What plays where
 
@@ -223,43 +247,50 @@ Spec basis: specs/audio.md (CC0 only, no raw files in the repo, a procedural fal
 | Tech bay | generator hum, compressor cycling | ratchet, grinder, an arc welding hiss (rare, 3 s), a drone lifting (hum pitch up) |
 | Everywhere | radio chatter: short squelch then 2 to 4 s of clipped static and a procedural chirp, 3D from the NPCs' shoulders, every 25 to 60 s per NPC; drone hum 3D (loop, pitch with speed) | footsteps by surface (existing) |
 
-### 4.2 Implementation
+### 4.2 Implementation (procedural, the demo plan)
 
-- i08l (Claude, NEW godot/scripts/audio/hub_ambience.gd, group "hub_ambience"): reads the room rects from demo_layout.gd, makes one Area3D per room, crossfades the "Ambient" bus (yard bed -6 dB inside rooms, room bed up) over 0.8 s, switches the SFX reverb preset through reverb_zones.gd (add presets "range", "armory", "locker", "briefing" there: one edit each by Claude in the same step, because reverb_zones.gd is a small file), puts positional AudioStreamPlayer3D beds at fixtures (a buzz at each ceiling strip, max distance 12 m), schedules the events above from seeded timers, and ducks the outdoor bed when the player is in a room. Prints HUB_AMBIENCE beds=N procedural=N files=N.
-- Every sound id tries ResourceLoader.exists("res://assets/local/audio/<group>/<id>.ogg") first (also res://assets/thirdparty/audio/ as in audio.md), else builds the procedural version from sfx_recipes.gd (filtered noise, hum, clicks), so the demo is never silent. No raw files in the repo: godot/assets/local/ and assets/thirdparty/ are in .gitignore. Files ship in builds only.
-- The outdoor beds are made quiet and wide, not looped music (no music, audio.md).
+- i08l (Astra or Claude, NEW godot/scripts/audio/hub_ambience.gd, group "hub_ambience"; in flight on Astra per Pipeline 1:12 PM): reads the room rects from demo_layout.gd, makes one Area3D per room, crossfades the "Ambient" bus (yard bed -6 dB inside rooms, room bed up) over 0.8 s, switches the SFX reverb preset through reverb_zones.gd (add presets "range", "armory", "locker", "briefing" there: one edit each in the same step, because reverb_zones.gd is a small file), puts positional AudioStreamPlayer3D beds at fixtures (a buzz at each ceiling strip, max distance 12 m), schedules the events above from seeded timers, and ducks the outdoor bed when the player is in a room. Prints HUB_AMBIENCE beds=N procedural=N files=0.
+- Every cue is generated: AudioStreamGenerator or baked AudioStreamWAV buffers built at load from sfx_recipes.gd (filtered noise for wind, HVAC and room tone; detuned sines plus 100 and 120 Hz harmonics for fluorescent buzz and generators; band passed noise bursts for radio squelch and static; short noise clicks and resonant pings for metal clinks, brass, locker doors and rack handles; low passed noise bursts with a long tail for distant fire; a pitched hum with speed for drones; a slow murmur from band passed noise with a syllable rate envelope for the briefing room). Seeded, so the judge and the replay hear the same thing.
+- Keep the ResourceLoader.exists("res://assets/local/audio/<group>/<id>.ogg") check in the code as an override hook (no file exists, so it never triggers in the demo), so real files can be dropped in later without code changes.
+- No music, no looped songs (audio.md). The outdoor beds stay quiet and wide.
+- Acceptance: the 4.1 table plays in each space in the built EXE; the HUB_AMBIENCE line shows files=0; no clipping above -1 dBFS on the master bus in a 60 s probe capture.
 
-### 4.3 Sources and licence check (CC0 only)
+### 4.3 Sources (DROPPED for the demo)
 
-- Freesound with the CC0 licence filter only (each file's page must say Creative Commons 0; reject CC BY and CC BY NC). Search terms: "hvac loop", "fluorescent hum", "room tone", "wind industrial", "generator idle loop", "ventilation fan", "radio squelch", "walkie talkie static", "locker door slam", "metal clank", "bolt action", "shell casing floor", "paper target", "drone hum", "quadcopter loop", "projector fan", "compressor", "ratchet", "distant gunfire", "gunshots distant outdoor", "welding".
-- Sonniss GDC Game Audio Bundles (free, royalty free, commercial use allowed, no attribution): NOT CC0. The licence forbids reselling or redistributing the raw files as a library; use inside the shipped game is allowed. Check the licence text in each bundle's zip before use, keep the raw files in the git-ignored folder only, and list them in CREDITS.md. Ethan's round 10 answer accepted the Sonniss packs; keep that, but prefer CC0 Freesound when it covers the cue.
-- A cue list with the Freesound id, author, licence and file name goes in docs/kb/specs/audio.md (text only) and godot/CREDITS.md. Downloading from Freesound needs a login or API key, which I do not have and will not copy: either Ethan downloads the shortlist, or Pipeline does through an account Ethan sets up. Until then the demo ships with the procedural fallback and is still not silent.
+Freesound and the Sonniss GDC bundles are not used for the demo (Ethan, 1:11 PM). The download steps, the licence check and the Freesound login question are removed. If real recordings are wanted after the demo, reopen this with a fresh card to Ethan; until then audio.md's CC0 rules apply unchanged to anything new.
 
 ## 5. Demo first queue (this week)
 
 Lane key as in i00: PC = PC edit lane (one edit per job, no new files), Claude = heavy lane (multi file, new files, Blender), Duet = scripts/game owner (anim_controller and viewmodel), Strata = Blender models only (slow), Art = KINETIC Art (Kimodo and review). The GPU lock rules in i00 apply to every Blender session and every EXE probe.
 
-Status check before wave 0: i00a is DONE according to Pipeline's refocus briefs ("base on origin/godot-port abfd494 or newer; the godot-duet backlog is merged") and godot-port eb43caa contains fp_arms_model.gd, player_model_loader.gd and AnimController.has_clip. Pipeline please confirm and skip i00a.
+Status check before wave 0: i00a is DONE (Pipeline confirmed at 1:12 PM: the duet merge landed at 12:31 PM as f632ef9d and godot-duet was fast forwarded to it). Skip i00a.
 
-Wave 0, unchanged, first (cheap, unblocks everything): i00c shot harness and the BASELINE shots, i00b wiring in three batches, i02a gi_rig.gd plus i02b (SDFGI on), a01 re-queue (PC032, PC035, PC033).
+LANDED already (godot-port, Astra API lane): i02a (3188823), i01a with material_defs folded in (96b84c2), i01b (9fa26e7), i01e (3655bc4), i02d (4420b0e), i03e crate (f95cd19), door (dc8887f), pickup (a09c7e0), health pickup (84ae497), i08e room_range (31069a0) and room_armory (4b1588d). Strike them from the queues below; the lists keep their names so the order still reads. PC064 (hub_rooms.gd into main.gd PARTS) is at the top of the PC lane.
+
+Wave 0, first (cheap, unblocks everything): i00c shot harness and the BASELINE shots, i00b wiring in three batches, i02a gi_rig.gd (LANDED 3188823) plus i02b (SDFGI on), a01 re-queue (PC032, PC035, PC033).
+
+NEW, top of the PC lane right after PC064 (1:45 PM):
+- i08a2 (PC, one edit in hub_rooms.gd where it instances room_armory.gd, or in room_armory.gd _ready if hub_rooms does not exist yet): move the landed armory off parkour course B to the i08 footprint with one parent transform: rotation 90 degrees about +Y, then translate (20, 0, 9). That maps the room centre (49, 13) to (33, -40), the footprint to x 24.3 to 41.7, z -49 to -31, and the west door at z 13.5 to the south wall at x 33.5, which is the i08 layout. In GDScript: armory.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(90.0)), Vector3(20, 0, 9)). Check: DEMO_LAYOUT overlaps=0 and no node of the armory inside x 45 to 59, z -14 to 53.5. The armory judge cameras (a01, a02, a04) need this first.
 
 Wave 1, what the demo rooms need to look right (Claude serial, PC parallel):
-- Claude: i01a material_defs and material_lib, i01b material_pass, i03a prop_catalog (demo ids first), i03d prop_kit (code fallbacks for the demo ids), i02d practical_fixtures, i08a demo_layout.gd (data, check, shots), i06a room_kit and hub_rooms (four rooms only), i03b prop_zones, i03c prop_scatter, i01e decal_scatter.
+- Claude (Astra while Claude is down): i01a material_defs and material_lib (LANDED 96b84c2), i01b material_pass (LANDED 9fa26e7), i03a prop_catalog (demo ids first), i03d prop_kit (code fallbacks for the demo ids), i02d practical_fixtures (LANDED 4420b0e), i08a demo_layout.gd (data, check, shots; add the y09 row and the optional per-shot fov), i06a room_kit and hub_rooms (four rooms only), i03b prop_zones, i03c prop_scatter, i01e decal_scatter (LANDED 3655bc4).
 - PC parallel: i01c, i01d (four hub_builder edits), i02c (four edits), i06d arcade removals (six PARTS edits) and i06e (hub_dressing.gd: drop the jump pad placements), i08c demo_tour PARTS line (after i08b), i08d zipline 3 end retarget (hub_ziplines.gd one edit), i08z neutral colours (recolour edits, below), i01f wet patches, i01g flat colour census.
 - Art: Kimodo k03 clip generation (GPU lock, between Blender windows).
 - Deliverable gate: build N with materials, lighting and prop kit in the hub; the 8 i00c shots plus before and after. KINETIC lead gets the first hub before and after pair here.
 
 Wave 2, the rooms and the yard (Claude, one session per two rooms; PC parallel):
-- i08e room_range.gd and room_armory.gd (Claude); i08f room_locker.gd and room_briefing.gd (Claude; this replaces i06's room_lounge and room_social); i08g yard_dressing.gd (motor pool, smoke break, course surround, towers, supply dump, tech bay canopy) (Claude); i08n weapon display and sight and skin variants for weapon_models.gd (Claude, new weapon_display.gd; no edit to weapon_models.gd beyond the existing GLB hook); i06c (PC, main.gd: hub_rooms.gd and yard_dressing.gd PARTS lines); i03e missing prop scripts (crate, door, pickup, health_pickup; M5 and M1 in parallel); i03h (PC).
-- Gate: build N+1, the 22 fixed demo shots (empty rooms, no life yet).
+- i08e room_range.gd (LANDED 31069a0) and room_armory.gd (LANDED 4b1588d, needs i08a2); i08f room_locker.gd (ONE room tinted to the local team, Ethan 1:11 PM) and room_briefing.gd (in flight on Astra; this replaces i06's room_lounge and room_social, so the in flight room_social is DEFERRED: land it unwired or park it); i08g yard_dressing.gd (motor pool, smoke break, course surround, towers, supply dump, tech bay canopy) (Claude); i08n weapon display and sight and skin variants for weapon_models.gd (Claude, new weapon_display.gd; no edit to weapon_models.gd beyond the existing GLB hook); i06c (PC, main.gd: hub_rooms.gd and yard_dressing.gd PARTS lines); i03e missing prop scripts (crate, door, pickup, health_pickup: all LANDED f95cd19, dc8887f, a09c7e0, 84ae497); i03h (PC).
+- i08o (NEW, Ethan 1:11 PM; Astra or Claude, NEW godot/scripts/hub/ridge_silhouette.gd, group "ridge_silhouette"): a distant ridge and tree line silhouette above the hub walls on all sides, overcast and hazy, no detail. Spec below.
+- i08o2 (PC, main.gd, one edit): add "res://scripts/hub/ridge_silhouette.gd" to PARTS next to the other hub parts.
+- Gate: build N+1, the 23 fixed demo shots (empty rooms, no life yet), including y09 with the ridge.
 
 Wave 3, life and sound (Claude, then Duet):
-- i08i npc_soldier, demo_life, npc_technician, npc_range_shooter (Claude); i08j course_runner and demo_course_path (Claude); i08k patrol_drone (Claude); i08l hub_ambience (Claude); i08b demo_tour (Claude, can run in wave 1); PC PARTS lines for demo_life, course_runner, patrol_drone, hub_ambience (four main.gd edits, each its own job, named on purpose).
+- i08i npc_soldier, demo_life, npc_technician, npc_range_shooter (Claude); i08j course_runner and demo_course_path (Claude); i08k patrol_drone (Claude); i08l hub_ambience (Astra, in flight; procedural only, section 4); i08b demo_tour (Claude, can run in wave 1); PC PARTS lines for demo_life, course_runner, patrol_drone, hub_ambience (four main.gd edits, each its own job, named on purpose).
 - Duet after k01e: i08m play_pose, i02e viewmodel lighting, i04d and i05 swaps below.
 - Gate: build N+2 with life; the walk path video.
 
 Blender and Kimodo lane (runs next to the code waves, serialized on the PC GPU lock, never while an EXE probe runs): pm01b, pm02b (rig), pm03b (gear: light runner kit, see i05), pm05b (fp arms and fp body, see i05), w01 to w07 (carbine), w08 (pistol), w10 (knife), then the SMG (new job w11, brief below), then the hero prop GLBs: shipping_container, locker_bank, carbine_rack and the weapon racks, briefing_chair, wall_tv, workbench, armory_cage, range_lane_baffle, range_paper_target, display_table, box_truck, light_vehicle, drone_scout (about 14 scripts; Strata for the long tail, Claude for the first six). Every GLB is optional: the code props show first.
-- w11 SMG (needs a brief; proposal): one Blender script like w01 to w07: a compact SMG (about 60k triangles LOD0, folding stock, short barrel, vertical grip optional, ejection port, STANAG compatible magazine in a short 25 round version; concept: none yet, so a reference sheet is built first: I will draw it from the carbine sheet and ask Ethan to approve one render before the full model).
+- w11 SMG (Ethan 1:11 PM: one reference render goes to him through the lead for approval BEFORE the full model; then the full model): one Blender script like w01 to w07: a compact SMG (about 60k triangles LOD0, folding stock, short barrel, vertical grip optional, ejection port, STANAG compatible magazine in a short 25 round version; concept: none yet, so a reference sheet is built first: I will draw it from the carbine sheet and ask Ethan to approve one render before the full model).
 
 Wave 4, weapons and soldiers into the build (code side, these need their producers): i04b, i04c, i04d (weapon models into the viewmodel, four weapons), the weapon switch hook (below), i05c team accents (small accents only), i05d, i05e, the fp body (full legs), the sign off pass.
 
@@ -276,6 +307,25 @@ Decisions and cuts for the demo (Pipeline: remove these from the active queue):
 
 Things the demo will show that break the new colour rule (only team red and blue, plus small team accents, are saturated): hub_builder.gd range firing strip Color(1, 0.8, 0.1) with emission 2.0 (make it matte dull amber (0.85, 0.78, 0.63), emission 0); range_targets.gd HOLO_ORANGE (1.0, 0.45, 0.1) (make it a neutral light grey (0.85, 0.87, 0.9) with a thin white hit flash); parkour_course.gd ARROW_COLOR cyan (0.1, 0.9, 1.0), FINISH_COLOR green (0.2, 1.0, 0.4) and FALL_COLOR orange (1.0, 0.45, 0.05) (make them dull amber and white paint, no emission: climbable surfaces use the dull amber edge paint of a03, the finish pad is white); hub_ziplines.gd ARROW_COLOR cyan (make it dull amber, ARROW_GLOW 0). The neon lint passes them today because they are old lines; the demo shots would show them.
 
+### i08o Ridge and tree line silhouette above the hub walls (NEW, Ethan 1:11 PM)
+
+Goal: from anywhere in the yard, a pale, hazy ridge and tree line shows above the 8 m perimeter walls on all four sides, like the hills behind Gun Runner or the flat horizon in Blade Runner 2049's farm shots (judge refs yard_course_06, yard_course_03, lighting_03). No detail: no windows, roads, lights, towers or city. Desaturated grey to grey green only. The megastructure skyline stays OFF in the hub.
+
+Reuse check (godot-port 4b1588d):
+- scripts/world/megastructure_skyline.gd (class MegastructureSkyline, 85 lines): REUSE ITS PATTERN, NOT ITS SHAPES. Its seeded ring placement (count, ring_min, ring_max, keep_out_arc_deg, center), the no shadow and GI disabled MeshInstance setup and the visibility_range_end are exactly what the ridge needs. Its geometry (three stacked boxes, 120 to 420 m tall) is a megastructure, which the hub must not show, and its material keeps disable_fog = false, so under the hub fog (LIGHT_FOG_DENSITY 0.012, transmittance about 9 percent at 200 m and near 0 beyond 450 m) it would vanish completely. So do not instance it for this; copy the ring and node pattern into ridge_silhouette.gd.
+- scripts/hub/skyline_backdrop.gd: DO NOT USE in the hub. It is the old rainy neon dusk skyline (purple to orange sky, window grids, blinking aircraft lights, neon billboards). Only its idea of materials that skip scene fog and fake their own atmosphere carries over.
+
+Build (all code, seeded, no textures needed):
+- Three layers, full 360 degree rings around the hub centre (keep_out_arc 0):
+  - Near tree line: 180 to 260 m out. A low ridge crest strip (a ribbon mesh along the ring, crest height 22 to 32 m above the yard floor, noise along the ring at 2 octaves) topped with tree clusters made of instanced low poly cones or alpha cut silhouette cards (8 to 14 m tall, clumped, gaps every 30 to 80 m). MultiMesh for the trees.
+  - Mid ridge: 380 to 520 m out, ribbon crest 60 to 100 m, smoother noise, a few saddles.
+  - Far ridge: 800 to 1200 m out, ribbon crest 140 to 230 m, very smooth, broad.
+- Target: seen from the yard centre at eye height the crest tops sit 7 to 14 degrees above the horizon, so they clear the wall top (about 6 degrees from the centre) by at least 1 degree everywhere; from y09 (catwalk deck) the band shows from 2 degrees up.
+- Material per layer: StandardMaterial3D, unshaded or lambert with roughness 1, no emission, disable_fog = true, colour = mix(layer base, horizon fog colour, haze) with base grey green (0.30, 0.32, 0.31) and haze 0.55 near, 0.75 mid, 0.88 far; read the fog colour from the WorldEnvironment at _ready so a fog tweak keeps the ridge in step. A vertical gradient (crest slightly darker than the base, base melting into the fog colour) so there is no hard bottom edge. Contrast against the sky: near 12 to 18 percent, mid 7 to 10, far 3 to 5.
+- No shadows, gi_mode disabled, visibility_range_end 1500, no collision, no lights. Triangle budget about 60k total (FPS is not a constraint, but there is no reason to spend more).
+- Prints HUB_RIDGE layers=3 trees=N tris=N min_clear_deg=X (min_clear_deg measured against the wall top from the yard centre and from the four yard quarter points).
+- Acceptance: y01, y03 and y09 show the ridge above the walls on the west, east and north sides; one extra probe frame looking south over the range roof shows it on the south side; LOOK_AUDIT neon 0 and median luma still 0.30 to 0.40; the judge rubric in specs/hub-judge-angles.md 4.6 passes (no detail, no saturated colour, no hard dark edge).
+
 ## 6. Dependencies on other briefs (read before starting a step)
 
 - i01 and i02 supply materials and lighting; every room script tags surfaces (concrete_wall, metal_painted, glass_dirty, rubber) and adds no lights beyond what practical_fixtures asks for (at most 96 lights, 12 shadowed).
@@ -283,11 +333,11 @@ Things the demo will show that break the new colour rule (only team red and blue
 - i04 and i05 are re-scoped: four weapons, a few sights and skins, light tactical runners, full body in first person (see those briefs).
 - The accent colour comes from team_colors.gd (a02's pick); the demo uses whatever the file says.
 
-## 7. Open questions for the lead or Ethan
+## 7. Open questions for the lead or Ethan (all answered Dec 14 2026, 1:11 PM ET)
 
-1. Sights and skins: the proposal is 3 sights (iron, holo, reflex) and 3 skins (black, olive, sand) on carbine, SMG and pistol (pistol keeps its RMR). Confirm the number.
-2. Team locker: one room tinted to the local team (west, red side) or two mirrored rooms (west red, east blue)? The proposal builds one at the west and flips its tint by team; a blue player still finds it on the west.
-3. SMG art: needs a concept or a reference image. The proposal is to model from the carbine's style and have Ethan approve one render first.
-4. Sound downloads: who downloads the CC0 Freesound files (login needed) and the Sonniss bundle?
-5. Real parkour bots (bot_parkour_planner) are not in the demo; the scripted runners stand in. Is that acceptable for the demo?
-6. A distant ridge or tree line silhouette above the hub walls was not added (Blackwater Ridge canon); say if you want it.
+1. Sights and skins: ANSWERED by the lead: 3 sights (iron, holo, reflex) and 3 skins (black, olive, sand). The pistol keeps its RMR.
+2. Team locker: ANSWERED by Ethan: one room tinted to the local team.
+3. SMG art: ANSWERED by Ethan: one reference render to approve first (sent to the lead), then the full model.
+4. Sound downloads: ANSWERED by Ethan: none for the demo; procedural ambience only (section 4).
+5. Scripted runners instead of real parkour bots: ANSWERED by the lead: approved for the demo, with a hang pose on ziplines until k04.
+6. Distant ridge or tree line: ANSWERED by Ethan: yes, overcast and hazy; step i08o.
