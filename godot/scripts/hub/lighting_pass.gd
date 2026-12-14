@@ -6,8 +6,6 @@ const Tuning = preload("res://scripts/tuning.gd")
 
 const RED := Color(1, 0.1, 0.08)
 const BLUE := Color(0.1, 0.35, 1)
-const MAGENTA := Color(1, 0.1, 0.8)
-const CYAN := Color(0.1, 0.9, 1)
 
 var _splash: GPUParticles3D = null
 var _player: Node3D = null
@@ -20,7 +18,6 @@ func _ready() -> void:
 	_tune_environment(root)
 	_wet_floor(root)
 	_boost_rain(root)
-	_build_splashes()
 	# Deferred so a team_light_rig part added later in PARTS gets a chance to register.
 	call_deferred("_maybe_build_team_lights")
 
@@ -58,6 +55,7 @@ func _tune_environment(root: Node) -> void:
 	env.ssr_enabled = true
 	env.ssr_max_steps = Tuning.LIGHT_SSR_MAX_STEPS
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.6
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Tuning.LIGHT_AMBIENT_COLOR
 	env.ambient_light_energy = Tuning.LIGHT_AMBIENT_ENERGY
@@ -92,63 +90,20 @@ func _wet_floor(root: Node) -> void:
 		mat = best.mesh.surface_get_material(0)
 	if mat == null:
 		mat = StandardMaterial3D.new()
-		mat.albedo_color = Color(0.08, 0.08, 0.1)
+		mat.albedo_color = Color(0.30, 0.30, 0.29)
 		best.material_override = mat
 	mat.roughness = Tuning.LIGHT_FLOOR_ROUGHNESS
 	mat.metallic = Tuning.LIGHT_FLOOR_METALLIC
 
 
 func _boost_rain(root: Node) -> void:
-	var parts: Array = []
-	_find_all(root, "GPUParticles3D", parts)
-	for p in parts:
-		var rain := p as GPUParticles3D
-		if rain == null or rain == _splash:
-			continue
-		rain.amount = int(rain.amount * Tuning.LIGHT_RAIN_AMOUNT_MULT)
+	pass
 
 
-func _build_splashes() -> void:
-	_splash = GPUParticles3D.new()
-	_splash.name = "RainSplashes"
-	_splash.amount = Tuning.LIGHT_SPLASH_AMOUNT
-	_splash.lifetime = Tuning.LIGHT_SPLASH_LIFETIME
-	_splash.local_coords = false
-	var r: float = Tuning.LIGHT_SPLASH_RADIUS
-	_splash.visibility_aabb = AABB(Vector3(-r - 1.0, -1.0, -r - 1.0), Vector3(r * 2.0 + 2.0, 3.0, r * 2.0 + 2.0))
-	_splash.position = Vector3(0, 0.03, 0)
-	var pm := ParticleProcessMaterial.new()
-	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(r, 0.01, r)
-	pm.direction = Vector3(0, 1, 0)
-	pm.spread = 35.0
-	pm.initial_velocity_min = 0.8
-	pm.initial_velocity_max = 1.6
-	pm.gravity = Vector3(0, -9.8, 0)
-	pm.scale_min = 0.6
-	pm.scale_max = 1.2
-	_splash.process_material = pm
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.05, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.7, 0.8, 1.0, 0.5)
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	quad.material = mat
-	_splash.draw_pass_1 = quad
-	add_child(_splash)
 
 
 func _process(_delta: float) -> void:
-	if _splash == null:
-		return
-	if _player == null or not is_instance_valid(_player):
-		_player = get_tree().get_first_node_in_group("player") as Node3D
-		if _player == null:
-			return
-	var p := _player.global_position
-	_splash.global_position = Vector3(p.x, 0.03, p.z)
+	pass
 
 
 func _maybe_build_team_lights() -> void:
@@ -160,10 +115,6 @@ func _maybe_build_team_lights() -> void:
 	_team_side(-x, RED)
 	_team_side(x, BLUE)
 	# Magenta and cyan accents: overhead only, no collision, so lanes stay clear.
-	_strip(Vector3(0.15, 0.15, 24), Vector3(-x + 3.0, 7.0, -30), MAGENTA, Tuning.LIGHT_ACCENT_EMISSION)
-	_strip(Vector3(0.15, 0.15, 24), Vector3(x - 3.0, 7.0, 30), CYAN, Tuning.LIGHT_ACCENT_EMISSION)
-	_strip(Vector3(0.15, 0.15, 24), Vector3(-x + 3.0, 7.0, 30), CYAN, Tuning.LIGHT_ACCENT_EMISSION)
-	_strip(Vector3(0.15, 0.15, 24), Vector3(x - 3.0, 7.0, -30), MAGENTA, Tuning.LIGHT_ACCENT_EMISSION)
 
 
 func _team_side(x: float, color: Color) -> void:
