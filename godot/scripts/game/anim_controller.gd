@@ -403,6 +403,17 @@ func clip_length(s: String) -> float:
 	return lib.get_animation(s).length if lib.has_animation(s) else 0.0
 
 
+## k01: true when the library has a clip with this name (state clips and EXTRA_CLIPS).
+func has_clip(n: String) -> bool:
+	return get_animation_library("").has_animation(n)
+
+
+## k01: the clip with this name, or null when absent. tablet_raise is full body: the wrist tablet uses only its LeftShoulder, LeftUpperArm, LeftLowerArm and LeftHand tracks.
+func get_clip(n: String) -> Animation:
+	var lib := get_animation_library("")
+	return lib.get_animation(n) if lib.has_animation(n) else null
+
+
 func play_position() -> float:
 	var pb := playback()
 	return pb.get_current_play_position() if pb != null else 0.0
