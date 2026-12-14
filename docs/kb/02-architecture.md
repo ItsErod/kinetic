@@ -92,6 +92,7 @@ G grenade, T inspect.
 | `nanobot_fx` | running nanobot assembly effects | fx/nanobot_assembly.gd (godot-duet) |
 | `objectives`, `map_markers` | Node3D markers the tablet map draws (meta map_color, map_label, team) | any objective script |
 | `map_geometry` | nodes whose BoxShape3D collision the tablet map outlines | level builders |
+| soldier_team_fx | scripts/game/soldier_team_fx.gd (D35), child of each soldier from soldier_factory (meta team_fx) | set_team, flash_hit, set_dead; signals flashed, died_dimmed, faded; listens to owner damaged, took_damage, died, respawned, spawned and game_events died(runner, killer) | nearest FX_LIGHT_MAX soldiers get a team OmniLight3D |
 | quality_presets | scripts/visual/quality_presets.gd (c98) | apply(preset) Low, Medium, High, Ultra; get_preset(); signal preset_changed(name); saved in user://graphics.cfg | settings_store quality key forwards to it |
 | anim_lod | godot/scripts/game/anim_lod.gd | register(soldier), unregister(soldier), set_budget_ms(ms), get_stats() -> {count, avg_update_ms, frame_ms, budget_ms, lod_scale, near_m, far_m, levels}, level_of, updates_of, step(delta); puts registered AnimTrees in manual mode | D34 |
 | anim_ledge | godot/scripts/game/anim_ledge.gd | SkeletonModifier3D on every controller driven body (anim_controller add_ledge_layer); reads optional keys ledge, ledge_dir, ledge_pull plus aiming or firing; apply(sk, inputs, delta), static hand_targets(cycle, dir); weight, phase, hands, last_amounts | D33 |

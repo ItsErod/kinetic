@@ -488,3 +488,28 @@ const LOD_BUDGET_MS := 1.5
 const LOD_COST_WINDOW := 30
 const LOD_SCALE_STEP := 0.9
 const LOD_SCALE_MIN := 0.4
+
+# D35 soldier team effects (game/soldier_team_fx.gd).
+## Team colours used when no team_manager node is running (same hex as team_manager.gd).
+const FX_RED := Color("#ff2a3a")
+const FX_BLUE := Color("#2a7bff")
+const FX_NONE := Color(0.75, 0.82, 0.9)
+## Hit flash: white fading to the team colour over FX_FLASH_TIME, with this much extra emission energy at the start.
+const FX_FLASH_TIME := 0.12
+const FX_FLASH_BOOST := 4.0
+## Team fresnel rim on the strips and visor (soldier_shading puts 0.22 on the armor; this reads stronger at speed).
+const FX_RIM := 0.6
+## Faint team light on the nearest soldiers only.
+const FX_LIGHT_MAX := 6
+const FX_LIGHT_RANGE := 3.0
+const FX_LIGHT_ENERGY := 0.35
+const FX_LIGHT_HEIGHT := 1.2
+const FX_LIGHT_INTERVAL := 0.2
+## Death: glow goes grey over FX_DEAD_DIM, then after FX_FADE_DELAY (the death animation) the body fades over FX_FADE_TIME.
+const FX_DEAD_COLOR := Color(0.32, 0.33, 0.34)
+const FX_DEAD_ENERGY := 0.15
+const FX_DEAD_DIM := 0.4
+const FX_FADE_DELAY := 0.9
+const FX_FADE_TIME := 0.6
+## How often the effect checks whether soldier_shading rewrote the strip or visor (then it puts its rim back).
+const FX_RECHECK := 0.25
