@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M3 2026-12-13T22:30:28-05:00 Concept book for model and texture vibe
+
+Priority: now
+
+Ethan wants a concept book he can browse to pick the vibe for KINETIC models and textures. Spin up a subagent if you can. Search the web for references he might like, grounded in docs/kb/00-vision.md: Mirror's Edge 2008 clean realism, Blade Runner 2049 and Titanfall, battle tested near future military facility, red vs blue team lighting, soldier armor, carbines and blades, wrist tablet, hub architecture, materials (concrete, painted metal, worn plastics, emissive trim). Write docs/kb/concept-book/ on godot-duet: README.md plus one page per theme (environment, soldiers and armor, weapons, tablet and HUD, materials and textures, lighting). For each theme give 3 to 5 distinct vibe directions, each with a short name, a few sentences on the look, a palette as hex codes, material notes, and 5 to 10 reference links with one line each (source page URLs, credit the artist or site). Store links only: never commit downloaded third party images to the repo. Never use or link SM-237 or DissonantVoid content. No em dashes. End each page with a pick list so Ethan can choose a direction per theme. Ack in duet-ack.md and post a status line when each page lands.
+
 ## M2 2026-12-13T22:28:56-05:00 Wrist tablet: tablet arm D37 and loadout page D38
 
 Priority: next job
