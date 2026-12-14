@@ -108,6 +108,9 @@ static func set_team(team: String) -> void:
 	else:
 		CYAN = Color(0.92, 0.94, 0.96)
 
+static func accent() -> Color:
+	return CYAN
+
 static func self_test() -> bool:
 	var t := build_theme()
 	if t == null:
