@@ -429,3 +429,14 @@ const ZIP_WHINE_PITCH_MAX := 1.6
 const ZIP_MIN_RIDE_SPEED := 4.5       # uphill never slows below this, so every line rides both ways
 const ZIP_SLOPE_FULL := 0.08          # cable grade (rise over run) that gives the full ZIP_ACCEL
 const ZIP_SNAP_TIME := 0.12           # s to ease from the grab point onto the hang point
+
+# Jump pads (props/jump_pad.gd, hub/hub_jump_pads.gd)
+const JUMP_PAD_COOLDOWN := 0.6  # s before the same body can be launched by the same pad again
+const JUMP_PAD_KEEP_H := 0.55  # fraction of the body's horizontal speed kept on launch
+# Apex = v^2 / (2 * GRAVITY). At GRAVITY 32, 13.5 m/s only reaches ~2.85 m, so the ~7.5 m apex
+# the design asks for needs sqrt(2 * 32 * 7.5) = ~21.9 m/s.
+const JUMP_PAD_UP_SPEED := 21.9
+const JUMP_PAD_FWD_SPEED := 9.0
+const JUMP_PAD_FOV_KICK := 8.0  # degrees
+const JUMP_PAD_SHAKE := 0.15  # trauma
+const JUMP_PAD_PULSE_HZ := 1.5
