@@ -28,6 +28,7 @@ const PARTS := [
 	"res://scripts/hub/stencil_decal.gd",
 	"res://scripts/visual/gi_rig.gd",
 	"res://scripts/hub/hub_dressing.gd",
+	"res://scripts/fx/dust_shafts.gd",
 	"res://scripts/hub/parkour_course.gd",
 	"res://scripts/hub/hub_ziplines.gd",
 	"res://scripts/hub/hub_jump_pads.gd",
