@@ -104,6 +104,23 @@ G grenade, T inspect.
 | `leaderboard_mock` | offline server for leaderboard_client mock mode (handle, serve) | net/leaderboard_mock.gd (godot-duet) |
 | `team_score_banner` | top of screen red vs blue score and clock | match/team_score_banner.gd (godot-duet) |
 
+
+### Optional anim state keys (Duet, D28, Dec 13, 11:40 PM ET)
+
+The anim state contract (05-decisions.md) stays the required set. Duet's animation code also reads these optional keys
+when present, so a player, bot or remote player may add them; missing keys fall back as noted.
+
+| Key | Type | Read by | Meaning and fallback |
+| --- | --- | --- | --- |
+| state | String | anim_controller | Forces the state by name (remote players can send the sender's state); otherwise picked from the other keys |
+| vertical_speed | float | anim_controller | Rise or fall speed in m/s; falls back to vel_local.y |
+| mantle_height | float | anim_controller, anim_parkour | Ledge height above the feet; at or under VAULT_MAX_HEIGHT picks vault, also sets hand plant height |
+| ledge, ledge_hang | bool | anim_controller | Hanging on a ledge (ledge_hang state) |
+| slide_kick | bool | anim_controller | Slide kick (movement melee) while sliding |
+| wallrunning | bool | anim_controller | Set false to keep wallrun_side without the wall run state (default true) |
+| mantle | bool | anim_controller | Alias of mantling |
+| reloading, firing, aim_amount, turn_rate | bool, float | anim_aim | Already in the contract; anim_aim uses them on third person soldiers only |
+
 ## Game event signals
 
 Emitted by any node in group `game_events`. Listeners connect only to names they know and accept fewer
