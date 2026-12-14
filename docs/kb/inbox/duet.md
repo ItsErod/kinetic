@@ -17,6 +17,12 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M4 2026-12-13T22:35:27-05:00 Visuals are P0: PSX removed, D39 to D41 shading jobs
+
+Priority: next job
+
+Visuals are now priority zero for every worker and Ethan's words were: "the game still looks like shit, we NEED TO FOCUS ON VISUALS". Read docs/kb/briefs/visuals-overhaul.md (git fetch origin, then git show origin/kb:docs/kb/briefs/visuals-overhaul.md), the diagnosis section first, and docs/kb/05-decisions.md (the PSX removal entry at the bottom).\n\n1. The PSX and low poly view is removed entirely (Ethan: "get rid of the poly view, I don't like it"). No toggle, no debug option. Claude's job c90 deletes the post process, the F7 action and the PSX props. In your own files remove any PSX, low poly, 350 triangle or nearest filter wording and code (for example the psx key in tests/duet/test_profile_store.gd: rename it to fov), and never use TEXTURE_FILTER_NEAREST.\n2. Three new jobs, run them right after D37 and D38 (the wrist tablet jobs), before the rest of your queue:\nD39 First person body and viewmodel shading. Realistic PBR hands, gloves and sleeves, a viewmodel on visual layer 18 that Claude renders with its own narrower fov, a faint team colored rim light (red or blue) so the arms read at dusk, no clipping into walls, and weapon materials with edge wear. Use godot/scripts/visual/soldier_materials.gd and weapon_material.gd when they exist (M5 jobs M5206 and M5205, check ResourceLoader.exists) and fall back to your own StandardMaterial3D if not.\nD40 Soldier realistic PBR. Armor plates, woven fabric normal, rubber boots and gloves, a glossy dark visor, emissive team strips, a damage flash and a team rim light, all on the shared skeleton and layer rules (19 and 20). Clean Mirror's Edge proportions and uncluttered forms.\nD41 Cleanup and checks. Nothing in godot/scripts/game uses nearest filtering, dither or low poly rules; update your headless tests; add a short note to godot/docs/duet-*.md on how your materials are meant to be lit.\n3. Never open the Godot engine or editor to look at things. Use headless Godot for tests only. Screenshots come from the quiet EXE probe mode (--probe --probe-out), which Claude's review jobs run.\nAck this message with one line when you have read it, then continue.
+
 ## M3 2026-12-13T22:30:28-05:00 Concept book for model and texture vibe
 
 Priority: now
