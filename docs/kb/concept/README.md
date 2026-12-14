@@ -1,7 +1,7 @@
 # KINETIC concept page
 
 The visual target for every model, texture, material, lighting pass and UI screen in KINETIC.
-Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 10:58 PM ET.
+Read this with [00-vision.md](../00-vision.md) before any visual job. Updated Dec 13 2026, 11:05 PM ET.
 
 ## Realism bar (Ethan, Dec 13 2026, about 10:41 PM ET: "I want them to look less like AI")
 
@@ -194,13 +194,49 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#2A2C2E` bezel, `#7E8C90` map grey, `#C9D6DA` UI
 - Materials: Rubber armored bezel, matte screen.
 
-### Visor HUD (candidate) (older glossy version, realism redo pending)
+### Visor HUD (candidate)
 
 ![Visor HUD](visor_hud.jpg)
 
-- Caption: Looking out through a helmet visor with faint amber HUD marks (health arc, compass, ammo). HUD colour is player customizable.
+- Caption: Realism redo: looking out through a helmet visor with faint amber marks. Superseded for the in game HUD by the locked HUD direction below; kept as reference for a possible helmet view.
 - Palette: `#FF9A2E` HUD amber default, `#3A3D42` visor rim
 - Materials: Curved visor glass with smudges, dark rim.
+
+### Tablet loadout screen (candidate)
+
+![Tablet loadout screen](tablet_loadout.jpg)
+
+- Caption: Loadout page on the rugged tablet: carbine and pistol silhouettes with attachment slots, armory blurred behind. In game the tablet is on the left forearm.
+- Palette: `#2A2C2E` bezel, `#1A1C1E` screen, `#C9D6DA` UI lines, `#C1302C` lamp
+- Materials: Rubber armored bezel, matte screen, worn glove.
+
+### Tablet customize screen (candidate)
+
+![Tablet customize screen](tablet_customize.jpg)
+
+- Caption: Customize page: soldier figure plus camo and team trim swatches (urban grey, olive, sand, red, blue), locker room blurred behind.
+- Palette: `#2A2C2E` bezel, `#8A8A86` urban grey, `#5C5E44` olive, `#C1302C` red, `#2E64C8` blue
+- Materials: Rubber armored bezel, matte screen, worn glove.
+
+## Player model references (candidate, for the Blender player model)
+
+Used by [briefs/player-model.md](../briefs/player-model.md). Contact sheet of this round: [v3sheet.jpg](v3sheet.jpg).
+
+### Player turnaround sheet (candidate)
+
+![Player turnaround sheet](player_turnaround.jpg)
+
+- Caption: Front, side and back in a neutral A pose. Grounded special forces with light armor: helmet with headset, tinted glasses, balaclava, slim plate carrier with pouches, charcoal combat shirt and pants, knee pads, gloves, boots, rugged tablet on the left forearm.
+- Palette: `#3B3C39` fatigues, `#4E4C44` carrier, `#55534C` helmet, `#9A9890` backdrop
+- Materials: Nylon and ripstop, light plates, rubber boots, leather gloves. Team trim mask areas are the plain white bands: both shoulders, around the helmet, and the carrier edge. These become the red or blue team mask channel.
+
+### Left forearm tablet mount (candidate)
+
+![Left forearm tablet mount](forearm_tablet_mount.jpg)
+
+- Caption: Close up of the left forearm: worn glove, sleeve, rugged tablet in a molded cradle with two nylon straps, steel buckles and a quick release. The red sleeve band is a team trim area.
+- Palette: `#2C2E2F` tablet, `#3E3D38` sleeve, `#1E1E1E` glove, `#A8302B` team band
+- Materials: Rubber bezel, polymer cradle, nylon straps, steel buckles, worn glove leather.
 
 ## Boards
 
@@ -212,17 +248,17 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#9A968E` concrete, `#5C6248` olive, `#1E1F21` polymer
 - Materials: Reference for MaterialLib texture sets at 1 to 2 m.
 
-### Lighting mood board (candidate) (older glossy version, realism redo pending)
+### Lighting mood board (candidate)
 
 ![Lighting mood board](lighting_moodboard.jpg)
 
-- Caption: Same atrium under six practical lighting states: red, blue, overcast, sunbeams, alarm, red vs blue split.
+- Caption: Realism redo: the same concrete atrium under six practical lighting states: red, blue, overcast, sunbeams, red alarm, half red half blue.
 - Palette: `#C1302C` red, `#2F66C8` blue, `#8C949A` overcast
 - Materials: Reference for world_look.gd presets, GI and fog.
 
 ## Alternates
 
-### Alternate A: overgrown ruin (alternate) (older glossy version, realism redo pending)
+### Alternate A: overgrown ruin (alternate)
 
 ![Alternate A: overgrown ruin](alt_A_overgrown_ruin.jpg)
 
@@ -230,7 +266,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#3E4E3A` moss, `#C1302C` red lamp
 - Materials: Wet concrete, moss, rust.
 
-### Alternate B: white clean facility (alternate) (older glossy version, realism redo pending)
+### Alternate B: white clean facility (alternate)
 
 ![Alternate B: white clean facility](alt_B_white_clean.jpg)
 
@@ -238,7 +274,7 @@ Avoid glossy CGI surfaces, floor fog, symmetrical hero poses, glowing trim every
 - Palette: `#E1E3E8` white, `#C1302C` red, `#2F66C8` blue
 - Materials: Smooth white concrete, glass.
 
-### Alternate C: neon city night (alternate) (older glossy version, realism redo pending)
+### Alternate C: neon city night (alternate)
 
 ![Alternate C: neon city night](alt_C_neon_night.jpg)
 

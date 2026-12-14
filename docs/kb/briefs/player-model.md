@@ -6,6 +6,8 @@ Ethan's order (Dec 13, 2026): the FIRST Blender job is his player model, with fi
 
 Approved for the look: docs/kb/concept/locked_soldiers.jpg and locked_tablet_menu.jpg (also helmet_closeup.jpg, armor_variants.jpg). Ethan wants it LESS AI looking: grounded like real special forces, light armor plates over technical fabric, matte helmet with a small visor, gloves, knee pads, boots, pouches, only a thin team emissive accent, and a rugged tablet strapped to the LEFT forearm. Matte materials, believable wear, restrained palette, red (#E3262E) and blue (#2E7DFF) light as the main colour.
 
+Model references (Dec 13, 11:05 PM ET, candidate): docs/kb/concept/player_turnaround.jpg (front, side, back, A pose; the plain white bands on the shoulders, around the helmet and on the carrier edge are the team trim mask areas) and docs/kb/concept/forearm_tablet_mount.jpg (left forearm tablet cradle, straps, buckles, quick release). Use these as the main shape and proportion reference for the body, armor, FP arms and tablet mount. See docs/kb/concept/README.md.
+
 ## Pipeline facts
 
 - Blender 5.3.1 portable on the Gaming PC, ALWAYS through C:\Users\ethan\kinetic-refs\pipeline\blender\run-blender.ps1 (forces --background, pauses Ollama, serializes runs). Never blender.exe directly, never a window, never the Godot editor (headless Godot only for import; screenshots only with the built EXE hidden and muted on the private hidden desktop, no mouse capture, no focus steal).
