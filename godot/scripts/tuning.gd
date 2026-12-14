@@ -245,3 +245,15 @@ const COURSE_EDGE_GLOW := 4.0
 const COURSE_ARROW_GLOW := 3.0
 const COURSE_LABEL_H := 4.5
 const COURSE_SAVE_PATH := "user://course.cfg"
+
+# Range challenge (time attack, scored on fastest final time; lower is better)
+const RANGE_GOLD_MS := 15000     # final time at or under this earns gold
+const RANGE_SILVER_MS := 19000   # final time at or under this earns silver
+const RANGE_BRONZE_MS := 25000   # final time at or under this earns bronze
+const RANGE_TARGET_COUNT := 12   # pop-ups in the fixed sequence
+const RANGE_PAIR_COUNT := 4      # the last this many pop two at a time
+const RANGE_TARGET_UP := 3.0     # seconds a pop-up stays before it retracts
+const RANGE_MISS_PENALTY_MS := 1000  # per retracted target
+const RANGE_PAR_SHOTS := 24          # shots allowed before the shot penalty starts
+const RANGE_SHOT_BLOCK := 10         # shots per penalty block over par (partial blocks count)
+const RANGE_SHOT_PENALTY_MS := 400   # per block of shots over par

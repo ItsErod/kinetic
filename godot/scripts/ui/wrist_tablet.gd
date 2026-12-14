@@ -18,6 +18,7 @@ var speed_label: Label = null
 var ammo_label: Label = null
 var kills_label: Label = null
 var challenge_label: Label = null
+var result_label: Label = null
 
 
 func _ready() -> void:
@@ -58,6 +59,10 @@ func _build_viewport() -> void:
 	ammo_label = _make_label(box, "AMMO 30")
 	kills_label = _make_label(box, "TARGETS DOWN 0")
 	challenge_label = _make_label(box, "ENTER start range challenge")
+	result_label = _make_label(box, "")
+	result_label.add_theme_font_size_override("font_size", 18)
+	result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result_label.custom_minimum_size = Vector2(472, 0)
 	_make_label(box, "TAB lower")
 
 
@@ -189,10 +194,40 @@ func _update_challenge_label(tree: SceneTree) -> void:
 	var ch = tree.get_first_node_in_group("range_challenge")
 	if ch == null:
 		challenge_label.text = "RANGE CHALLENGE -"
+		if result_label != null:
+			result_label.text = ""
 		return
+	var time_attack: bool = ch.has_method("is_time_attack") and ch.is_time_attack()
+	if not time_attack:
+		if result_label != null:
+			result_label.text = ""
+		if bool(ch.get("running")):
+			challenge_label.text = "RUN %d PTS  %.1fs" % [int(ch.get("score")), float(ch.get("time_left"))]
+		elif bool(ch.get("counting_down")):
+			challenge_label.text = "RANGE CHALLENGE GET READY"
+		else:
+			challenge_label.text = "ENTER start range challenge  BEST %d" % int(ch.get("best_score"))
+		return
+
+	var best_ms: int = int(ch.get("best_time_ms"))
 	if bool(ch.get("running")):
-		challenge_label.text = "RUN %d PTS  %.1fs" % [int(ch.get("score")), float(ch.get("time_left"))]
+		var pen: int = int(ch.penalty_ms()) if ch.has_method("penalty_ms") else 0
+		challenge_label.text = "TIME %s  PEN +%.1fs  %d/%d" % [
+			_fmt(ch, int(ch.raw_ms()) if ch.has_method("raw_ms") else 0), pen / 1000.0,
+			int(ch.get("kills")), int(ch.get("targets_total"))]
+		if result_label != null:
+			result_label.text = "MISS %d  SHOTS %d  BEST %s" % [int(ch.get("misses")), int(ch.get("shots_fired")),
+				_fmt(ch, best_ms) if best_ms > 0 else "-"]
 	elif bool(ch.get("counting_down")):
-		challenge_label.text = "RANGE CHALLENGE GET READY"
+		challenge_label.text = "TIME ATTACK GET READY"
 	else:
-		challenge_label.text = "ENTER start range challenge  BEST %d" % int(ch.get("best_score"))
+		var medal := str(ch.get("best_medal")).to_upper()
+		challenge_label.text = "ENTER time attack  BEST %s %s" % [_fmt(ch, best_ms) if best_ms > 0 else "-", medal if best_ms > 0 else ""]
+		if result_label != null:
+			result_label.text = str(ch.get("result_line")) if bool(ch.get("has_result")) else ""
+
+
+func _fmt(ch, ms: int) -> String:
+	if ch != null and ch.has_method("format_ms"):
+		return str(ch.format_ms(ms))
+	return "%.3fs" % (ms / 1000.0)
