@@ -472,3 +472,19 @@ const LEDGE_BLEND_IN := 0.12
 const LEDGE_DROP_TIME := 0.25
 ## One handed shooting: the right hand leaves the ledge and points here (skeleton space, added to the pull rise).
 const LEDGE_AIM_TARGET := Vector3(0.12, 1.5, -0.7)
+
+# --- Animation level of detail (D34 anim_lod.gd) ---
+## Distances (metres from the player camera) at full LOD scale: full rate with IK inside LOD_NEAR, half rate without
+## IK up to LOD_FAR, a quarter rate and the plain clip pose (no procedural layers) beyond.
+const LOD_NEAR := 15.0
+const LOD_FAR := 40.0
+const LOD_MID_DIVISOR := 2
+const LOD_FAR_DIVISOR := 4
+## Soldiers outside the camera view update at this rate (Hz).
+const LOD_HIDDEN_HZ := 5.0
+## Frame budget for all soldier animation updates (ms), the frames averaged, and how the distances shrink when over
+## budget (times LOD_SCALE_STEP per check, down to LOD_SCALE_MIN) and grow back when under 70 percent of it.
+const LOD_BUDGET_MS := 1.5
+const LOD_COST_WINDOW := 30
+const LOD_SCALE_STEP := 0.9
+const LOD_SCALE_MIN := 0.4

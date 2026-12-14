@@ -29,6 +29,7 @@ const PARTS := [
 	"res://scripts/tablet/tablet_messages_feed.gd",
 	"res://scripts/ui/visor_hud.gd",
 	"res://scripts/game/body_assembly.gd",
+	"res://scripts/game/anim_lod.gd",
 ]
 
 
