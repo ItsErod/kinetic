@@ -53,3 +53,26 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 
 - Subject: `worker(<name>): <job id> <short title>` for worker jobs, for example `worker(duet): D14 tablet map page`.
 - One job per commit. Push after every job.
+
+## Contested files get split, not fought over (Ethan, Dec 13 2026)
+
+- When two workers need the same file, nobody overwrites the other. Split the file instead: move the shared part
+  into a new, smaller file (a component, helper or data script) that each side calls, and give each worker its own file.
+- The worker that hits the conflict does the split in its own job, records it in 05-decisions.md (old file, new files,
+  who owns each) and adds the new files to the ownership table in 02-architecture.md.
+- Integrator files (main.gd PARTS list, project settings) are append only. If a job needs more than an append, it asks
+  in questions/ and the integrator (Claude Code) does the split.
+- Never revert, reformat or rename another worker's code to make room for yours.
+
+## Pipeline rules (Ethan, Dec 13 2026)
+
+- Everything runs 24/7 and restarts on its own after a reboot or login.
+- Claude Code reviews and merges other branches in a batch every 30 minutes. A batch that breaks the full gate is
+  reverted on godot-port with a plain revert commit (never a force push) and a fix chunk is queued on the side.
+- Full gate after each batch: godot/tools/gate.ps1 plus the pipeline checks (headless boot of the main scene for
+  600 frames, the scripted playtest route when `godot/tests/playtest_route.gd` exists and prints PLAYTEST OK, and a
+  frame time budget of 16.7 ms p95 read from a `FRAMETIME p95_ms=<n>` line in that playtest output).
+- Failed jobs escalate to a stronger worker: M1, then M5, then Gaming PC, then Claude Code.
+- Local model queues refill themselves: under 5 open jobs, the worker adds 10 small jobs aimed at P1 to P11 and logs
+  them in docs/kb/refill/<machine>.md.
+- Claude Code stays inside Ethan's plan. No extra usage, no API keys. When the plan limit hits, it waits for the reset.
