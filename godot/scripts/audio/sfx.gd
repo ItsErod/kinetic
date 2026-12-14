@@ -1,14 +1,28 @@
 extends Node
 ## Procedural audio: gunshot, reload clicks, footsteps, landing thump, rain bed and thunder.
 ## Every sample is generated once at startup as 16-bit mono PCM in an AudioStreamWAV.
+## Sound pass 2: carbine shot (crack + thump + short tail, sfx_recipes recipe synthesised locally),
+## room reverb on the SFX bus, shorter tail outdoors when "reverb_zone" triggers exist,
+## positional enemy bot shots, and the bus mix (SFX -4, Ambient -12, UI -8).
+## Footsteps and landings are skipped when a "footsteps" or "movement_sfx" node owns them.
 
 const MIX_RATE := 22050
 const GUN_VOICES := 4
 const STEP_VOICES := 2
+const BOT_VOICES := 6
+const BUSES_PATH := "res://scripts/audio/audio_buses.gd"
+const MIX_DB := {"SFX": -4.0, "Ambient": -12.0, "Ambience": -12.0, "UI": -8.0}
+const ROOM_SIZE := 0.35
+const ROOM_WET := 0.18
+const BOT_UNIT_SIZE := 14.0
+const BOT_MAX_DISTANCE := 80.0
 
 var _rng := RandomNumberGenerator.new()
 
 var _snd_shot: AudioStreamWAV
+var _shots_room: Array = []
+var _shots_outdoor: Array = []
+var _snd_bot_shot: AudioStreamWAV
 var _snd_click_a: AudioStreamWAV
 var _snd_click_b: AudioStreamWAV
 var _snd_steps: Array = []
@@ -18,6 +32,10 @@ var _snd_thunder: AudioStreamWAV
 
 var _gun_players: Array = []
 var _gun_voice := 0
+var _bot_players: Array = []
+var _bot_voice := 0
+var _bot_ammo: Dictionary = {}
+var _bot_scan := 0.0
 var _step_players: Array = []
 var _step_voice := 0
 var _rain_player: AudioStreamPlayer
@@ -39,14 +57,21 @@ var _thunder_timer := 0.0
 func _ready() -> void:
 	add_to_group("sfx")
 	_rng.randomize()
+	_setup_buses()
 	_do_footsteps = not _footsteps_wired()
 	_build_samples()
 	_build_players()
+	_reroute_part_players()
 	_thunder_timer = _rng.randf_range(12.0, 30.0)
 
 
+func _movement_owned() -> bool:
+	return get_tree().get_first_node_in_group("footsteps") != null \
+		or get_tree().get_first_node_in_group("movement_sfx") != null
+
+
 func _footsteps_wired() -> bool:
-	if get_tree().get_first_node_in_group("footsteps") != null:
+	if _movement_owned():
 		return true
 	var main_script = null
 	var p := get_parent()
@@ -56,8 +81,10 @@ func _footsteps_wired() -> bool:
 		var consts: Dictionary = main_script.get_script_constant_map()
 		if consts.has("PARTS"):
 			for path in consts["PARTS"]:
-				if str(path) == "res://scripts/audio/footstep_audio.gd":
-					return true
+				var sp := str(path)
+				if sp == "res://scripts/audio/footstep_audio.gd" or sp == "res://scripts/audio/movement_sfx.gd":
+					if ResourceLoader.exists(sp):
+						return true
 	return false
 
 
@@ -67,6 +94,100 @@ func _bus(primary: String, alt: String = "") -> StringName:
 	if alt != "" and AudioServer.get_bus_index(alt) != -1:
 		return StringName(alt)
 	return &"Master"
+
+
+# ---------------------------------------------------------------- buses and mix
+
+func _setup_buses() -> void:
+	var buses_script: Script = null
+	if ResourceLoader.exists(BUSES_PATH):
+		buses_script = load(BUSES_PATH)
+	if buses_script != null and buses_script.has_method("ensure"):
+		buses_script.call("ensure")
+	else:
+		for bus_name in ["SFX", "Ambient", "UI"]:
+			_add_bus(bus_name)
+	if AudioServer.get_bus_index("Ambient") == -1 and AudioServer.get_bus_index("Ambience") == -1:
+		_add_bus("Ambient")
+	_apply_mix(buses_script)
+	_setup_room_reverb()
+
+
+func _add_bus(bus_name: String) -> void:
+	if AudioServer.get_bus_index(bus_name) != -1:
+		return
+	AudioServer.add_bus()
+	var idx := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(idx, bus_name)
+	AudioServer.set_bus_send(idx, &"Master")
+
+
+func _apply_mix(buses_script: Script) -> void:
+	# Master stays at 0 dB and is owned by the settings menus. Only buses still at their
+	# untouched 0 dB default get the mix, so saved user volumes are never overwritten.
+	for bus_name in MIX_DB:
+		var idx := AudioServer.get_bus_index(bus_name)
+		if idx == -1 or not is_zero_approx(AudioServer.get_bus_volume_db(idx)):
+			continue
+		var db: float = MIX_DB[bus_name]
+		if buses_script != null and buses_script.has_method("set_volume"):
+			buses_script.call("set_volume", bus_name, db_to_linear(db))
+		else:
+			AudioServer.set_bus_volume_db(idx, db)
+
+
+func _room_reverb() -> AudioEffectReverb:
+	var idx := AudioServer.get_bus_index("SFX")
+	if idx == -1:
+		return null
+	for i in AudioServer.get_bus_effect_count(idx):
+		var fx := AudioServer.get_bus_effect(idx, i)
+		if fx is AudioEffectReverb:
+			return fx
+	return null
+
+
+func _setup_room_reverb() -> void:
+	var idx := AudioServer.get_bus_index("SFX")
+	if idx == -1 or _room_reverb() != null:
+		return
+	var rv := AudioEffectReverb.new()
+	rv.room_size = ROOM_SIZE
+	rv.wet = ROOM_WET
+	rv.dry = 1.0
+	rv.damping = 0.5
+	# Ahead of any limiter so the limiter catches the reverb too.
+	AudioServer.add_bus_effect(idx, rv, 0)
+
+
+func _reroute_part_players() -> void:
+	# Parts that ran before the buses existed fell back to Master; move them onto the mix.
+	var routes := {"movement_sfx": "SFX", "hit_feedback_sfx": "SFX", "footsteps": "SFX", "ui_sounds": "UI"}
+	for group in routes:
+		var target: String = routes[group]
+		if AudioServer.get_bus_index(target) == -1:
+			continue
+		for n in get_tree().get_nodes_in_group(group):
+			for c in n.get_children():
+				if (c is AudioStreamPlayer or c is AudioStreamPlayer3D) and c.bus == &"Master":
+					c.bus = StringName(target)
+
+
+## True when reverb_zone triggers exist and the player is in none of them (or in an "outdoor" one).
+func _is_outdoors() -> bool:
+	var zones := get_tree().get_nodes_in_group("reverb_zone")
+	if zones.is_empty():
+		return false
+	var pl := get_tree().get_first_node_in_group("player") as Node3D
+	if pl == null:
+		return false
+	for zn in zones:
+		var area := zn as Area3D
+		if area == null or not area.is_inside_tree():
+			continue
+		if area.overlaps_body(pl):
+			return str(area.get_meta("zone", "room")) == "outdoor"
+	return true
 
 
 # ---------------------------------------------------------------- sample generation
@@ -91,6 +212,7 @@ func _make_wav(samples: PackedFloat32Array, loop: bool = false) -> AudioStreamWA
 
 func _build_samples() -> void:
 	_snd_shot = _make_wav(_gen_shot())
+	_build_carbine()
 	_snd_click_a = _make_wav(_gen_click(3200.0, 0.035))
 	_snd_click_b = _make_wav(_gen_click(2100.0, 0.05))
 	for i in 3:
@@ -117,6 +239,79 @@ func _gen_shot() -> PackedFloat32Array:
 		var thump := sin(phase) * exp(-t * 16.0) * 0.9
 		out[i] = (crack + body + thump) * 0.8
 	return out
+
+
+func _build_carbine() -> void:
+	# Same crack / thump / tail recipe as sfx_recipes.gd, synthesised locally: on Godot 4.8 the
+	# recipe library's _wav() assigns AudioStreamWAV.length (not a property) and errors on every call.
+	for v in 3:
+		_shots_room.append(_make_wav(_gen_carbine(0.24, 0.42)))
+		_shots_outdoor.append(_make_wav(_gen_carbine(0.09, 0.22)))
+	_snd_bot_shot = _make_wav(_gen_distant_shot())
+
+
+## Sharp crack (bright noise + snap transient), low pitch-dropping thump, short low-passed tail.
+func _gen_carbine(tail_len: float, tail_gain: float) -> PackedFloat32Array:
+	var n := int(MIX_RATE * (0.03 + tail_len))
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var crack_a := _lp_alpha(9500.0)
+	var tail_a := _lp_alpha(1300.0)
+	var crack_lp := 0.0
+	var tail_lp := 0.0
+	var phase := 0.0
+	var snap_phase := 0.0
+	var boom_n := MIX_RATE * 0.17
+	var tail_start := MIX_RATE * 0.028
+	for i in n:
+		var t := float(i) / MIX_RATE
+		crack_lp += crack_a * (_rng.randf_range(-1.0, 1.0) - crack_lp)
+		var crack := crack_lp * pow(maxf(1.0 - t / 0.035, 0.0), 4.0) * 0.75
+		snap_phase += TAU * 2400.0 / MIX_RATE
+		var snap := sin(snap_phase) * pow(maxf(1.0 - t / 0.008, 0.0), 2.0) * 0.5
+		var boom := 0.0
+		if i < boom_n:
+			var bt := float(i) / boom_n
+			phase += TAU * lerpf(150.0, 42.0, bt) / MIX_RATE
+			boom = sin(phase) * pow(1.0 - bt, 2.4) * 0.85
+		var tail := 0.0
+		if i >= tail_start:
+			var tt := (float(i) - tail_start) / (MIX_RATE * tail_len)
+			tail_lp += tail_a * (_rng.randf_range(-1.0, 1.0) - tail_lp)
+			tail = tail_lp * pow(maxf(1.0 - tt, 0.0), 2.6) * tail_gain * 2.0
+		out[i] = crack + snap + boom + tail
+	return _normalize(out, 0.92)
+
+
+## Bot shots heard at range: no crack sizzle, mostly thump and body.
+func _gen_distant_shot() -> PackedFloat32Array:
+	var n := int(MIX_RATE * 0.2)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var a := _lp_alpha(1800.0)
+	var lp := 0.0
+	var phase := 0.0
+	for i in n:
+		var u := float(i) / n
+		lp += a * (_rng.randf_range(-1.0, 1.0) - lp)
+		phase += TAU * lerpf(120.0, 45.0, u) / MIX_RATE
+		out[i] = (lp * 1.6 + sin(phase)) * pow(1.0 - u, 2.2)
+	return _normalize(out, 0.8)
+
+
+func _lp_alpha(hz: float) -> float:
+	return 1.0 - exp(-TAU * hz / MIX_RATE)
+
+
+func _normalize(buf: PackedFloat32Array, target: float) -> PackedFloat32Array:
+	var pk := 0.0
+	for v in buf:
+		pk = maxf(pk, absf(v))
+	if pk > 0.0001:
+		var k := target / pk
+		for i in buf.size():
+			buf[i] *= k
+	return buf
 
 
 func _gen_click(freq: float, length: float) -> PackedFloat32Array:
@@ -223,6 +418,17 @@ func _build_players() -> void:
 		s.volume_db = -16.0
 		add_child(s)
 		_step_players.append(s)
+	for i in BOT_VOICES:
+		var b := AudioStreamPlayer3D.new()
+		b.bus = sfx_bus
+		b.unit_size = BOT_UNIT_SIZE
+		b.max_distance = BOT_MAX_DISTANCE
+		b.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+		b.max_db = 0.0
+		b.volume_db = -10.0
+		b.stream = _snd_bot_shot
+		add_child(b)
+		_bot_players.append(b)
 	_rain_player = AudioStreamPlayer.new()
 	_rain_player.bus = amb_bus
 	_rain_player.stream = _snd_rain
@@ -237,7 +443,11 @@ func _build_players() -> void:
 
 
 func _play_gun_sound(stream: AudioStream, vol_db: float, pitch: float) -> void:
+	if _gun_players.is_empty() or stream == null:
+		return
 	var p: AudioStreamPlayer3D = _gun_players[_gun_voice]
+	if p == null or not is_instance_valid(p):
+		return
 	_gun_voice = (_gun_voice + 1) % _gun_players.size()
 	var cam := get_tree().get_first_node_in_group("player_camera") as Node3D
 	if cam != null and cam.is_inside_tree():
@@ -248,8 +458,40 @@ func _play_gun_sound(stream: AudioStream, vol_db: float, pitch: float) -> void:
 	p.play()
 
 
+func _play_bot_shot(pos: Vector3) -> void:
+	if _bot_players.is_empty() or _snd_bot_shot == null:
+		return
+	var b: AudioStreamPlayer3D = _bot_players[_bot_voice]
+	_bot_voice = (_bot_voice + 1) % _bot_players.size()
+	if b == null or not is_instance_valid(b) or not b.is_inside_tree():
+		return
+	b.global_position = pos
+	b.stream = _snd_bot_shot
+	b.volume_db = _rng.randf_range(-11.0, -9.0)
+	b.pitch_scale = _rng.randf_range(0.92, 1.05)
+	b.play()
+
+
+func _play_carbine() -> void:
+	var outdoors := _is_outdoors()
+	var bank: Array = _shots_outdoor if outdoors else _shots_room
+	if bank.is_empty():
+		_play_gun_sound(_snd_shot, -4.0, _rng.randf_range(0.94, 1.06))
+		return
+	# Without the reverb_zones part owning the reverb, pull the room wet down outdoors.
+	if get_tree().get_first_node_in_group("reverb_zones") == null:
+		var rv := _room_reverb()
+		if rv != null:
+			rv.wet = ROOM_WET * (0.35 if outdoors else 1.0)
+	_play_gun_sound(bank[_rng.randi() % bank.size()], -3.0, _rng.randf_range(0.96, 1.04))
+
+
 func _play_step(stream: AudioStream, vol_db: float) -> void:
+	if _step_players.is_empty() or stream == null:
+		return
 	var s: AudioStreamPlayer = _step_players[_step_voice]
+	if s == null or not is_instance_valid(s):
+		return
 	_step_voice = (_step_voice + 1) % _step_players.size()
 	s.stream = stream
 	s.volume_db = vol_db
@@ -261,6 +503,7 @@ func _play_step(stream: AudioStream, vol_db: float) -> void:
 
 func _process(delta: float) -> void:
 	_update_gun()
+	_update_bots(delta)
 	if _do_footsteps:
 		_update_footsteps(delta)
 	_update_thunder(delta)
@@ -279,7 +522,7 @@ func _update_gun() -> void:
 	if ammo_v != null:
 		var ammo := int(ammo_v)
 		if _last_ammo >= 0 and ammo < _last_ammo:
-			_play_gun_sound(_snd_shot, -4.0, _rng.randf_range(0.94, 1.06))
+			_play_carbine()
 		_last_ammo = ammo
 	var rel_v = _gun.get("reloading")
 	if rel_v != null:
@@ -291,7 +534,37 @@ func _update_gun() -> void:
 		_last_reloading = rel
 
 
+func _update_bots(delta: float) -> void:
+	_bot_scan -= delta
+	if _bot_scan > 0.0:
+		return
+	_bot_scan = 0.03
+	var seen := {}
+	for bot in get_tree().get_nodes_in_group("bot"):
+		var b3 := bot as Node3D
+		if b3 == null or not b3.is_inside_tree():
+			continue
+		var brain := bot.get_node_or_null("Brain")
+		if brain == null:
+			continue
+		var a = brain.get("ammo")
+		if a == null:
+			continue
+		var id := bot.get_instance_id()
+		seen[id] = true
+		var ammo := int(a)
+		if _bot_ammo.has(id) and ammo < int(_bot_ammo[id]):
+			_play_bot_shot(b3.global_position + Vector3.UP * 1.4)
+		_bot_ammo[id] = ammo
+	for id in _bot_ammo.keys():
+		if not seen.has(id):
+			_bot_ammo.erase(id)
+
+
 func _update_footsteps(delta: float) -> void:
+	if _movement_owned():
+		_do_footsteps = false
+		return
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player")
 		if _player == null:
@@ -320,6 +593,8 @@ func _update_footsteps(delta: float) -> void:
 
 
 func _update_thunder(delta: float) -> void:
+	if _thunder_player == null:
+		return
 	_thunder_timer -= delta
 	if _thunder_timer <= 0.0:
 		_thunder_timer = _rng.randf_range(18.0, 45.0)
