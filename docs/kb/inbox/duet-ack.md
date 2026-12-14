@@ -56,3 +56,9 @@ M29 to M160 acked 2026-12-14T12:04:47-05:00: skipped, superseded by the reset in
 M161 acked 2026-12-14T12:04:47-05:00: D61 not done, replaced by nx01_retire_neon_scripts; D59 to D61 count as moved.
 
 M162 acked 2026-12-14T12:04:47-05:00: HOLD honored. The godot-port merge keeps anim_controller.gd, anim_tuning.gd and tests/duet/test_anim_controller.gd exactly as on godot-port; the D32 to D34 constants they lost now live in the new game/duet_anim_tuning.gd. No edits to the held files until HOLD LIFTED.
+
+M221 acked 2026-12-14T12:11:44-05:00: c91_probe_652_fix done. No file in dev.649 to dev.652 is loaded by the game (bot_navigation_tuner, floor_wetness_patch, hazard_sign have no PARTS line or reference), so the +14.4 percent is probe noise; fixed bot_navigation_tuner.gd input errors (missing actions, nonexistent SceneTree input signal).
+
+M222 to M225 acked 2026-12-14T12:11:44-05:00: G967 player_damage_indicator.gd, G966 bot_pathfinding_tuner.gd, G965 playtest_bot_route_planner.gd, G964 damage_indicator_tuner.gd done, test tests/duet/test_g964_g967.gd, gate pass.
+
+M163 to M220 seen 2026-12-14T12:11:44-05:00: queued as whenever, after bugs, player model, tablet and look work, per their text.
