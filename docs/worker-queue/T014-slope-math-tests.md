@@ -1,18 +1,18 @@
 id: T014
 title: Unit tests for Slope height, normal and downhill
 worker: mac
-status: in-progress-mac
+status: failed
 crate: kinetic-sim
 files: crates/kinetic-sim/src/world.rs
 branch: worker/mac/T014
 claimed_by: mac
 started_at: 2026-12-13T19:15:01-05:00
-finished_at: 
-duration_s: 
+finished_at: 2026-12-13T19:18:09-05:00
+duration_s: 188
 attempts: 2
 commit:
-failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T014-20261213-183215.log
-result: retrying after attempt 1: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T014-20261213-183215.log
+failure: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T014-20261213-191501.log
+result: cargo test failed (101), log /Users/erod/kinetic-worker-logs/T014-20261213-191501.log
 ---
 Append a new test module named slope_tests to the END of crates/kinetic-sim/src/world.rs with ONE kedit @@APPEND block. Do not change any existing code.
 
