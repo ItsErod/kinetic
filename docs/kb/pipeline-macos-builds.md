@@ -16,7 +16,7 @@ Owner: KINETIC Pipeline bot. Added Dec 14, 2026 at Ethan's request (via the KINE
    - `Godot_v4.8-stable_win64_console.exe --headless --export-debug "macOS" KINETIC-<tag>-macos.zip` (debug, same as Windows),
    - signing: Godot's built-in ad-hoc signer (`codesign/codesign=1`). No Apple Developer ID, no money spent.
    - checks: exit code, zip over 30 MB, zip has `KINETIC.app/Contents/MacOS/` and `_CodeSignature/CodeResources`.
-   - output `hub-logs\builds\mac\KINETIC-v<version>-macos.zip`, newest 5 kept.
+   - output `hub-logs\builds\mac\KINETIC-v<version>-macos.zip`, newest 3 kept, the same as Windows (pruned by build-housekeeping.ps1, see Retention).
    - If it falls behind it skips to the newest Windows build. A failed version is not retried (next build tries again).
    - Skips while gaming.flag, builds-pause.flag or **mac-build-pause.flag** exists in kinetic-refs, and waits when free RAM is
      under the presence RAM floor plus 4 GB (presence-lib.ps1).
@@ -65,9 +65,25 @@ Ethan stopped all M5 work on Dec 14, 2026 at 10:05 AM ET. The copy step exists b
 Cadence (Ethan, Dec 14 2026): one v0.2.0-preview release a week (v0.2.0-preview.2, .3 and so on), each with a Windows zip and a macOS zip.
 
 `tools/release-godot.ps1` attaches `KINETIC-<tag>-macos.zip` next to the Windows zip. It refuses to tag when the Mac zip for that
-Auto Build is missing, unless `-NoMac` is passed. Merged into godot-port on Dec 14, 2026. Only the newest 5 Mac zips are kept, so release a recent build.
+Auto Build is missing, unless `-NoMac` is passed. Merged into godot-port on Dec 14, 2026. Only the newest 3 Mac zips are kept, so release a recent build or protect it first (see Retention).
 
-## Files and tasks
+## Retention (newest 3, Dec 14 2026)
+
+- Rule (Ethan, Dec 14 2026): keep only the 3 most recent Mac zips, the same as the Windows builds. Local files only: no GitHub
+  release assets, tags or releases are ever deleted.
+- Where the prune lives: `kinetic-refs\pipeline\build-housekeeping.ps1` (task KINETIC Build Housekeeping, every minute, hidden).
+  Step 3 prunes `hub-logs\builds\mac\KINETIC-v*-macos.zip` to the newest 3 by LastWriteTime (build time), skips zips under
+  2 minutes old and logs each deletion to `pipeline\build-housekeeping.log`. The same script keeps the newest 3 Windows build
+  folders in `Desktop\KINETIC Builds`.
+- Backstops: macbuild.ps1 (`$Keep = 3`) prunes after each Mac publish, and autobuild.ps1 prunes Mac zips to 3 right after its
+  Windows keep step (autobuild itself caps Windows folders at 15; housekeeping brings them down to 3).
+- hubdemo1 exclusion: anything with `hubdemo1` in its name is never pruned, in all three scripts, Windows folders included.
+  To protect a release cut, copy its zip to a name containing hubdemo1 (for example `KINETIC-v0.2.0-dev.hubdemo1-macos.zip`).
+- `kinetic-refs\mac-build-pause.flag`: while it exists no new Mac exports run, so no newer zips land and push a frozen build
+  out of the newest 3. Delete it to resume. It does not stop the prune itself.
+- Backups from this change: autobuild.ps1, macbuild.ps1 and build-housekeeping.ps1 each have a `.bak-20261214-maczips` copy.
+
+
 
 | Item | Path or name |
 | --- | --- |
@@ -75,5 +91,5 @@ Auto Build is missing, unless `-NoMac` is passed. Merged into godot-port on Dec 
 | Template installer | C:\Users\ethan\kinetic-refs\hub-logs\builds\install-mac-template.ps1 |
 | Windows build (kick only) | autobuild.ps1, backup autobuild.ps1.bak-20261214-1015 |
 | Task | KINETIC Mac Build (every 3 min and at logon, hidden, IgnoreNew, 2 h limit) |
-| Site proxy | kinetic-refs\pipeline\bots-proxy.py, backup bots-proxy.py.bak-20261214-macdl |
+| Retention (prune) | C:\Users\ethan\kinetic-refs\pipeline\build-housekeeping.ps1 (task KINETIC Build Housekeeping, every minute) | kinetic-refs\pipeline\bots-proxy.py, backup bots-proxy.py.bak-20261214-macdl |
 | M5 copy (off) | kinetic-refs\pipeline\mac\m5-desk-copy.sh and .plist |
