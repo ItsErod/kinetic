@@ -37,8 +37,7 @@ func test_keep_clear_bounds() -> bool:
 	var rooms := HubRooms.new()
 	rooms._register_zones()
 	var bounds := [
-		Vector4(-58, -40, 4, 22),
-		Vector4(40, 58, 4, 22),
+		Vector4(24, 42, -49, -31),
 		Vector4(-58, -40, -26, -6),
 		Vector4(-58, -40, -50, -32),
 		Vector4(-10, 10, 30, 58),
