@@ -1,4 +1,6 @@
 extends Node3D
+
+const HunyuanHero = preload("res://scripts/hub/hunyuan_hero.gd")
 ## East hub armory. All displays are static scenery except the turntable.
 
 const TURN_RATE := 0.3
@@ -27,6 +29,9 @@ var _turntable: Node3D
 var _guns := 0
 var _props := 0
 var _lights := 0
+
+
+var _hero_can := false
 
 
 func _ready() -> void:
@@ -349,9 +354,15 @@ func _counter() -> void:
 		_box(c, Vector3(0, 1, z), Vector3(3.05, 0.24, 0.025), "glass_dirty")
 		_box(c, Vector3(0, 1.12, z), Vector3(3.2, 0.035, 0.04), "edge")
 	_box(c, Vector3(0, 1.12, 0), Vector3(3.12, 0.025, 1.06), "glass_dirty")
-	_mount(c, _build_pistol(), Vector3(-1, 0.934, -0.05), -90)
-	_mount(c, _build_smg(), Vector3(0, 0.955, -0.1), -90)
-	_mount(c, _build_knife(), Vector3(1, 0.934, 0), -90)
+	var pistol := _build_pistol()
+	var smg := _build_smg()
+	var knife := _build_knife()
+	_mount(c, pistol, Vector3(-1, 0.934, -0.05), -90)
+	_mount(c, smg, Vector3(0, 0.955, -0.1), -90)
+	_mount(c, knife, Vector3(1, 0.934, 0), -90)
+	HunyuanHero.swap(pistol, "pistol", 0.100, Vector3.ZERO)
+	HunyuanHero.swap(smg, "smg_hunyuan", 0.330, Vector3.ZERO)
+	HunyuanHero.swap(knife, "knife", 0.150, Vector3.ZERO, "gunmetal", Color(0.24, 0.24, 0.25))
 	_label(c, Vector3(0, 0.55, 0.565), "02   /   ISSUE", 0.006)
 
 
@@ -364,7 +375,9 @@ func _showpiece() -> void:
 	_drum(_turntable, Vector3(0, 0.05, 0), 0.63, 0.03, "rubber")
 	for x in [-0.23, 0.32]:
 		_drum(_turntable, Vector3(x, 0.22, 0), 0.016, 0.32, "edge")
-	_mount(_turntable, _build_carbine(), Vector3(0, 0.4, 0))
+	var hero_carbine := _build_carbine()
+	_mount(_turntable, hero_carbine, Vector3(0, 0.4, 0))
+	HunyuanHero.swap(hero_carbine, "carbine", 0.421, Vector3.ZERO)
 	_drum(base, Vector3(0, 4.54, 0), 0.22, 0.4, "gunmetal")
 	_drum(base, Vector3(0, 4.33, 0), 0.17, 0.02, "lamp")
 	var spot := SpotLight3D.new()
@@ -437,6 +450,8 @@ func _can(pos: Vector3, large: bool) -> void:
 	_box(can, Vector3(0, 0.335, 0), Vector3(0.2, 0.01, 0.04), "edge")
 	_box(can, Vector3(-0.19, 0.24, 0.15), Vector3(0.045, 0.15, 0.02))
 	_label(can, Vector3(0.02, 0.14, 0.148), "5.56" if large else "9MM", 0.0036)
+	if not _hero_can:
+		_hero_can = HunyuanHero.swap(can, "prop_ammo_crate", 0.252, Vector3(0, 0.113, 0), "metal_painted", Color(0.27, 0.29, 0.24))
 
 
 func _cart() -> void:

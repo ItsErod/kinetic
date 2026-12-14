@@ -1,4 +1,6 @@
 extends Node3D
+
+const HunyuanHero = preload("res://scripts/hub/hunyuan_hero.gd")
 ## West team locker room. The hub supplies the floor at y = 0.
 
 const STEEL := Color(0.16, 0.16, 0.17)
@@ -220,6 +222,8 @@ func _locker_row(start: Vector3, yaw: float, first: int) -> void:
 		var hinge := _pivot(locker, Vector3(-0.286, 0, 0.23), angle)
 		var door := _pivot(hinge, Vector3(0.286, 0, 0))
 		_door(door, first + i)
+		if first == 0 and i == 0:
+			HunyuanHero.swap(locker, "prop_locker", 1.006, Vector3(0, 1.004, 0), "metal_painted", Color(0.24, 0.25, 0.26))
 		_locker_count += 1
 	_box(row, Vector3(3.3, 2.05, 0), Vector3(7.24, 0.1, 0.54), "metal_stained")
 	_box(row, Vector3(3.3, 2.44, -0.21), Vector3(7.24, 0.44, 0.08), "gunmetal")
