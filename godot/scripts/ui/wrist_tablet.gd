@@ -1,0 +1,174 @@
+extends Node3D
+# Diegetic wrist tablet: a small 3D screen on the left forearm, raised and lowered with Tab.
+
+const LOWERED_POS := Vector3(-0.2, -0.5, -0.35)
+const LOWERED_ROT := Vector3(-60, 20, 0)
+const RAISED_POS := Vector3(-0.07, -0.13, -0.36)
+const RAISED_ROT := Vector3(0, 12, 0)
+const CYAN := Color(0.3, 0.9, 1.0)
+
+var camera: Camera3D = null
+var vp: SubViewport = null
+var device: Node3D = null
+var raised: bool = false
+var tween: Tween = null
+var update_timer: float = 0.0
+
+var speed_label: Label = null
+var ammo_label: Label = null
+var kills_label: Label = null
+var look_label: Label = null
+
+
+func _ready() -> void:
+	camera = get_tree().get_first_node_in_group("player_camera") as Camera3D
+	if camera == null:
+		return
+	_build_viewport()
+	_build_device()
+	_update_labels()
+
+
+func _build_viewport() -> void:
+	vp = SubViewport.new()
+	vp.size = Vector2i(512, 320)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.transparent_bg = false
+	add_child(vp)
+
+	var root := Control.new()
+	root.size = Vector2(512, 320)
+	vp.add_child(root)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.05, 0.09)
+	bg.position = Vector2.ZERO
+	bg.size = Vector2(512, 320)
+	root.add_child(bg)
+
+	var box := VBoxContainer.new()
+	box.position = Vector2(20, 16)
+	box.size = Vector2(472, 288)
+	box.add_theme_constant_override("separation", 6)
+	root.add_child(box)
+
+	_make_label(box, "KINETIC // WRIST LINK")
+	speed_label = _make_label(box, "SPEED 0.0 m/s")
+	ammo_label = _make_label(box, "AMMO 30")
+	kills_label = _make_label(box, "TARGETS DOWN 0")
+	look_label = _make_label(box, "LOOK PSX")
+	_make_label(box, "TAB lower   F7 look")
+
+
+func _make_label(parent: Control, text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 28)
+	l.add_theme_color_override("font_color", CYAN)
+	parent.add_child(l)
+	return l
+
+
+func _build_device() -> void:
+	device = Node3D.new()
+	device.name = "WristTablet"
+	device.position = LOWERED_POS
+	device.rotation_degrees = LOWERED_ROT
+
+	# Dark frame
+	var frame := MeshInstance3D.new()
+	var frame_mesh := BoxMesh.new()
+	frame_mesh.size = Vector3(0.26, 0.17, 0.015)
+	frame.mesh = frame_mesh
+	var frame_mat := StandardMaterial3D.new()
+	frame_mat.albedo_color = Color(0.04, 0.045, 0.05)
+	frame_mat.roughness = 0.6
+	frame_mat.metallic = 0.4
+	frame.material_override = frame_mat
+	frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	device.add_child(frame)
+
+	# Screen quad slightly in front of the frame
+	var screen := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.24, 0.15)
+	screen.mesh = quad
+	screen.position = Vector3(0, 0, 0.0085)
+	var screen_mat := StandardMaterial3D.new()
+	screen_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	screen_mat.albedo_texture = vp.get_texture()
+	screen_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	screen.material_override = screen_mat
+	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	device.add_child(screen)
+
+	# Blue emissive strip on the bottom edge of the frame
+	var strip := MeshInstance3D.new()
+	var strip_mesh := BoxMesh.new()
+	strip_mesh.size = Vector3(0.22, 0.006, 0.004)
+	strip.mesh = strip_mesh
+	strip.position = Vector3(0, -0.08, 0.009)
+	var strip_mat := StandardMaterial3D.new()
+	strip_mat.albedo_color = Color(0.2, 0.5, 1.0)
+	strip_mat.emission_enabled = true
+	strip_mat.emission = Color(0.2, 0.5, 1.0)
+	strip_mat.emission_energy_multiplier = 3.0
+	strip.material_override = strip_mat
+	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	device.add_child(strip)
+
+	camera.add_child.call_deferred(device)
+
+
+func _process(delta: float) -> void:
+	if device == null:
+		return
+	if Input.is_action_just_pressed("tablet"):
+		_toggle()
+	update_timer += delta
+	if update_timer >= 0.1:
+		update_timer = 0.0
+		_update_labels()
+
+
+func _toggle() -> void:
+	raised = not raised
+	var target_pos: Vector3 = RAISED_POS if raised else LOWERED_POS
+	var target_rot: Vector3 = RAISED_ROT if raised else LOWERED_ROT
+	if tween != null and tween.is_valid():
+		tween.kill()
+	tween = create_tween()
+	tween.set_parallel(true)
+	tween.set_trans(Tween.TRANS_CUBIC)
+	tween.set_ease(Tween.EASE_OUT)
+	tween.tween_property(device, "position", target_pos, 0.18)
+	tween.tween_property(device, "rotation_degrees", target_rot, 0.18)
+
+
+func _update_labels() -> void:
+	if speed_label == null:
+		return
+	var tree := get_tree()
+
+	var player = tree.get_first_node_in_group("player")
+	if player != null and player is CharacterBody3D:
+		var v: Vector3 = player.velocity
+		var hs: float = Vector2(v.x, v.z).length()
+		speed_label.text = "SPEED %.1f m/s" % hs
+	else:
+		speed_label.text = "SPEED -"
+
+	var gun = tree.get_first_node_in_group("gun")
+	var ammo = gun.get("ammo") if gun != null else null
+	ammo_label.text = "AMMO %s" % (str(ammo) if ammo != null else "-")
+
+	var range_node = tree.get_first_node_in_group("range")
+	var kills = range_node.get("kills") if range_node != null else null
+	kills_label.text = "TARGETS DOWN %s" % (str(kills) if kills != null else "-")
+
+	var post = tree.get_first_node_in_group("psx_post")
+	var enabled = post.get("enabled") if post != null else null
+	if enabled == null:
+		look_label.text = "LOOK -"
+	else:
+		look_label.text = "LOOK PSX" if bool(enabled) else "LOOK MODERN"
