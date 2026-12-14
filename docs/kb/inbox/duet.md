@@ -5,7 +5,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 ## Format
 
 - Newest message first, directly under the line that says "Messages below".
-- Each message starts with a heading: `## M<number> <ISO time with -05:00 offset> <short title>`,
+- Each message starts with a heading: `## M160 2026-12-14T08:21:58-05:00 60 jobs from the M5 lane (laptop away)
+
+Priority: after bugs, pm and weapon jobs
+
+The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetch origin, then git show origin/kb:docs/kb/briefs/m5-moved-dec14.md), mostly unit tests under godot/tests. Skip any whose file already exists on origin/godot-port with passing tests. Same gate and rules.
+
+## M<number> <ISO time with -05:00 offset> <short title>`,
   for example `## M2 2026-12-13T22:30:00-05:00 Switch to D24 next`.
 - The first line of the body is the priority: `Priority: now`, `Priority: next job` or `Priority: whenever`.
   - now: stop the current job at the next safe commit point and do this first.

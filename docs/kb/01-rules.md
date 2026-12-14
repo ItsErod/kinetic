@@ -157,3 +157,14 @@ For KB and docs files, check for em dashes yourself before committing, for examp
 - Presence helper path for every script and helper: C:\Users\ethan\kinetic-refs\pipeline\presence-lib.ps1 (pointers that dot-source it also sit at C:\Users\ethan\kinetic-refs\presence-lib.ps1 and C:\Users\ethan\kinetic-refs\hub-logs\presence-lib.ps1). Usage: . the file, then Get-RamFloorGB or Test-UserPresent.
 - worker-disabled.flag is a lane lock, not a guard: the Strata Godot driver (hub-logs\godot\driver.ps1) creates it at start so the retired Ollama worker-loop.ps1 does not run on the same model, and removes it when it exits. The driver now waits at most 10 minutes for the Strata server, then uses Ollama, so the PC lane never idles.
 
+
+
+## M5 dynamic mode (Dec 14, Ethan)
+- The M5 Pro works only on AC power. On battery its worker unloads the LM Studio model, takes no jobs, writes ~/m5-on-battery.flag, and its refill exits while that flag (or ~/m5-paused.flag) exists. It resumes by itself when plugged in.
+- While Ethan uses the M5 (input in the last 5 minutes) the worker and LM Studio run at background QoS (taskpolicy -b), full speed when idle. No windows, no focus.
+- caffeinate now runs with -s only (prevents sleep on AC, lets the laptop sleep on battery and keeps the display free to sleep).
+- Model: qwen/qwen2.5-coder-14b (MLX 4bit, about 8.3 GB) in ~/kinetic-m5-worker/model, context 8192. The 16 GB qwen3.8-27b hit Metal out of memory on the 24 GB Mac. The qwen3-coder-30b download and fetch30b.sh were stopped (coder30b.failed written).
+- While the M5 is away: ~/m5-away.flag on the M1 makes M1 escalations skip the M5 and go to the PC chain (m1-to-strata, ingested into the Astra lane). Do not load board jobs into the M5 queue while it is away.
+- Dec 14 8:20 AM: all 80 open M5 jobs moved. Scripts to M1 (G901 to G919), 60 tests, the shader and two escalated scripts to Duet or Claude after the 11:30 reset (docs/kb/briefs/m5-moved-dec14.md). M5829 dropped as a duplicate of G509.
+- Next plug-in checklist: (1) let LM Studio finish the qwen2.5-coder-14b download (lms get qwen/qwen2.5-coder-14b --mlx -y), (2) on the M1 run rm ~/m5-away.flag, (3) check ~/kinetic-m5-worker/logs/worker.log shows "on AC power, working" and one job DONE with no Metal out of memory. Qwen3-14B MLX 4bit also downloaded nearly fully as a fallback.
+
