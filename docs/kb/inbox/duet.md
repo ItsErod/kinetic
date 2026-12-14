@@ -22,6 +22,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 - Only the KINETIC bot writes this file (with tools/kb-inbox.sh). Duet never edits it; Duet acks on godot-duet.
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
+
+## M221 2026-12-14T12:09:10-05:00 Rerouted job c91_probe_652_fix
+
+Priority: next job
+
+A worker hit a limit or was rebalanced, so this job is now yours. Brief: docs/kb/briefs/rerouted/c91_probe_652_fix.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/c91_probe_652_fix.md). Gate and push to godot-duet as usual. Claude Code owned some of these files, they are temporarily yours for this job while it is paused.
+
 ## M220 2026-12-14T12:08:55-05:00 Next job: sr_230_m5_M5631_test_recoil_pattern
 
 Priority: whenever
