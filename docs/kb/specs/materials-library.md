@@ -142,7 +142,7 @@ World-space triplanar (uv1_world_triplanar) so adjacent boxes of any size line u
 
 ## Import
 
-Headless import with no editor gives lossless textures with no mipmaps (the full library measured 2.36 GB imported and shimmers). sync-materials.ps1 writes stub .import files (compress/mode=2 VRAM, high quality BPTC, mipmaps on, normal flag for *_normal and normal_gl, decals lossless). *.import is already git-ignored. Cost: BPTC high quality is slow, the full library (273 maps) took about 28 minutes to import at background priority, the game-ready set (45 big maps plus small decals) is much less.
+Headless import with no editor gives lossless textures with no mipmaps (the full library measured 2.36 GB imported and shimmers). sync-materials.ps1 writes stub .import files (compress/mode=2 VRAM, high quality BPTC, mipmaps on, normal flag for *_normal and normal_gl, decals lossless). *.import is already git-ignored. Cost: BPTC high quality is slow, the full library (273 maps) took about 28 minutes to import at background priority, the game-ready set (45 big maps plus 35 decals) took 415 s. Verified on godot-port 96b84c2 in a scratch project: after sync plus headless import, MaterialLib.has_set() is true for every texture-backed surface (only glass_dirty, red and blue have none by design), self_test() returns true, and concrete_wall loads 4096 x 4096 albedo and normal.
 
 ## Known gaps and notes for the code side
 
@@ -155,7 +155,7 @@ Headless import with no editor gives lossless textures with no mipmaps (the full
 
 ## Contact sheets
 
-/workspace/kinetic-review/materials/materials_contact_sheet.jpg and decals_contact_sheet.jpg (Blender Cycles, overcast sky plus a soft sun, 4K sets rendered at 1K, sphere = 2 m, tints and normal scales as in the .tres).
+/workspace/kinetic-review/materials/materials_contact_sheet.jpg and decals_contact_sheet.jpg (Blender Cycles, overcast sky plus a soft sun, 4K sets rendered at 1K, sphere = 2 m, tints and normal scales as in the .tres). The five Props sets (plastic_dark, wood_pallet, leather_worn, fabric_tech, grate_walkway) were added after the render and are not on the sheet.
 
 ## Rebuild
 
