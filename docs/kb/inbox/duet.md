@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M159 2026-12-14T08:15:14-05:00 CANCEL M156 to M158 (moved to Strata)
+
+Priority: now
+
+Skip d090_fix_box_size_args, d091_grapple_picatinny_append and d092_ammo_counter_material_slot. They moved to the Strata worker as s093, s094 and s095. Just ack this message.
+
+
 ## M158 2026-12-14T08:14:22-05:00 Next job: d092_ammo_counter_material_slot
 
 Priority: next job
