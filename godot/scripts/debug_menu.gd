@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
+
 const LAYER = 100
 const PROCESS_MODE = Node.PROCESS_MODE_ALWAYS
 
@@ -96,9 +98,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		visible = not visible
 		if visible:
 			_input_mode = Input.get_mouse_mode()
-			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+			QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		else:
-			Input.set_mouse_mode(_input_mode)
+			QuietMode.set_mouse_mode(_input_mode)
 
 func _process(delta: float) -> void:
 	if not visible or readout_label == null:
@@ -107,7 +109,6 @@ func _process(delta: float) -> void:
 	var fps := Engine.get_frames_per_second()
 	var frame_time := delta * 1000.0
 	var player = get_tree().get_first_node_in_group("player")
-	var psx = get_tree().get_first_node_in_group("psx_post")
 
 	var readouts := PackedStringArray()
 	readouts.append("FPS: " + str(fps))
@@ -128,14 +129,7 @@ func _process(delta: float) -> void:
 	readouts.append("Velocity: " + vel_text)
 	readouts.append("Movement State: " + state_text)
 
-	var mode_text := "Modern"
-	if psx != null:
-		if psx.has_method("is_enabled"):
-			if psx.is_enabled():
-				mode_text = "PSX"
-		elif "enabled" in psx and psx.enabled:
-			mode_text = "PSX"
 	var method := str(ProjectSettings.get_setting("rendering/renderer/rendering_method", ""))
-	readouts.append("Render Mode: " + mode_text + " (" + method + ")")
+	readouts.append("Renderer: " + method)
 
 	readout_label.text = "\n".join(readouts)

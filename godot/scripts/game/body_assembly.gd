@@ -16,12 +16,12 @@ extends Node
 signal assembly_finished(node: Node3D)
 signal disassembled(node: Node3D)
 
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const DuetAnimTuning = preload("res://scripts/game/duet_anim_tuning.gd")
 const NanobotAssembly = preload("res://scripts/fx/nanobot_assembly.gd")
 const SHADER_PATH := "res://shaders/body_assembly.gdshader"
 
 ## Turn off for silent runs (tests): no nanobot particles.
-var particles := AnimTuning.ASSEMBLY_PARTICLES
+var particles := DuetAnimTuning.ASSEMBLY_PARTICLES
 var _runs: Array[Dictionary] = []
 var _shader: Shader = null
 
@@ -35,16 +35,16 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
-func assemble(node: Node3D, seconds: float = AnimTuning.ASSEMBLY_TIME) -> void:
+func assemble(node: Node3D, seconds: float = DuetAnimTuning.ASSEMBLY_TIME) -> void:
 	_start(node, seconds, false, null)
 
 
-func disassemble(node: Node3D, seconds: float = AnimTuning.DISASSEMBLY_TIME) -> void:
+func disassemble(node: Node3D, seconds: float = DuetAnimTuning.DISASSEMBLY_TIME) -> void:
 	_start(node, seconds, true, null)
 
 
 func spawn_in(soldier: Node3D) -> void:
-	_start(soldier, AnimTuning.ASSEMBLY_SPAWN_TIME, false, null)
+	_start(soldier, DuetAnimTuning.ASSEMBLY_SPAWN_TIME, false, null)
 
 
 ## Takes the soldier's held weapon apart, then builds new_weapon in its hand. Without a held weapon new_weapon goes
@@ -59,9 +59,9 @@ func swap_loadout(soldier: Node3D, new_weapon: Node3D) -> void:
 			old = w
 	if old == null or old == new_weapon:
 		_place_weapon(soldier, null, new_weapon)
-		assemble(new_weapon, AnimTuning.ASSEMBLY_SWAP_IN)
+		assemble(new_weapon, DuetAnimTuning.ASSEMBLY_SWAP_IN)
 		return
-	_start(old, AnimTuning.ASSEMBLY_SWAP_OUT, true, {"soldier": soldier, "new": new_weapon})
+	_start(old, DuetAnimTuning.ASSEMBLY_SWAP_OUT, true, {"soldier": soldier, "new": new_weapon})
 
 
 func is_running(node: Node3D) -> bool:
@@ -89,7 +89,7 @@ func _start(node: Node3D, seconds: float, reverse: bool, swap: Variant) -> void:
 	_runs.append(run)
 	_apply(run, 0.0)
 	if particles and node.is_inside_tree():
-		NanobotAssembly.particles(node, seconds, AnimTuning.ASSEMBLY_COLOR, reverse)
+		NanobotAssembly.particles(node, seconds, DuetAnimTuning.ASSEMBLY_COLOR, reverse)
 
 
 ## Stores each mesh's material_override and puts an assembly material on it (one per mesh, the original's albedo,
@@ -114,11 +114,11 @@ func _swap_in(run: Dictionary) -> void:
 			sm.set_shader_parameter("albedo", b.albedo_color)
 			sm.set_shader_parameter("roughness", b.roughness)
 			sm.set_shader_parameter("metallic", b.metallic)
-		sm.set_shader_parameter("wire_color", AnimTuning.ASSEMBLY_COLOR)
-		sm.set_shader_parameter("glow", AnimTuning.ASSEMBLY_GLOW)
-		sm.set_shader_parameter("band", AnimTuning.ASSEMBLY_BAND)
-		sm.set_shader_parameter("density", AnimTuning.ASSEMBLY_WIRE_DENSITY)
-		sm.set_shader_parameter("width", AnimTuning.ASSEMBLY_WIRE_WIDTH)
+		sm.set_shader_parameter("wire_color", DuetAnimTuning.ASSEMBLY_COLOR)
+		sm.set_shader_parameter("glow", DuetAnimTuning.ASSEMBLY_GLOW)
+		sm.set_shader_parameter("band", DuetAnimTuning.ASSEMBLY_BAND)
+		sm.set_shader_parameter("density", DuetAnimTuning.ASSEMBLY_WIRE_DENSITY)
+		sm.set_shader_parameter("width", DuetAnimTuning.ASSEMBLY_WIRE_WIDTH)
 		(run["saved"] as Array).append([mi, mi.material_override])
 		(run["mats"] as Array).append(sm)
 		mi.material_override = sm
@@ -200,7 +200,7 @@ func _finish(run: Dictionary) -> void:
 			if node.get_parent() != null:
 				node.get_parent().remove_child(node)
 			node.queue_free()
-			assemble(nw, AnimTuning.ASSEMBLY_SWAP_IN)
+			assemble(nw, DuetAnimTuning.ASSEMBLY_SWAP_IN)
 
 
 ## Puts new_weapon where old sat (same parent and transform), else under the soldier, and points meta "weapon" at it.

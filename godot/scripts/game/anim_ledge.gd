@@ -8,9 +8,9 @@ extends SkeletonModifier3D
 ## firing (contract keys) while hanging, the right hand leaves the ledge and points forward: one handed shooting.
 ## Wiring: anim_controller.gd adds one next to anim_parkour on every controller driven body. Inputs come from that
 ## controller's last_inputs; set_inputs() feeds them directly when there is no controller. Joins group "anim_ledge".
-## Numbers live in game/anim_tuning.gd (LEDGE_*).
+## Numbers live in game/duet_anim_tuning.gd (LEDGE_*).
 
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const DuetAnimTuning = preload("res://scripts/game/duet_anim_tuning.gd")
 const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
 
 var controller: Node = null
@@ -79,9 +79,9 @@ func apply(sk: Skeleton3D, inp: Dictionary, delta: float) -> void:
 	var dir := clampf(float(inp.get("ledge_dir", 0.0)), -1.0, 1.0)
 	_time += delta
 	if on_ledge:
-		weight = minf(weight + delta / AnimTuning.LEDGE_BLEND_IN, 1.0)
+		weight = minf(weight + delta / DuetAnimTuning.LEDGE_BLEND_IN, 1.0)
 	else:
-		weight = maxf(weight - delta / AnimTuning.LEDGE_DROP_TIME, 0.0)
+		weight = maxf(weight - delta / DuetAnimTuning.LEDGE_DROP_TIME, 0.0)
 	var dropping := not on_ledge and weight > 0.0
 	_was_ledge = on_ledge
 	last_amounts = {"pull": pull, "dropping": dropping, "one_hand": false, "swing": 0.0, "sway": 0.0}
@@ -89,28 +89,28 @@ func apply(sk: Skeleton3D, inp: Dictionary, delta: float) -> void:
 	if weight <= 0.0:
 		return
 	if on_ledge:
-		phase += absf(dir) * AnimTuning.LEDGE_SHIMMY_RATE * delta
+		phase += absf(dir) * DuetAnimTuning.LEDGE_SHIMMY_RATE * delta
 	var w := weight
 	var hips := sk.find_bone("Hips")
 	# Body: pull rise toward the wall, swing (less as the pull goes on), sway toward the shimmy.
-	var swing := sin(_time * TAU / AnimTuning.LEDGE_SWING_PERIOD) * AnimTuning.LEDGE_SWING_DEG * (1.0 - pull)
-	var sway := dir * AnimTuning.LEDGE_SHIMMY_SWAY_DEG * absf(sin(phase * TAU))
+	var swing := sin(_time * TAU / DuetAnimTuning.LEDGE_SWING_PERIOD) * DuetAnimTuning.LEDGE_SWING_DEG * (1.0 - pull)
+	var sway := dir * DuetAnimTuning.LEDGE_SHIMMY_SWAY_DEG * absf(sin(phase * TAU))
 	last_amounts["swing"] = swing
 	last_amounts["sway"] = sway
 	if hips >= 0:
-		var lift := Vector3(0, AnimTuning.LEDGE_PULL_RISE * pull, AnimTuning.LEDGE_PULL_FORWARD * -pull) * w
+		var lift := Vector3(0, DuetAnimTuning.LEDGE_PULL_RISE * pull, DuetAnimTuning.LEDGE_PULL_FORWARD * -pull) * w
 		sk.set_bone_pose_position(hips, sk.get_bone_pose_position(hips) + lift)
 		var q := Quaternion.from_euler(Vector3(deg_to_rad(swing), 0, deg_to_rad(-sway)) * w)
 		sk.set_bone_pose_rotation(hips, sk.get_bone_pose_rotation(hips) * q)
-	if pull > AnimTuning.LEDGE_PULL_KNEES:
-		var k := (pull - AnimTuning.LEDGE_PULL_KNEES) / (1.0 - AnimTuning.LEDGE_PULL_KNEES) * w
+	if pull > DuetAnimTuning.LEDGE_PULL_KNEES:
+		var k := (pull - DuetAnimTuning.LEDGE_PULL_KNEES) / (1.0 - DuetAnimTuning.LEDGE_PULL_KNEES) * w
 		for side in ["Left", "Right"]:
 			var up := sk.find_bone(side + "UpperLeg")
 			var lo := sk.find_bone(side + "LowerLeg")
 			if up >= 0:
-				sk.set_bone_pose_rotation(up, sk.get_bone_pose_rotation(up) * Quaternion.from_euler(Vector3(deg_to_rad(AnimTuning.LEDGE_PULL_KNEE_DEG * k), 0, 0)))
+				sk.set_bone_pose_rotation(up, sk.get_bone_pose_rotation(up) * Quaternion.from_euler(Vector3(deg_to_rad(DuetAnimTuning.LEDGE_PULL_KNEE_DEG * k), 0, 0)))
 			if lo >= 0:
-				sk.set_bone_pose_rotation(lo, sk.get_bone_pose_rotation(lo) * Quaternion.from_euler(Vector3(deg_to_rad(-AnimTuning.LEDGE_PULL_KNEE_DEG * k), 0, 0)))
+				sk.set_bone_pose_rotation(lo, sk.get_bone_pose_rotation(lo) * Quaternion.from_euler(Vector3(deg_to_rad(-DuetAnimTuning.LEDGE_PULL_KNEE_DEG * k), 0, 0)))
 	# Hands: on the ledge, hand over hand while shimmying.
 	var one_hand := on_ledge and pull <= 0.0 and (bool(inp.get("aiming", false)) or bool(inp.get("firing", false)) or float(inp.get("aim_amount", 0.0)) > 0.5)
 	last_amounts["one_hand"] = one_hand
@@ -118,7 +118,7 @@ func apply(sk: Skeleton3D, inp: Dictionary, delta: float) -> void:
 	hands = targets
 	AnimParkour.solve_arm(sk, "Left", targets["left"], w)
 	if one_hand:
-		var aim := AnimTuning.LEDGE_AIM_TARGET
+		var aim := DuetAnimTuning.LEDGE_AIM_TARGET
 		hands["right"] = aim
 		AnimParkour.solve_arm(sk, "Right", aim, w)
 	else:
@@ -128,20 +128,20 @@ func apply(sk: Skeleton3D, inp: Dictionary, delta: float) -> void:
 ## Hand targets in skeleton space for a shimmy cycle position and direction. The body moves at a steady speed, so
 ## relative to it the lead hand reaches ahead in the first half of a cycle and the trail hand catches up in the second.
 static func hand_targets(cycle: float, dir: float) -> Dictionary:
-	var base_y := AnimTuning.LEDGE_HAND_Y
-	var z := AnimTuning.LEDGE_HAND_Z
-	var spread := AnimTuning.LEDGE_HAND_SPREAD
+	var base_y := DuetAnimTuning.LEDGE_HAND_Y
+	var z := DuetAnimTuning.LEDGE_HAND_Z
+	var spread := DuetAnimTuning.LEDGE_HAND_SPREAD
 	var left := Vector3(-spread, base_y, z)
 	var right := Vector3(spread, base_y, z)
 	if absf(dir) < 0.01:
 		return {"left": left, "right": right}
 	var u := fposmod(cycle, 1.0)
 	var s := signf(dir)
-	var step := AnimTuning.LEDGE_SHIMMY_STEP
+	var step := DuetAnimTuning.LEDGE_SHIMMY_STEP
 	var lead_k := smoothstep(0.0, 1.0, clampf(u * 2.0, 0.0, 1.0))
 	var trail_k := smoothstep(0.0, 1.0, clampf(u * 2.0 - 1.0, 0.0, 1.0))
-	var lead := Vector3(s * (step * (lead_k - u)), AnimTuning.LEDGE_SHIMMY_LIFT * sin(PI * clampf(u * 2.0, 0.0, 1.0)), 0)
-	var trail := Vector3(s * (step * (trail_k - u)), AnimTuning.LEDGE_SHIMMY_LIFT * sin(PI * clampf(u * 2.0 - 1.0, 0.0, 1.0)), 0)
+	var lead := Vector3(s * (step * (lead_k - u)), DuetAnimTuning.LEDGE_SHIMMY_LIFT * sin(PI * clampf(u * 2.0, 0.0, 1.0)), 0)
+	var trail := Vector3(s * (step * (trail_k - u)), DuetAnimTuning.LEDGE_SHIMMY_LIFT * sin(PI * clampf(u * 2.0 - 1.0, 0.0, 1.0)), 0)
 	if s > 0.0:
 		return {"left": left + trail, "right": right + lead}
 	return {"left": left + lead, "right": right + trail}

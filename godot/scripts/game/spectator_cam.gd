@@ -10,7 +10,17 @@ extends Node3D
 
 signal finished
 
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+## Tuning (kept local: anim_tuning.gd has no SPECT_* entries).
+const SPECT_TIME := 4.0
+const SPECT_FOV := 70.0
+const SPECT_OFFSET := Vector3(0.7, 2.0, 3.2)
+const SPECT_LOOK_HEIGHT := 1.5
+const SPECT_LOOK_AHEAD := 2.0
+const SPECT_SPRING := 40.0
+const SPECT_LABEL_HEIGHT := 2.3
+const SPECT_LABEL_SIZE := 48
+const SPECT_LABEL_PIXEL := 0.005
+const SPECT_HOOK_INTERVAL := 1.0
 
 var camera: Camera3D
 var label: Label3D
@@ -31,7 +41,7 @@ func _init() -> void:
 	add_to_group("spectator_cam")
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = AnimTuning.SPECT_FOV
+	camera.fov = SPECT_FOV
 	camera.current = false
 	add_child(camera)
 	label = Label3D.new()
@@ -39,8 +49,8 @@ func _init() -> void:
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.fixed_size = false
-	label.font_size = AnimTuning.SPECT_LABEL_SIZE
-	label.pixel_size = AnimTuning.SPECT_LABEL_PIXEL
+	label.font_size = SPECT_LABEL_SIZE
+	label.pixel_size = SPECT_LABEL_PIXEL
 	label.outline_size = 8
 	label.visible = false
 	add_child(label)
@@ -54,7 +64,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_hook_clock -= delta
 	if _hook_clock <= 0.0:
-		_hook_clock = AnimTuning.SPECT_HOOK_INTERVAL
+		_hook_clock = SPECT_HOOK_INTERVAL
 		_hook()
 	step(delta)
 
@@ -86,9 +96,9 @@ static func callsign_of(killer: Node) -> String:
 
 ## Where the camera wants to be and look, from the killer's transform.
 static func desired_pose(t: Transform3D) -> Array[Vector3]:
-	var pos := t * AnimTuning.SPECT_OFFSET
+	var pos: Vector3 = t * SPECT_OFFSET
 	var fwd := -t.basis.z.normalized()
-	var look := t.origin + Vector3.UP * AnimTuning.SPECT_LOOK_HEIGHT + fwd * AnimTuning.SPECT_LOOK_AHEAD
+	var look := t.origin + Vector3.UP * SPECT_LOOK_HEIGHT + fwd * SPECT_LOOK_AHEAD
 	return [pos, look]
 
 
@@ -103,7 +113,7 @@ func start(killer: Node3D) -> bool:
 			_prev = null
 			_prev_current = false
 	target = follow_node(killer)
-	_left = AnimTuning.SPECT_TIME
+	_left = SPECT_TIME
 	_vel = Vector3.ZERO
 	var pose := desired_pose(target.global_transform)
 	global_position = pose[0]
@@ -139,7 +149,7 @@ func step(delta: float) -> void:
 		stop()
 		return
 	var pose := desired_pose(target.global_transform)
-	var k := AnimTuning.SPECT_SPRING
+	var k := SPECT_SPRING
 	var c := 2.0 * sqrt(k)
 	var p := camera.global_position
 	_vel += ((pose[0] - p) * k - _vel * c) * delta
@@ -162,7 +172,7 @@ func _look(at: Vector3) -> void:
 
 func _place_label() -> void:
 	if target != null and is_instance_valid(target):
-		label.global_position = target.global_position + Vector3.UP * AnimTuning.SPECT_LABEL_HEIGHT
+		label.global_position = target.global_position + Vector3.UP * SPECT_LABEL_HEIGHT
 
 
 func _hook() -> void:

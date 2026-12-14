@@ -4,7 +4,7 @@ extends SceneTree
 
 const SoldierFactory = preload("res://scripts/game/soldier_factory.gd")
 const AnimLOD = preload("res://scripts/game/anim_lod.gd")
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const DuetAnimTuning = preload("res://scripts/game/duet_anim_tuning.gd")
 
 var failures := 0
 
@@ -60,7 +60,7 @@ func _run() -> void:
 	var far_u := int(lod.call("updates_of", soldiers[8]))
 	check(far_u >= frames / 4 - 1 and far_u <= frames / 4 + 1, "far at a quarter rate: %d" % far_u)
 	var hid_u := int(lod.call("updates_of", soldiers[10]))
-	var expect_hidden := int(float(frames) / 60.0 * AnimTuning.LOD_HIDDEN_HZ)
+	var expect_hidden := int(float(frames) / 60.0 * DuetAnimTuning.LOD_HIDDEN_HZ)
 	check(absi(hid_u - expect_hidden) <= 1, "hidden at 5 Hz: %d" % hid_u)
 	check(AnimLOD.layers_on(soldiers[0]) and not AnimLOD.layers_on(soldiers[4]) and not AnimLOD.layers_on(soldiers[8]), "IK layers only near")
 	var stats: Dictionary = lod.call("get_stats")
@@ -72,7 +72,7 @@ func _run() -> void:
 	lod.call("set_budget_ms", 0.0)
 	for i in 200:
 		lod.call("step", 1.0 / 60.0)
-	check(is_equal_approx(float(lod.get("lod_scale")), AnimTuning.LOD_SCALE_MIN), "scale at its floor: %.2f" % float(lod.get("lod_scale")))
+	check(is_equal_approx(float(lod.get("lod_scale")), DuetAnimTuning.LOD_SCALE_MIN), "scale at its floor: %.2f" % float(lod.get("lod_scale")))
 	check(str(lod.call("level_of", soldiers[3])) == "mid", "12 m soldier now mid")
 	lod.call("set_budget_ms", 1000.0)
 	for i in 300:

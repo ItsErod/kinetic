@@ -301,8 +301,8 @@ one thin emissive accent per item, which is the visor slit on a soldier and the 
 - The viewmodel sits on visual layer 18 for a narrower fov camera (group viewmodel_camera). Without that camera,
   fp_shading.gd lowers the weapon near walls so it never clips.
 - tests/duet/test_visual_rules.gd keeps this true: it scans godot/scripts/game and Duet's tablet pages for retro look
-  wording (nearest filtering, dithering, PSX, low poly, triangle caps) and checks at run time that every material on a
-  soldier, the viewmodel and the tablet arm is a Duet preset with linear anisotropic filtering and no dither fade.
+  wording (nearest filtering, screen-door shading, low poly, triangle caps) and checks at run time that every material
+  on a soldier, the viewmodel and the tablet arm is a Duet preset with linear anisotropic filtering and solid or alpha fading.
 
 ## Wrist tablet hologram (D97)
 

@@ -21,7 +21,6 @@ const DuetMaterials = preload("res://scripts/game/duet_materials.gd")
 const REGISTRY_PATH := "res://scripts/tablet/page_registry.gd"
 const MAIN_MENU_PATH := "res://scripts/tablet/page_main_menu.gd"
 const WEAPON_MODELS_PATH := "res://scripts/game/weapon_models.gd"
-const SKYLINE_PATH := "res://scripts/hub/skyline_backdrop.gd"
 
 const ROOM := Vector3(8.0, 3.0, 4.0)           ## width (x), height (y), depth (z)
 const CAMERA_FOV := 75.0
@@ -59,7 +58,7 @@ func _ready() -> void:
 	_build_tablet()
 	_build_fade()
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
 func _process(delta: float) -> void:
@@ -239,18 +238,6 @@ func _build_room() -> void:
 
 ## Instances skyline_backdrop.gd behind the window when that part exists. Returns true when it did.
 func _skyline(room: Node3D) -> bool:
-	if not ResourceLoader.exists(SKYLINE_PATH):
-		return false
-	var s: Variant = load(SKYLINE_PATH)
-	if not (s is Script) or not (s as Script).can_instantiate():
-		return false
-	var n: Variant = (s as Script).new()
-	if n is Node3D:
-		(n as Node3D).position = Vector3(0, 0, -ROOM.z * 0.5 - 2.0)
-		room.add_child(n)
-		return true
-	if n is Node:
-		(n as Node).free()
 	return false
 
 
@@ -338,8 +325,11 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#20242e")
 	env.ambient_light_energy = 0.6
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.0
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.15
+	env.adjustment_saturation = 0.75
 	env.fog_enabled = true
 	env.fog_light_color = Color("#2a2f3a")
 	env.fog_density = 0.015

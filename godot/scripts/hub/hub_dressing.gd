@@ -1,5 +1,5 @@
 extends Node3D
-## Hub dressing: places positional props (doors, elevators, pickups, neon signs) around the hub.
+## Hub dressing: places positional props (doors, elevators, pickups) around the hub.
 ## Each prop script is only instanced when it exists, so missing props are skipped quietly.
 ## Keeps the parkour lane (x -8 to 8, z -55 to -5) and range lane (x -10 to 10, z 30 to 58) clear.
 
@@ -13,8 +13,6 @@ const PLACEMENTS := [
 	["res://scripts/props/pickup.gd", Vector3(20.0, 0.0, 15.0), 0.0],
 	["res://scripts/props/ammo_pickup.gd", Vector3(-16.0, 0.0, 40.0), 0.0],
 	["res://scripts/props/health_pickup.gd", Vector3(16.0, 0.0, 40.0), 0.0],
-	["res://scripts/props/neon_sign.gd", Vector3(-50.0, 4.0, 10.0), 90.0],
-	["res://scripts/props/neon_sign.gd", Vector3(50.0, 4.0, 10.0), -90.0],
 	["res://scripts/props/jump_pad.gd", Vector3(-25.0, 0.0, -20.0), 0.0],
 	["res://scripts/props/jump_pad.gd", Vector3(25.0, 0.0, -20.0), 0.0],
 	["res://scripts/props/zipline.gd", Vector3(-35.0, 0.0, 25.0), 0.0],

@@ -37,6 +37,8 @@ const CROUCH_CYCLE_SPEED := 2.6
 ## Play rate limits for speed driven cycles.
 const CYCLE_RATE_MIN := 0.55
 const CYCLE_RATE_MAX := 1.6
+## Root travel speed (m/s) of the authored Kimodo walk, run and sprint loops (k01 cadence, lead decision Dec 14 2026).
+const CLIP_SPEED := {"walk": 1.5, "run": 2.3, "sprint": 4.6}
 ## Vertical speed above which an airborne body counts as still rising (jump), below which it falls.
 const JUMP_RISE_SPEED := 0.5
 ## Time on the land clip before locomotion takes over.
@@ -432,103 +434,3 @@ const VM_OVERLAY_NEAR := 0.01
 const VM_OVERLAY_FAR := 10.0
 ## Range of the viewmodel muzzle flash light (metres). Its time and energy are VM_FLASH_TIME and VM_FLASH_ENERGY.
 const VM_FLASH_RANGE := 6.0
-
-# --- Body assembly (D32 body_assembly.gd) ---
-## Seconds: assemble (wire outline fills to solid), disassemble, bot spawn in, and the two halves of a loadout swap.
-const ASSEMBLY_TIME := 1.5
-const DISASSEMBLY_TIME := 1.0
-const ASSEMBLY_SPAWN_TIME := 1.2
-const ASSEMBLY_SWAP_OUT := 0.4
-const ASSEMBLY_SWAP_IN := 0.6
-## Wire lines per metre, their width as a fraction of a cell, the bright band at the fill line (metres) and the glow.
-const ASSEMBLY_WIRE_DENSITY := 18.0
-const ASSEMBLY_WIRE_WIDTH := 0.06
-const ASSEMBLY_BAND := 0.04
-const ASSEMBLY_GLOW := 3.0
-const ASSEMBLY_COLOR := Color(0.35, 0.95, 1.0)
-## Play the D15 nanobot particles alongside (particles only, the material does the reveal).
-const ASSEMBLY_PARTICLES := true
-
-# --- Ledge hang layer (D33 anim_ledge.gd) ---
-## Hands on the ledge in skeleton space (origin at the feet, facing -Z): height, half spread and distance ahead.
-const LEDGE_HAND_Y := 1.88
-const LEDGE_HAND_SPREAD := 0.24
-const LEDGE_HAND_Z := -0.22
-## Hanging swing: hips pitch (degrees) and its period (seconds).
-const LEDGE_SWING_DEG := 4.0
-const LEDGE_SWING_PERIOD := 2.4
-## Shimmy: metres per hand over hand cycle, cycles per second at full ledge_dir, hand lift, hips sway (degrees).
-const LEDGE_SHIMMY_STEP := 0.3
-const LEDGE_SHIMMY_RATE := 1.6
-const LEDGE_SHIMMY_LIFT := 0.06
-const LEDGE_SHIMMY_SWAY_DEG := 5.0
-## Pull up: hips rise and move toward the wall by ledge_pull; knees come up past LEDGE_PULL_KNEES.
-const LEDGE_PULL_RISE := 0.6
-const LEDGE_PULL_FORWARD := 0.18
-const LEDGE_PULL_KNEES := 0.5
-const LEDGE_PULL_KNEE_DEG := 70.0
-## Seconds for the hang to blend in, and for the drop (letting go) to blend out.
-const LEDGE_BLEND_IN := 0.12
-const LEDGE_DROP_TIME := 0.25
-## One handed shooting: the right hand leaves the ledge and points here (skeleton space, added to the pull rise).
-const LEDGE_AIM_TARGET := Vector3(0.12, 1.5, -0.7)
-
-# --- Animation level of detail (D34 anim_lod.gd) ---
-## Distances (metres from the player camera) at full LOD scale: full rate with IK inside LOD_NEAR, half rate without
-## IK up to LOD_FAR, a quarter rate and the plain clip pose (no procedural layers) beyond.
-const LOD_NEAR := 15.0
-const LOD_FAR := 40.0
-const LOD_MID_DIVISOR := 2
-const LOD_FAR_DIVISOR := 4
-## Soldiers outside the camera view update at this rate (Hz).
-const LOD_HIDDEN_HZ := 5.0
-## Frame budget for all soldier animation updates (ms), the frames averaged, and how the distances shrink when over
-## budget (times LOD_SCALE_STEP per check, down to LOD_SCALE_MIN) and grow back when under 70 percent of it.
-const LOD_BUDGET_MS := 1.5
-const LOD_COST_WINDOW := 30
-const LOD_SCALE_STEP := 0.9
-const LOD_SCALE_MIN := 0.4
-
-# D35 soldier team effects (game/soldier_team_fx.gd).
-## Team colours used when no team_manager node is running (same hex as team_manager.gd).
-const FX_RED := Color("#ff2a3a")
-const FX_BLUE := Color("#2a7bff")
-const FX_NONE := Color(0.75, 0.82, 0.9)
-## Hit flash: white fading to the team colour over FX_FLASH_TIME, with this much extra emission energy at the start.
-const FX_FLASH_TIME := 0.12
-const FX_FLASH_BOOST := 4.0
-## Team fresnel rim on the strips and visor (soldier_shading puts 0.22 on the armor; this reads stronger at speed).
-const FX_RIM := 0.6
-## Faint team light on the nearest soldiers only.
-const FX_LIGHT_MAX := 6
-const FX_LIGHT_RANGE := 3.0
-const FX_LIGHT_ENERGY := 0.35
-const FX_LIGHT_HEIGHT := 1.2
-const FX_LIGHT_INTERVAL := 0.2
-## Death: glow goes grey over FX_DEAD_DIM, then after FX_FADE_DELAY (the death animation) the body fades over FX_FADE_TIME.
-const FX_DEAD_COLOR := Color(0.32, 0.33, 0.34)
-const FX_DEAD_ENERGY := 0.15
-const FX_DEAD_DIM := 0.4
-const FX_FADE_DELAY := 0.9
-const FX_FADE_TIME := 0.6
-## How often the effect checks whether soldier_shading rewrote the strip or visor (then it puts its rim back).
-const FX_RECHECK := 0.25
-
-# D36 killer follow camera (game/spectator_cam.gd).
-## How long the camera follows the killer before handing back (it also hands back early when the player respawns).
-const SPECT_TIME := 3.0
-## Over the shoulder offset in the killer's space: +X is its right, +Y up, +Z behind it (soldiers face -Z).
-const SPECT_OFFSET := Vector3(0.65, 1.95, 2.8)
-## Where the camera looks: this high on the killer, this far ahead of it.
-const SPECT_LOOK_HEIGHT := 1.45
-const SPECT_LOOK_AHEAD := 4.0
-## Spring stiffness (critically damped). Higher follows tighter: the lag behind a runner is about speed x 2 / sqrt(k),
-## so 120 trails a 3 m/s jog by 0.55 m and an 8 m/s sprint by 1.5 m.
-const SPECT_SPRING := 120.0
-const SPECT_FOV := 70.0
-## Callsign label above the killer.
-const SPECT_LABEL_HEIGHT := 2.25
-const SPECT_LABEL_SIZE := 48
-const SPECT_LABEL_PIXEL := 0.0035
-## How often new game_events emitters are looked for.
-const SPECT_HOOK_INTERVAL := 0.5

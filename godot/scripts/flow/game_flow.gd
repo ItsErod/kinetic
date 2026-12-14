@@ -225,7 +225,7 @@ func play() -> void:
 			await get_tree().process_frame
 	w.show_linking(false)
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_attach_hub_rig()
 	set_state(HUB)
 	await w.fade_in(0.0 if fast else TabletTuning.PLAY_WIPE_IN)

@@ -3,7 +3,7 @@ extends SceneTree
 
 const Factory = preload("res://scripts/game/soldier_factory.gd")
 const Fx = preload("res://scripts/game/soldier_team_fx.gd")
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const AnimTuning = preload("res://scripts/game/soldier_team_fx.gd")
 
 
 class Owner3D extends Node3D:

@@ -24,6 +24,7 @@ const TabletRig = preload("res://scripts/tablet/tablet_rig.gd")
 const TabletUI = preload("res://scripts/tablet/tablet_ui.gd")
 const TabletTuning = preload("res://scripts/tablet/tablet_tuning.gd")
 const ReadyRoom = preload("res://scripts/flow/ready_room.gd")
+const TabletTeamTint = preload("res://scripts/tablet/tablet_team_tint.gd")
 
 const MOVE_ACTIONS: PackedStringArray = ["move_forward", "move_back", "move_left", "move_right", "jump", "crouch",
 		"walk", "sprint", "slide", "tablet", "fire", "aim", "reload"]
@@ -80,6 +81,7 @@ func build() -> bool:
 	_reset_ui()
 	ui.connect("close_requested", lower)
 	ui.connect("action_requested", _on_action)
+	add_child(TabletTeamTint.new())
 	if ui.has_signal("page_changed"):
 		ui.connect("page_changed", _on_page_changed)
 	return true
@@ -108,7 +110,7 @@ func raise() -> void:
 	rig.call("raise")
 	(rig.get("device") as Node).call("set_active", true)
 	if drive_mouse and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_set_player_meta(true)
 	_sfx("tablet_raise")
 	toggled.emit(true)
@@ -123,7 +125,7 @@ func lower() -> void:
 		rig.call("lower")
 		(rig.get("device") as Node).call("set_active", false)
 	if drive_mouse and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		QuietMode.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	_set_player_meta(false)
 	_sfx("tablet_lower")
 	toggled.emit(false)

@@ -6,7 +6,7 @@ extends Node3D
 ##   set_dead(dead): the glow dims to grey, the faint team light goes off, and after the death animation the whole
 ##     body fades out (GeometryInstance3D.transparency). set_dead(false) brings everything back.
 ## A faint OmniLight3D (range 3) is on only for the FX_LIGHT_MAX soldiers nearest the active camera.
-## Colours come from the team_manager node when one runs, else the same hex in anim_tuning.gd.
+## Colours come from the team_manager node when one runs, else the same hex in FX_RED/FX_BLUE below.
 ## It changes emission colour, energy and the rim pass only, never albedo, so soldier_shading.gd (which keys on the
 ## band albedo) never sees a drift. When soldier_shading rewrites the strip or visor, the rim is put back.
 ## Hooks (all optional): the soldier's owners (parents up to 4) with "damaged" or "took_damage" call flash_hit, "died"
@@ -18,9 +18,33 @@ signal flashed(strength: float)
 signal died_dimmed
 signal faded
 
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
 const DuetMaterials = preload("res://scripts/game/duet_materials.gd")
 const SoldierShading = preload("res://scripts/game/soldier_shading.gd")
+
+## Tuning (kept here; anim_tuning.gd has no FX_ block).
+## Team colours used when no team_manager node is running (same hex as team_manager.gd).
+const FX_RED := Color("#ff2a3a")
+const FX_BLUE := Color("#2a7bff")
+const FX_NONE := Color(0.75, 0.82, 0.9)
+## Hit flash: white fading to the team colour over FX_FLASH_TIME, with this much extra emission energy at the start.
+const FX_FLASH_TIME := 0.12
+const FX_FLASH_BOOST := 4.0
+## Team fresnel rim on the strips and visor (soldier_shading puts 0.22 on the armor; this reads stronger at speed).
+const FX_RIM := 0.6
+## Faint team light on the nearest soldiers only.
+const FX_LIGHT_MAX := 6
+const FX_LIGHT_RANGE := 3.0
+const FX_LIGHT_ENERGY := 0.35
+const FX_LIGHT_HEIGHT := 1.2
+const FX_LIGHT_INTERVAL := 0.2
+## Death: glow goes grey over FX_DEAD_DIM, then after FX_FADE_DELAY (the death animation) the body fades over FX_FADE_TIME.
+const FX_DEAD_COLOR := Color(0.32, 0.33, 0.34)
+const FX_DEAD_ENERGY := 0.15
+const FX_DEAD_DIM := 0.4
+const FX_FADE_DELAY := 0.9
+const FX_FADE_TIME := 0.6
+## How often the effect checks whether soldier_shading rewrote the strip or visor (then it puts its rim back).
+const FX_RECHECK := 0.25
 
 const GLOW_KEYS: Array[String] = ["strip", "visor"]
 const OWNER_DEPTH := 4
@@ -47,10 +71,10 @@ func _init() -> void:
 	add_to_group("soldier_team_fx")
 	light = OmniLight3D.new()
 	light.name = "TeamLight"
-	light.omni_range = AnimTuning.FX_LIGHT_RANGE
-	light.light_energy = AnimTuning.FX_LIGHT_ENERGY
+	light.omni_range = FX_LIGHT_RANGE
+	light.light_energy = FX_LIGHT_ENERGY
 	light.shadow_enabled = false
-	light.position = Vector3(0, AnimTuning.FX_LIGHT_HEIGHT, 0)
+	light.position = Vector3(0, FX_LIGHT_HEIGHT, 0)
 	light.visible = false
 	add_child(light)
 
@@ -83,7 +107,7 @@ func soldier() -> Node3D:
 	return get_parent() as Node3D
 
 
-## The team colour: team_manager's when it runs, else the anim_tuning hex.
+## The team colour: team_manager's when it runs, else the FX_ hex.
 func team_color() -> Color:
 	if is_inside_tree():
 		var tm := get_tree().get_first_node_in_group("team_manager")
@@ -94,10 +118,10 @@ func team_color() -> Color:
 
 static func color_of(t: String) -> Color:
 	if t == "red":
-		return AnimTuning.FX_RED
+		return FX_RED
 	if t == "blue":
-		return AnimTuning.FX_BLUE
-	return AnimTuning.FX_NONE
+		return FX_BLUE
+	return FX_NONE
 
 
 ## Sets the team. The soldier's own team follows when it differs, so its bands and this glow always agree.
@@ -114,7 +138,7 @@ func set_team(new_team: String) -> void:
 func flash_hit(strength: float = 1.0) -> void:
 	if dead:
 		return
-	_flash_left = AnimTuning.FX_FLASH_TIME
+	_flash_left = FX_FLASH_TIME
 	_flash_strength = clampf(strength, 0.0, 2.0)
 	_apply_glow()
 	flashed.emit(_flash_strength)
@@ -145,7 +169,7 @@ func fade_amount() -> float:
 func step(delta: float) -> void:
 	_recheck -= delta
 	if _recheck <= 0.0:
-		_recheck = AnimTuning.FX_RECHECK
+		_recheck = FX_RECHECK
 		if _rewritten():
 			_capture()
 			_apply_glow()
@@ -155,13 +179,13 @@ func step(delta: float) -> void:
 	if dead:
 		var before := _dead_time
 		_dead_time += delta
-		if before < AnimTuning.FX_DEAD_DIM:
+		if before < FX_DEAD_DIM:
 			_apply_glow()
-			if _dead_time >= AnimTuning.FX_DEAD_DIM:
+			if _dead_time >= FX_DEAD_DIM:
 				died_dimmed.emit()
-		var t := _dead_time - AnimTuning.FX_FADE_DELAY
+		var t := _dead_time - FX_FADE_DELAY
 		if t > 0.0 and not _faded_sent:
-			_fade = clampf(t / AnimTuning.FX_FADE_TIME, 0.0, 1.0)
+			_fade = clampf(t / FX_FADE_TIME, 0.0, 1.0)
 			_set_transparency(_fade)
 			if _fade >= 1.0:
 				_faded_sent = true
@@ -197,7 +221,7 @@ func update_lights(from: Vector3) -> int:
 		all.append(fx)
 		pos.append(fx.global_position)
 	var lit := 0
-	for i in pick_nearest(pos, from, AnimTuning.FX_LIGHT_MAX):
+	for i in pick_nearest(pos, from, FX_LIGHT_MAX):
 		var l: Variant = all[i].get("light")
 		if l is OmniLight3D:
 			(l as OmniLight3D).visible = true
@@ -215,7 +239,7 @@ func _budget_lights(delta: float) -> void:
 	_light_clock -= delta
 	if _light_clock > 0.0:
 		return
-	_light_clock = AnimTuning.FX_LIGHT_INTERVAL
+	_light_clock = FX_LIGHT_INTERVAL
 	var cam := get_viewport().get_camera_3d()
 	update_lights(cam.global_position if cam != null else global_position)
 
@@ -251,8 +275,8 @@ func _apply_glow() -> void:
 	light.light_color = c
 	if body == null or not body.has_method("material"):
 		return
-	var k := _flash_left / AnimTuning.FX_FLASH_TIME if _flash_left > 0.0 else 0.0
-	var d := clampf(_dead_time / AnimTuning.FX_DEAD_DIM, 0.0, 1.0) if dead else 0.0
+	var k := _flash_left / FX_FLASH_TIME if _flash_left > 0.0 else 0.0
+	var d := clampf(_dead_time / FX_DEAD_DIM, 0.0, 1.0) if dead else 0.0
 	for key in _base:
 		var m: Variant = body.call("material", key)
 		if not (m is StandardMaterial3D):
@@ -264,15 +288,15 @@ func _apply_glow() -> void:
 		if glows or k > 0.0:
 			sm.emission_enabled = true
 			var col := base_col.lerp(Color.WHITE, k * minf(_flash_strength, 1.0))
-			var e := (energy if glows else 0.0) + AnimTuning.FX_FLASH_BOOST * k * _flash_strength
+			var e := (energy if glows else 0.0) + FX_FLASH_BOOST * k * _flash_strength
 			if dead:
-				col = base_col.lerp(AnimTuning.FX_DEAD_COLOR, d)
-				e = lerpf(energy, energy * AnimTuning.FX_DEAD_ENERGY, d)
+				col = base_col.lerp(FX_DEAD_COLOR, d)
+				e = lerpf(energy, energy * FX_DEAD_ENERGY, d)
 			sm.emission = col
 			sm.emission_energy_multiplier = e
 		elif not glows:
 			sm.emission_enabled = false
-		var rim := DuetMaterials.set_rim(sm, team, AnimTuning.FX_RIM * (1.0 - d))
+		var rim := DuetMaterials.set_rim(sm, team, FX_RIM * (1.0 - d))
 		if rim != null:
 			rim.set_shader_parameter("rim_color", c)
 

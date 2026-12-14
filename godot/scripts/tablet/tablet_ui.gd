@@ -630,13 +630,15 @@ func _process(delta: float) -> void:
 		_tick_clock()
 
 
-func _exit_tree() -> void:
-	# Cached pages that are not on screen are not in the tree, so free them with the shell.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_PREDELETE:
+		return
+	# Detached cached pages belong to the shell, even if it never entered the tree.
 	for id in _holders.keys():
 		var h: Variant = _holders[id]
 		if is_instance_valid(h) and (h as Control).get_parent() == null:
-			(h as Control).queue_free()
+			(h as Control).free()
 	for id in _cache.keys():
 		var p: Variant = _cache[id]
 		if is_instance_valid(p) and (p as Control).get_parent() == null:
-			(p as Control).queue_free()
+			(p as Control).free()

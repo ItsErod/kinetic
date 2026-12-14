@@ -78,7 +78,7 @@ func _run() -> void:
 	ok = _check(fwd.dot((pose[1] - cam.global_position).normalized()) > 0.98, "looks past the killer") and ok
 	ok = _check(label.global_position.y > followed.global_position.y + 2.0, "label above") and ok
 	# Hands back after SPECT_TIME.
-	spect.call("step", AnimTuning.SPECT_TIME)
+	spect.call("step", Spect.SPECT_TIME)
 	ok = _check(not spect.call("is_active") and pcam.current and not cam.current and finished[0] == 1, "hands back") and ok
 	ok = _check(not label.visible, "label hidden") and ok
 	# kill(killer, victim, headshot) works too, and respawn stops it early.

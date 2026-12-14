@@ -2,7 +2,7 @@ extends Control
 ## KINETIC tablet status page (rerouted job c50, inbox M10): the old wrist tablet status readouts (speed, ammo, range
 ## targets down) as a page for the device viewport, shown until the tablet_ui shell (c51) takes over. Follows the
 ## TABLET PAGE CONTRACT in docs/kb/briefs/tablet.md: page_title, refresh(), handle_action(). Reads the player, gun
-## and range nodes through their groups, duck typed. The old LOOK line is gone with the PSX look.
+## and range nodes through their groups, duck typed.
 
 const BG := Color(0.02, 0.04, 0.07)
 const PANEL := Color(0.06, 0.08, 0.11, 0.9)

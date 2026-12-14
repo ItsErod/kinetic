@@ -4,7 +4,7 @@ extends SceneTree
 
 const SoldierFactory = preload("res://scripts/game/soldier_factory.gd")
 const AnimLedge = preload("res://scripts/game/anim_ledge.gd")
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const DuetAnimTuning = preload("res://scripts/game/duet_anim_tuning.gd")
 
 var failures := 0
 
@@ -57,8 +57,8 @@ func _run() -> void:
 	sk.reset_bone_poses()
 	lone.call("apply", sk, {"ledge": true}, 0.2)
 	check(is_equal_approx(float(lone.get("weight")), 1.0), "hang blends in")
-	var want_l := Vector3(-AnimTuning.LEDGE_HAND_SPREAD, AnimTuning.LEDGE_HAND_Y, AnimTuning.LEDGE_HAND_Z)
-	var want_r := Vector3(AnimTuning.LEDGE_HAND_SPREAD, AnimTuning.LEDGE_HAND_Y, AnimTuning.LEDGE_HAND_Z)
+	var want_l := Vector3(-DuetAnimTuning.LEDGE_HAND_SPREAD, DuetAnimTuning.LEDGE_HAND_Y, DuetAnimTuning.LEDGE_HAND_Z)
+	var want_r := Vector3(DuetAnimTuning.LEDGE_HAND_SPREAD, DuetAnimTuning.LEDGE_HAND_Y, DuetAnimTuning.LEDGE_HAND_Z)
 	check(_hand(sk, "Left").distance_to(want_l) < 0.06, "left hand on the ledge: " + str(_hand(sk, "Left")))
 	check(_hand(sk, "Right").distance_to(want_r) < 0.06, "right hand on the ledge: " + str(_hand(sk, "Right")))
 
@@ -67,8 +67,8 @@ func _run() -> void:
 	var t_half: Dictionary = AnimLedge.hand_targets(0.5, 1.0)
 	var t_quarter: Dictionary = AnimLedge.hand_targets(0.25, 1.0)
 	check((t0["right"] as Vector3).is_equal_approx(want_r) and (t0["left"] as Vector3).is_equal_approx(want_l), "cycle starts at the base grip")
-	check(absf((t_half["right"] as Vector3).x - (want_r.x + AnimTuning.LEDGE_SHIMMY_STEP * 0.5)) < 0.001, "lead hand ahead at half cycle")
-	check(absf((t_half["left"] as Vector3).x - (want_l.x - AnimTuning.LEDGE_SHIMMY_STEP * 0.5)) < 0.001, "trail hand behind at half cycle")
+	check(absf((t_half["right"] as Vector3).x - (want_r.x + DuetAnimTuning.LEDGE_SHIMMY_STEP * 0.5)) < 0.001, "lead hand ahead at half cycle")
+	check(absf((t_half["left"] as Vector3).x - (want_l.x - DuetAnimTuning.LEDGE_SHIMMY_STEP * 0.5)) < 0.001, "trail hand behind at half cycle")
 	check((t_quarter["right"] as Vector3).y > want_r.y, "lead hand lifts while moving")
 	var t_left: Dictionary = AnimLedge.hand_targets(0.5, -1.0)
 	check((t_left["left"] as Vector3).x < want_l.x, "shimmy left leads with the left hand")
@@ -82,7 +82,7 @@ func _run() -> void:
 	var hips_rest := sk.get_bone_pose_position(sk.find_bone("Hips"))
 	lone.call("apply", sk, {"ledge": true, "ledge_pull": 1.0}, 0.1)
 	var hips_up := sk.get_bone_pose_position(sk.find_bone("Hips"))
-	check(hips_up.y - hips_rest.y > AnimTuning.LEDGE_PULL_RISE * 0.9, "pull raises the hips")
+	check(hips_up.y - hips_rest.y > DuetAnimTuning.LEDGE_PULL_RISE * 0.9, "pull raises the hips")
 	check(hips_up.z < hips_rest.z, "pull moves toward the wall")
 	check(absf(float((lone.get("last_amounts") as Dictionary)["swing"])) < 0.001, "no swing at full pull")
 
@@ -90,7 +90,7 @@ func _run() -> void:
 	sk.reset_bone_poses()
 	lone.call("apply", sk, {"ledge": true, "aiming": true}, 0.1)
 	var am: Dictionary = lone.get("last_amounts")
-	check(bool(am["one_hand"]) and (lone.get("hands") as Dictionary)["right"] == AnimTuning.LEDGE_AIM_TARGET, "right hand leaves to aim")
+	check(bool(am["one_hand"]) and (lone.get("hands") as Dictionary)["right"] == DuetAnimTuning.LEDGE_AIM_TARGET, "right hand leaves to aim")
 	check(_hand(sk, "Left").distance_to(want_l) < 0.06, "left hand still holds")
 
 	# Drop.

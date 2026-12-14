@@ -19,7 +19,6 @@ const AnimClips = preload("res://scripts/game/anim_clips.gd")
 const SoldierBody = preload("res://scripts/game/soldier_body.gd")
 const AnimClipsParkour = preload("res://scripts/game/anim_clips_parkour.gd")
 const AnimParkour = preload("res://scripts/game/anim_parkour.gd")
-const AnimLedge = preload("res://scripts/game/anim_ledge.gd")
 
 ## Folder of optional real clips (glb, gltf, tres or res), one per state name.
 @export var external_dir := "res://assets/local/anims/"
@@ -50,6 +49,9 @@ var _rate := 1.0
 var _external_done := false
 var _pushed: Dictionary = {}
 var _has_pushed := false
+## k01: true when the walk state plays the walk, run and sprint speed mix; last ground speed for it.
+var _loco_blend := false
+var _loco_speed := 0.0
 
 
 func _init() -> void:
@@ -68,7 +70,6 @@ func _ready() -> void:
 		load_external_clips(external_dir)
 	if procedural_layer:
 		add_procedural_layer()
-		add_ledge_layer()
 
 
 ## Adds the parkour procedural layer (game/anim_parkour.gd) to the body's Skeleton3D once. Returns it.
@@ -83,23 +84,6 @@ func add_procedural_layer() -> Node:
 		if c.is_in_group("anim_parkour"):
 			return c
 	var layer: Node = AnimParkour.new()
-	layer.set("controller", self)
-	sk.add_child(layer)
-	return layer
-
-
-## The ledge hang layer (D33, game/anim_ledge.gd), added after the parkour layer. Only acts on the optional ledge keys.
-func add_ledge_layer() -> Node:
-	var body := get_parent()
-	if body == null:
-		return null
-	var sk := body.get_node_or_null("Skeleton3D") as Skeleton3D
-	if sk == null:
-		return null
-	for c in sk.get_children():
-		if c.is_in_group("anim_ledge"):
-			return c
-	var layer: Node = AnimLedge.new()
 	layer.set("controller", self)
 	sk.add_child(layer)
 	return layer
@@ -146,12 +130,17 @@ func rebuild() -> void:
 func _build_machine() -> void:
 	_machine = AnimationNodeStateMachine.new()
 	var list := states()
+	var clib := get_animation_library("")
+	_loco_blend = "walk" in external_loaded and clib.has_animation("run") and clib.has_animation("sprint")
 	var i := 0
 	for s in list:
 		var bt := AnimationNodeBlendTree.new()
-		var an := AnimationNodeAnimation.new()
-		an.animation = StringName(s)
-		bt.add_node("anim", an, Vector2(0, 0))
+		if s == "walk" and _loco_blend:
+			bt.add_node("anim", _loco_space(), Vector2(0, 0))
+		else:
+			var an := AnimationNodeAnimation.new()
+			an.animation = StringName(s)
+			bt.add_node("anim", an, Vector2(0, 0))
 		bt.add_node("seek", AnimationNodeTimeSeek.new(), Vector2(200, 0))
 		bt.add_node("scale", AnimationNodeTimeScale.new(), Vector2(400, 0))
 		bt.connect_node("seek", 0, "anim")
@@ -175,6 +164,24 @@ func _build_machine() -> void:
 	tree_root = _machine
 	if not list.has(state):
 		state = "idle"
+
+
+## k01: the walk state's speed driven mix of the walk, run and sprint clips (sync on, one TimeScale per point).
+func _loco_space() -> AnimationNodeBlendSpace1D:
+	var bs := AnimationNodeBlendSpace1D.new()
+	bs.sync = true
+	bs.min_space = float(AnimTuning.CLIP_SPEED["walk"])
+	bs.max_space = float(AnimTuning.CLIP_SPEED["sprint"])
+	for c in ["walk", "run", "sprint"]:
+		var pt := AnimationNodeBlendTree.new()
+		var a := AnimationNodeAnimation.new()
+		a.animation = StringName(c)
+		pt.add_node("anim", a, Vector2(0, 0))
+		pt.add_node("ts", AnimationNodeTimeScale.new(), Vector2(200, 0))
+		pt.connect_node("ts", 0, "anim")
+		pt.connect_node("output", 0, "ts")
+		bs.add_blend_point(pt, float(AnimTuning.CLIP_SPEED[c]))
+	return bs
 
 
 ## Picks a state from movement inputs (pure, no landing timers). Inputs follow the player anim state contract in
@@ -303,6 +310,11 @@ func update(inputs: Dictionary, delta: float) -> String:
 	_land_t = maxf(_land_t - delta, 0.0)
 	_roll_t = maxf(_roll_t - delta, 0.0)
 	_rate = cycle_rate(s, speed)
+	_loco_speed = speed
+	if s == "sprint" and "sprint" in external_loaded:
+		_rate = loco_rate("sprint", speed)
+	elif s == "walk" and "walk" in external_loaded:
+		_rate = 1.0 if _loco_blend else loco_rate("walk", speed)
 	if _forced == "":
 		set_state(s)
 	_apply_rates()
@@ -324,6 +336,30 @@ static func cycle_rate(s: String, speed: float) -> float:
 		_:
 			return 1.0
 	return clampf(speed / base, AnimTuning.CYCLE_RATE_MIN, AnimTuning.CYCLE_RATE_MAX)
+
+
+## k01 cadence: walk, run and sprint weights by ground speed (linear between the authored clip speeds). Sums to 1.
+static func loco_weights(speed: float) -> Dictionary:
+	var cw := float(AnimTuning.CLIP_SPEED["walk"])
+	var cr := float(AnimTuning.CLIP_SPEED["run"])
+	var cs := float(AnimTuning.CLIP_SPEED["sprint"])
+	if speed <= cw:
+		return {"walk": 1.0, "run": 0.0, "sprint": 0.0}
+	if speed < cr:
+		var t := (speed - cw) / (cr - cw)
+		return {"walk": 1.0 - t, "run": t, "sprint": 0.0}
+	if speed < cs:
+		var u := (speed - cr) / (cs - cr)
+		return {"walk": 0.0, "run": 1.0 - u, "sprint": u}
+	return {"walk": 0.0, "run": 0.0, "sprint": 1.0}
+
+
+## k01 cadence: play rate of a locomotion clip so the feet match the ground, clamped to the cycle rate limits.
+static func loco_rate(clip: String, speed: float) -> float:
+	var cs := float(AnimTuning.CLIP_SPEED.get(clip, 0.0))
+	if cs <= 0.0:
+		return 1.0
+	return clampf(speed / cs, AnimTuning.CYCLE_RATE_MIN, AnimTuning.CYCLE_RATE_MAX)
 
 
 ## Travels to a state with its cross fade. One shot states restart when entered again.
@@ -395,7 +431,21 @@ func blend_weights() -> Dictionary:
 func _apply_rates() -> void:
 	for s in states():
 		var r := (_rate if s == state else 1.0) * debug_speed
+		if s in external_loaded and float(AnimTuning.LEN.get(s, 0.0)) > 0.0:
+			var k := clip_length(s) / float(AnimTuning.LEN[s])
+			if not (s in AnimClips.LOOPING):
+				r = clampf(k, 0.5, 8.0) * debug_speed
+			elif s != "walk" and s != "sprint":
+				r *= k
 		set("parameters/%s/scale/scale" % s, r)
+		if _loco_blend:
+			var lo := float(AnimTuning.CLIP_SPEED["walk"])
+			var hi := float(AnimTuning.CLIP_SPEED["sprint"])
+			set("parameters/walk/anim/blend_position", clampf(_loco_speed, lo, hi))
+			var i := 0
+			for c in ["walk", "run", "sprint"]:
+				set("parameters/walk/anim/%d/ts/scale" % i, loco_rate(c, _loco_speed) * debug_speed)
+				i += 1
 
 
 # --- Optional real clips ---

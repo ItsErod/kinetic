@@ -13,7 +13,7 @@ extends Node
 ## LOD_SCALE_STEP (down to LOD_SCALE_MIN) and grow back when the cost drops under 70 percent of the budget.
 ## Wiring: PARTS entry "res://scripts/game/anim_lod.gd"; whoever spawns bots calls register on it (group anim_lod).
 
-const AnimTuning = preload("res://scripts/game/anim_tuning.gd")
+const DuetAnimTuning = preload("res://scripts/game/duet_anim_tuning.gd")
 const SoldierFactory = preload("res://scripts/game/soldier_factory.gd")
 
 const NEAR := "near"
@@ -21,7 +21,7 @@ const MID := "mid"
 const FAR := "far"
 const HIDDEN := "hidden"
 
-var budget_ms := AnimTuning.LOD_BUDGET_MS
+var budget_ms := DuetAnimTuning.LOD_BUDGET_MS
 var lod_scale := 1.0
 ## Camera override for tests; null means the player camera.
 var camera: Camera3D = null
@@ -88,11 +88,11 @@ func updates_of(soldier: Node3D) -> int:
 
 
 func near_distance() -> float:
-	return AnimTuning.LOD_NEAR * lod_scale
+	return DuetAnimTuning.LOD_NEAR * lod_scale
 
 
 func far_distance() -> float:
-	return AnimTuning.LOD_FAR * lod_scale
+	return DuetAnimTuning.LOD_FAR * lod_scale
 
 
 func get_stats() -> Dictionary:
@@ -166,11 +166,11 @@ func step(delta: float) -> void:
 			NEAR:
 				due = true
 			MID:
-				due = (_frame + int(e["slot"])) % AnimTuning.LOD_MID_DIVISOR == 0
+				due = (_frame + int(e["slot"])) % DuetAnimTuning.LOD_MID_DIVISOR == 0
 			FAR:
-				due = (_frame + int(e["slot"])) % AnimTuning.LOD_FAR_DIVISOR == 0
+				due = (_frame + int(e["slot"])) % DuetAnimTuning.LOD_FAR_DIVISOR == 0
 			HIDDEN:
-				due = float(e["acc"]) >= 1.0 / AnimTuning.LOD_HIDDEN_HZ
+				due = float(e["acc"]) >= 1.0 / DuetAnimTuning.LOD_HIDDEN_HZ
 		if not due:
 			continue
 		var tree: AnimationTree = e["tree"]
@@ -182,7 +182,7 @@ func step(delta: float) -> void:
 		_push(_update_costs, float(cost) / 1000.0, 300)
 		e["acc"] = 0.0
 		e["updates"] = int(e["updates"]) + 1
-	_push(_frame_costs, float(frame_us) / 1000.0, AnimTuning.LOD_COST_WINDOW)
+	_push(_frame_costs, float(frame_us) / 1000.0, DuetAnimTuning.LOD_COST_WINDOW)
 	_adjust_scale()
 
 
@@ -194,13 +194,13 @@ static func _push(a: Array[float], v: float, keep: int) -> void:
 
 ## Shrinks the LOD distances when the averaged frame cost is over budget, grows them back under 70 percent of it.
 func _adjust_scale() -> void:
-	if _frame_costs.size() < mini(AnimTuning.LOD_COST_WINDOW, 10) or _frame % 10 != 0:
+	if _frame_costs.size() < mini(DuetAnimTuning.LOD_COST_WINDOW, 10) or _frame % 10 != 0:
 		return
 	var avg := _avg(_frame_costs)
 	if avg > budget_ms:
-		lod_scale = maxf(lod_scale * AnimTuning.LOD_SCALE_STEP, AnimTuning.LOD_SCALE_MIN)
+		lod_scale = maxf(lod_scale * DuetAnimTuning.LOD_SCALE_STEP, DuetAnimTuning.LOD_SCALE_MIN)
 	elif avg < budget_ms * 0.7:
-		lod_scale = minf(lod_scale / AnimTuning.LOD_SCALE_STEP, 1.0)
+		lod_scale = minf(lod_scale / DuetAnimTuning.LOD_SCALE_STEP, 1.0)
 
 
 ## Procedural layers (SkeletonModifier3D children of the skeleton: anim_parkour, anim_ledge, anim_aim) on or off.

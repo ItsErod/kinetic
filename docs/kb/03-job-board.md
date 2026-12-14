@@ -254,14 +254,14 @@ Tags for your existing D13 to D20 rows: D13 P8 tablet stats, D14 P8 tablet map, 
 | D26 | Third person for bots and remote players | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
 | D27 | Anim debug viewer | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
 | D28 | Headless anim test and KB updates | P1 animations | done, awaiting review | Ethan pasted this job; spec in briefs/duet.md |
-| D29 | Hit reactions and death animations | P1 animations | done, awaiting review | new file godot/scripts/game/anim_reactions.gd |
-| D30 | Anim event bus (footsteps, reloads, shells) | P1 animations | done, awaiting review | new file godot/scripts/game/anim_events.gd |
-| D31 | Third person weapon models set | P1 animations | done, awaiting review | new file godot/scripts/game/weapon_models.gd |
-| D32 | Nanobot assembly on the body and weapons | P1 animations | done, awaiting review | new file godot/scripts/game/body_assembly.gd |
-| D33 | Ledge hang and shimmy animations | P2 movement | done, awaiting review | new file godot/scripts/game/anim_ledge.gd |
-| D34 | Animation level of detail for bot crowds | P5 team deathmatch | done, awaiting review | new file godot/scripts/game/anim_lod.gd |
-| D35 | Soldier damage flash, team rim light and death fade | P6 look | done, awaiting review | new file godot/scripts/game/soldier_team_fx.gd |
-| D36 | Killer follow camera on death | P5 team deathmatch | done, awaiting review | new file godot/scripts/game/spectator_cam.gd |
+| D29 | Hit reactions and death animations | P1 animations | in progress | new file godot/scripts/game/anim_reactions.gd |
+| D30 | Anim event bus (footsteps, reloads, shells) | P1 animations | queued | new file godot/scripts/game/anim_events.gd |
+| D31 | Third person weapon models set | P1 animations | queued | new file godot/scripts/game/weapon_models.gd |
+| D32 | Nanobot assembly on the body and weapons | P1 animations | queued | new file godot/scripts/game/body_assembly.gd |
+| D33 | Ledge hang and shimmy animations | P2 movement | queued | new file godot/scripts/game/anim_ledge.gd |
+| D34 | Animation level of detail for bot crowds | P5 team deathmatch | queued | new file godot/scripts/game/anim_lod.gd |
+| D35 | Soldier damage flash, team rim light and death fade | P6 look | queued | new file godot/scripts/game/soldier_team_fx.gd |
+| D36 | Killer follow camera on death | P5 team deathmatch | queued | new file godot/scripts/game/spectator_cam.gd |
 
 ## Claude Duet (cloud, branch godot-duet)
 
@@ -301,32 +301,11 @@ D21 to D36 are tracked in the animation queue table above. Own jobs now use D90 
 | D94 | Tablet leaderboard page (game/page_leaderboard.gd; was D36) | queued, after D36 |
 | D95 | Tablet profile page: callsign and team preference (game/page_profile.gd; was D37) | queued, after D36 |
 | D96 | Duet end to end integration test (tests/duet/test_duet_integration.gd; was D39) | queued, after D36 |
-| D97 | Tablet arm HoloSocket at 0.4 m, holo size capped by height, lower raised wrist pose (bot answer Dec 13, 10:58 PM) | done, awaiting review |
 | D37 | Tablet arm: realistic left forearm and hand with WristSocket, raise and lower, sway (game/tablet_arm.gd; inbox M2, briefs/tablet.md) | done, awaiting review |
-| D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | done, awaiting review |
-| D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | done, awaiting review |
-| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | done, awaiting review |
-| D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | done, awaiting review |
-| c95 | Rerouted from Claude Code (inbox M9): viewmodel overlay pass at fov 55 on layer 18, muzzle flash light, team sight dot (game/viewmodel_camera.gd; gun.gd and hud.gd not edited) | done, awaiting review |
-| c50 | Rerouted (inbox M10): tablet_math, tablet_device, tablet_screen shader, page_status (wrist_tablet.gd not edited) | done, awaiting review |
-| c51 | Rerouted (inbox M11): tablet_ui shell with menu stack, tabs and page registry | done, awaiting review |
-| c52 | Rerouted (inbox M12): tablet_rig with raise, dip, sway and background blur | done, awaiting review |
-| c53 | Rerouted (inbox M13): game_flow and ready_room (main.gd boot change left to its owner) | done, awaiting review (main.gd hook left to its owner) |
-| c54 | Rerouted (inbox M14): play transition, screen_wipe, leave match | done, awaiting review (main.gd hook still left to its owner) |
-| c55 | Rerouted (inbox M15): in game tablet (wrist_tablet.gd, gun.gd and player.gd edits left to their owner) | done, awaiting review (wrist_tablet.gd, gun.gd, player.gd and PARTS line left to their owner) |
-| c56 | Rerouted (inbox M16): page_registry and page wiring | done, awaiting review (page_settings.gd, tablet_pages.gd, Esc pause and other workers' pages left to their owners) |
-| c57 | Rerouted (inbox M17): visor HUD part and shader (hud.gd not edited) | done, awaiting review (hud.gd not edited) |
-| s00_M5102 | Rerouted (inbox M18): settings_store.gd, store and applier | done, awaiting review |
-| s00_M5103 | Rerouted (inbox M19): tablet slot card widget | done, awaiting review |
-| s00_M5104 | Rerouted (inbox M20): controls settings page | done, awaiting review |
-| s00_M5105 | Rerouted (inbox M21): leaderboards page | done, awaiting review |
-| s00_M5106 | Rerouted (inbox M22): objectives page | done, awaiting review |
-| c99 | Rerouted (inbox M23): visual review b | declined (needs an EXE build and probe screenshots; M4 says no local renders) |
-| c98 | Rerouted (inbox M24): graphics quality presets Low to Ultra (visual/quality_presets.gd) | done, awaiting review |
-| c97 | Rerouted (inbox M25): wire visual parts b | declined (edits other owners' files and needs MaterialLib, which no branch has); listed in godot/docs/duet-wiring.md |
-| c96 | Rerouted (inbox M26): visual review a | declined (needs an EXE build and probe screenshots; M4 says no local renders) |
-| c93 | Rerouted (inbox M27): hub materials | finished with no change, as its brief says, because visual/material_lib.gd exists on no branch yet |
-| c94 | Rerouted (inbox M28): review, cherry pick and wire visual parts a | declined (cherry picking godot-mac and godot-m5 work is the integrator's job); order listed in godot/docs/duet-wiring.md |
+| D38 | Tablet loadout page fills 1280 x 800 with keys and mouse, plus page_stats and page_map resized (inbox M2) | in progress |
+| D39 | First person body and viewmodel shading: PBR hands, gloves, sleeves, viewmodel on layer 18, team rim light, weapon edge wear (inbox M4) | queued, after D38 |
+| D40 | Soldier realistic PBR: armor plates, woven fabric, rubber, glossy dark visor, emissive strips, damage flash, team rim (inbox M4) | queued, after D39 |
+| D41 | Cleanup and checks: no nearest filtering, dither or low poly rules in game/, tests updated, lighting note in duet docs (inbox M4) | queued, after D40 |
 
 ## Unassigned ideas
 
