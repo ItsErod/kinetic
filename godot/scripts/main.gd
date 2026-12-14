@@ -6,6 +6,7 @@ extends Node3D
 const InputSetup = preload("res://scripts/input_setup.gd")
 
 const PARTS := [
+	"res://scripts/playtest/bootstrap.gd",
 	"res://scripts/hub/hub_builder.gd",
 	"res://scripts/hub/lighting_pass.gd",
 	"res://scripts/visual/overcast_sun_rig.gd",
