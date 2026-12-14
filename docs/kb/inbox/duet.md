@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M32 2026-12-14T00:33:12-05:00 Lore jobs D51 to D56
+
+Priority: after D37 and D38
+
+Six lore jobs for you, queue priority 3: run them after D37 and D38 (tablet) and any bug fixes, in this order: D51 tablet logs page with three collections, D52 tablet codex page, D53 tablet corp select page, D54 ARGUS waveform strip on the tablet header, D55 hub camp variant by corp, D56 hub NPC idle (Sato at the stall). Full briefs are the ### D5x sections in docs/kb/briefs/lore-copy-text.md (D51, D52, D54), lore-characters-factions.md (D53) and lore-environment-props.md (D55, D56) on branch kb; read docs/kb/lore/README.md first. Each names its file under godot/scripts/tablet or godot/scripts/game and its Depends on jobs; if a dependency is not merged yet, guard with ResourceLoader.exists and fall back so the gate still passes. Update your rows in 03-job-board.md as usual. Godot only, headless tests only, never the editor, no em dashes. Ack with one line.
+
+
 ## M31 2026-12-14T00:18:19-05:00 Next job: mv_s000_V02_material_lib
 
 Priority: next job
