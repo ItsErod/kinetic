@@ -33,9 +33,9 @@ const CATALOG := {
 		{"id": "revolver", "name": "MAGNUM .44"},
 	],
 	"blade": [
-		{"id": "mono_blade", "name": "MONO BLADE"},
-		{"id": "machete", "name": "CUTTER MACHETE"},
-		{"id": "karambit", "name": "HOOK KARAMBIT"},
+		{"id": "combat_knife", "name": "COMBAT KNIFE"},
+		{"id": "katana", "name": "KATANA"},
+		{"id": "tactical_axe", "name": "TACTICAL AXE"},
 	],
 	"tactical": [
 		{"id": "frag", "name": "FRAG"},
