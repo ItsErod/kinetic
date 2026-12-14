@@ -22,10 +22,11 @@ func _run() -> void:
 	var page: PageMap = PageMap.new()
 	root.add_child(page)
 	check(page.is_in_group("tablet_pages"), "joins group tablet_pages")
-	var c := PageMap.MAP_RECT.get_center()
+	var mr: Rect2 = page.map_rect()
+	var c := mr.get_center()
 	check(page.world_to_map(Vector3.ZERO).is_equal_approx(c), "origin maps to the center")
-	check(page.world_to_map(Vector3(-60, 0, -60)).is_equal_approx(PageMap.MAP_RECT.position), "north west corner")
-	check(page.world_to_map(Vector3(60, 5, 60)).is_equal_approx(PageMap.MAP_RECT.end), "south east corner, height ignored")
+	check(page.world_to_map(Vector3(-60, 0, -60)).is_equal_approx(mr.position), "north west corner")
+	check(page.world_to_map(Vector3(60, 5, 60)).is_equal_approx(mr.end), "south east corner, height ignored")
 	check(page.world_to_map(Vector3(0, 0, -30)).y < c.y, "north is up")
 	check(page.world_to_map(Vector3(30, 0, 0)).x > c.x, "east is right")
 
@@ -94,6 +95,37 @@ func _run() -> void:
 	page.queue_free()
 	for n in [player, obj, mk, spawn, bot, geo]:
 		n.queue_free()
+	# Tablet page contract: fills the 1280 x 800 viewport, the map square and legend fit, back goes to the host,
+	# the wheel zooms and a click toggles follow.
+	var holder := Control.new()
+	holder.size = Vector2(1280, 800)
+	root.add_child(holder)
+	var big: PageMap = PageMap.new()
+	holder.add_child(big)
+	await process_frame
+	await process_frame
+	check(big.fills_viewport, "fills_viewport is true")
+	check(big.size.is_equal_approx(Vector2(1280, 800)), "page fills the tablet viewport, got " + str(big.size))
+	var bmr: Rect2 = big.map_rect()
+	check(bmr.size.x >= 600.0 and bmr.end.y <= 800.0 and bmr.end.x < 1280.0 - 200.0,
+		"map square is big and leaves room for the legend, got " + str(bmr))
+	check(not big.handle_action("back"), "back is left to the host")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	var z0: int = big.zoom_index
+	big._gui_input(wheel)
+	check(big.zoom_index == mini(z0 + 1, PageMap.ZOOMS.size() - 1), "wheel up zooms in")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var f0: bool = big.follow_player
+	big._gui_input(click)
+	check(big.follow_player != f0, "a click toggles follow")
+	big.queue_redraw()
+	await process_frame
+	holder.queue_free()
+
 	if failures == 0:
 		print("TEST OK test_page_map")
 	quit(0 if failures == 0 else 1)

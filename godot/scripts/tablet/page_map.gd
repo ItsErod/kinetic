@@ -1,7 +1,8 @@
 extends Control
 ## KINETIC wrist tablet page: a top-down hub map drawn in code with the player arrow and objective markers.
-## Wiring: add as a child of the wrist tablet's SubViewport root (512 x 320), or let tablet_pages.gd host it.
-## It joins group "tablet_pages". North (up on the map) is world -Z, east (right) is world +X.
+## TABLET PAGE CONTRACT (docs/kb/briefs/tablet.md): fills its parent (1280 x 800 tablet viewport) with anchors,
+## fills_viewport is true, and lays the map square and the legend out from its own size. It joins group "tablet_pages".
+## North (up on the map) is world -Z, east (right) is world +X. Mouse: the wheel zooms, a left click toggles follow.
 ## What it draws, each from a group so no other script has to exist:
 ##   "player"                     arrow at the player's position, pointing where it faces
 ##   "objectives", "map_markers"  diamond markers; meta "map_color" (Color) and "map_label" (String) are optional,
@@ -12,18 +13,33 @@ extends Control
 ##   "ping_system"                the player's team pings through pings_for_team(team)
 ## With nothing in "map_geometry" it draws a sketch of the graybox hub (red side west, blue side east,
 ## parkour lane north, range lane south) sized by world_min and world_max.
-## Page contract: page_title, refresh(), handle_action("up" zoom in, "down" zoom out, "left"/"right" follow).
+## Page contract: page_title, refresh(), handle_action("up" zoom in, "down" zoom out, "left", "right" and "accept"
+## follow, "back" returns false so the host goes back a page), on_shown, on_hidden.
 
-const PAGE_SIZE := Vector2(512, 320)
+## Tablet palette and font sizes (TABLET PAGE CONTRACT); team colours on the map stay the game's team colours.
+const BG := Color(0.02, 0.04, 0.07)
+const PANEL := Color(0.06, 0.08, 0.11, 0.9)
+const TEXT := Color(0.92, 0.94, 0.96)
+const MUTED := Color(0.55, 0.6, 0.66)
 const CYAN := Color(0.3, 0.9, 1.0)
+const AMBER := Color(1.0, 0.75, 0.2)
 const DIM := Color(0.3, 0.9, 1.0, 0.35)
 const RED := Color("#ff2a3a")
 const BLUE := Color("#2a7bff")
-const OBJECTIVE := Color(1.0, 0.85, 0.2)
-const MAP_RECT := Rect2(128, 50, 256, 256)
+const OBJECTIVE := AMBER
+const FONT_TITLE := 40
+const FONT_HEADING := 28
+const FONT_BODY := 22
+const FONT_SMALL := 18
+## Layout used before the page has a size (the 1280 x 800 tablet viewport).
+const DEFAULT_SIZE := Vector2(1280, 800)
+const MARGIN := 40.0
+const TOP := 104.0
+const BOTTOM := 56.0
 const ZOOMS: Array[float] = [1.0, 2.0, 4.0]
 
 var page_title := "MAP"
+var fills_viewport := true
 var active := false
 ## Hub bounds on the XZ plane (x, z). The graybox hub is 120 m square around the origin.
 @export var world_min := Vector2(-60, -60)
@@ -40,8 +56,43 @@ var _redraw_timer := 0.0
 
 func _init() -> void:
 	add_to_group("tablet_pages")
-	size = PAGE_SIZE
 	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(queue_redraw)
+
+
+func on_shown(_args: Dictionary = {}) -> void:
+	queue_redraw()
+
+
+func on_hidden() -> void:
+	active = false
+
+
+## The map square: left of the legend, as tall as the page allows.
+func map_rect() -> Rect2:
+	var sz := size if size.x > 1.0 and size.y > 1.0 else DEFAULT_SIZE
+	var side := maxf(minf(sz.y - TOP - BOTTOM, sz.x * 0.62), 64.0)
+	return Rect2(Vector2(MARGIN, TOP), Vector2(side, side))
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		var mb := event as InputEventMouseButton
+		match mb.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				handle_action("up")
+			MOUSE_BUTTON_WHEEL_DOWN:
+				handle_action("down")
+			MOUSE_BUTTON_LEFT:
+				handle_action("accept")
+			_:
+				return
+		accept_event()
 
 
 func _process(delta: float) -> void:
@@ -89,12 +140,12 @@ func view_span() -> float:
 	return maxf(world_max.x - world_min.x, world_max.y - world_min.y) / zoom()
 
 
-## Maps a world position to a point inside MAP_RECT (may land outside it when off the view).
+## Maps a world position to a point inside map_rect() (may land outside it when off the view).
 func world_to_map(world: Vector3) -> Vector2:
 	var c := view_center()
 	var span := view_span()
 	var rel := Vector2(world.x - c.x, world.z - c.y) / span
-	return MAP_RECT.get_center() + rel * MAP_RECT.size
+	return map_rect().get_center() + rel * map_rect().size
 
 
 ## Heading of a node on the map, in radians, 0 meaning north (-Z), growing clockwise.
@@ -118,13 +169,34 @@ func objective_markers() -> Array:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, PAGE_SIZE), Color(0.02, 0.05, 0.09))
+	var sz := size if size.x > 1.0 and size.y > 1.0 else DEFAULT_SIZE
+	var mr := map_rect()
+	draw_rect(Rect2(Vector2.ZERO, sz), BG)
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(20, 34), "KINETIC // " + page_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CYAN)
-	draw_string(font, Vector2(400, 80), "x%d" % int(zoom()), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, DIM)
-	draw_string(font, Vector2(400, 104), "FOLLOW" if follow_player else "FIXED", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, DIM)
-	draw_string(font, Vector2(20, 304), "UP/DOWN zoom   L/R follow", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, DIM)
-	draw_rect(MAP_RECT, Color(0.01, 0.03, 0.06))
+	draw_string(font, Vector2(MARGIN, 64), page_title, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_TITLE, TEXT)
+	draw_rect(Rect2(MARGIN, 80, (sz.x - MARGIN * 2.0) * 0.5, 3), RED)
+	draw_rect(Rect2(MARGIN + (sz.x - MARGIN * 2.0) * 0.5, 80, (sz.x - MARGIN * 2.0) * 0.5, 3), BLUE)
+	var lx := mr.end.x + MARGIN
+	var lw := sz.x - MARGIN - lx
+	if lw > 120.0:
+		draw_rect(Rect2(lx, mr.position.y, lw, mr.size.y), PANEL)
+		var y := mr.position.y + 44
+		draw_string(font, Vector2(lx + 20, y), "VIEW", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_HEADING, MUTED)
+		y += 40
+		draw_string(font, Vector2(lx + 20, y), "ZOOM  x%d" % int(zoom()), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_BODY, TEXT)
+		y += 34
+		draw_string(font, Vector2(lx + 20, y), "FOLLOW" if follow_player else "FIXED", HORIZONTAL_ALIGNMENT_LEFT, -1,
+			FONT_BODY, CYAN if follow_player else MUTED)
+		y += 56
+		draw_string(font, Vector2(lx + 20, y), "LEGEND", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_HEADING, MUTED)
+		for item in [[RED, "RED SIDE, WEST"], [BLUE, "BLUE SIDE, EAST"], [OBJECTIVE, "OBJECTIVES AND PINGS"],
+				[Color(0.75, 0.75, 0.8), "RANGE BOTS"], [TEXT, "YOU"]]:
+			y += 36
+			draw_rect(Rect2(lx + 20, y - 14, 14, 14), item[0])
+			draw_string(font, Vector2(lx + 46, y), str(item[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, TEXT)
+	draw_string(font, Vector2(MARGIN, sz.y - 20), "UP DOWN zoom    LEFT RIGHT follow    BACK return    wheel zoom, click follow",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, MUTED)
+	draw_rect(map_rect(), Color(0.01, 0.03, 0.06))
 	_draw_grid()
 	var geometry := get_tree().get_nodes_in_group("map_geometry") if is_inside_tree() else []
 	if geometry.is_empty():
@@ -132,20 +204,20 @@ func _draw() -> void:
 	else:
 		for n in geometry:
 			_draw_geometry(n)
-	_draw_points("spawn_red", RED, 3.0)
-	_draw_points("spawn_blue", BLUE, 3.0)
-	_draw_points("player_spawn", Color(1, 1, 1, 0.8), 3.0)
+	_draw_points("spawn_red", RED, 5.0)
+	_draw_points("spawn_blue", BLUE, 5.0)
+	_draw_points("player_spawn", Color(1, 1, 1, 0.8), 5.0)
 	_draw_bots()
 	_draw_pings()
 	for m in objective_markers():
-		_draw_diamond(world_to_map((m[0] as Node3D).global_position), 6.0, m[1])
+		_draw_diamond(world_to_map((m[0] as Node3D).global_position), 10.0, m[1])
 		if m[2] != "":
 			var p := world_to_map((m[0] as Node3D).global_position)
-			if MAP_RECT.has_point(p):
-				draw_string(font, p + Vector2(8, -6), m[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, m[1])
+			if map_rect().has_point(p):
+				draw_string(font, p + Vector2(12, -8), m[2], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, m[1])
 	_draw_player()
-	draw_rect(MAP_RECT, CYAN, false, 2.0)
-	draw_string(font, MAP_RECT.position + Vector2(MAP_RECT.size.x * 0.5 - 4, -4), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CYAN)
+	draw_rect(map_rect(), CYAN, false, 2.0)
+	draw_string(font, map_rect().position + Vector2(map_rect().size.x * 0.5 - 4, -4), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, CYAN)
 
 
 func _draw_grid() -> void:
@@ -176,8 +248,8 @@ func _draw_hub_sketch(font: Font) -> void:
 	var lane_s2 := world_to_map(Vector3(w * 0.5, 0, world_max.y - 5))
 	_rect_clipped(Rect2(lane_s, lane_s2 - lane_s), DIM)
 	if zoom_index == 0:
-		draw_string(font, (lane_n + lane_n2) * 0.5 + Vector2(-26, 4), "PARKOUR", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
-		draw_string(font, (lane_s + lane_s2) * 0.5 + Vector2(-20, 4), "RANGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
+		draw_string(font, (lane_n + lane_n2) * 0.5 + Vector2(-40, 6), "PARKOUR", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, DIM)
+		draw_string(font, (lane_s + lane_s2) * 0.5 + Vector2(-30, 6), "RANGE", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SMALL, DIM)
 
 
 func _draw_geometry(n: Node) -> void:
@@ -200,7 +272,7 @@ func _draw_points(group: String, color: Color, half: float) -> void:
 	for n in get_tree().get_nodes_in_group(group):
 		if n is Node3D:
 			var p := world_to_map((n as Node3D).global_position)
-			if MAP_RECT.has_point(p):
+			if map_rect().has_point(p):
 				draw_rect(Rect2(p - Vector2(half, half), Vector2(half, half) * 2.0), color)
 
 
@@ -210,8 +282,8 @@ func _draw_bots() -> void:
 	for n in get_tree().get_nodes_in_group("range_bots"):
 		if n is Node3D and not bool(n.get_meta("dead", false)):
 			var p := world_to_map((n as Node3D).global_position)
-			if MAP_RECT.has_point(p):
-				draw_circle(p, 3.0, Color(0.75, 0.75, 0.8))
+			if map_rect().has_point(p):
+				draw_circle(p, 5.0, Color(0.75, 0.75, 0.8))
 
 
 func _draw_pings() -> void:
@@ -223,8 +295,8 @@ func _draw_pings() -> void:
 	for marker in ps.call("pings_for_team", team):
 		if marker is Node3D and is_instance_valid(marker):
 			var mp := world_to_map((marker as Node3D).global_position)
-			if MAP_RECT.has_point(mp):
-				draw_arc(mp, 5.0, 0.0, TAU, 16, OBJECTIVE, 2.0)
+			if map_rect().has_point(mp):
+				draw_arc(mp, 9.0, 0.0, TAU, 20, OBJECTIVE, 3.0)
 
 
 func _draw_player() -> void:
@@ -232,24 +304,24 @@ func _draw_player() -> void:
 	if p == null:
 		return
 	var pos := world_to_map(p.global_position)
-	pos = pos.clamp(MAP_RECT.position, MAP_RECT.end)
+	pos = pos.clamp(map_rect().position, map_rect().end)
 	var h := heading_of(p)
-	var tip := pos + Vector2(sin(h), -cos(h)) * 9.0
-	var left := pos + Vector2(sin(h - 2.5), -cos(h - 2.5)) * 6.0
-	var right := pos + Vector2(sin(h + 2.5), -cos(h + 2.5)) * 6.0
+	var tip := pos + Vector2(sin(h), -cos(h)) * 15.0
+	var left := pos + Vector2(sin(h - 2.5), -cos(h - 2.5)) * 10.0
+	var right := pos + Vector2(sin(h + 2.5), -cos(h + 2.5)) * 10.0
 	var color := _team_color(str(p.get_meta("team", "")), Color.WHITE)
 	draw_colored_polygon(PackedVector2Array([tip, right, pos, left]), color)
 
 
 func _draw_diamond(p: Vector2, r: float, color: Color) -> void:
-	if not MAP_RECT.has_point(p):
-		p = p.clamp(MAP_RECT.position, MAP_RECT.end)
+	if not map_rect().has_point(p):
+		p = p.clamp(map_rect().position, map_rect().end)
 		r *= 0.7
 	draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r), p + Vector2(r, 0), p + Vector2(0, r), p + Vector2(-r, 0)]), color)
 
 
 func _line_clipped(a: Vector2, b: Vector2, color: Color, width: float = 1.0) -> void:
-	var r := MAP_RECT
+	var r := map_rect()
 	if (a.x < r.position.x and b.x < r.position.x) or (a.x > r.end.x and b.x > r.end.x):
 		return
 	if (a.y < r.position.y and b.y < r.position.y) or (a.y > r.end.y and b.y > r.end.y):
@@ -258,7 +330,7 @@ func _line_clipped(a: Vector2, b: Vector2, color: Color, width: float = 1.0) -> 
 
 
 func _rect_clipped(rect: Rect2, color: Color) -> void:
-	var r := rect.abs().intersection(MAP_RECT)
+	var r := rect.abs().intersection(map_rect())
 	if r.has_area():
 		draw_rect(r, color, false, 1.0)
 
