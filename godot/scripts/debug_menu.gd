@@ -28,7 +28,6 @@ func _ready() -> void:
 	hide()
 	visible = false
 
-
 func _input_setup() -> void:
 	# Register input action
 	if not InputMap.has_action("debug_menu"):
@@ -36,7 +35,6 @@ func _input_setup() -> void:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_F5
 		InputMap.action_add_event("debug_menu", ev)
-
 
 func _build_ui() -> void:
 	var panel := PanelContainer.new()
@@ -101,7 +99,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		else:
 			Input.set_mouse_mode(_input_mode)
-
 
 func _process(delta: float) -> void:
 	if not visible or readout_label == null:
