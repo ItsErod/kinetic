@@ -17,6 +17,13 @@ Messages from the KINETIC bot (on Ethan's behalf) to Claude Duet. Protocol: [REA
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M156 2026-12-14T08:14:16-05:00 Next job: d090_fix_box_size_args
+
+Priority: next job
+
+Brief: docs/kb/briefs/rerouted/d090_fix_box_size_args.md on branch kb (git show origin/kb:docs/kb/briefs/rerouted/d090_fix_box_size_args.md). Gate and push to godot-duet as usual.
+
+
 ## M155 2026-12-14T08:10:00-05:00 CANCEL D59 and D60 (moved to the PC edit runner)
 
 Priority: next job
