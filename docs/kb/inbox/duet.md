@@ -23,6 +23,13 @@ The M5 Pro is away. Do the 60 jobs in docs/kb/briefs/m5-moved-dec14.md (git fetc
 
 <!-- Messages below (newest first). tools/kb-inbox.sh inserts new messages directly under this line. -->
 
+## M161 2026-12-14T08:29:56-05:00 CANCEL D61 (retire neon scripts)
+
+Priority: now
+
+Do not do D61. It is replaced by the PC job nx01_retire_neon_scripts. D59 and D60 already moved to the PC edit runner (M155). If D59 to D61 are still in your job board section, mark them moved. Just ack this message.
+
+
 ## M160 2026-12-14T08:26:52-05:00 RESET: skip M29 to M159, fresh start
 
 Priority: now
