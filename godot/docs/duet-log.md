@@ -5,3 +5,4 @@ One line per job: job, status, wiring.
 - D01 team_manager.gd: done, gated on linux (import, test_team_manager, smoke). Wiring: autoload named TeamManager or child of main; joins group "team_manager".
 - D02 spawn_system.gd: done, gated on linux (import, test_spawn_system, smoke). Wiring: child of main or autoload named SpawnSystem; joins group "spawn_system"; spawn points are Node3D in groups "spawn_red" and "spawn_blue".
 - D03 mode_tdm.gd: done, gated on linux (import, test_mode_tdm, smoke). Wiring: child of main for a TDM match, call start_match(); joins groups "game_mode" and "mode_tdm"; listens to "kill", "player_killed" and "match_time_up" on group "game_events".
+- D04 range_bot.gd: done, gated on linux (import, test_range_bot, smoke). Wiring: new() and add as a child of the firing range or main, then set_patrol_path(Path3D) or set the patrol_path_node export; joins groups "range_bots" and "damageable".
