@@ -890,6 +890,7 @@ pub(crate) fn animate(
     }
 }
 
+/// Captures mouse movement for input handling.
 pub fn capture_mouse(
     mut feel: Option<ResMut<Feel>>,
     mouse: Res<bevy::input::mouse::AccumulatedMouseMotion>,
