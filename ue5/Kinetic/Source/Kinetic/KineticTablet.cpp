@@ -3,6 +3,7 @@
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
 #include "KineticHUD.h"
+#include "KineticExtractionRound.h"
 #include "KineticSoldier.h"
 
 #include "AnimationRuntime.h"
@@ -80,7 +81,7 @@ namespace
 		const TCHAR* Line;
 	};
 	const FRadio Radio[] = {
-		{TEXT("OPS"), false, TEXT("Extraction rounds go live with the rooftop map. Until then, run the course.")},
+		{TEXT("OPS"), false, TEXT("Extraction rounds run on the rooftops: -KineticMap=Rooftops. Data, pad, VTOL.")},
 		{TEXT("VEX"), true, TEXT("Bastion's on the range again. Keep your heads down and let them come.")},
 		{TEXT("ANVIL"), false, TEXT("Holding the vault boxes. Slow and steady, nobody gets past me.")},
 		{TEXT("KITE"), true, TEXT("Flanking wide on the left. Don't follow me, you'll only slow me down.")},
@@ -831,6 +832,48 @@ void UKineticTabletComponent::DrawRows(float X, float Y, float W, const TArray<F
 
 void UKineticTabletComponent::DrawObjectives(float X, float Y, float W, float H)
 {
+	// On the rooftops: the live extraction round.
+	for (TActorIterator<AKineticExtractionRound> It(GetWorld()); It; ++It)
+	{
+		const AKineticExtractionRound* R = *It;
+		const int32 St = (int32)R->GetStage();
+		Text(X, Y, TEXT("EXTRACTION ROUND"), TextC, 1.6f);
+		const int32 Secs = FMath::FloorToInt(R->GetRoundTime());
+		Text(X, Y + 44.f, FString::Printf(TEXT("Bastion Security  /  round time %d:%02d  /  extractions %d"), Secs / 60, Secs % 60, R->GetExtractions()), Muted, 1.1f);
+		struct FStep { const TCHAR* Name; const TCHAR* Where; };
+		const FStep Steps[] = {
+			{TEXT("Download the data drive"), TEXT("server hut, data roof")},
+			{TEXT("Carry it to the helipad"), TEXT("across the roofs")},
+			{TEXT("Hold the pad for the VTOL"), TEXT("helipad tower")},
+			{TEXT("Board the VTOL"), TEXT("on the pad")},
+		};
+		// Stage index to step: Retrieve 0, Carry 1, Hold and Landing 2, Landed 3, Extracted all done.
+		const int32 Active = St <= 1 ? St : (St <= 3 ? 2 : (St == 4 ? 3 : 4));
+		float RY = Y + 100.f;
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const bool bDone = i < Active;
+			const bool bNow = i == Active;
+			Frame(X, RY + 6.f, 22.f, 22.f, bDone ? Cyan : (bNow ? Amber : Muted), 2.f);
+			if (bDone)
+			{
+				Box(X + 5.f, RY + 11.f, 12.f, 12.f, Cyan);
+			}
+			Text(X + 40.f, RY, Steps[i].Name, bNow ? TextC : (bDone ? Muted : TextC), 1.25f);
+			Text(X + 40.f, RY + 30.f, Steps[i].Where, Muted, 0.95f);
+			RY += 74.f;
+		}
+		const float EX = X + W * 0.6f;
+		Box(EX, Y, W * 0.4f, H, Panel);
+		Frame(EX, Y, W * 0.4f, H, FLinearColor(Amber.R, Amber.G, Amber.B, 0.6f), 2.f);
+		Text(EX + 20.f, Y + 16.f, TEXT("NOW"), Amber, 1.3f);
+		Text(EX + 20.f, Y + 60.f, R->GetStageLine(), R->GetContestNames().IsEmpty() ? TextC : Red, 1.05f);
+		Text(EX + 20.f, Y + 130.f, TEXT("Kestrel on the pad stop the landing."), Muted, 0.95f);
+		Text(EX + 20.f, Y + 160.f, TEXT("Falling off the roofs loses the drive."), Muted, 0.95f);
+		Text(EX + 20.f, Y + 190.f, TEXT("Smart grenades home on your last hit."), Muted, 0.95f);
+		return;
+	}
+
 	int32 KesDown = 0, KesTotal = 0;
 	for (TActorIterator<AKineticSoldier> It(GetWorld()); It; ++It)
 	{

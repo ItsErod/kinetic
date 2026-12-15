@@ -47,6 +47,9 @@ public:
 	/** Big centred message under the compass for a few seconds ("DATA SECURED", "VTOL INBOUND"). */
 	void Flash(const FString& Text, const FLinearColor& Color, float Seconds = 2.5f);
 
+	/** The current objective line under the compass, with an optional progress bar (0..1, or negative for none). */
+	void SetObjective(const FString& Line, const FLinearColor& Color, float Progress = -1.f);
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|HUD")
 	bool bShowDebugText = true;
 
@@ -106,6 +109,7 @@ private:
 	void DrawTags(const UKineticCarbineComponent* Gun, float Alpha);
 	void DrawCentre(const UKineticCarbineComponent* Gun);
 	void DrawFlash(float Alpha);
+	void DrawObjective(float Alpha);
 
 	/** Projects a world point to lens space. False when behind the camera. */
 	bool ToLens(const FVector& World, FVector2D& OutLens) const;
@@ -118,6 +122,10 @@ private:
 
 	TWeakObjectPtr<AActor> TaggedEnemy;
 	float TaggedAt = -100.f;
+
+	FString ObjectiveLine;
+	FLinearColor ObjectiveColor = FLinearColor::White;
+	float ObjectiveProgress = -1.f;
 
 	FString FlashText;
 	FLinearColor FlashColor = FLinearColor::White;

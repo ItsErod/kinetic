@@ -2,7 +2,6 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
-#include "KineticRooftopMap.h"
 #include "KineticSoldier.h"
 #include "KineticTablet.h"
 
@@ -29,13 +28,13 @@ namespace
 void AKineticHUD::BeginPlay()
 {
 	Super::BeginPlay();
-	// On the rooftops, point at the data site and the helipad until the extraction round takes the markers over.
-	for (TActorIterator<AKineticRooftopMap> It(GetWorld()); It; ++It)
-	{
-		SetMarker(TEXT("data"), It->GetDataHut() + FVector(0.f, 0.f, 250.f), TEXT("DATA"), Amber);
-		SetMarker(TEXT("pad"), It->GetHelipad() + FVector(0.f, 0.f, 150.f), TEXT("HELIPAD"), Ink);
-		break;
-	}
+}
+
+void AKineticHUD::SetObjective(const FString& Line, const FLinearColor& Color, float Progress)
+{
+	ObjectiveLine = Line;
+	ObjectiveColor = Color;
+	ObjectiveProgress = Progress;
 }
 
 void AKineticHUD::SetMarker(FName Id, const FVector& Location, const FString& Label, const FLinearColor& Color, bool bPulse)
@@ -481,6 +480,23 @@ void AKineticHUD::DrawCentre(const UKineticCarbineComponent* Gun)
 	}
 }
 
+void AKineticHUD::DrawObjective(float Alpha)
+{
+	if (ObjectiveLine.IsEmpty())
+	{
+		return;
+	}
+	const float Y = -0.66f;
+	LensText(ObjectiveLine, FVector2D(0.f, Y), WithAlpha(ObjectiveColor, Alpha), 1.05f);
+	if (ObjectiveProgress >= 0.f)
+	{
+		const float HalfW = 0.2f;
+		LensLine(FVector2D(-HalfW, Y + 0.045f), FVector2D(HalfW, Y + 0.045f), WithAlpha(ObjectiveColor, Alpha * 0.3f), 3.f, 8);
+		LensLine(FVector2D(-HalfW, Y + 0.045f), FVector2D(-HalfW + 2.f * HalfW * FMath::Clamp(ObjectiveProgress, 0.f, 1.f), Y + 0.045f),
+			WithAlpha(ObjectiveColor, Alpha), 3.f, 8);
+	}
+}
+
 void AKineticHUD::DrawFlash(float Alpha)
 {
 	const float Left = FlashUntil - GetWorld()->GetTimeSeconds();
@@ -524,6 +540,7 @@ void AKineticHUD::DrawHUD()
 	DrawAmmo(Gun, Alpha);
 	DrawGrenades(Ch, Alpha);
 	DrawSpeed(Ch, Alpha * (1.f - 0.5f * Ads));
+	DrawObjective(Alpha);
 	DrawFlash(Alpha);
 	if (Tablet < 0.5f)
 	{

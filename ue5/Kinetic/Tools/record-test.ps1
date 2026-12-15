@@ -55,7 +55,7 @@ if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "The test run did not finish
 # Check the run.
 $text = Get-Content $Log -Raw
 $phases = if ($Map -eq "Rooftops") {
-    @("rooftop look", "roof run", "billboard wall run", "land on the east roof", "skyline pan", "helipad", "data roof", "fall and respawn", "done")
+    @("rooftop look", "roof run", "billboard wall run", "land on the east roof", "skyline pan", "helipad", "data roof", "fall and respawn", "extraction: download", "extraction: escape to the pad", "extraction: clear the LZ", "extraction: hold the pad", "extraction: board", "extraction: extracted", "done")
 } else { @("idle look", "run", "wall run", "ADS full auto", "empty reload", "hip fire burst", "tactical reload", "run and slide", "soldier close-up", "tablet raise", "tablet pages", "tablet lower", "smart grenade", "done") }
 $missing = $phases | Where-Object { $text -notmatch [regex]::Escape("KINETIC TEST: $_") }
 $bad = @()

@@ -37,6 +37,11 @@ private:
 	void Place(AKineticCharacter* C, const FVector& Location, float Yaw);
 	/** The rooftop route (-KineticMap=Rooftops): billboard wall run across a gap, skyline pan, helipad, data roof, fall and respawn. */
 	bool TickRooftops(AKineticCharacter* C, float Dt, FVector2D& Move, bool& bJump);
+	/** The extraction round on the rooftops, after the tour. Returns false when finished. */
+	bool TickExtraction(AKineticCharacter* C, float Dt, FVector2D& Move, bool& bFire, bool& bAim);
+	void LookAt(AKineticCharacter* C, const FVector& Target, float Dt, float Rate);
+	float ExT = 0.f;
+	int32 ExStep = 0;
 
 	float T = 0.f;
 	int32 Step = 0;

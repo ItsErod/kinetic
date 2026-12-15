@@ -34,7 +34,9 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 	FTransform GetPlayerSpawn() const { return FTransform(FRotator(0.f, 0.f, 0.f), FVector(-800.f, 0.f, 110.f)); }
-	FVector GetHelipad() const { return FVector(0.f, -3600.f, 600.f); }
+	/** Centre of the helipad surface. */
+	FVector GetHelipad() const { return FVector(0.f, -3700.f, 614.f); }
+	/** Centre of the server hut's footprint on the data roof (roof level). */
 	FVector GetDataHut() const { return FVector(3600.f, -2800.f, -500.f); }
 
 	/** Below this height (cm) the player is put back at the team spot. */

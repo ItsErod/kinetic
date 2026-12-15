@@ -2,7 +2,9 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
+#include "KineticExtractionRound.h"
 #include "KineticGameMode.h"
+#include "KineticVtol.h"
 #include "KineticSmartGrenade.h"
 #include "KineticSoldier.h"
 #include "KineticTablet.h"
@@ -64,7 +66,8 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 	const AKineticGameMode* GM = GetWorld()->GetAuthGameMode<AKineticGameMode>();
 	if (GM && GM->IsRooftops())
 	{
-		if (!TickRooftops(C, Dt, Move, bJump))
+		const bool bGoing = T < 17.5f ? TickRooftops(C, Dt, Move, bJump) : TickExtraction(C, Dt, Move, bFire, bAim);
+		if (!bGoing)
 		{
 			return;
 		}
@@ -309,12 +312,108 @@ bool AKineticAutoTest::TickRooftops(AKineticCharacter* C, float Dt, FVector2D& M
 			++Step;
 		}
 	}
-	else
+	return true;
+}
+
+void AKineticAutoTest::LookAt(AKineticCharacter* C, const FVector& Target, float Dt, float Rate)
+{
+	if (AController* Ctrl = C->GetController())
 	{
+		const FVector Eye = C->GetActorLocation() + FVector(0.f, 0.f, C->GetCamera()->GetRelativeLocation().Z);
+		const FRotator Want = (Target - Eye).Rotation();
+		const FRotator Now = Ctrl->GetControlRotation();
+		Ctrl->SetControlRotation(Rate <= 0.f ? FRotator(Want.Pitch, Want.Yaw, 0.f) : FMath::RInterpTo(Now, FRotator(Want.Pitch, Want.Yaw, 0.f), Dt, Rate));
+	}
+}
+
+bool AKineticAutoTest::TickExtraction(AKineticCharacter* C, float Dt, FVector2D& Move, bool& bFire, bool& bAim)
+{
+	AKineticExtractionRound* Round = nullptr;
+	for (TActorIterator<AKineticExtractionRound> It(GetWorld()); It; ++It) { Round = *It; }
+	ExT += Dt;
+	auto Next = [this]() { ++ExStep; ExT = 0.f; };
+	auto Stuck = [this](float Limit, const TCHAR* What)
+	{
+		if (ExT > Limit)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("KINETIC TEST: extraction stuck at %s"), What);
+			ExStep = 99;
+		}
+	};
+	const EKineticRoundStage St = Round ? Round->GetStage() : EKineticRoundStage::Extracted;
+	switch (ExStep)
+	{
+	case 0:
+		Phase(TEXT("extraction: download"));
+		if (!Round) { ExStep = 99; break; }
+		if (ExT <= Dt)
+		{
+			Round->VtolEta = 9.f;  // a shorter flight for the recording
+			Place(C, Round->GetDrivePoint() + FVector(0.f, 150.f, 100.f), -90.f);
+		}
+		LookAt(C, Round->GetDrivePoint() + FVector(0.f, 0.f, 100.f), Dt, 6.f);
+		if (St == EKineticRoundStage::Carry) { UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: data secured at %.1f s"), T); Next(); }
+		Stuck(8.f, TEXT("download"));
+		break;
+	case 1:
+		Phase(TEXT("extraction: escape to the pad"));
+		if (ExT <= Dt) { Place(C, FVector(0.f, -2450.f, 720.f), -90.f); }
+		Move = FVector2D(0.f, 1.f);
+		if (St == EKineticRoundStage::Hold) { UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: on the pad, VTOL called at %.1f s"), T); Next(); }
+		Stuck(5.f, TEXT("escape"));
+		break;
+	case 2:
+	{
+		Phase(TEXT("extraction: clear the LZ"));
+		AKineticSoldier* Foe = nullptr;
+		for (TActorIterator<AKineticSoldier> It(GetWorld()); It; ++It)
+		{
+			if (It->Team == EKineticTeam::Kestrel && !It->IsDead() && FVector::Dist2D(It->GetActorLocation(), Round->GetPadCentre()) < Round->PadRadius
+				&& FMath::Abs(It->GetActorLocation().Z - Round->GetPadCentre().Z) < 400.f)
+			{
+				Foe = *It;
+			}
+		}
+		if (Foe)
+		{
+			LookAt(C, Foe->GetMesh()->GetBoneLocation(TEXT("spine_03")), Dt, ExT < 0.4f ? 10.f : 0.f);
+			bAim = true;
+			bFire = ExT > 0.4f;
+		}
+		else if (ExT > 0.3f)
+		{
+			UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: LZ clear at %.1f s"), T);
+			Next();
+		}
+		if (C->GetCarbine() && C->GetCarbine()->GetAmmo() == 0) { C->TestReload(); }
+		Stuck(10.f, TEXT("clearing the LZ"));
+		break;
+	}
+	case 3:
+		Phase(TEXT("extraction: hold the pad"));
+		if (Round->GetVtol()) { LookAt(C, Round->GetVtol()->GetActorLocation() + FVector(0.f, 0.f, 300.f), Dt, 3.f); }
+		if (St == EKineticRoundStage::Landed) { UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: VTOL landed at %.1f s"), T); Next(); }
+		Stuck(30.f, TEXT("holding the pad"));
+		break;
+	case 4:
+		Phase(TEXT("extraction: board"));
+		if (Round->GetVtol()) { LookAt(C, Round->GetVtol()->GetActorLocation() + FVector(0.f, 0.f, 200.f), Dt, 8.f); }
+		Move = FVector2D(0.f, 1.f);
+		if (St == EKineticRoundStage::Extracted) { UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: extracted at %.1f s, round time %.1f s"), T, Round->GetRoundTime()); Next(); }
+		Stuck(6.f, TEXT("boarding"));
+		break;
+	case 5:
+		Phase(TEXT("extraction: extracted"));
+		if (Round->GetVtol()) { LookAt(C, Round->GetVtol()->GetActorLocation(), Dt, 4.f); }
+		if (ExT > 5.f) { ExStep = 99; }
+		break;
+	default:
 		Phase(TEXT("done"));
 		bDone = true;
 		C->TestSetMove(FVector2D::ZeroVector);
 		C->TestSetJump(false);
+		C->TestSetFire(false);
+		C->TestSetAim(false);
 		if (bQuitAtEnd)
 		{
 			FPlatformMisc::RequestExit(false, TEXT("KineticAutoTest"));

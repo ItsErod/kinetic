@@ -54,6 +54,10 @@ public:
 
 	bool IsDead() const { return bDead; }
 
+	/** Where this soldier stands (and respawns). The extraction round moves downed Kestrel to their team roof. */
+	FVector GetHome() const { return SpawnLocation; }
+	void SetHome(const FVector& Location, const FRotator& Rotation) { SpawnLocation = Location; SpawnRotation = Rotation; }
+
 	/** Times this soldier went down, and how many of those were by the local player. */
 	int32 Downs = 0;
 	int32 DownsByPlayer = 0;

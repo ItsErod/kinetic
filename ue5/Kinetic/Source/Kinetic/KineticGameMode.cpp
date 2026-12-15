@@ -3,6 +3,7 @@
 #include "KineticAutoTest.h"
 #include "KineticCharacter.h"
 #include "KineticHUD.h"
+#include "KineticExtractionRound.h"
 #include "KineticRooftopMap.h"
 #include "KineticSoldier.h"
 #include "KineticTestCourse.h"
@@ -56,6 +57,10 @@ void AKineticGameMode::SpawnDemoWorld()
 		if (AKineticRooftopMap* Map = World->SpawnActor<AKineticRooftopMap>(AKineticRooftopMap::StaticClass(), FTransform::Identity, Params))
 		{
 			Map->Build();
+			if (AKineticExtractionRound* Round = World->SpawnActor<AKineticExtractionRound>(AKineticExtractionRound::StaticClass(), FTransform::Identity, Params))
+			{
+				Round->Init(Map);
+			}
 			DemoSpawnLocation = Map->GetPlayerSpawn().GetLocation();
 			DemoSpawnRotation = Map->GetPlayerSpawn().Rotator();
 		}
