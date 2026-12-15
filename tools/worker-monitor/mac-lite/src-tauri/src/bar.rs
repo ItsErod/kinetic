@@ -1,7 +1,7 @@
 //! Native bits for the menu bar item: monospaced title font and where the item sits relative to the notch.
 //! Everything here runs on the main thread through Tauri's with_inner_tray_icon.
 use objc2::rc::Retained;
-use objc2::MainThreadMarker;
+use objc2::{AnyThread, MainThreadMarker};
 use objc2_app_kit::{NSFont, NSImage, NSWindowOcclusionState};
 use objc2_foundation::{NSData, NSSize};
 use std::cell::RefCell;
