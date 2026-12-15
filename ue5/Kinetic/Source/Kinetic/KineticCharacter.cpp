@@ -259,7 +259,7 @@ void AKineticCharacter::OnLook(const FInputActionValue& Value)
 	FRotator R = C->GetControlRotation();
 	R.Yaw += Delta.X * LookSensitivity;
 	const float PitchDelta = (bInvertMouseY ? -Delta.Y : Delta.Y) * LookSensitivity;
-	R.Pitch = FMath::Clamp(FRotator::NormalizeAxis(R.Pitch) + PitchDelta, -89.f, 89.f);
+	R.Pitch = FMath::Clamp<double>(FRotator::NormalizeAxis(R.Pitch) + PitchDelta, -89.f, 89.f);
 	R.Roll = 0.f;
 	C->SetControlRotation(R);
 	if (Carbine)
@@ -463,7 +463,7 @@ void AKineticCharacter::TickSlide(float Dt, bool bGround)
 	{
 		FVector Hop = Flat(Move->Velocity);
 		const float Speed = Hop.Size();
-		if (Speed > KINDA_SMALL_NUMBER)
+		if (Speed > UE_KINDA_SMALL_NUMBER)
 		{
 			const float HopSpeed = FMath::Max(Speed, FMath::Min(Speed + SlideHopBoost, SlideHopMaxSpeed));
 			Hop = Hop / Speed * HopSpeed;
@@ -677,7 +677,7 @@ void AKineticCharacter::TickWallRun(float Dt)
 	// Follow curved walls: re-project the run direction onto the new wall plane.
 	FVector Along = RunDir - NewNormal * FVector::DotProduct(RunDir, NewNormal);
 	Along.Z = 0.f;
-	if (Along.SizeSquared() > KINDA_SMALL_NUMBER)
+	if (Along.SizeSquared() > UE_KINDA_SMALL_NUMBER)
 	{
 		RunDir = Along.GetSafeNormal();
 	}
@@ -738,7 +738,7 @@ void AKineticCharacter::WallKick()
 	const float ForwardSpeed = FMath::Max(WallKickForward, RunSpeedOnWall);
 	const FVector KickH = Tangent * ForwardSpeed + N * WallKickOut;
 	const float KickLen = KickH.Size();
-	FVector KickDir = KickLen > KINDA_SMALL_NUMBER ? KickH / KickLen : N;
+	FVector KickDir = KickLen > UE_KINDA_SMALL_NUMBER ? KickH / KickLen : N;
 
 	// Bias toward where you look, but never back into the wall.
 	const FVector LookH = FlatDir(Camera->GetForwardVector());
@@ -913,8 +913,8 @@ void AKineticCharacter::TickTraversal(float Dt)
 	if (MoveState == EKineticMoveState::Vault)
 	{
 		Pos = FMath::Lerp(TravStart, TravTarget, A);
-		const float Lift = FMath::Max(0.f, TravPeakZ - FMath::Max(TravStart.Z, TravTarget.Z));
-		Pos.Z += Lift * FMath::Sin(PI * A);
+		const float Lift = FMath::Max(0.f, static_cast<float>(TravPeakZ - FMath::Max(TravStart.Z, TravTarget.Z)));
+		Pos.Z += Lift * FMath::Sin(UE_PI * A);
 	}
 	else
 	{
@@ -980,7 +980,7 @@ void AKineticCharacter::UpdateCamera(float Dt)
 	{
 		// Unreal roll: positive tilts the view to the right.
 		const FVector CamRight = FlatDir(Camera->GetRightVector());
-		const float WallOnRight = FMath::Clamp(FVector::DotProduct(CamRight, -WallNormal), -1.f, 1.f);
+		const float WallOnRight = FMath::Clamp<float>(FVector::DotProduct(CamRight, -WallNormal), -1.f, 1.f);
 		const float Sign = bWallRunRollTowardWall ? 1.f : -1.f;
 		const float WallRoll = Sign * WallRunCameraRollDeg * WallOnRight;
 		Roll = FMath::Lerp(BaseRoll, WallRoll, Eased);

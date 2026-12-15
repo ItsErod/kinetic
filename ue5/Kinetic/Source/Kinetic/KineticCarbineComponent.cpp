@@ -52,8 +52,8 @@ void UKineticCarbineComponent::AddLookDelta(const FVector2D& Delta)
 	// The gun lags behind the turn: turning right pushes it left, looking up pushes it down.
 	SwayOffset.Y -= Delta.X * SwayPerLook * Mult;
 	SwayOffset.Z -= Delta.Y * SwayPerLook * Mult;
-	SwayOffset.Y = FMath::Clamp(SwayOffset.Y, -SwayMax, SwayMax);
-	SwayOffset.Z = FMath::Clamp(SwayOffset.Z, -SwayMax, SwayMax);
+	SwayOffset.Y = FMath::Clamp<double>(SwayOffset.Y, -SwayMax, SwayMax);
+	SwayOffset.Z = FMath::Clamp<double>(SwayOffset.Z, -SwayMax, SwayMax);
 }
 
 float UKineticCarbineComponent::GetCurrentSpreadDeg() const
@@ -138,7 +138,7 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		if (ReloadT > 0.f)
 		{
 			const float Phase = 1.f - ReloadT / FMath::Max(ReloadDuration, 0.01f);
-			const float Dip = FMath::Sin(Phase * PI);
+			const float Dip = FMath::Sin(Phase * UE_PI);
 			Pos += ReloadDip * Dip;
 			Rot = ReloadTilt * Dip;
 		}
@@ -232,7 +232,7 @@ void UKineticCarbineComponent::ApplyRecoil()
 	const float Jitter = RecoilJitterDeg;
 
 	FRotator R = C->GetControlRotation();
-	R.Pitch = FMath::Clamp(FRotator::NormalizeAxis(R.Pitch) + Kick.Y + FMath::FRandRange(-Jitter, Jitter), -89.f, 89.f);
+	R.Pitch = FMath::Clamp<double>(FRotator::NormalizeAxis(R.Pitch) + Kick.Y + FMath::FRandRange(-Jitter, Jitter), -89.f, 89.f);
 	R.Yaw += Kick.X + FMath::FRandRange(-Jitter, Jitter);
 	C->SetControlRotation(R);
 }

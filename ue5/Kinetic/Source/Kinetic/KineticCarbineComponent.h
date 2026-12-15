@@ -6,6 +6,8 @@
 
 class UCameraComponent;
 class UPointLightComponent;
+class UPrimitiveComponent;
+class USceneComponent;
 
 /**
  * Hitscan carbine ported from the Godot gun (tuning.gd carbine values, meters x 100).

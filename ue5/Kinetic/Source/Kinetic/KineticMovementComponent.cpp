@@ -56,13 +56,13 @@ void UKineticMovementComponent::CalcVelocity(float DeltaTime, float Friction, bo
 
 	FVector Horizontal(Velocity.X, Velocity.Y, 0.f);
 	const FVector WishDir = Acceleration.GetSafeNormal2D();
-	const float InputScale = FMath::Clamp(Acceleration.Size2D() / FMath::Max(GetMaxAcceleration(), 1.f), 0.f, 1.f);
+	const float InputScale = FMath::Clamp<float>(Acceleration.Size2D() / FMath::Max(GetMaxAcceleration(), 1.f), 0.f, 1.f);
 	const float WishSpeed = GetMaxSpeed() * InputScale;
 
 	if (IsMovingOnGround())
 	{
 		const float Speed = Horizontal.Size();
-		if (Speed > KINDA_SMALL_NUMBER)
+		if (Speed > UE_KINDA_SMALL_NUMBER)
 		{
 			const float FrictionNow = QuakeGroundFriction * (bJumpQueued ? BhopFrictionScale : 1.f);
 			const float Drop = Speed * FrictionNow * DeltaTime;
