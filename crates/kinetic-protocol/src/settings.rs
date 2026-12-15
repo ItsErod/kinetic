@@ -49,6 +49,7 @@ pub struct Keybinds {
     pub inspect: String,
 }
 
+/// Function to provide the default value for the inspect key binding.
 fn default_inspect() -> String {
     "KeyT".into()
 }
@@ -96,10 +97,12 @@ pub struct Settings {
     pub keybinds: Keybinds,
 }
 
+/// Function returning true by default for boolean settings.
 fn default_true() -> bool {
     true
 }
 
+/// Function providing the default master volume level of 0.85.
 fn default_volume() -> f32 {
     0.85
 }
@@ -119,10 +122,12 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// Method to parse settings from RON formatted string.
     pub fn from_ron(text: &str) -> Result<Self, String> {
         ron::from_str(text).map_err(|err| err.to_string())
     }
 
+    /// Method to serialize settings into a pretty-printed RON string.
     pub fn to_ron(&self) -> Result<String, String> {
         ron::ser::to_string_pretty(self, ron::ser::PrettyConfig::default())
             .map_err(|err| err.to_string())
