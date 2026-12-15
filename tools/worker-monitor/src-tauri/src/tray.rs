@@ -14,7 +14,7 @@ fn toggle_window(app: &AppHandle) {
     }
 }
 
-pub fn setup(app: &tauri::App) -> tauri::Result<()> {
+pub fn setup(app: &mut tauri::App) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     app.set_activation_policy(tauri::ActivationPolicy::Accessory);
     let show = MenuItem::with_id(app, "show", "Show monitor", true, None::<&str>)?;
