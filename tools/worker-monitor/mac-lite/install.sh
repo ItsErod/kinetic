@@ -9,8 +9,7 @@ if cargo tauri --version >/dev/null 2>&1; then
 else
   nice -n 10 npx --yes @tauri-apps/cli@2 build --bundles app
 fi
-APP="target/release/bundle/macos/KINETIC Workers.app"
-[ -d "$APP" ] || APP="$(ls -d "${CARGO_TARGET_DIR:-target}"/release/bundle/macos/*.app | head -1)"
+APP="$(ls -d "${CARGO_TARGET_DIR:-target}"/release/bundle/macos/*.app | head -1)"
 pkill -f kinetic-workers-mac 2>/dev/null || true
 rm -rf "/Applications/KINETIC Workers.app"
 cp -R "$APP" /Applications/
