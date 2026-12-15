@@ -1,7 +1,10 @@
+## This script manages the loading and setup of a 3D model as a prop in a Godot game.
 extends StaticBody3D
 
+## Holds the reference to the MeshInstance3D node for manipulation.
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
 
+## Called once when the node enters the scene tree, ensuring it's part of the "prop" group.
 func _ready() -> void:
 	if "prop" not in get_groups():
 		add_to_group("prop")
