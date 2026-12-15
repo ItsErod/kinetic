@@ -76,13 +76,26 @@ pub fn collect(id: &str, name: &str, queue_dir: &Path, log_path: &Path, disabled
             r.job.can = Can { resume: true, cancel: true, ..Default::default() };
         }
     }
-    let jobs: Vec<Job> = raws.into_iter().map(|r| r.job).collect();
+    let mut jobs: Vec<Job> = raws.into_iter().map(|r| r.job).collect();
     m.current = jobs.iter().find(|j| j.state == "running").cloned();
-    let status_state = fs::read_to_string(queue_dir.join("status.json"))
-        .ok()
-        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-        .and_then(|v| v["state"].as_str().map(|s| s.to_string()))
-        .unwrap_or_default();
+    let status_json = fs::read_to_string(queue_dir.join("status.json")).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok());
+    let status_state = status_json.as_ref().and_then(|v| v["state"].as_str().map(|s| s.to_string())).unwrap_or_default();
+    // Generic coding jobs (tools/coding-jobs) have no queue file here: the worker lane writes job, title and project into status.json
+    // while it works, so the card can show the project name next to the job.
+    if m.current.is_none() && status_state == "working" {
+        if let Some(v) = &status_json {
+            let jid = v["job"].as_str().unwrap_or("");
+            let project = v["project"].as_str().unwrap_or("");
+            if !jid.is_empty() && !project.is_empty() {
+                let t = v["title"].as_str().unwrap_or("");
+                let title = if t.is_empty() { project.to_string() } else { format!("{}: {}", project, t) };
+                let lane = "coding-jobs".to_string();
+                let job = Job { kind: kind_for(jid, &title, &lane), id: jid.to_string(), title, lane, state: "running".to_string(), progress: None, started_at: v["started_at"].as_str().map(|s| s.to_string()), can: Can::default() };
+                jobs.insert(0, job.clone());
+                m.current = Some(job);
+            }
+        }
+    }
     let working = status_state == "working";
     if disabled_flag.exists() {
         let fname = disabled_flag.file_name().and_then(|f| f.to_str()).unwrap_or("flag");
@@ -105,3 +118,4 @@ pub fn collect(id: &str, name: &str, queue_dir: &Path, log_path: &Path, disabled
     }
     m
 }
+

@@ -96,3 +96,20 @@ fn worker_status_paused_shows_paused_without_a_flag() {
     assert_eq!(m.state_reason, "worker reports paused");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+
+#[test]
+fn generic_coding_job_shows_project_name() {
+    let (_r, q, log, flag) = setup("cj");
+    // the KINETIC job file is done, the worker lane reports a generic job in status.json
+    fs::write(q.join("G2.md"), "id: G2\ntitle: Title G2\nfile: godot/x.gd\npriority: 0\nstatus: done\nattempts: 0\nlane: m1-godot\n---\nbody\n").unwrap();
+    fs::write(q.join("status.json"), "{\"state\":\"working\",\"job\":\"CJ0007\",\"title\":\"Write hello.py\",\"project\":\"Forever Presence\",\"lane\":\"coding-jobs\",\"at\":\"2026-12-15 09:00:00\"}").unwrap();
+    let m = collect("m1", "M1 Pro", &q, &log, &flag);
+    assert_eq!(m.state, "busy");
+    let c = m.current.as_ref().unwrap();
+    assert_eq!(c.id, "CJ0007");
+    assert_eq!(c.title, "Forever Presence: Write hello.py");
+    assert_eq!(c.lane, "coding-jobs");
+    assert_eq!(m.jobs[0].id, "CJ0007");
+}
+
