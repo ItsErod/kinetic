@@ -933,6 +933,7 @@ pub struct Drone {
     pub phase: f32,
 }
 
+/// Function to spawn surveillance drones around the camp.
 fn spawn_drones(kit: &mut CampKit) {
     let body = kit.surfaces.gunmetal.clone();
     let light = kit.glow(2.0);
@@ -1000,8 +1001,10 @@ pub struct RainStreak {
     pub speed: f32,
 }
 
+/// Constant for the top boundary of the rain area.
 const RAIN_TOP: f32 = 28.0;
 
+/// Function to spawn rain streaks across the camp.
 fn spawn_rain(kit: &mut CampKit) {
     let mesh = kit.meshes.add(Cuboid::new(0.012, 0.55, 0.012));
     let mat = kit.materials.add(StandardMaterial {
