@@ -1,0 +1,23 @@
+[package]
+name = "kinetic-playtest"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Headless playtest harness: drives input scripts through kinetic-sim and records outcomes. Never launches the game."
+
+[lib]
+name = "kinetic_playtest"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kinetic-playtest"
+path = "src/main.rs"
+
+[dependencies]
+kinetic-sim = { path = "../../crates/kinetic-sim" }
+kinetic-protocol = { path = "../../crates/kinetic-protocol" }
+glam = "0.33"
+serde_json = "1"
+
+# Empty workspace table: this tool is not part of the game workspace.
+[workspace]

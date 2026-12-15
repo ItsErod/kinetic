@@ -1,0 +1,84 @@
+{
+ "name": "mini",
+ "seed": 7,
+ "result_code": 0,
+ "reason": "finished",
+ "duration_s": 63.4,
+ "wall_s": 80.1,
+ "steps_done": 10,
+ "steps_total": 10,
+ "fps_median": 144.5,
+ "fps_p5": 98.2,
+ "frame_ms_median": 6.92,
+ "frame_ms_p95": 10.2,
+ "frames": 9000,
+ "stuck": false,
+ "distance_m": 120.5,
+ "events": {
+  "vault": 2,
+  "slide": 3,
+  "wallrun": 1
+ },
+ "marks": [
+  {
+   "t": 12.5,
+   "name": "sprint",
+   "pos": [
+    0,
+    0.3,
+    -10.25
+   ],
+   "ammo": -1,
+   "tablet_raised": false,
+   "speed": 9.4
+  },
+  {
+   "t": 2,
+   "name": "boot done",
+   "pos": [
+    0,
+    0.3,
+    -2
+   ],
+   "ammo": -1,
+   "tablet_raised": false,
+   "speed": 0
+  },
+  {
+   "t": 30.25,
+   "name": "tablet",
+   "pos": [
+    3.5,
+    1.2,
+    20
+   ],
+   "ammo": 30,
+   "tablet_raised": true,
+   "speed": 1.2
+  }
+ ],
+ "shots": [
+  "01_hub",
+  "02_range"
+ ],
+ "notes": [
+  "pistol missing"
+ ],
+ "bots_seen": 2,
+ "gpu": "NVIDIA GeForce RTX 5080",
+ "trace": [
+  [
+   0,
+   0,
+   0.3,
+   -2
+  ],
+  [
+   0.25,
+   0,
+   0.3,
+   -3
+  ]
+ ],
+ "inject_error": false
+}

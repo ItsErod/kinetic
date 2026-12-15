@@ -1,0 +1,20 @@
+[package]
+name = "kinetic-replay-view"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Command line viewer for KINETIC replay files (input scripts and replay.json results)."
+
+[lib]
+name = "kinetic_replay"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kinetic-replay-view"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+
+# Empty workspace table: this tool is not part of the game workspace.
+[workspace]

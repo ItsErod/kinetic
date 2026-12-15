@@ -1,0 +1,40 @@
+{
+ "name": "walk-and-jump",
+ "steps": [
+  {
+   "do": "wait",
+   "for": 0.5
+  },
+  {
+   "do": "mark",
+   "name": "start"
+  },
+  {
+   "do": "shot",
+   "name": "ignored"
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward"
+   ],
+   "for": 2
+  },
+  {
+   "do": "mark",
+   "name": "after-walk"
+  },
+  {
+   "do": "tap",
+   "action": "jump"
+  },
+  {
+   "do": "wait",
+   "for": 1
+  },
+  {
+   "do": "mark",
+   "name": "end"
+  }
+ ]
+}

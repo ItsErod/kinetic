@@ -1,0 +1,62 @@
+{
+ "name": "mini",
+ "seed": 7,
+ "about": "tiny script",
+ "steps": [
+  {
+   "do": "wait",
+   "for": 2
+  },
+  {
+   "do": "mark",
+   "name": "boot done"
+  },
+  {
+   "do": "shot",
+   "name": "01_hub"
+  },
+  {
+   "do": "warp",
+   "pos": [
+    0,
+    0.3,
+    -2
+   ],
+   "face": [
+    0,
+    0.3,
+    -40
+   ]
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "move_forward"
+   ],
+   "for": 2.5,
+   "release": false
+  },
+  {
+   "do": "tap",
+   "action": "jump"
+  },
+  {
+   "do": "mark",
+   "name": "sprint"
+  },
+  {
+   "do": "hold",
+   "actions": [
+    "crouch"
+   ],
+   "for": 1
+  },
+  {
+   "do": "release_all"
+  },
+  {
+   "do": "wait",
+   "for": 0.5
+  }
+ ]
+}

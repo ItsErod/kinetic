@@ -1,0 +1,21 @@
+[package]
+name = "kinetic-leaderboard-api"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Local stub of the future api.kinetic.erod.dev leaderboard. Not deployed anywhere."
+
+[lib]
+name = "kinetic_lb"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kinetic-lb-server"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Empty workspace table: this tool is not part of the game workspace.
+[workspace]
