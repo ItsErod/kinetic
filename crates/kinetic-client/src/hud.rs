@@ -6,18 +6,21 @@ use kinetic_protocol::MantleMode;
 
 use crate::Game;
 
+/// Represents the timer text component.
 #[derive(Component)]
 pub(crate) struct TimerText;
 #[derive(Component)]
 pub(crate) struct DeltaText;
 #[derive(Component)]
 pub(crate) struct SpeedText;
+/// Represents the speed text component.
 #[derive(Component)]
 pub(crate) struct SpeedFill;
 #[derive(Component)]
 pub(crate) struct TelemetryText;
 #[derive(Component)]
 pub(crate) struct HintText;
+/// Represents the telemetry text component.
 #[derive(Component)]
 pub(crate) struct DpsText;
 #[derive(Component)]
@@ -35,6 +38,7 @@ pub(crate) struct HudPulse {
     fps: f32,
 }
 
+/// Spawns all necessary HUD entities and components.
 pub fn spawn(mut commands: Commands) {
     commands.init_resource::<HudPulse>();
     commands.spawn((
@@ -180,6 +184,7 @@ pub fn spawn(mut commands: Commands) {
     ));
 }
 
+/// Spawns a bar UI element at specified positions.
 fn spawn_bar(commands: &mut Commands, left: Val, top: Val, width: Val, height: Val) {
     commands.spawn((
         Node {
@@ -199,6 +204,7 @@ fn spawn_bar(commands: &mut Commands, left: Val, top: Val, width: Val, height: V
     ));
 }
 
+/// Updates and draws all HUD elements based on game state.
 pub(crate) fn draw(
     game: Res<Game>,
     time: Res<Time>,
