@@ -339,6 +339,7 @@ fn filter_samples(diffuse: bool, mip: u32, mip_count: u32) -> Vec<Vec3> {
         .collect()
 }
 
+/// Converts cube face and 2D coordinates to a normalized 3D direction.
 fn cube_direction(face: u32, x: u32, y: u32, size: u32) -> Vec3 {
     let u = (x as f32 + 0.5) / size as f32 * 2.0 - 1.0;
     let v = (y as f32 + 0.5) / size as f32 * 2.0 - 1.0;
@@ -353,6 +354,7 @@ fn cube_direction(face: u32, x: u32, y: u32, size: u32) -> Vec3 {
     .normalize()
 }
 
+/// Spawns light probes with specified properties in the scene.
 pub fn height_fog(commands: &mut Commands, images: &mut Assets<Image>) {
     // Soft local bounce approximations, shared between three bounded facility bays.
     let bounce = EnvironmentMapLight::hemispherical_gradient(
@@ -406,6 +408,7 @@ pub fn height_fog(commands: &mut Commands, images: &mut Assets<Image>) {
     ));
 }
 
+/// Defines the size of the cube map faces.
 fn overcast_sky() -> Image {
     let size = 64;
     let mut pixels = Vec::with_capacity(size * size * 6 * 4);
