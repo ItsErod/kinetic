@@ -10,3 +10,5 @@ pub mod godot_local;
 pub mod godot_control;
 pub mod feedparse;
 pub mod machw;
+pub mod pclanes;
+pub mod nvsmi;
