@@ -37,7 +37,9 @@ impl Spring3 {
         let stiffness = omega * omega;
         let damping = 2.0 * def.damping.max(0.0) * omega;
         let steps = ((dt / Self::MAX_STEP).ceil() as u32).clamp(1, 512);
+        // Number of sub-steps for accurate spring simulation.
         let h = dt / steps as f32;
+        // Time per sub-step in the fixed time step method.
         for _ in 0..steps {
             let acc = (target - self.value) * stiffness - self.vel * damping;
             self.vel += acc * h;
@@ -58,7 +60,9 @@ pub fn kick_speed(def: SpringDef) -> f32 {
     let zeta = def.damping.clamp(0.0, 0.99);
     // Peak of x(t) = v/wd * e^(-z w t) sin(wd t) happens at wd t = atan(wd / (z w)).
     let wd = omega * (1.0 - zeta * zeta).sqrt();
+    // Time at which peak displacement occurs.
     let t = (wd / (zeta * omega).max(1e-4)).atan() / wd;
+    // Normalizes peak displacement calculation.
     let peak_per_speed = (-zeta * omega * t).exp() * (wd * t).sin() / wd;
     1.0 / peak_per_speed.max(1e-5)
 }
@@ -141,6 +145,7 @@ pub fn sample(keys: &[Keyframe], t: f32) -> Pose {
         let (_, p, r) = at(last);
         return Pose { pos: p, rot: r };
     }
+    // Finds the keyframe interval containing the sample time.
     let i = keys.windows(2).position(|w| t < w[1].t).unwrap_or(last - 1);
     let (t0, p0, r0) = at(i);
     let (t1, p1, r1) = at(i + 1);
@@ -154,12 +159,15 @@ pub fn sample(keys: &[Keyframe], t: f32) -> Pose {
         let dt = (tb - ta).max(1e-5);
         ((pb - pa) / dt, (rb - ra) / dt)
     };
+    // Calculates tangents for Catmull-Rom interpolation.
     let (mp0, mr0) = tangent(i);
     let (mp1, mr1) = tangent(i + 1);
     let s = (t - t0) / span;
+    // Cubic Hermite basis function for position interpolation.
     let s2 = s * s;
     let s3 = s2 * s;
     let h00 = 2.0 * s3 - 3.0 * s2 + 1.0;
+    // Cubic Hermite basis function for rotation interpolation.
     let h10 = s3 - 2.0 * s2 + s;
     let h01 = -2.0 * s3 + 3.0 * s2;
     let h11 = s3 - s2;
