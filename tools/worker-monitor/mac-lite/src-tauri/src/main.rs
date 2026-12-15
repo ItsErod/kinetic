@@ -533,6 +533,14 @@ fn start_icon_animator(app: AppHandle) {
                 if forced.is_none() && Instant::now() >= next_probe {
                     next_probe = Instant::now() + Duration::from_secs(5);
                     if let Some(g) = bar::probe(&t) {
+                        if args.iter().any(|a| a == "--bar-debug") {
+                            if let Ok(home) = env::var("HOME") {
+                                use std::io::Write;
+                                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(PathBuf::from(home).join("kinetic-monitor-shots/bar-debug.txt")) {
+                                    let _ = writeln!(f, "level {} {:?}", level, g);
+                                }
+                            }
+                        }
                         // learn the real width of the level we are showing, and estimate the others from the text length
                         let w = g.max_x - g.min_x;
                         if g.visible && w > 20.0 && Instant::now().duration_since(last_change) > Duration::from_secs(2) {
