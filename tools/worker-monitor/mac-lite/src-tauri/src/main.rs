@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::env;
 use std::path::PathBuf;
 use std::process::Command;
+mod bar;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -429,44 +430,131 @@ fn dot_for(card: &Value) -> wm_core::iconart::Dot {
     }
 }
 
-/// Keeps the menu bar icon alive. A poller thread reads the four machine cards every 20 s. The animator thread redraws only while the
-/// M5 is working (4 frames a second); otherwise it draws one still frame when something changed and then sleeps.
+#[derive(Clone)]
+struct BarShared {
+    dots: [wm_core::iconart::Dot; 4],
+    info: wm_core::barlogic::BarInfo,
+}
+
+/// Builds the bar facts from the machine cards.
+fn bar_from_cards(cards: &Value) -> BarShared {
+    use wm_core::iconart::Dot;
+    let arr = cards["cards"].as_array().cloned().unwrap_or_default();
+    let mut dots = [Dot::Offline; 4];
+    let mut queued = 0u32;
+    for (i, id) in ["m1", "m5", "xeon", "pc"].iter().enumerate() {
+        if let Some(c) = arr.iter().find(|c| c["id"] == *id) {
+            dots[i] = dot_for(c);
+            queued += c["queued"].as_u64().unwrap_or(0) as u32;
+        }
+    }
+    let mut info = wm_core::barlogic::BarInfo { machines: 4, queued, working: dots.iter().filter(|d| **d == Dot::Working).count(), ..Default::default() };
+    info.m5_state = match (dots[1], arr.iter().find(|c| c["id"] == "m5")) {
+        (Dot::Working, _) => "working",
+        (Dot::Offline, _) => "offline",
+        (_, Some(c)) if c["worker_state"] == "paused" => "paused",
+        _ => "idle",
+    }
+    .to_string();
+    if let Some(c) = arr.iter().find(|c| c["id"] == "m5") {
+        info.file = c["file"].as_str().unwrap_or("").to_string();
+        info.job = c["job"].as_str().unwrap_or("").to_string();
+        for e in c["extra"].as_array().cloned().unwrap_or_default() {
+            let e = e.as_str().unwrap_or("").to_string();
+            if let Some(m) = e.strip_prefix("model ") {
+                info.model = m.to_string();
+            } else if let Some(p) = e.strip_prefix("done ") {
+                let mut it = p.split('/');
+                if let (Some(d), Some(t)) = (it.next().and_then(|x| x.parse::<u64>().ok()), it.next().and_then(|x| x.parse::<u64>().ok())) {
+                    info.done = Some((d, t));
+                }
+            }
+        }
+    }
+    BarShared { dots, info }
+}
+
+/// Keeps the menu bar item alive: icon, rotating text and width level.
+/// - poller thread: reads the machine cards every 20 s.
+/// - bar thread: redraws the icon at about 6 fps only while the M5 works (once per second otherwise, and only when something changed),
+///   rotates the text every 4 s, and every 5 s checks the item position against the notch to pick level 1 (roomy), 2 (tight) or 3 (cramped).
 fn start_icon_animator(app: AppHandle) {
+    use wm_core::barlogic::{pick_level, BarInfo};
     use wm_core::iconart::{render, Dot, H, W};
-    let states: Arc<Mutex<[Dot; 4]>> = Arc::new(Mutex::new([Dot::Offline; 4]));
-    let st = states.clone();
+    let shared: Arc<Mutex<BarShared>> = Arc::new(Mutex::new(BarShared { dots: [Dot::Offline; 4], info: BarInfo { machines: 4, m5_state: "offline".to_string(), ..Default::default() } }));
+    let st = shared.clone();
     std::thread::spawn(move || {
         let feed: Arc<Mutex<Option<(Instant, Option<Value>)>>> = Arc::new(Mutex::new(None));
         loop {
             let cards = build_cards(feed_cached(&feed));
-            let mut d = [Dot::Offline; 4];
-            for (i, id) in ["m1", "m5", "xeon", "pc"].iter().enumerate() {
-                if let Some(c) = cards["cards"].as_array().and_then(|a| a.iter().find(|c| c["id"] == *id)) {
-                    d[i] = dot_for(c);
-                }
-            }
-            *st.lock().unwrap_or_else(|e| e.into_inner()) = d;
+            *st.lock().unwrap_or_else(|e| e.into_inner()) = bar_from_cards(&cards);
             std::thread::sleep(Duration::from_secs(20));
         }
     });
+    // debug: --bar-level N forces a level and skips the notch check
+    let args: Vec<String> = std::env::args().collect();
+    let forced: Option<u8> = args.iter().position(|a| a == "--bar-level").and_then(|i| args.get(i + 1)).and_then(|v| v.parse().ok()).map(|v: u8| v.clamp(1, 3));
     std::thread::spawn(move || {
+        let start = Instant::now();
         let mut frame: u32 = 0;
-        let mut last: Option<([Dot; 4], bool, u32)> = None;
+        let mut last_icon: Option<([Dot; 4], bool, u32)> = None;
+        let mut level: u8 = forced.unwrap_or(1);
+        let mut last_text: Option<String> = None;
+        let mut next_probe = Instant::now() + Duration::from_secs(3);
+        let mut last_change = Instant::now() - Duration::from_secs(60);
+        let mut est = [300.0f64, 110.0, 70.0];
+        let mut font_set = false;
         loop {
-            let d = *states.lock().unwrap_or_else(|e| e.into_inner());
-            let anim = d[1] == Dot::Working;
+            let sh = shared.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            let anim = sh.dots[1] == Dot::Working;
             if anim {
                 frame = frame.wrapping_add(1);
             }
-            let key = (d, anim, if anim { frame } else { 0 });
-            if last != Some(key) {
-                if let Some(t) = app.tray_by_id("main") {
-                    // set_icon_templated keeps the template flag, so the icon follows light and dark menu bars
-                    let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, d), W as u32, H as u32)));
+            let key = (sh.dots, anim, if anim { frame % wm_core::iconart::BUSY_FRAMES } else { 0 });
+            if let Some(t) = app.tray_by_id("main") {
+                if !font_set {
+                    bar::set_mono_font(&t);
+                    font_set = true;
                 }
-                last = Some(key);
+                if last_icon != Some(key) {
+                    let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, sh.dots), W as u32, H as u32)));
+                    last_icon = Some(key);
+                }
+                let tick = (start.elapsed().as_secs() / 4) as usize;
+                let text = sh.info.text(level, tick);
+                if last_text.as_deref() != Some(text.as_str()) {
+                    let len_changed = last_text.as_ref().map(|l| l.chars().count()) != Some(text.chars().count());
+                    let _ = t.set_title(Some(text.as_str()));
+                    last_text = Some(text);
+                    if len_changed {
+                        next_probe = Instant::now() + Duration::from_millis(1500);
+                    }
+                }
+                if forced.is_none() && Instant::now() >= next_probe {
+                    next_probe = Instant::now() + Duration::from_secs(5);
+                    if let Some(g) = bar::probe(&t) {
+                        // learn the real width of the level we are showing, and estimate the others from the text length
+                        let w = g.max_x - g.min_x;
+                        if g.visible && w > 20.0 && Instant::now().duration_since(last_change) > Duration::from_secs(2) {
+                            est[(level - 1) as usize] = w;
+                            let base = est[2];
+                            if level == 3 {
+                                est[1] = base + 3.0 * 7.0 + 14.0;
+                                est[0] = base + sh.info.max_chars() as f64 * 7.0 + 14.0;
+                            }
+                        }
+                        let can_up = Instant::now().duration_since(last_change) > Duration::from_secs(10);
+                        let want = pick_level(level, &g, est, can_up);
+                        if want != level {
+                            level = want;
+                            last_change = Instant::now();
+                            last_text = None;
+                            next_probe = Instant::now() + Duration::from_millis(1500);
+                        }
+                    }
+                }
             }
-            std::thread::sleep(Duration::from_millis(if anim { 250 } else { 1000 }));
+            std::thread::sleep(Duration::from_millis(if anim { 167 } else { 1000 }));
         }
     });
 }

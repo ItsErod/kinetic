@@ -15,3 +15,4 @@ pub mod nvsmi;
 pub mod tailfile;
 pub mod cards;
 pub mod iconart;
+pub mod barlogic;

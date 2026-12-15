@@ -1,9 +1,9 @@
 //! Menu bar icon art for the macOS app, drawn pixel by pixel (std only, no image crates).
 //! The icon is a template image, so only the alpha channel matters: the system tints it for light or dark menu bars.
-//! Left: a tiny code editor glyph. While the M5 works, code lines scroll up and a cursor blinks on a typing line.
+//! Left: a terminal prompt (concept C). While the M5 works, character blocks type out after the ">" and a cursor blinks; otherwise a still ">_".
 //! Right: four status dots in a 2x2 grid in the order M1, M5, Xeon, PC.
 
-pub const W: usize = 80;
+pub const W: usize = 88;
 pub const H: usize = 36;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -90,40 +90,95 @@ impl Canvas {
     }
 }
 
-const LENS: [i32; 9] = [18, 10, 24, 14, 20, 8, 22, 12, 16];
-const LINE_PITCH: i32 = 8;
+/// Frames in one typing loop while busy (about 6 per second, so roughly 2 seconds).
+pub const BUSY_FRAMES: u32 = 13;
 
-/// Draws one frame as RGBA bytes (W x H, black with alpha). When animate is false the frame is still: no scrolling, solid cursor.
+impl Canvas {
+    /// thick line with round ends
+    fn line(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, w: f32, v: u8) {
+        let (dx, dy) = (x1 - x0, y1 - y0);
+        let len2 = dx * dx + dy * dy;
+        let r = w / 2.0;
+        let (minx, maxx) = ((x0.min(x1) - r - 1.0).floor() as i32, (x0.max(x1) + r + 1.0).ceil() as i32);
+        let (miny, maxy) = ((y0.min(y1) - r - 1.0).floor() as i32, (y0.max(y1) + r + 1.0).ceil() as i32);
+        for y in miny..=maxy {
+            for x in minx..=maxx {
+                let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                let t = if len2 == 0.0 { 0.0 } else { (((px - x0) * dx + (py - y0) * dy) / len2).clamp(0.0, 1.0) };
+                let d = ((px - (x0 + t * dx)).powi(2) + (py - (y0 + t * dy)).powi(2)).sqrt();
+                let cover = (r + 0.5 - d).clamp(0.0, 1.0);
+                if cover > 0.0 {
+                    self.put(x, y, (v as f32 * cover) as u8);
+                }
+            }
+        }
+    }
+    fn round_rect(&mut self, x0: f32, y0: f32, x1: f32, y1: f32, r: f32, v: u8) {
+        for y in (y0.floor() as i32)..(y1.ceil() as i32) {
+            for x in (x0.floor() as i32)..(x1.ceil() as i32) {
+                let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+                let cx = px.clamp(x0 + r, x1 - r);
+                let cy = py.clamp(y0 + r, y1 - r);
+                let d = ((px - cx).powi(2) + (py - cy).powi(2)).sqrt();
+                let cover = (r + 0.5 - d).clamp(0.0, 1.0);
+                if cover > 0.0 {
+                    self.put(x, y, (v as f32 * cover) as u8);
+                }
+            }
+        }
+    }
+}
+
+/// Draws one frame as RGBA bytes (W x H, black with alpha). Concept C: a terminal window with a ">" prompt.
+/// Busy (animate): up to 4 small character blocks type out one by one, then clear, with a blinking underscore cursor.
+/// Not busy: a still ">_". The frame counter wraps every BUSY_FRAMES frames.
 pub fn render(frame: u32, animate: bool, dots: [Dot; 4]) -> Vec<u8> {
     let mut c = Canvas::new();
-    // editor window
-    c.frame(1, 2, 44, 32, 2, 4, 235);
-    // scrolling code lines inside the clip band
-    let (top, bottom) = (6, 22);
-    let step = if animate { (frame as i32) * 2 } else { 0 };
-    let base = step / LINE_PITCH;
-    let off = step % LINE_PITCH;
-    for i in 0..4 {
-        let k = base + i;
-        let len = LENS[(k as usize * 5 + 3) % LENS.len()];
-        let indent = ((k as usize * 7 + 1) % 3) as i32 * 4;
-        let y = top + i * LINE_PITCH - off;
-        c.rect_clip(7 + indent, y, len, 3, 215, top, bottom);
+    let (x0, y0, x1, y1) = (1.0f32, 2.0f32, 49.0f32, 34.0f32);
+    // terminal window outline: outer rounded rect minus inner rounded rect
+    let mut outer = Canvas::new();
+    outer.round_rect(x0, y0, x1, y1, 7.0, 240);
+    let mut inner = Canvas::new();
+    inner.round_rect(x0 + 3.0, y0 + 3.0, x1 - 3.0, y1 - 3.0, 4.0, 255);
+    for i in 0..W * H {
+        let v = (outer.a[i] as i32 - inner.a[i] as i32).clamp(0, 255) as u8;
+        if v > 0 {
+            c.a[i] = v;
+        }
     }
-    // typing line with a blinking cursor
-    let typed = if animate { 6 + ((frame / 2) % 8) as i32 * 2 } else { 14 };
-    c.rect(7, 26, typed, 3, 215);
-    let blink_on = !animate || (frame / 3) % 2 == 0;
-    if blink_on {
-        c.rect(7 + typed + 2, 24, 3, 7, 255);
+    let cy = (y0 + y1) / 2.0;
+    // chevron
+    c.line(x0 + 9.0, cy - 7.0, x0 + 16.0, cy, 3.2, 240);
+    c.line(x0 + 16.0, cy, x0 + 9.0, cy + 7.0, 3.2, 240);
+    let busy = animate;
+    let f = frame % BUSY_FRAMES;
+    let widths = [4.6f32, 3.4, 4.6, 4.6];
+    let mut n = if busy { ((f / 2) as usize).min(4) } else { 0 };
+    if busy && f >= 11 {
+        n = 0;
     }
-    // status dots
-    let centers = [(58.0f32, 11.0f32), (71.0, 11.0), (58.0, 25.0), (71.0, 25.0)];
-    for (i, (cx, cy)) in centers.iter().enumerate() {
+    let mut x = x0 + 21.0;
+    for w in widths.iter().take(n) {
+        c.round_rect(x, cy - 2.0, x + w, cy + 5.0, 1.2, 240);
+        x += w + 1.8;
+    }
+    let mut show = !busy || n < 4 || f % 2 == 0;
+    if busy && f % 2 == 1 && (n == 0 || n == 4) {
+        show = false;
+    }
+    if !busy {
+        show = true;
+    }
+    if show && x < x1 - 4.0 {
+        c.line(x, cy + 7.0, (x + 7.0).min(x1 - 5.0), cy + 7.0, 3.0, 255);
+    }
+    // status dots, 2x2 grid right of the terminal
+    let centers = [(60.0f32, 11.0f32), (75.0, 11.0), (60.0, 25.0), (75.0, 25.0)];
+    for (i, (dx, dy)) in centers.iter().enumerate() {
         match dots[i] {
-            Dot::Working => c.disc(*cx, *cy, 5.5, 255),
-            Dot::Idle => c.disc(*cx, *cy, 5.5, 105),
-            Dot::Offline => c.ring(*cx, *cy, 5.5, 1.6, 215),
+            Dot::Working => c.disc(*dx, *dy, 5.8, 255),
+            Dot::Idle => c.disc(*dx, *dy, 5.8, 105),
+            Dot::Offline => c.ring(*dx, *dy, 5.8, 1.7, 215),
         }
     }
     let mut out = Vec::with_capacity(W * H * 4);

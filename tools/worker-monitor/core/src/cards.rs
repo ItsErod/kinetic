@@ -32,6 +32,9 @@ pub struct Card {
     /// short extra facts shown on one line, for example "model 14B", "mode low", "progress 213/496"
     #[serde(default)]
     pub extra: Vec<String>,
+    /// file the worker is editing right now (base name), when known
+    #[serde(default)]
+    pub file: String,
 }
 
 /// Counts jobs finished today (status starts with done and finished_at starts with the date) and finds the latest finished job.
@@ -122,7 +125,7 @@ pub fn card_from(m: &Machine, stats: Option<&QueueStats>, updated: &str, stale_s
         }
         None => (None, String::new()),
     };
-    Card { id: m.id.clone(), name: m.name.clone(), online, worker_state, job, done_today, queued: m.queued, log, last_result, updated: updated.to_string(), note: clip(&note, 60), extra: Vec::new() }
+    Card { id: m.id.clone(), name: m.name.clone(), online, worker_state, job, done_today, queued: m.queued, log, last_result, updated: updated.to_string(), note: clip(&note, 60), extra: Vec::new(), file: String::new() }
 }
 
 /// "qwen/qwen3-coder-30b" -> "30B", "qwen/qwen2.5-coder-14b" -> "14B", anything else is shown trimmed.
@@ -170,4 +173,8 @@ pub fn m5_extras(card: &mut Card, root: &Path, home: &Path) {
         extra.push("on battery".to_string());
     }
     card.extra = extra;
+    card.file = match &status {
+        Some(v) if v["state"].as_str() == Some("working") => v["file"].as_str().and_then(|f| f.rsplit('/').next()).unwrap_or("").to_string(),
+        _ => String::new(),
+    };
 }

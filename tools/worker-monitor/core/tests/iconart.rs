@@ -18,6 +18,8 @@ fn animated_frames_change() {
     assert_ne!(render(0, true, d), render(1, true, d));
     // the blink toggles within a few frames
     assert_ne!(render(0, true, d), render(3, true, d));
+    // the loop repeats
+    assert_eq!(render(2, true, d), render(2 + BUSY_FRAMES, true, d));
 }
 
 #[test]
@@ -29,9 +31,9 @@ fn dots_look_different_per_state() {
     assert_ne!(b, c);
     // dot centre: bright, dim, hollow
     let at = |f: &Vec<u8>, x: usize, y: usize| f[(y * W + x) * 4 + 3];
-    assert_eq!(at(&a, 58, 11), 255);
-    assert!(at(&b, 58, 11) > 50 && at(&b, 58, 11) < 150);
-    assert_eq!(at(&c, 58, 11), 0);
+    assert_eq!(at(&a, 60, 11), 255);
+    assert!(at(&b, 60, 11) > 50 && at(&b, 60, 11) < 150);
+    assert_eq!(at(&c, 60, 11), 0);
 }
 
 #[test]
