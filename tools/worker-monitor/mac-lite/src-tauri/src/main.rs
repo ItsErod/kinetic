@@ -317,6 +317,10 @@ fn build_cards(feed: Option<Value>) -> Value {
                 }
             }
         };
+        let mut card = card;
+        if *id == "pc" {
+            card.name = "Gaming PC".to_string();
+        }
         cards.push(card);
     }
     if cards_changed {
@@ -463,14 +467,6 @@ fn main() {
                         let _ = w.set_position(PhysicalPosition::new(x.round() as i32, (30.0 * scale) as i32));
                     }
                     let _ = w.show();
-                    if std::env::args().any(|a| a == "--scroll-end") {
-                        // Test aid: scroll the card list to the bottom so a screenshot can check the last card.
-                        let w2 = w.clone();
-                        std::thread::spawn(move || {
-                            std::thread::sleep(Duration::from_secs(4));
-                            let _ = w2.eval("var b=document.getElementById('cards');b.scrollTop=b.scrollHeight;");
-                        });
-                    }
                 }
             }
             if show_at_start {
