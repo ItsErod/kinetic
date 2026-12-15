@@ -19,6 +19,7 @@ use bevy::render::render_resource::{
     TextureViewDimension,
 };
 
+/// Sets up the camera entity with HDR rendering and various post-processing effects based on quality settings.
 pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image>, world: bool) {
     let quality = std::env::var("KINETIC_RENDER_QUALITY").unwrap_or_default();
     if world && quality == "ultra" {
@@ -149,6 +150,7 @@ pub fn hdri(
     ));
 }
 
+/// Represents a panorama loaded from an HDR file, used for creating cubemaps.
 struct Panorama {
     width: usize,
     height: usize,
