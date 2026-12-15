@@ -1,11 +1,17 @@
+## A Godot Node3D script that creates and configures a spherical mesh with customizable size and color.
 extends Node3D
 
+## Holds the radius of the spot light's influence area.
 @export var spot_size: float = 1.0
+## Stores the color of the spot light.
 @export var spot_color: Color = Color(0.6, 0.5, 0.3, 0.8)
 
+## Reference to the MeshInstance3D node used to display the sphere.
 @onready var mesh_instance := MeshInstance3D.new()
+## Reference to the SphereMesh used for rendering the spot light.
 @onready var sphere_mesh := SphereMesh.new()
 
+## Initializes the node by setting up the mesh and material.
 func _ready() -> void:
 	# Create the sphere mesh
 	sphere_mesh.radius = spot_size
