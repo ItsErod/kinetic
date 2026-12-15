@@ -930,6 +930,7 @@ pub struct ArmsRig {
     fingers: Vec<(Entity, Transform, bool)>,
 }
 
+/// Checks if an entity is under another in the hierarchy.
 fn under(entity: Entity, ancestor: Entity, parents: &Query<&ChildOf>) -> bool {
     let mut current = entity;
     for _ in 0..64 {
@@ -1076,6 +1077,7 @@ fn to_anchor(
     chain
 }
 
+/// Extracts rotation from an affine transformation matrix.
 fn rotation_of(affine: Affine3A) -> Quat {
     affine.to_scale_rotation_translation().1
 }
