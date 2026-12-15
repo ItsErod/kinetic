@@ -452,7 +452,6 @@ fn start_icon_animator(app: AppHandle) {
     std::thread::spawn(move || {
         let mut frame: u32 = 0;
         let mut last: Option<([Dot; 4], bool, u32)> = None;
-        let mut templated = false;
         loop {
             let d = *states.lock().unwrap_or_else(|e| e.into_inner());
             let anim = d[1] == Dot::Working;
@@ -462,11 +461,8 @@ fn start_icon_animator(app: AppHandle) {
             let key = (d, anim, if anim { frame } else { 0 });
             if last != Some(key) {
                 if let Some(t) = app.tray_by_id("main") {
-                    let _ = t.set_icon(Some(Image::new_owned(render(frame, anim, d), W as u32, H as u32)));
-                    if !templated {
-                        let _ = t.set_icon_as_template(true);
-                        templated = true;
-                    }
+                    // set_icon_templated keeps the template flag, so the icon follows light and dark menu bars
+                    let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, d), W as u32, H as u32)));
                 }
                 last = Some(key);
             }

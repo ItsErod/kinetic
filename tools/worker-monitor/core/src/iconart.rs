@@ -3,7 +3,7 @@
 //! Left: a tiny code editor glyph. While the M5 works, code lines scroll up and a cursor blinks on a typing line.
 //! Right: four status dots in a 2x2 grid in the order M1, M5, Xeon, PC.
 
-pub const W: usize = 96;
+pub const W: usize = 80;
 pub const H: usize = 36;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -118,12 +118,12 @@ pub fn render(frame: u32, animate: bool, dots: [Dot; 4]) -> Vec<u8> {
         c.rect(7 + typed + 2, 24, 3, 7, 255);
     }
     // status dots
-    let centers = [(60.0f32, 11.0f32), (82.0, 11.0), (60.0, 25.0), (82.0, 25.0)];
+    let centers = [(58.0f32, 11.0f32), (71.0, 11.0), (58.0, 25.0), (71.0, 25.0)];
     for (i, (cx, cy)) in centers.iter().enumerate() {
         match dots[i] {
-            Dot::Working => c.disc(*cx, *cy, 6.0, 255),
-            Dot::Idle => c.disc(*cx, *cy, 6.0, 105),
-            Dot::Offline => c.ring(*cx, *cy, 6.0, 1.7, 215),
+            Dot::Working => c.disc(*cx, *cy, 5.5, 255),
+            Dot::Idle => c.disc(*cx, *cy, 5.5, 105),
+            Dot::Offline => c.ring(*cx, *cy, 5.5, 1.6, 215),
         }
     }
     let mut out = Vec::with_capacity(W * H * 4);

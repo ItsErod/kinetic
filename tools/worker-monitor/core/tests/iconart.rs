@@ -29,9 +29,9 @@ fn dots_look_different_per_state() {
     assert_ne!(b, c);
     // dot centre: bright, dim, hollow
     let at = |f: &Vec<u8>, x: usize, y: usize| f[(y * W + x) * 4 + 3];
-    assert_eq!(at(&a, 60, 11), 255);
-    assert!(at(&b, 60, 11) > 50 && at(&b, 60, 11) < 150);
-    assert_eq!(at(&c, 60, 11), 0);
+    assert_eq!(at(&a, 58, 11), 255);
+    assert!(at(&b, 58, 11) > 50 && at(&b, 58, 11) < 150);
+    assert_eq!(at(&c, 58, 11), 0);
 }
 
 #[test]
