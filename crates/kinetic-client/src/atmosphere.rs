@@ -21,6 +21,7 @@ use bevy::render::render_resource::{
 
 /// Sets up the camera entity with HDR rendering and various post-processing effects based on quality settings.
 pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image>, world: bool) {
+    // Retrieves the render quality setting from environment variables.
     let quality = std::env::var("KINETIC_RENDER_QUALITY").unwrap_or_default();
     if world && quality == "ultra" {
         commands
@@ -60,6 +61,7 @@ pub fn camera(commands: &mut Commands, camera: Entity, images: &mut Assets<Image
     } else {
         commands.entity(camera).insert(Smaa::default());
     }
+    // Creates a hemispherical gradient skybox for outdoor environments.
     let environment = EnvironmentMapLight::hemispherical_gradient(
         images,
         Color::srgb(0.20, 0.23, 0.30),
