@@ -509,7 +509,6 @@ class Handler(BaseHTTPRequestHandler):
         line = str(d.get("note", ""))
         if line:
             job["note"] = redact(line)[:120]
-            self.store.append_log(job["id"], line)
         self.store.save(job)
         m = d.get("machine")
         if m in self.store.seen:
@@ -526,8 +525,10 @@ class Handler(BaseHTTPRequestHandler):
         st.write_text(jid, "verify.txt", redact(str(d.get("verify_output", ""))))
         st.write_text(jid, "summary.txt", redact(str(d.get("summary", ""))))
         if d.get("log"):
-            for line in str(d["log"]).splitlines()[-200:]:
-                st.append_log(jid, line)
+            os.makedirs(st.job_dir(jid), exist_ok=True)
+            with open(os.path.join(st.job_dir(jid), "log.txt"), "a", encoding="utf-8") as lf:
+                for line in str(d["log"]).splitlines()[-200:]:
+                    lf.write(redact(line)[:600] + "\n")
         fdir = os.path.join(st.job_dir(jid), "files")
         shutil.rmtree(fdir, ignore_errors=True)
         total = 0
@@ -583,4 +584,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
