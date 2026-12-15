@@ -3,6 +3,18 @@
 Ethan's locked choices, newest first. These steer every pass on the game, the art and the Unreal demo. When something here
 conflicts with older briefs or concept images, this file wins.
 
+## Respawn, loadout, grenade, destruction and music (Dec 15, 2026, batch 3 of 4)
+
+11. **Death: instant respawn at a team spot.** No respawn timer and no spawn on squadmates; you come back right away
+    at your team's spawn point.
+12. **Carbine customizing: swap sights, grips and muzzles between rounds.** No full gunsmith. The K7 is built from
+    separate sight, grip and muzzle parts so each can be swapped for an alternative.
+13. **Smart grenade tracks the last enemy you hit with a shot.** This defines how it steers (choice 3): land a shot
+    on an enemy, then throw, and the grenade homes on that enemy.
+14. **Destruction: glass and signs break; cover and walls stay solid.** Windows, glass railings and signs shatter
+    or fall when shot. Cover, walls and the routes through the map never change.
+15. **Soundtrack: heavy electronic, hard drums and bass.**
+
 ## Game mode, HUD, factions and sound (Dec 15, 2026, batch 2 of 4)
 
 6. **HUD: projected inside the soldiers' goggles, curved.** The HUD reads as an in-goggle projection: elements sit on a
