@@ -516,15 +516,17 @@ fn start_icon_animator(app: AppHandle) {
             if anim {
                 frame = frame.wrapping_add(1);
             }
-            let key = (sh.dots, anim, if anim { frame % wm_core::iconart::BUSY_FRAMES } else { 0 });
+            // type for one loop (13 frames), then hold the still prompt for about 2.4 s: no redraws while holding keeps CPU low
+            let eff = if frame % 25 < wm_core::iconart::BUSY_FRAMES { frame % 25 } else { wm_core::iconart::BUSY_FRAMES - 1 };
+            let key = (sh.dots, anim, if anim { eff } else { 0 });
             if let Some(t) = app.tray_by_id("main") {
                 if !font_set {
                     bar::set_mono_font(&t);
                     font_set = true;
                 }
                 if last_icon != Some(key) {
-                    if !bar::set_icon_cached(&t, frame, anim, sh.dots) {
-                        let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, sh.dots), W as u32, H as u32)));
+                    if !bar::set_icon_cached(&t, eff, anim, sh.dots) {
+                        let _ = t.set_icon_templated(Some(Image::new_owned(render(eff, anim, sh.dots), W as u32, H as u32)));
                     }
                     last_icon = Some(key);
                 }
