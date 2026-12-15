@@ -1,7 +1,7 @@
 use wm_core::barlogic::*;
 
 fn info() -> BarInfo {
-    BarInfo { m5_state: "working".into(), file: "overcast_fog.gd".into(), job: "M5929 Overcast Fog".into(), done: Some((198, 496)), model: "14B".into(), working: 3, machines: 4, queued: 76 }
+    BarInfo { m5_state: "working".into(), file: "overcast_fog.gd".into(), job: "M5929 Overcast Fog".into(), done: Some((198, 496)), model: "14B".into(), working: 3, machines: 4, queued: 76, name_max: 0 }
 }
 
 #[test]
@@ -66,6 +66,22 @@ fn steps_up_only_with_room_and_after_cool_down() {
     assert_eq!(pick_level(3, &g(1030.0, true, Some(860.0)), EST, false), 3);
     // plenty of room: straight to level 1
     assert_eq!(pick_level(3, &g(1030.0, true, Some(500.0)), EST, true), 1);
+}
+
+#[test]
+fn name_shrinks_to_the_room_available() {
+    // M5 numbers: right edge 1128, notch ends 848.5
+    let fit = chars_that_fit(1128.0, 848.5);
+    assert!(fit >= 24 && fit <= 30, "{}", fit);
+    let mut i = info();
+    i.name_max = fit - 10;
+    assert!(i.lines()[0].chars().count() <= fit);
+    // with that text the roomy level fits and is chosen
+    let e = est_widths(i.max_chars());
+    let geo = Geometry { visible: true, min_x: 1128.0 - e[1], max_x: 1128.0, notch_right: Some(848.5) };
+    assert_eq!(pick_level(2, &geo, e, true), 1);
+    // far too little room: nothing fits
+    assert_eq!(chars_that_fit(900.0, 848.5), 0);
 }
 
 #[test]

@@ -13,6 +13,8 @@ pub struct BarInfo {
     pub working: usize,
     pub machines: usize,
     pub queued: u32,
+    /// longest file name shown at the roomy level (0 means the default of 22); the bar shrinks it when room is short
+    pub name_max: usize,
 }
 
 fn trunc(s: &str, max: usize) -> String {
@@ -32,7 +34,7 @@ impl BarInfo {
         v.push(match self.m5_state.as_str() {
             "working" => {
                 let name = if self.file.is_empty() { &self.job } else { &self.file };
-                format!("M5 coding {}", trunc(name, 22))
+                format!("M5 coding {}", trunc(name, if self.name_max == 0 { 22 } else { self.name_max }))
             }
             "paused" => "M5 paused".to_string(),
             "offline" => "M5 offline".to_string(),
@@ -87,6 +89,25 @@ pub struct Geometry {
 pub const NOTCH_GAP: f64 = 12.0;
 /// Extra room needed before stepping back up, so the level does not flicker.
 pub const UP_MARGIN: f64 = 24.0;
+
+/// Measured on the M5: the item is about 78 pt wide without text and each monospaced character adds about 6.7 pt.
+pub const BASE_WIDTH: f64 = 78.0;
+pub const CHAR_WIDTH: f64 = 6.7;
+
+/// Expected item width at each level for this text.
+pub fn est_widths(max_chars: usize) -> [f64; 3] {
+    [BASE_WIDTH + CHAR_WIDTH * max_chars as f64, BASE_WIDTH + CHAR_WIDTH * 3.0, 70.0]
+}
+
+/// How many text characters fit at the roomy level when the item's right edge is max_x and the notch ends at notch_right.
+pub fn chars_that_fit(max_x: f64, notch_right: f64) -> usize {
+    let room = max_x - notch_right - NOTCH_GAP - UP_MARGIN - 2.0 - BASE_WIDTH;
+    if room <= 0.0 {
+        0
+    } else {
+        (room / CHAR_WIDTH).floor() as usize
+    }
+}
 
 /// Decides the level (1..=3). est_width[i] is the expected item width at level i+1. The right edge of the item stays put when it
 /// grows, so the new left edge is max_x - width. can_step_up is false during the cool down after a change.

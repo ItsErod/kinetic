@@ -498,14 +498,20 @@ fn start_icon_animator(app: AppHandle) {
         let start = Instant::now();
         let mut frame: u32 = 0;
         let mut last_icon: Option<([Dot; 4], bool, u32)> = None;
-        let mut level: u8 = forced.unwrap_or(1);
+        let mut level: u8 = forced.unwrap_or(2);
         let mut last_text: Option<String> = None;
-        let mut next_probe = Instant::now() + Duration::from_secs(3);
+        let mut next_probe = Instant::now() + Duration::from_millis(1500);
         let mut last_change = Instant::now() - Duration::from_secs(60);
-        let mut est = [300.0f64, 110.0, 70.0];
+        let mut est = wm_core::barlogic::est_widths(30);
+        let mut edge: Option<(f64, f64)> = None;
         let mut font_set = false;
         loop {
-            let sh = shared.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            let mut sh = shared.lock().unwrap_or_else(|e| e.into_inner()).clone();
+            // shrink the file name to the room left of the notch, so the roomy level fits whenever it can
+            if let Some((mx, nr)) = edge {
+                sh.info.name_max = wm_core::barlogic::chars_that_fit(mx, nr).saturating_sub(10).clamp(8, 22);
+            }
+            est = wm_core::barlogic::est_widths(sh.info.max_chars());
             let anim = sh.dots[1] == Dot::Working;
             if anim {
                 frame = frame.wrapping_add(1);
@@ -541,16 +547,7 @@ fn start_icon_animator(app: AppHandle) {
                                 }
                             }
                         }
-                        // learn the real width of the level we are showing, and estimate the others from the text length
-                        let w = g.max_x - g.min_x;
-                        if g.visible && w > 20.0 && Instant::now().duration_since(last_change) > Duration::from_secs(2) {
-                            est[(level - 1) as usize] = w;
-                            let base = est[2];
-                            if level == 3 {
-                                est[1] = base + 3.0 * 7.0 + 14.0;
-                                est[0] = base + sh.info.max_chars() as f64 * 7.0 + 14.0;
-                            }
-                        }
+                        edge = g.notch_right.map(|nr| (g.max_x, nr));
                         let can_up = Instant::now().duration_since(last_change) > Duration::from_secs(10);
                         let want = pick_level(level, &g, est, can_up);
                         if want != level {
