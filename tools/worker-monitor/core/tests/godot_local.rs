@@ -83,3 +83,16 @@ fn idle_and_offline() {
     let off = collect("m1", "M1 Pro", &r.join("missing"), &log, &flag);
     assert_eq!(off.state, "offline");
 }
+
+#[test]
+fn worker_status_paused_shows_paused_without_a_flag() {
+    let dir = std::env::temp_dir().join(format!("wm-status-paused-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let q = dir.join("queue");
+    std::fs::create_dir_all(&q).unwrap();
+    std::fs::write(q.join("status.json"), r#"{"state":"paused","job":""}"#).unwrap();
+    let m = wm_core::godot_local::collect("m5", "M5 Pro", &q, &dir.join("worker.log"), &dir.join("no-flag"));
+    assert_eq!(m.state, "paused");
+    assert_eq!(m.state_reason, "worker reports paused");
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -78,15 +78,19 @@ pub fn collect(id: &str, name: &str, queue_dir: &Path, log_path: &Path, disabled
     }
     let jobs: Vec<Job> = raws.into_iter().map(|r| r.job).collect();
     m.current = jobs.iter().find(|j| j.state == "running").cloned();
-    let working = fs::read_to_string(queue_dir.join("status.json"))
+    let status_state = fs::read_to_string(queue_dir.join("status.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-        .map(|v| v["state"].as_str() == Some("working"))
-        .unwrap_or(false);
+        .and_then(|v| v["state"].as_str().map(|s| s.to_string()))
+        .unwrap_or_default();
+    let working = status_state == "working";
     if disabled_flag.exists() {
         let fname = disabled_flag.file_name().and_then(|f| f.to_str()).unwrap_or("flag");
         m.state = "paused".to_string();
         m.state_reason = format!("{} set", fname);
+    } else if status_state == "paused" && m.current.is_none() {
+        m.state = "paused".to_string();
+        m.state_reason = "worker reports paused".to_string();
     } else if m.current.is_some() || working {
         m.state = "busy".to_string();
         m.state_reason = m.current.as_ref().map(|j| j.id.clone()).unwrap_or_default();
