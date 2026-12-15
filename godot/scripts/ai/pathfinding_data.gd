@@ -3,7 +3,9 @@ extends Node3D
 ## Data script for bot pathfinding. Contains exported vars for pathfinding nodes, edges, and weights, and groups for easy access in the editor.
 
 @export var nodes: Array[Vector3] = []
+## Stores arrays representing edges between nodes as pairs of indices.
 @export var edges: Array[PackedInt64Array] = []
+## Contains weights corresponding to each edge in the pathfinding graph.
 @export var weights: Array[float] = []
 
 func _ready() -> void:
