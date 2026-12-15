@@ -1,14 +1,23 @@
+## A node that renders a customizable line pattern in 3D space using shaders.
 extends Node3D
 
+## Holds the width of the line to be rendered.
 @export var line_width: float = 0.1
+## Stores the color of the line.
 @export var line_color: Color = Color(0.85, 0.85, 0.85, 0.5)
+## Defines the distance from the center where the line starts.
 @export var line_distance: float = 10.0
+## Sets the length of the line pattern.
 @export var line_pattern_length: int = 10
+## Determines the period of the pattern.
 @export var pattern_period: float = 2.0
 
+## References the MeshInstance3D node for rendering.
 @onready var mesh_instance: MeshInstance3D = $MeshInstance3D
+## Creates and holds the ShaderMaterial used for rendering.
 @onready var material: ShaderMaterial = Material.new()
 
+## Initializes the material and sets up the shader with necessary parameters.
 func _ready() -> void:
 	if not has_node("MeshInstance3D"):
 		return
