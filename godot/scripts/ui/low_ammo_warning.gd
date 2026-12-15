@@ -1,12 +1,17 @@
+## A script for managing ammo display and low ammo warnings.
 extends Label
 
+## Threshold for low ammo warning as a ratio of magazine size.
 @export var threshold: float = 0.25
+## Tween object for smooth alpha transitions.
 @onready var tween := create_tween()
 
+## Initializes the label with transparent color and hidden state.
 func _ready() -> void:
 	self.color = Color(1.0, 1.0, 1.0, 0.0)
 	self.visible = false
 
+## Updates ammo display based on current magazine and its capacity.
 func update_ammo(mag: int, mag_size: int) -> void:
 	var ratio = mag / mag_size if mag_size > 0 else 0.0
 	
@@ -23,6 +28,7 @@ func update_ammo(mag: int, mag_size: int) -> void:
 		self.color.a = 1.0
 		self.visible = false
 
+## Pulses the alpha value of the label's color for visual emphasis.
 func pulse_alpha() -> void:
 	tween.stop()
 	tween.tween_property(self, "color:a", 0.0, 0.166).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
