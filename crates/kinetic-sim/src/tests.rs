@@ -8,10 +8,12 @@ use kinetic_protocol::{
 
 use crate::{Locomotion, PlayerInput, Simulation, DT};
 
+/// Creates a new vector with the given x, y, z components.
 fn v(x: f32, y: f32, z: f32) -> V {
     V::new(x, y, z)
 }
 
+/// Returns an empty MapDef with default settings.
 fn empty_map() -> MapDef {
     MapDef {
         id: "test".into(),
@@ -31,6 +33,7 @@ fn empty_map() -> MapDef {
     }
 }
 
+/// Creates a SolidDef with specified min and max coordinates and concrete material.
 fn solid(min: (f32, f32, f32), max: (f32, f32, f32)) -> SolidDef {
     SolidDef {
         min: v(min.0, min.1, min.2),
@@ -39,14 +42,17 @@ fn solid(min: (f32, f32, f32), max: (f32, f32, f32)) -> SolidDef {
     }
 }
 
+/// Converts seconds to ticks based on DT.
 fn ticks(seconds: f32) -> usize {
     (seconds / DT).round() as usize
 }
 
+/// Initializes a Simulation with the provided map and default weapons.
 fn sim_of(map: MapDef) -> Simulation {
     Simulation::new(map, builtin_weapons(), MantleMode::AutoVaultLowTapHigh)
 }
 
+/// Holds jump input with a specific yaw.
 fn hold_jump(yaw: f32) -> PlayerInput {
     PlayerInput {
         jump: true,
