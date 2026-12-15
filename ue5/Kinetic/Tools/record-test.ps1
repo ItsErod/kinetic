@@ -52,7 +52,7 @@ if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "The test run did not finish
 
 # Check the run.
 $text = Get-Content $Log -Raw
-$phases = @("idle look", "run", "wall run", "ADS full auto", "empty reload", "hip fire burst", "tactical reload", "run and slide", "soldier close-up", "done")
+$phases = @("idle look", "run", "wall run", "ADS full auto", "empty reload", "hip fire burst", "tactical reload", "run and slide", "soldier close-up", "tablet raise", "tablet pages", "tablet lower", "done")
 $missing = $phases | Where-Object { $text -notmatch [regex]::Escape("KINETIC TEST: $_") }
 $bad = @()
 foreach ($pat in @("InverseFast", "Ensure condition failed", "Fatal error", "Unhandled Exception", "control rotation was not finite")) {

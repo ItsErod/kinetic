@@ -41,6 +41,10 @@ public:
 
 	bool IsDead() const { return bDead; }
 
+	/** Times this soldier went down, and how many of those were by the local player. */
+	int32 Downs = 0;
+	int32 DownsByPlayer = 0;
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic")
 	EKineticTeam Team = EKineticTeam::Kestrel;
 

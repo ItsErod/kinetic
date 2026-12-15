@@ -2,6 +2,11 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
+#include "KineticSoldier.h"
+#include "KineticTablet.h"
+
+#include "Camera/CameraComponent.h"
+#include "EngineUtils.h"
 
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -80,7 +85,23 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 	else if (T < 6.0f)
 	{
 		Phase(TEXT("aim at range"));
-		if (Step == 1) { Place(C, FVector(0.f, -1000.f, 100.f), 180.f); ++Step; }
+		if (Step == 1)
+		{
+			Place(C, FVector(0.f, -1000.f, 100.f), 180.f);
+			++Step;
+			// Aim at Harrow's chest so every recording shows hit reactions and a ragdoll death.
+			for (TActorIterator<AKineticSoldier> It(GetWorld()); It; ++It)
+			{
+				if (It->Callsign == TEXT("Harrow") && C->GetController())
+				{
+					const FVector Eye = C->GetActorLocation() + FVector(0.f, 0.f, C->GetCamera()->GetRelativeLocation().Z);
+					const FVector Chest = It->GetMesh()->GetBoneLocation(TEXT("spine_03"));
+					const FRotator R = (Chest - Eye).Rotation();
+					C->GetController()->SetControlRotation(FRotator(R.Pitch, R.Yaw, 0.f));
+					UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: aiming at Harrow, pitch %.1f yaw %.1f, %.0f m"), R.Pitch, R.Yaw, (Chest - Eye).Size() / 100.f);
+				}
+			}
+		}
 		bAim = true;
 	}
 	else if (T < 8.6f)
@@ -117,12 +138,28 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 		Move = FVector2D(0.f, 1.f);
 		bCrouch = T > 15.3f;
 	}
-	else if (T < Duration)
+	else if (T < 18.5f)
 	{
 		// Close look at a Bastion contractor (Moss stands at 13 m, -7 m facing the spawn).
 		Phase(TEXT("soldier close-up"));
 		if (Step == 3) { Place(C, FVector(1010.f, -620.f, 100.f), -15.f); ++Step; }
 		C->TestLook(FVector2D(FMath::Sin((T - 16.f) * 1.5f) * 10.f * Dt, -3.f * Dt));
+	}
+	else if (T < Duration)
+	{
+		// Wrist tablet: raise, walk every tab while strolling at half speed, change a loadout part, lower.
+		UKineticTabletComponent* Tab = C->GetTablet();
+		if (Step == 4) { Place(C, FVector(400.f, -1000.f, 100.f), 180.f); if (Tab) { Tab->Raise(); } ++Step; }
+		const float TT = T - 18.5f;
+		const int32 Want = FMath::Clamp((int32)((TT - 0.7f) / 0.6f), 0, 7);
+		if (Tab && TT > 0.7f && (int32)Tab->GetTab() != Want)
+		{
+			Tab->SetTab((EKineticTabletTab)Want);
+			if (Want == (int32)EKineticTabletTab::Settings) { Tab->NavRow(1); Tab->NavValue(1); Tab->NavValue(-1); }
+		}
+		if (Tab && TT > 5.6f && Tab->IsUp()) { Tab->Lower(); }
+		Phase(TT < 0.7f ? TEXT("tablet raise") : (TT < 5.6f ? TEXT("tablet pages") : TEXT("tablet lower")));
+		Move = FVector2D(0.f, TT > 0.7f && TT < 3.f ? 0.6f : 0.f);
 	}
 	else
 	{

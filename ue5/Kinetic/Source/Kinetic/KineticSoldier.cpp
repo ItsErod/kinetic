@@ -1,5 +1,7 @@
 #include "KineticSoldier.h"
 
+#include "KineticTablet.h"
+
 #include "Animation/AnimSequenceBase.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -261,6 +263,7 @@ float AKineticSoldier::TakeDamage(float DamageAmount, const FDamageEvent& Damage
 	}
 	const float Applied = Super::TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 	Health -= DamageAmount;
+	UE_LOG(LogTemp, Verbose, TEXT("KINETIC: %s hit for %.0f, %.0f left"), *Callsign, DamageAmount, Health);
 
 	FVector Dir = GetActorForwardVector() * -1.f;
 	FVector At = GetActorLocation();
@@ -276,6 +279,11 @@ float AKineticSoldier::TakeDamage(float DamageAmount, const FDamageEvent& Damage
 
 	if (Health <= 0.f)
 	{
+		++Downs;
+		const bool bByPlayer = EventInstigator && EventInstigator->IsLocalPlayerController();
+		DownsByPlayer += bByPlayer ? 1 : 0;
+		UKineticTabletComponent::AddLog(this, FString::Printf(TEXT("%s (%s) down%s"), *Callsign.ToUpper(),
+			Team == EKineticTeam::Kestrel ? TEXT("Kestrel") : TEXT("Bastion"), bByPlayer ? TEXT(", your kill") : TEXT("")));
 		Die(Dir, At, Bone);
 		return Applied;
 	}
@@ -338,5 +346,6 @@ void AKineticSoldier::Respawn()
 	Health = MaxHealth;
 	bDead = false;
 	PlayingAnim = nullptr;
+	UKineticTabletComponent::AddLog(this, FString::Printf(TEXT("%s back at the team spawn"), *Callsign.ToUpper()));
 	UpdateAnimation();
 }

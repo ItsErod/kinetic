@@ -67,6 +67,8 @@ public:
 	void SetAiming(bool bDown) { bAimHeld = bDown; }
 	void SetBlocked(bool bInBlocked) { bBlocked = bInBlocked; }
 	void SetMotion(const FKineticViewmodelMotion& InMotion) { Motion = InMotion; }
+	/** 0 held, 1 dropped out of the way (wrist tablet up). */
+	void SetLowered(float Alpha) { LoweredAlpha = FMath::Clamp(Alpha, 0.f, 1.f); }
 	void StartReload();
 	void AddLookDelta(const FVector2D& Delta);
 
@@ -128,6 +130,13 @@ public:
 	/** Gun position relative to the camera at the hip (forward, right, up, cm). The gun origin is the magwell on the bore. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|ADS")
 	FVector HipPosition = FVector(21.f, 10.f, -12.5f);
+
+	/** Offset and rotation (pitch, yaw, roll deg) of the K7 when lowered for the wrist tablet. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Viewmodel")
+	FVector LoweredOffset = FVector(-6.f, 9.f, -24.f);
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Viewmodel")
+	FVector LoweredRotation = FVector(-38.f, 18.f, 28.f);
 
 	/** Gun rotation at the hip: a slight cant reads better than a gun pointing dead ahead. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|ADS")
@@ -351,6 +360,7 @@ private:
 	float ReloadDuration = 2.f;
 	bool bReloadEmpty = false;
 	int32 ReloadEventsFired = 0;
+	float LoweredAlpha = 0.f;
 	float AdsAlpha = 0.f;
 	int32 ShotIndex = 0;
 	float TimeSinceShot = 10.f;

@@ -2,6 +2,7 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticMovementComponent.h"
+#include "KineticTablet.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -90,6 +91,9 @@ AKineticCharacter::AKineticCharacter(const FObjectInitializer& ObjectInitializer
 	MuzzleLight->SetVisibility(false);
 
 	Carbine = CreateDefaultSubobject<UKineticCarbineComponent>(TEXT("Carbine"));
+
+	Tablet = CreateDefaultSubobject<UKineticTabletComponent>(TEXT("Tablet"));
+	Tablet->SetupAttachment(Camera);
 
 	EyeOffset = EyeHeightStand - StandHalfHeight;
 	CurrentFOV = BaseFOV;
@@ -213,8 +217,9 @@ void AKineticCharacter::TestSetMove(const FVector2D& In)
 	MoveInput = In;
 	if (MoveState == EKineticMoveState::Normal && !In.IsNearlyZero())
 	{
-		AddMovementInput(GetActorForwardVector(), In.Y);
-		AddMovementInput(GetActorRightVector(), In.X);
+		const float Scale = Tablet ? Tablet->GetMoveScale() : 1.f;
+		AddMovementInput(GetActorForwardVector(), In.Y * Scale);
+		AddMovementInput(GetActorRightVector(), In.X * Scale);
 	}
 }
 
@@ -292,6 +297,15 @@ void AKineticCharacter::BuildInput()
 	FireAction = MakeAction(EInputActionValueType::Boolean);
 	AimAction = MakeAction(EInputActionValueType::Boolean);
 	ReloadAction = MakeAction(EInputActionValueType::Boolean);
+	TabletAction = MakeAction(EInputActionValueType::Boolean);
+	TabPrevAction = MakeAction(EInputActionValueType::Boolean);
+	TabNextAction = MakeAction(EInputActionValueType::Boolean);
+	NavUpAction = MakeAction(EInputActionValueType::Boolean);
+	NavDownAction = MakeAction(EInputActionValueType::Boolean);
+	NavLeftAction = MakeAction(EInputActionValueType::Boolean);
+	NavRightAction = MakeAction(EInputActionValueType::Boolean);
+	NavAcceptAction = MakeAction(EInputActionValueType::Boolean);
+	NavBackAction = MakeAction(EInputActionValueType::Boolean);
 
 	// WASD into one 2D axis: X is right, Y is forward.
 	{
@@ -316,6 +330,29 @@ void AKineticCharacter::BuildInput()
 	InputContext->MapKey(FireAction, EKeys::LeftMouseButton);
 	InputContext->MapKey(AimAction, EKeys::RightMouseButton);
 	InputContext->MapKey(ReloadAction, EKeys::R);
+
+	// Wrist tablet: Tab (gamepad Y or View) raises and lowers it; these only act while it is up.
+	InputContext->MapKey(TabletAction, EKeys::Tab);
+	InputContext->MapKey(TabletAction, EKeys::Gamepad_FaceButton_Top);
+	InputContext->MapKey(TabletAction, EKeys::Gamepad_Special_Left);
+	InputContext->MapKey(TabPrevAction, EKeys::Q);
+	InputContext->MapKey(TabPrevAction, EKeys::Gamepad_LeftShoulder);
+	InputContext->MapKey(TabNextAction, EKeys::E);
+	InputContext->MapKey(TabNextAction, EKeys::Gamepad_RightShoulder);
+	InputContext->MapKey(NavUpAction, EKeys::Up);
+	InputContext->MapKey(NavUpAction, EKeys::MouseScrollUp);
+	InputContext->MapKey(NavUpAction, EKeys::Gamepad_DPad_Up);
+	InputContext->MapKey(NavDownAction, EKeys::Down);
+	InputContext->MapKey(NavDownAction, EKeys::MouseScrollDown);
+	InputContext->MapKey(NavDownAction, EKeys::Gamepad_DPad_Down);
+	InputContext->MapKey(NavLeftAction, EKeys::Left);
+	InputContext->MapKey(NavLeftAction, EKeys::Gamepad_DPad_Left);
+	InputContext->MapKey(NavRightAction, EKeys::Right);
+	InputContext->MapKey(NavRightAction, EKeys::Gamepad_DPad_Right);
+	InputContext->MapKey(NavAcceptAction, EKeys::Enter);
+	InputContext->MapKey(NavBackAction, EKeys::Escape);
+	InputContext->MapKey(NavBackAction, EKeys::BackSpace);
+	InputContext->MapKey(NavBackAction, EKeys::Gamepad_FaceButton_Right);
 }
 
 void AKineticCharacter::PawnClientRestart()
@@ -363,6 +400,15 @@ void AKineticCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(AimAction, ETriggerEvent::Started, this, &AKineticCharacter::OnAimDown);
 	EIC->BindAction(AimAction, ETriggerEvent::Completed, this, &AKineticCharacter::OnAimUp);
 	EIC->BindAction(ReloadAction, ETriggerEvent::Started, this, &AKineticCharacter::OnReload);
+	EIC->BindAction(TabletAction, ETriggerEvent::Started, this, &AKineticCharacter::OnTablet);
+	EIC->BindAction(TabPrevAction, ETriggerEvent::Started, this, &AKineticCharacter::OnTabPrev);
+	EIC->BindAction(TabNextAction, ETriggerEvent::Started, this, &AKineticCharacter::OnTabNext);
+	EIC->BindAction(NavUpAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavUp);
+	EIC->BindAction(NavDownAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavDown);
+	EIC->BindAction(NavLeftAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavLeft);
+	EIC->BindAction(NavRightAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavRight);
+	EIC->BindAction(NavAcceptAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavAccept);
+	EIC->BindAction(NavBackAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavBack);
 }
 
 void AKineticCharacter::OnMove(const FInputActionValue& Value)
@@ -371,8 +417,10 @@ void AKineticCharacter::OnMove(const FInputActionValue& Value)
 	// Abilities drive velocity themselves, so input only steers in the normal state.
 	if (MoveState == EKineticMoveState::Normal)
 	{
-		AddMovementInput(GetActorForwardVector(), MoveInput.Y);
-		AddMovementInput(GetActorRightVector(), MoveInput.X);
+		// Half speed while the wrist tablet is up (the game never pauses).
+		const float Scale = Tablet ? Tablet->GetMoveScale() : 1.f;
+		AddMovementInput(GetActorForwardVector(), MoveInput.Y * Scale);
+		AddMovementInput(GetActorRightVector(), MoveInput.X * Scale);
 	}
 }
 
@@ -424,11 +472,27 @@ void AKineticCharacter::OnCrouchDown() { bCrouchHeld = true; bCrouchPressed = tr
 void AKineticCharacter::OnCrouchUp() { bCrouchHeld = false; }
 void AKineticCharacter::OnWalkDown() { bWalkHeld = true; }
 void AKineticCharacter::OnWalkUp() { bWalkHeld = false; }
-void AKineticCharacter::OnFireDown() { if (Carbine) { Carbine->SetTrigger(true); } }
+bool AKineticCharacter::TabletUp() const { return Tablet && Tablet->IsUp(); }
+
+void AKineticCharacter::OnFireDown()
+{
+	// With the tablet up the trigger finger confirms on the screen instead.
+	if (TabletUp()) { Tablet->Accept(); return; }
+	if (Carbine) { Carbine->SetTrigger(true); }
+}
 void AKineticCharacter::OnFireUp() { if (Carbine) { Carbine->SetTrigger(false); } }
-void AKineticCharacter::OnAimDown() { if (Carbine) { Carbine->SetAiming(true); } }
+void AKineticCharacter::OnAimDown() { if (Carbine && !TabletUp()) { Carbine->SetAiming(true); } }
 void AKineticCharacter::OnAimUp() { if (Carbine) { Carbine->SetAiming(false); } }
-void AKineticCharacter::OnReload() { if (Carbine) { Carbine->StartReload(); } }
+void AKineticCharacter::OnReload() { if (Carbine && !TabletUp()) { Carbine->StartReload(); } }
+void AKineticCharacter::OnTablet() { if (Tablet) { Tablet->Toggle(); } }
+void AKineticCharacter::OnTabPrev() { if (TabletUp()) { Tablet->NextTab(-1); } }
+void AKineticCharacter::OnTabNext() { if (TabletUp()) { Tablet->NextTab(1); } }
+void AKineticCharacter::OnNavUp() { if (TabletUp()) { Tablet->NavRow(-1); } }
+void AKineticCharacter::OnNavDown() { if (TabletUp()) { Tablet->NavRow(1); } }
+void AKineticCharacter::OnNavLeft() { if (TabletUp()) { Tablet->NavValue(-1); } }
+void AKineticCharacter::OnNavRight() { if (TabletUp()) { Tablet->NavValue(1); } }
+void AKineticCharacter::OnNavAccept() { if (TabletUp()) { Tablet->Accept(); } }
+void AKineticCharacter::OnNavBack() { if (TabletUp()) { Tablet->Back(); } }
 
 // Helpers ------------------------------------------------------------------------------------
 
@@ -1159,6 +1223,10 @@ void AKineticCharacter::UpdateCamera(float Dt)
 	{
 		Target *= FMath::Lerp(1.f, Carbine->AdsFovMult, Carbine->GetAdsAlpha());
 		Target += Carbine->GetFovPunch();
+	}
+	if (Tablet)
+	{
+		Target -= Tablet->FovPullDeg * Tablet->GetRaise();
 	}
 	CurrentFOV = FMath::Lerp(CurrentFOV, Target, 1.f - FMath::Exp(-FOVSmooth * Dt));
 	if (!FMath::IsFinite(CurrentFOV))

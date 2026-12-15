@@ -11,7 +11,8 @@ public class Kinetic : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
-			"EnhancedInput"
+			"EnhancedInput",
+			"RenderCore"
 		});
 	}
 }

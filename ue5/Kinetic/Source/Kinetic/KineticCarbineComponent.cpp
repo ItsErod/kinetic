@@ -352,6 +352,12 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	FVector Pos = FMath::Lerp(HipPosition, AdsPosition, AdsEase) + PosSpring.X + Bob + Breath;
 	FVector Rot = FMath::Lerp(RotToVec(HipRotation), FVector::ZeroVector, AdsEase) + RotSpring.X + BobRot + BreathRot;
 	TickReload(Dt, Pos, Rot);
+	if (LoweredAlpha > 0.f)
+	{
+		const float LE = LoweredAlpha * LoweredAlpha * (3.f - 2.f * LoweredAlpha);
+		Pos += LoweredOffset * LE;
+		Rot += LoweredRotation * LE;
+	}
 
 	if (Viewmodel.IsValid() && !Pos.ContainsNaN() && !Rot.ContainsNaN())
 	{
@@ -384,6 +390,8 @@ void UKineticCarbineComponent::FireOnce()
 	FHitResult Hit;
 	const bool bHit = World->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params);
 	const FVector Impact = bHit ? Hit.ImpactPoint : End;
+	UE_LOG(LogTemp, Verbose, TEXT("KINETIC: shot hit %s / %s at %.0f m"), bHit && Hit.GetActor() ? *Hit.GetActor()->GetName() : TEXT("nothing"),
+		bHit && Hit.GetComponent() ? *Hit.GetComponent()->GetName() : TEXT("-"), (Impact - Start).Size() / 100.f);
 
 	const FVector Muzzle = Viewmodel.IsValid()
 		? Viewmodel->GetComponentTransform().TransformPosition(MuzzlePoint)

@@ -11,6 +11,7 @@ class UPrimitiveComponent;
 class UInputAction;
 class UInputMappingContext;
 class UKineticCarbineComponent;
+class UKineticTabletComponent;
 class UKineticMovementComponent;
 struct FInputActionValue;
 
@@ -61,6 +62,7 @@ public:
 
 	UCameraComponent* GetCamera() const { return Camera; }
 	UKineticCarbineComponent* GetCarbine() const { return Carbine; }
+	UKineticTabletComponent* GetTablet() const { return Tablet; }
 
 	// Components
 
@@ -82,6 +84,10 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Kinetic")
 	TObjectPtr<UKineticCarbineComponent> Carbine;
+
+	/** Wrist tablet on the left forearm (Tab). */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Kinetic")
+	TObjectPtr<UKineticTabletComponent> Tablet;
 
 	/** The K7 model parts (Tools/Unreal/import_art.py puts them in /Game/Generated/Weapons/K7). Empty when the art is not built. */
 	UPROPERTY(Transient, VisibleInstanceOnly, Category = "Kinetic")
@@ -346,6 +352,16 @@ private:
 	void OnAimDown();
 	void OnAimUp();
 	void OnReload();
+	void OnTablet();
+	bool TabletUp() const;
+	void OnTabPrev();
+	void OnTabNext();
+	void OnNavUp();
+	void OnNavDown();
+	void OnNavLeft();
+	void OnNavRight();
+	void OnNavAccept();
+	void OnNavBack();
 
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> InputContext;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> MoveAction;
@@ -356,6 +372,15 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> FireAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> AimAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ReloadAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> TabletAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> TabPrevAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> TabNextAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavUpAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavDownAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavLeftAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavRightAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavAcceptAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> NavBackAction;
 
 	// Helpers
 	FVector GetFeet() const;
