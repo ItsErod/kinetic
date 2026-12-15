@@ -47,6 +47,7 @@ const DIGITS: [[bool; 7]; 10] = [
 #[derive(Component)]
 pub struct PlayerRig;
 
+/// Marks the world camera entity.
 #[derive(Component)]
 pub struct WorldCamera;
 
@@ -139,6 +140,7 @@ pub struct Feel {
 }
 
 impl Feel {
+    /// Creates a new instance of Feel with default values.
     pub fn new(cfg: ViewmodelFeel, stamp: Option<SystemTime>, active: usize) -> Self {
         Self {
             cfg,
