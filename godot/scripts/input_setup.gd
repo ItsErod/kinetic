@@ -17,11 +17,13 @@ static func ensure() -> void:
 	_mouse("aim", MOUSE_BUTTON_RIGHT)
 
 
+## Adds a new action to the InputMap if it doesn't already exist.
 static func _action(action: String) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
 
 
+## Maps a keyboard key to an action.
 static func _key(action: String, code: Key) -> void:
 	_action(action)
 	var ev := InputEventKey.new()
@@ -30,6 +32,7 @@ static func _key(action: String, code: Key) -> void:
 		InputMap.action_add_event(action, ev)
 
 
+## Maps a mouse button to an action.
 static func _mouse(action: String, button: MouseButton) -> void:
 	_action(action)
 	var ev := InputEventMouseButton.new()
