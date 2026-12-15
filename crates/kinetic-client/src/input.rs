@@ -9,6 +9,7 @@ use kinetic_sim::PlayerInput;
 use crate::persist;
 use crate::Game;
 
+/// Stores the state of player inputs that need to be latched.
 #[derive(Resource, Default)]
 pub struct Latch {
     pub yaw: f32,
@@ -25,6 +26,7 @@ pub struct Latch {
     pub inspect_pressed: bool,
 }
 
+/// Processes mouse and keyboard inputs to update the game state.
 pub fn look_and_buttons(
     mut game: ResMut<Game>,
     mut latch: ResMut<Latch>,
@@ -115,6 +117,7 @@ pub fn look_and_buttons(
     }
 }
 
+/// Simulates player input based on current state.
 pub fn simulate(
     mut game: ResMut<Game>,
     mut latch: ResMut<Latch>,
@@ -192,6 +195,7 @@ pub fn simulate(
     }
 }
 
+/// Checks if a key or mouse button is currently held down.
 fn held(keys: &ButtonInput<KeyCode>, mouse: &ButtonInput<MouseButton>, name: &str) -> bool {
     match name {
         "MouseLeft" => mouse.pressed(MouseButton::Left),
@@ -200,6 +204,7 @@ fn held(keys: &ButtonInput<KeyCode>, mouse: &ButtonInput<MouseButton>, name: &st
     }
 }
 
+/// Checks if a key or mouse button was just pressed.
 fn just(keys: &ButtonInput<KeyCode>, mouse: &ButtonInput<MouseButton>, name: &str) -> bool {
     match name {
         "MouseLeft" => mouse.just_pressed(MouseButton::Left),
@@ -208,6 +213,7 @@ fn just(keys: &ButtonInput<KeyCode>, mouse: &ButtonInput<MouseButton>, name: &st
     }
 }
 
+/// Matches the input name to determine which key or button is checked.
 fn released(keys: &ButtonInput<KeyCode>, mouse: &ButtonInput<MouseButton>, name: &str) -> bool {
     match name {
         "MouseLeft" => mouse.just_released(MouseButton::Left),
