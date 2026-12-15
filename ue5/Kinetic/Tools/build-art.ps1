@@ -20,6 +20,8 @@ param(
 )
 # Native tools write progress to stderr; failures are found in their logs instead.
 $ErrorActionPreference = "Continue"
+# -Skip a,b arrives as one string through powershell -File; split it either way.
+$Skip = @($Skip | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $Proj = Split-Path -Parent $PSScriptRoot
 $UProject = Join-Path $Proj "Kinetic.uproject"
 $Cmd = Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor-Cmd.exe"
