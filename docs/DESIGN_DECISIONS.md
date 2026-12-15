@@ -3,6 +3,22 @@
 Ethan's locked choices, newest first. These steer every pass on the game, the art and the Unreal demo. When something here
 conflicts with older briefs or concept images, this file wins.
 
+## Game mode, HUD, factions and sound (Dec 15, 2026, batch 2 of 4)
+
+6. **HUD: projected inside the soldiers' goggles, curved.** The HUD reads as an in-goggle projection: elements sit on a
+   gentle curve toward the screen edges (slight barrel bend, edge falloff), not flat boxes stuck to the corners. It ties
+   to the goggles in the soldier look (art choice 2).
+7. **Main game mode: data extraction.** Grab the data, then escape across the rooftops. The megacity rooftops map
+   (choice 2) and wall running (choice 1) are the escape route, so routes from the data site to the exit need
+   fast wall run lines and risky shortcuts.
+8. **Escape: hold a helipad until a VTOL lands.** The carrying team reaches a rooftop helipad, calls the VTOL and holds
+   the pad until it lands and picks them up. The other team wins by stopping the hold.
+9. **Factions: two rival private military companies fighting over the same data.** Kestrel Tactical (red armbands and
+   helmet bands) and Bastion Security (blue). Both are contractors in the same MultiCam kit; only the team bands tell
+   them apart, so the bands must read clearly at range.
+10. **Gun sound: big, bassy and cinematic.** Heavy low end, a punchy transient and a long tail off the buildings. Loud
+    and dramatic, not dry or realistic.
+
 ## Gameplay and world (Dec 15, 2026, batch 1 of 4)
 
 1. **Signature movement: wall running.** Wall running is the move the game is sold on. It gets the most polish (camera
