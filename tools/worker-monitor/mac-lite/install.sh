@@ -1,10 +1,17 @@
 #!/bin/bash
-# Build and install the KINETIC Workers menu bar app on this Mac (macOS lite build). Run on the M5.
+# Build and install the KINETIC Workers menu bar app on this Mac (macOS build, works on the M1 and the M5).
+# Uses cargo-tauri when it is installed, else the tauri CLI from npm (npx). Runs hidden at low priority.
 set -e
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.cargo/bin:$HOME/.nvm/versions/node/v24.21.0/bin:/opt/homebrew/bin:$PATH"
 cd "$(dirname "$0")/src-tauri"
-cargo tauri build --bundles app
+if cargo tauri --version >/dev/null 2>&1; then
+  nice -n 10 cargo tauri build --bundles app
+else
+  nice -n 10 npx --yes @tauri-apps/cli@2 build --bundles app
+fi
 APP="target/release/bundle/macos/KINETIC Workers.app"
+[ -d "$APP" ] || APP="$(ls -d "${CARGO_TARGET_DIR:-target}"/release/bundle/macos/*.app | head -1)"
+pkill -f kinetic-workers-mac 2>/dev/null || true
 rm -rf "/Applications/KINETIC Workers.app"
 cp -R "$APP" /Applications/
 PL="$HOME/Library/LaunchAgents/dev.erod.kinetic-workers-menubar.plist"
@@ -18,6 +25,10 @@ cat > "$PL" <<EOF
 <key>KeepAlive</key><false/>
 <key>LimitLoadToSessionType</key><string>Aqua</string>
 <key>ProcessType</key><string>Background</string>
+<key>LowPriorityIO</key><true/>
+<key>Nice</key><integer>10</integer>
 </dict></plist>
 EOF
-echo installed
+launchctl bootout "gui/$(id -u)/dev.erod.kinetic-workers-menubar" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$PL"
+echo installed and started
