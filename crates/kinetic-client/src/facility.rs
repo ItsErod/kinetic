@@ -9,6 +9,7 @@ use crate::surface::{beveled_box, MeshCache, Surfaces};
 use crate::world::{glam_v, VIEW_LAYER};
 use crate::Game;
 
+/// Spawns various architectural elements and tactical targets based on predefined positions and materials.
 pub fn spawn(
     mut commands: Commands,
     game: Res<Game>,
