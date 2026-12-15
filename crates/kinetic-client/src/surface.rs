@@ -13,6 +13,7 @@ use bevy::render::render_resource::PrimitiveTopology;
 
 use crate::Game;
 
+/// Holds handles to various standard materials used in the game.
 #[derive(Resource, Clone)]
 pub struct Surfaces {
     pub concrete: Handle<StandardMaterial>,
@@ -57,6 +58,7 @@ impl Surfaces {
     }
 }
 
+/// Initializes the Surfaces resource with textured materials.
 pub fn boot(
     mut commands: Commands,
     game: Res<Game>,
@@ -148,6 +150,7 @@ pub fn boot(
     });
 }
 
+/// Creates an emissive material with specified color and emission.
 fn emitter(color: Color, emissive: LinearRgba) -> StandardMaterial {
     StandardMaterial {
         base_color: color,
@@ -212,6 +215,7 @@ fn mipmaps(image: &mut Image, srgb: bool, normal: bool) {
     image.data = Some(data);
 }
 
+/// Caches mesh handles based on size, bevel, and tiling parameters.
 #[derive(Default)]
 pub struct MeshCache(HashMap<[u32; 5], Handle<Mesh>>);
 
