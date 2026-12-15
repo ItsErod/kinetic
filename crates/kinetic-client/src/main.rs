@@ -26,6 +26,7 @@ use kinetic_sim::{ExplosionEvent, HitEvent, ShotEvent, Simulation};
 
 use persist::weapon_stamps;
 
+/// Holds the main state of the game including simulation, map, settings, and asset paths.
 #[derive(Resource)]
 pub struct Game {
     pub sim: Simulation,
@@ -48,6 +49,7 @@ pub struct FxBus {
     pub reload_finished: bool,
 }
 
+/// Main entry point for setting up the Bevy application.
 fn main() {
     App::new()
         .insert_resource(ClearColor(Color::srgb(0.22, 0.20, 0.17)))
@@ -136,6 +138,7 @@ fn absolute_asset_root() -> String {
     root.to_string_lossy().into_owned()
 }
 
+/// Initializes game resources such as input latch and Game struct.
 fn boot(mut commands: Commands) {
     let (asset_root, save_dir, settings, sim, map) = persist::boot_sim();
     let weapon_stamps = weapon_stamps(&asset_root);
@@ -154,10 +157,12 @@ fn boot(mut commands: Commands) {
     });
 }
 
+/// Sets up audio resources by loading sound bank.
 fn audio_boot(mut commands: Commands, mut assets: ResMut<Assets<AudioSource>>) {
     commands.insert_resource(audio::SoundBank::load(&mut assets));
 }
 
+/// Locks the cursor to prevent it from leaving the window.
 fn lock_cursor(mut cursor: Query<&mut CursorOptions>) {
     for mut cursor in &mut cursor {
         cursor.visible = false;
@@ -165,6 +170,7 @@ fn lock_cursor(mut cursor: Query<&mut CursorOptions>) {
     }
 }
 
+/// Reloads weapons periodically if changes are detected.
 fn reload_weapons(time: Res<Time>, mut game: ResMut<Game>, mut wait: Local<f32>) {
     *wait += time.delta_secs();
     if *wait < 0.5 {
