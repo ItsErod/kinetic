@@ -23,15 +23,19 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 TAILSCALE = ["/Applications/Tailscale.app/Contents/MacOS/Tailscale", "tailscale"]
 
 
+CGNAT = re.compile(r"\b(100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+)\b")
+
+
 def tailscale_ip():
-    for exe in TAILSCALE:
+    """This machine's Tailscale address: read from the network interfaces first, then from the tailscale CLI."""
+    for cmd in (["/sbin/ifconfig"], ["ip", "-4", "-o", "addr"], [TAILSCALE[0], "ip", "-4"], [TAILSCALE[1], "ip", "-4"]):
         try:
-            out = subprocess.run([exe, "ip", "-4"], capture_output=True, text=True, timeout=8)
-            ip = out.stdout.strip().splitlines()[0].strip() if out.stdout.strip() else ""
-            if ip.startswith("100."):
-                return ip
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=8).stdout
         except Exception:
             continue
+        m = CGNAT.search(out)
+        if m:
+            return m.group(1)
     return ""
 
 
