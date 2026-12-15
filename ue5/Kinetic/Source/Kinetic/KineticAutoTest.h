@@ -25,7 +25,7 @@ public:
 
 	/** Total length of the script in seconds. */
 	UPROPERTY(EditAnywhere, Category = "Kinetic")
-	float Duration = 16.f;
+	float Duration = 18.5f;
 
 	/** Quit the game when the script ends. */
 	UPROPERTY(EditAnywhere, Category = "Kinetic")

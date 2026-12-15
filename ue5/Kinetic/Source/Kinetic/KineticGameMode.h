@@ -26,6 +26,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Kinetic|Demo")
 	bool bSpawnDemoCourse = true;
 
+	/** Three Kestrel and three Bastion contractors on the test course. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic")
+	bool bSpawnDemoSoldiers = true;
+
 	UPROPERTY(EditAnywhere, Category = "Kinetic|Demo")
 	bool bSpawnDemoLighting = true;
 

@@ -80,7 +80,7 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 	else if (T < 6.0f)
 	{
 		Phase(TEXT("aim at range"));
-		if (Step == 1) { Place(C, FVector(0.f, -1200.f, 100.f), 180.f); ++Step; }
+		if (Step == 1) { Place(C, FVector(0.f, -1000.f, 100.f), 180.f); ++Step; }
 		bAim = true;
 	}
 	else if (T < 8.6f)
@@ -111,11 +111,18 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 		Phase(TEXT("turn"));
 		C->TestLook(FVector2D(180.f / 0.6f * Dt, 0.f));
 	}
-	else if (T < Duration)
+	else if (T < 16.0f)
 	{
 		Phase(TEXT("run and slide"));
 		Move = FVector2D(0.f, 1.f);
 		bCrouch = T > 15.3f;
+	}
+	else if (T < Duration)
+	{
+		// Close look at a Bastion contractor (Moss stands at 13 m, -7 m facing the spawn).
+		Phase(TEXT("soldier close-up"));
+		if (Step == 3) { Place(C, FVector(1010.f, -620.f, 100.f), -15.f); ++Step; }
+		C->TestLook(FVector2D(FMath::Sin((T - 16.f) * 1.5f) * 10.f * Dt, -3.f * Dt));
 	}
 	else
 	{

@@ -3,6 +3,7 @@
 #include "KineticAutoTest.h"
 #include "KineticCharacter.h"
 #include "KineticHUD.h"
+#include "KineticSoldier.h"
 #include "KineticTestCourse.h"
 
 #include "Components/DirectionalLightComponent.h"
@@ -45,6 +46,31 @@ void AKineticGameMode::SpawnDemoWorld()
 	if (bSpawnDemoCourse && !TActorIterator<AKineticTestCourse>(World))
 	{
 		World->SpawnActor<AKineticTestCourse>(AKineticTestCourse::StaticClass(), FTransform::Identity, Params);
+	}
+
+	if (bSpawnDemoSoldiers && !TActorIterator<AKineticSoldier>(World))
+	{
+		struct FSoldierSpot { const TCHAR* Callsign; EKineticTeam Team; FVector Loc; float Yaw; FVector Patrol; };
+		// Kestrel downrange behind the targets, Bastion around the vault boxes and in the wall run corridor.
+		const FSoldierSpot Spots[] = {
+			{ TEXT("Vex"),    EKineticTeam::Kestrel, FVector(-2300.f, -1450.f, 100.f), 0.f,   FVector::ZeroVector },
+			{ TEXT("Harrow"), EKineticTeam::Kestrel, FVector(-2300.f, -1000.f, 100.f), 0.f,   FVector::ZeroVector },
+			{ TEXT("Kite"),   EKineticTeam::Kestrel, FVector(-2600.f, -400.f, 100.f),  0.f,   FVector(0.f, -1500.f, 0.f) },
+			{ TEXT("Anvil"),  EKineticTeam::Bastion, FVector(600.f, 400.f, 100.f),     180.f, FVector(0.f, 900.f, 0.f) },
+			{ TEXT("Moss"),   EKineticTeam::Bastion, FVector(1300.f, -700.f, 100.f),   180.f, FVector::ZeroVector },
+			{ TEXT("Rook"),   EKineticTeam::Bastion, FVector(3200.f, 0.f, 100.f),      180.f, FVector(-1200.f, 0.f, 0.f) },
+		};
+		for (const FSoldierSpot& S : Spots)
+		{
+			const FTransform T(FRotator(0.f, S.Yaw, 0.f), S.Loc);
+			if (AKineticSoldier* Sol = World->SpawnActorDeferred<AKineticSoldier>(AKineticSoldier::StaticClass(), T, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn))
+			{
+				Sol->Callsign = S.Callsign;
+				Sol->Team = S.Team;
+				Sol->PatrolOffset = S.Patrol;
+				Sol->FinishSpawning(T);
+			}
+		}
 	}
 
 	if (FParse::Param(FCommandLine::Get(), TEXT("KineticAutoTest")))
