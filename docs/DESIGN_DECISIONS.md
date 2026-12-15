@@ -3,6 +3,17 @@
 Ethan's locked choices, newest first. These steer every pass on the game, the art and the Unreal demo. When something here
 conflicts with older briefs or concept images, this file wins.
 
+## Bots, progression, VTOL, team size and build order (Dec 15, 2026, batch 4 of 4)
+
+16. **Bots: each has a name and its own personality and play style.** For example a cautious holder, a reckless wall
+    runner and a grenade spammer, each with a callsign.
+17. **Progression: unlock sights, grips and muzzles by playing.** Unlocks feed the between-round swaps (choice 12).
+18. **Escape VTOL: a tilt-rotor, like a near-future Osprey.** Original design, two tilting rotor pods; it lands on the
+    helipad for the extraction (choice 8).
+19. **Team size: 6 vs 6.**
+20. **Build first: the carbine and soldiers in the game.** Order after that: rooftop map, goggle HUD, smart grenade,
+    extraction round.
+
 ## Respawn, loadout, grenade, destruction and music (Dec 15, 2026, batch 3 of 4)
 
 11. **Death: instant respawn at a team spot.** No respawn timer and no spawn on squadmates; you come back right away
