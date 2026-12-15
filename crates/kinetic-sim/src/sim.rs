@@ -1214,6 +1214,7 @@ impl Simulation {
         });
     }
 
+    /// Updates the state of all targets in the game world.
     fn update_targets(&mut self, dt: f32) {
         let player = self.player.pos;
         let speed = self.horizontal_speed();
@@ -1242,6 +1243,7 @@ impl Simulation {
         }
     }
 
+    /// Manages the gauntlet mode gameplay, including player movement recording and checkpoint handling.
     fn update_gauntlet(&mut self, dt: f32) {
         let center = self.player.pos + Vec3::Y * 0.9;
         if self.in_volume(center, self.pit_volumes()) {
@@ -1290,6 +1292,7 @@ impl Simulation {
         }
     }
 
+    /// Finalizes the gauntlet run, calculating penalties and updating personal best records.
     fn finish_gauntlet(&mut self) {
         let missed = self
             .world
@@ -1326,16 +1329,19 @@ impl Simulation {
         self.events.gauntlet_finished = true;
     }
 
+    /// Returns a list of pitfall volumes for collision detection.
     fn pit_volumes(&self) -> Vec<(Vec3, Vec3)> {
         self.world.pitfalls.clone()
     }
 
+    /// Checks if a point is within any of the given volumes.
     fn in_volume(&self, point: Vec3, volumes: Vec<(Vec3, Vec3)>) -> bool {
         volumes
             .iter()
             .any(|(min, max)| point_in_aabb(point, *min, *max))
     }
 
+    /// Determines the recovery spawn position based on checkpoints.
     fn recovery_spawn(&self) -> Vec3 {
         let mut spawn = self.world.gate_spawn;
         for (index, checkpoint) in self.world.checkpoints.iter().enumerate() {
@@ -1346,6 +1352,7 @@ impl Simulation {
         spawn
     }
 
+    /// Resets the game state, optionally sending the player back to the gate.
     pub fn reset_run(&mut self, to_gate: bool) {
         self.gauntlet = Gauntlet::default();
         self.recording.clear();
