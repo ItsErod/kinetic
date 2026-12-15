@@ -917,6 +917,7 @@ impl Simulation {
         }
     }
 
+    /// Attempts to initiate wall running based on player input and conditions.
     fn try_enter_wall_run(&mut self, input: &PlayerInput) {
         if !input.jump || self.player.grounded || self.is_wall_running() {
             return;
@@ -949,6 +950,7 @@ impl Simulation {
         self.events.wallrun_started = true;
     }
 
+    /// Ends the current wall run state and optionally locks out further attempts.
     fn end_wall_run(&mut self, wall_id: u32, lock: f32) {
         self.player.locomotion = Locomotion::Air;
         self.player.wall_normal = Vec3::ZERO;
@@ -957,12 +959,14 @@ impl Simulation {
         }
     }
 
+    /// Checks if a specific wall is currently locked out from interaction.
     fn wall_locked(&self, id: u32) -> bool {
         self.wall_lockout
             .map(|(locked, time)| locked == id && time > 0.0)
             .unwrap_or(false)
     }
 
+    /// Retrieves the ID of the wall the player is currently wall running against, if any.
     fn wall_id(&self) -> Option<u32> {
         match self.player.locomotion {
             Locomotion::WallRun { wall_id, .. } => Some(wall_id),
@@ -970,6 +974,7 @@ impl Simulation {
         }
     }
 
+    /// Probes the environment to detect nearby walls for potential wall running.
     fn probe_wall(&self) -> Option<WallProbe> {
         let travel = horizontal(self.player.vel);
         let forward = if travel.length_squared() > 0.04 {
@@ -1011,6 +1016,7 @@ impl Simulation {
         best
     }
 
+    /// Handles the firing logic for weapons based on player input and weapon properties.
     fn fire(&mut self, input: &PlayerInput) {
         if self.reload > 0.0 || self.swap > 0.0 || self.weapons.is_empty() {
             return;
@@ -1041,6 +1047,7 @@ impl Simulation {
         }
     }
 
+    /// Starts the reload process for the active weapon if conditions are met.
     fn start_reload(&mut self) {
         if self.reload > 0.0 || self.weapons.is_empty() {
             return;
@@ -1082,6 +1089,7 @@ impl Simulation {
         });
     }
 
+    /// Launches a projectile (grenade) from the player's position with initial velocity.
     fn fire_grenade(&mut self, index: usize) {
         let origin = self.eye_pos();
         let direction = look_dir(self.player.yaw, self.player.pitch);
@@ -1104,6 +1112,7 @@ impl Simulation {
         });
     }
 
+    /// Applies damage to a target entity based on hit location and weapon type.
     fn damage_target(&mut self, index: usize, weapon: usize, head: bool, point: Vec3) {
         let mut damage = self.weapons[weapon].damage;
         if head {
@@ -1112,6 +1121,7 @@ impl Simulation {
         self.apply_target_damage(index, damage, head, point);
     }
 
+    /// Applies actual damage to a target entity and handles kill events.
     fn apply_target_damage(&mut self, index: usize, damage: f32, head: bool, point: Vec3) {
         let target = &mut self.world.targets[index];
         if target.hit || target.hp <= 0.0 {
@@ -1135,6 +1145,7 @@ impl Simulation {
         });
     }
 
+    /// Updates the positions and states of all active grenades over time.
     fn tick_grenades(&mut self, dt: f32) {
         let mut i = 0;
         while i < self.grenades.len() {
@@ -1174,6 +1185,7 @@ impl Simulation {
         }
     }
 
+    /// Handles the explosion effects and damage application when a grenade detonates.
     fn explode(&mut self, grenade: Grenade) {
         let center = self.body_center();
         let offset = center - grenade.pos;
