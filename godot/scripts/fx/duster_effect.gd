@@ -2,8 +2,10 @@ extends Node3D
 
 ## Duster effect for the hub area.
 @export var dust_color: Color = Color(0.5, 0.5, 0.5)
+## Controls the intensity of the dust effect, affecting the number of particles.
 @export var dust_intensity: float = 1.0
 
+## Initializes the duster effect when the node is ready.
 func _ready() -> void:
 	if not has_method("get_tree"):
 		return
@@ -13,6 +15,7 @@ func _ready() -> void:
 		if node is GPUParticles3D:
 			_setup_duster(node)
 
+## Sets up a single duster node with specific particle properties.
 func _setup_duster(duster: GPUParticles3D) -> void:
 	var material := ParticleProcessMaterial.new()
 	material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
