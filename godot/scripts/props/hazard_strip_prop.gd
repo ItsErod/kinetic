@@ -1,8 +1,12 @@
+## Creates and configures a simple rectangular prism mesh with animated transparency for use as a hazard strip.
 extends Node3D
 
+## Holds the MeshInstance3D node that will display the hazard strip.
 @onready var mesh_instance := MeshInstance3D.new()
+## Stores the ShaderMaterial used to animate the transparency of the hazard strip.
 @onready var material := ShaderMaterial.new()
 
+## Initializes the hazard strip by creating its mesh, setting up its shader, and adding it to the scene.
 func _ready() -> void:
 	# Create a simple rectangular prism mesh for the hazard strip
 	var size = Vector3(2.0, 0.1, 10.0)
