@@ -334,6 +334,7 @@ impl Default for Contacts {
     }
 }
 
+/// Moves a body through the world and resolves collisions.
 pub fn move_body(pos: &mut Vec3, vel: &mut Vec3, dt: f32, half_h: f32, world: &World) -> Contacts {
     let mut contacts = Contacts::default();
     let steps = ((vel.length() * dt) / 0.12).ceil().clamp(1.0, 8.0) as u32;
@@ -349,6 +350,7 @@ pub fn move_body(pos: &mut Vec3, vel: &mut Vec3, dt: f32, half_h: f32, world: &W
     contacts
 }
 
+/// Resolves slope interactions during movement.
 fn resolve_slope(
     pos: &mut Vec3,
     vel: &mut Vec3,
@@ -389,6 +391,7 @@ fn resolve_slope(
     }
 }
 
+/// Handles solid object collisions during movement.
 fn resolve_solids(
     pos: &mut Vec3,
     vel: &mut Vec3,
@@ -459,6 +462,7 @@ fn resolve_solids(
     }
 }
 
+/// Attempts to snap the player to the ground after falling.
 fn snap_ground(
     pos: &mut Vec3,
     vel: &mut Vec3,
@@ -504,6 +508,7 @@ fn snap_ground(
     }
 }
 
+/// Checks if a point is inside an axis-aligned bounding box (AABB).
 pub fn point_in_aabb(point: Vec3, min: Vec3, max: Vec3) -> bool {
     point.x >= min.x
         && point.x <= max.x
@@ -513,6 +518,7 @@ pub fn point_in_aabb(point: Vec3, min: Vec3, max: Vec3) -> bool {
         && point.z <= max.z
 }
 
+/// Calculates intersection of a ray with an AABB.
 pub fn ray_aabb(
     origin: Vec3,
     dir: Vec3,
