@@ -5,6 +5,7 @@
 use kinetic_protocol::training_facility;
 use std::path::PathBuf;
 
+/// Main function that writes the training facility map to a file.
 fn main() {
     let map = training_facility();
     let text = ron::ser::to_string_pretty(&map, ron::ser::PrettyConfig::default())
