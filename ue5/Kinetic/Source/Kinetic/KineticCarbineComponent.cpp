@@ -121,13 +121,34 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 		MuzzleLight->SetVisibility(MuzzleT > 0.f);
 	}
 
-	// Spring kick
-	const FVector Accel = -KickStiffness * KickOffset - KickDamping * KickVelocity;
-	KickVelocity += Accel * Dt;
-	KickOffset += KickVelocity * Dt;
+	// Spring kick. A single explicit step is unstable once Dt is long for this stiffness
+	// (a 0.4 s hitch multiplies the offset about 50 times per frame), so substep it.
+	{
+		constexpr float MaxStep = 1.f / 120.f;
+		constexpr int32 MaxSteps = 48;
+		const int32 Steps = FMath::Clamp(FMath::CeilToInt(Dt / MaxStep), 1, MaxSteps);
+		const float H = FMath::Min(Dt, MaxStep * MaxSteps) / Steps;
+		for (int32 I = 0; I < Steps; ++I)
+		{
+			const FVector Accel = -KickStiffness * KickOffset - KickDamping * KickVelocity;
+			KickVelocity += Accel * H;
+			KickOffset += KickVelocity * H;
+		}
+	}
 
 	// Sway returns to rest
 	SwayOffset = FMath::Lerp(SwayOffset, FVector::ZeroVector, 1.f - FMath::Exp(-SwayReturn * Dt));
+
+	// Self heal: never feed a non-finite offset to the viewmodel transform.
+	if (KickOffset.ContainsNaN() || KickVelocity.ContainsNaN() || KickOffset.GetAbsMax() > 1000.0)
+	{
+		KickOffset = FVector::ZeroVector;
+		KickVelocity = FVector::ZeroVector;
+	}
+	if (SwayOffset.ContainsNaN())
+	{
+		SwayOffset = FVector::ZeroVector;
+	}
 
 	// Pose
 	if (Viewmodel.IsValid())

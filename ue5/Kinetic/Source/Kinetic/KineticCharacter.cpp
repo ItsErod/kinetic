@@ -256,8 +256,15 @@ void AKineticCharacter::OnLook(const FInputActionValue& Value)
 	{
 		return;
 	}
+	// One bad mouse sample (seen after the PC woke from sleep) used to make the yaw NaN for good,
+	// which broke the view matrix and left only sky on screen. Drop non-finite samples.
+	if (!FMath::IsFinite(Delta.X) || !FMath::IsFinite(Delta.Y))
+	{
+		return;
+	}
 	FRotator R = C->GetControlRotation();
-	R.Yaw += Delta.X * LookSensitivity;
+	// Keep yaw in -180..180 so it never grows without bound.
+	R.Yaw = FRotator::NormalizeAxis(R.Yaw + Delta.X * LookSensitivity);
 	const float PitchDelta = (bInvertMouseY ? -Delta.Y : Delta.Y) * LookSensitivity;
 	R.Pitch = FMath::Clamp<double>(FRotator::NormalizeAxis(R.Pitch) + PitchDelta, -89.f, 89.f);
 	R.Roll = 0.f;
@@ -954,6 +961,22 @@ void AKineticCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeig
 
 void AKineticCharacter::UpdateCamera(float Dt)
 {
+	// Self heal: a non-finite value here would break the view matrix every frame from then on.
+	if (!FMath::IsFinite(EyeOffset)) { EyeOffset = EyeHeightStand - StandHalfHeight; }
+	if (!FMath::IsFinite(BaseRoll)) { BaseRoll = 0.f; }
+	if (!FMath::IsFinite(WallRollAmount)) { WallRollAmount = 0.f; }
+	if (!FMath::IsFinite(CurrentFOV)) { CurrentFOV = BaseFOV; }
+	if (AController* C = GetController())
+	{
+		const FRotator CR = C->GetControlRotation();
+		if (CR.ContainsNaN() || !FMath::IsFinite(CR.Pitch) || !FMath::IsFinite(CR.Yaw) || !FMath::IsFinite(CR.Roll))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("KINETIC: control rotation was not finite (%s), resetting it."), *CR.ToString());
+			const float SafeYaw = FMath::IsFinite(GetActorRotation().Yaw) ? GetActorRotation().Yaw : 0.f;
+			C->SetControlRotation(FRotator(0.f, SafeYaw, 0.f));
+		}
+	}
+
 	// Eye height
 	const float HalfHeight = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	const float EyeFromFeet = bIsCrouched ? EyeHeightLow : EyeHeightStand;
@@ -998,5 +1021,10 @@ void AKineticCharacter::UpdateCamera(float Dt)
 		Target += Carbine->GetFovPunch();
 	}
 	CurrentFOV = FMath::Lerp(CurrentFOV, Target, 1.f - FMath::Exp(-FOVSmooth * Dt));
+	if (!FMath::IsFinite(CurrentFOV))
+	{
+		CurrentFOV = BaseFOV;
+	}
+	CurrentFOV = FMath::Clamp(CurrentFOV, 20.f, 150.f);
 	Camera->SetFieldOfView(CurrentFOV);
 }
