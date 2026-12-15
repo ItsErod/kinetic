@@ -317,6 +317,7 @@ mod tests {
 
     #[test]
     fn track_passes_through_keys_and_clamps() {
+        // Creates an array of keyframes for testing.
         let keys = [
             key(0.0, 0.0, 0.0),
             key(0.3, 0.1, 90.0),
@@ -324,12 +325,14 @@ mod tests {
             key(1.0, 0.0, 0.0),
         ];
         for k in &keys {
+            // Samples the track at each key's time to verify accuracy.
             let p = sample(&keys, k.t);
             assert!((p.pos.y - k.pos[1]).abs() < 1e-5);
             assert!((p.rot.z - k.rot[2].to_radians()).abs() < 1e-4);
         }
         assert_eq!(sample(&keys, -1.0).pos, Vec3::ZERO);
         assert_eq!(sample(&keys, 2.0).pos, Vec3::ZERO);
+        // Checks that interpolation is smooth between keys.
         let mid = sample(&keys, 0.15).pos.y;
         assert!(mid > 0.0 && mid < 0.1);
         // Clamped ends ease in: the first sliver moves less than linear would.
@@ -343,6 +346,7 @@ mod tests {
 
     #[test]
     fn figure_eight_dips_twice_per_cycle() {
+        // Confirms figure eight pattern repeats after full cycle.
         let a = figure_eight(0.0);
         let b = figure_eight(TAU);
         assert!((a - b).length() < 1e-4);
@@ -369,6 +373,7 @@ mod tests {
         assert!(((target - elbow).length() - 0.28).abs() < 1e-4);
         // Bends toward the pole.
         let line = (target - shoulder).normalize();
+        // Calculates offset perpendicular to the line connecting shoulder and target.
         let off = (elbow - shoulder) - line * (elbow - shoulder).dot(line);
         assert!(off.dot(Vec3::new(1.0, -1.0, 0.0)) > 0.0);
         // Out of reach straightens toward the target without stretching.
