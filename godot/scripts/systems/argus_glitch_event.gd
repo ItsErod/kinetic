@@ -4,9 +4,11 @@ extends Node3D
 
 @onready var practical_flicker_group = get_tree().get_nodes_in_group("practical_flicker")
 
+## Called when the node is added to the scene tree; prints readiness message.
 func _ready() -> void:
 	print("Argus Glitch Event System ready.")
 
+## Attempts to trigger a flicker effect on all relevant nodes.
 func _try_flicker() -> void:
 	if practical_flicker_group == []:
 		return
