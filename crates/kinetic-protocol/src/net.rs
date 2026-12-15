@@ -28,6 +28,7 @@ pub struct PlayerInputFrame {
     pub weapon_slot: Option<u8>,
 }
 
+/// Enumerates types of messages that can be sent from the client to the server.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum ClientMessage {
     Hello { name: String, version: String },
