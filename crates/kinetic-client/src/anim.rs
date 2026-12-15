@@ -12,6 +12,7 @@ pub fn blend(rate: f32, dt: f32) -> f32 {
     1.0 - (-rate * dt).exp()
 }
 
+/// Damps a current value towards a target with a specified rate over time.
 pub fn damp(current: f32, target: f32, rate: f32, dt: f32) -> f32 {
     current + (target - current) * blend(rate, dt)
 }
@@ -27,6 +28,7 @@ pub struct Spring3 {
 impl Spring3 {
     pub const MAX_STEP: f32 = 1.0 / 2000.0;
 
+    /// Ticks the spring forward in time towards a target.
     pub fn tick(&mut self, target: Vec3, def: SpringDef, dt: f32) {
         if dt <= 0.0 {
             return;
@@ -61,21 +63,25 @@ pub fn kick_speed(def: SpringDef) -> f32 {
     1.0 / peak_per_speed.max(1e-5)
 }
 
+/// Smoothly interpolates a value between 0 and 1.
 pub fn smoothstep(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
+/// Eases a value in using a cubic function.
 pub fn ease_in_cubic(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     t * t * t
 }
 
+/// Eases a value out using a cubic function.
 pub fn ease_out_cubic(t: f32) -> f32 {
     let t = 1.0 - t.clamp(0.0, 1.0);
     1.0 - t * t * t
 }
 
+/// Eases a value in and out using sine.
 pub fn ease_in_out_sine(t: f32) -> f32 {
     0.5 - 0.5 * (PI * t.clamp(0.0, 1.0)).cos()
 }
@@ -110,6 +116,7 @@ pub fn euler(rot: Vec3) -> Quat {
     Quat::from_euler(EulerRot::XYZ, rot.x, rot.y, rot.z)
 }
 
+/// Converts degrees to radians for a vector.
 pub fn deg3(v: [f32; 3]) -> Vec3 {
     Vec3::from_array(v) * (PI / 180.0)
 }
