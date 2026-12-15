@@ -45,7 +45,4 @@ pub fn seconds_to_ticks(_seconds: f32) -> usize {
     todo!()
 }
 
-/// Turns a script into per tick inputs. Rules are in tests/expand.rs.
-pub fn expand(_script: &Script) -> Vec<TickInput> {
-    todo!()
-}
+pub use crate::expand::expand;
