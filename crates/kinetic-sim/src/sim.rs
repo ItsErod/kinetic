@@ -1393,21 +1393,25 @@ impl Simulation {
     }
 }
 
+/// Represents a wall probe with an ID, normal vector, and distance.
 struct WallProbe {
     id: u32,
     normal: Vec3,
     distance: f32,
 }
 
+/// Calculates the look direction from yaw and pitch angles.
 fn look_dir(yaw: f32, pitch: f32) -> Vec3 {
     let cp = pitch.cos();
     Vec3::new(yaw.sin() * cp, pitch.sin(), yaw.cos() * cp)
 }
 
+/// Extracts the horizontal component of a 3D vector.
 fn horizontal(v: Vec3) -> Vec3 {
     Vec3::new(v.x, 0.0, v.z)
 }
 
+/// Scales acceleration based on speed.
 fn accel_scale(speed: f32) -> f32 {
     if speed <= SPRINT_SPEED {
         1.0
