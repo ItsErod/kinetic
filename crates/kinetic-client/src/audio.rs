@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use crate::Game;
 
+/// Holds handles to various audio sources used in the game.
 #[derive(Resource)]
 pub struct SoundBank {
     pub shot: Handle<AudioSource>,
@@ -44,12 +45,14 @@ impl SoundBank {
     }
 }
 
+/// Converts a vector of samples into an AudioSource.
 fn source(samples: Vec<f32>) -> AudioSource {
     AudioSource {
         bytes: Arc::<[u8]>::from(wav_bytes(&samples)),
     }
 }
 
+/// Generates WAV bytes from PCM data.
 pub fn play(commands: &mut Commands, handle: Handle<AudioSource>, volume: f32, speed: f32) {
     commands.spawn((
         AudioPlayer::new(handle),
@@ -59,6 +62,7 @@ pub fn play(commands: &mut Commands, handle: Handle<AudioSource>, volume: f32, s
     ));
 }
 
+/// Services audio playback based on game state.
 pub(crate) fn service(
     mut commands: Commands,
     bank: Option<Res<SoundBank>>,
@@ -133,6 +137,7 @@ pub(crate) fn service(
     }
 }
 
+/// Holds state for audio timing, such as step and scrape timers.
 pub(crate) struct AudioState {
     step: f32,
     scrape: f32,
@@ -147,6 +152,7 @@ impl Default for AudioState {
     }
 }
 
+/// Converts PCM samples to WAV format.
 fn wav_bytes(samples: &[f32]) -> Vec<u8> {
     let mut pcm = Vec::with_capacity(samples.len() * 2);
     for sample in samples {
@@ -172,15 +178,18 @@ fn wav_bytes(samples: &[f32]) -> Vec<u8> {
     out
 }
 
+/// Represents a simple noise generator.
 struct Noise(u32);
 
 impl Noise {
+    /// Generates the next noise value.
     fn next(&mut self) -> f32 {
         self.0 = self.0.wrapping_mul(1664525).wrapping_add(1013904223);
         (self.0 >> 8) as f32 / 16_777_216.0 * 2.0 - 1.0
     }
 }
 
+/// Calculates an envelope for sound attack and decay.
 fn envelope(t: f32, attack: f32, decay: f32) -> f32 {
     if t < attack {
         t / attack.max(0.0001)
@@ -189,6 +198,7 @@ fn envelope(t: f32, attack: f32, decay: f32) -> f32 {
     }
 }
 
+/// Generates a gunshot sound with optional suppression.
 fn gunshot(suppressed: bool) -> Vec<f32> {
     let seconds = if suppressed { 0.09 } else { 0.16 };
     let mut noise = Noise(if suppressed { 0x51 } else { 0x9A3 });
@@ -212,6 +222,7 @@ fn gunshot(suppressed: bool) -> Vec<f32> {
     out
 }
 
+/// Generates a ticking sound effect.
 fn tick(freq: f32, decay: f32, gain: f32) -> Vec<f32> {
     let n = (44_100.0 * (decay + 0.02)) as usize;
     let mut out = Vec::with_capacity(n);
@@ -222,6 +233,7 @@ fn tick(freq: f32, decay: f32, gain: f32) -> Vec<f32> {
     out
 }
 
+/// Generates a thumping sound effect.
 fn thump(freq: f32, decay: f32, gain: f32) -> Vec<f32> {
     let mut noise = Noise(0x44);
     let n = (44_100.0 * (decay + 0.03)) as usize;
@@ -236,6 +248,7 @@ fn thump(freq: f32, decay: f32, gain: f32) -> Vec<f32> {
     out
 }
 
+/// Generates a noisy burst sound effect.
 fn noise_burst(seconds: f32, gain: f32, tone: f32) -> Vec<f32> {
     let mut noise = Noise(0xBEE5);
     let n = (44_100.0 * seconds) as usize;
@@ -250,6 +263,7 @@ fn noise_burst(seconds: f32, gain: f32, tone: f32) -> Vec<f32> {
     out
 }
 
+/// Generates a shattering sound effect.
 fn shatter() -> Vec<f32> {
     let mut noise = Noise(0xC0FFEE);
     let n = (44_100.0 * 0.22) as usize;
@@ -263,6 +277,7 @@ fn shatter() -> Vec<f32> {
     out
 }
 
+/// Generates a whooshing sound effect.
 fn whoosh() -> Vec<f32> {
     let mut noise = Noise(0x515E);
     let n = (44_100.0 * 0.28) as usize;
@@ -277,6 +292,7 @@ fn whoosh() -> Vec<f32> {
     out
 }
 
+/// Generates a zipping sound effect.
 fn zip() -> Vec<f32> {
     let n = (44_100.0 * 0.18) as usize;
     let mut out = Vec::with_capacity(n);
@@ -288,6 +304,7 @@ fn zip() -> Vec<f32> {
     out
 }
 
+/// Generates an explosion sound effect.
 fn explosion() -> Vec<f32> {
     let mut noise = Noise(0xE410);
     let n = (44_100.0 * 0.32) as usize;
@@ -302,6 +319,7 @@ fn explosion() -> Vec<f32> {
     out
 }
 
+/// Normalizes audio samples to a specified peak level.
 fn normalize(samples: &mut [f32], peak: f32) {
     let max = samples
         .iter()
