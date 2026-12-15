@@ -1068,12 +1068,19 @@ fn spawn_camp_fog(kit: &mut CampKit) {
 
 /// Supply clusters beside the containers, tent doors and arms dealer.
 fn spawn_model_props(kit: &mut CampKit) {
+    /// Path to the old military crate model.
     const CRATE: &str = "models/props/old_military_crate.glb";
+    /// Path to the barrel model.
     const BARREL: &str = "models/props/barrel_02.glb";
+    /// Path to the ammo box model.
     const AMMO: &str = "models/props/ammo_box.glb";
+    /// Path to the utility box model.
     const UTILITY: &str = "models/props/utility_box_01.glb";
+    /// Path to the steel frame shelves model.
     const SHELVES: &str = "models/props/steel_frame_shelves_01.glb";
+    /// Path to the wet floor sign model.
     const SIGN: &str = "models/props/wet_floor_sign_01.glb";
+    /// Path to the industrial pipes model.
     const PIPES: &str = "models/facility/modular_industrial_pipes_01.glb";
 
     // Keep these clusters outside the hangar slab and clear of the sandbags.
