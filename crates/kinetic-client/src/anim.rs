@@ -298,6 +298,7 @@ mod tests {
         assert!(ease_out_cubic(0.3) > 0.3 && ease_in_cubic(0.3) < 0.3);
     }
 
+    /// Creates a keyframe with given time, position, and rotation.
     fn key(t: f32, y: f32, roll: f32) -> Keyframe {
         Keyframe {
             t,
