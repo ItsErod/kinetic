@@ -29,7 +29,7 @@ func take_damage(amount: int) -> void:
 	if amount <= 0:
 		return
 	
-	## Calculates the effective damage based on resistance.
+	# Calculates the effective damage based on resistance.
 	var effective_damage = round(amount * damage_resistance)
 	current_health -= effective_damage
 	
