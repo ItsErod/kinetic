@@ -1,0 +1,14 @@
+# Unreal generated folders and files (rebuilt on open)
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.opensdf
+*.sdf
+# Big binary content stays off git until we pick a storage plan (Git LFS costs)
+Content/
