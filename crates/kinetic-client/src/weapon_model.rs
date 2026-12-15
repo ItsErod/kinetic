@@ -469,6 +469,7 @@ impl Gun<'_, '_, '_> {
         self.attach(mesh, p, Vec3::ONE, rot, mat);
     }
 
+    /// Creates a cylindrical part of the gun.
     fn cylinder(
         &mut self,
         p: Vec3,
