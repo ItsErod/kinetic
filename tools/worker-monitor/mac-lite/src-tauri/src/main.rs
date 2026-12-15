@@ -429,8 +429,8 @@ fn dot_for(card: &Value) -> wm_core::iconart::Dot {
     }
 }
 
-/// Keeps the menu bar icon alive. A poller thread reads the four machine cards every 15 s. The animator thread redraws only while the
-/// M5 is working (5 frames a second); otherwise it draws one still frame when something changed and then sleeps.
+/// Keeps the menu bar icon alive. A poller thread reads the four machine cards every 20 s. The animator thread redraws only while the
+/// M5 is working (4 frames a second); otherwise it draws one still frame when something changed and then sleeps.
 fn start_icon_animator(app: AppHandle) {
     use wm_core::iconart::{render, Dot, H, W};
     let states: Arc<Mutex<[Dot; 4]>> = Arc::new(Mutex::new([Dot::Offline; 4]));
@@ -446,7 +446,7 @@ fn start_icon_animator(app: AppHandle) {
                 }
             }
             *st.lock().unwrap_or_else(|e| e.into_inner()) = d;
-            std::thread::sleep(Duration::from_secs(15));
+            std::thread::sleep(Duration::from_secs(20));
         }
     });
     std::thread::spawn(move || {
@@ -466,7 +466,7 @@ fn start_icon_animator(app: AppHandle) {
                 }
                 last = Some(key);
             }
-            std::thread::sleep(Duration::from_millis(if anim { 200 } else { 1000 }));
+            std::thread::sleep(Duration::from_millis(if anim { 250 } else { 1000 }));
         }
     });
 }
