@@ -4,9 +4,12 @@ extends Node3D
 ## Allows for the adjustment of blending weights between different animations.
 
 @export var idle_blend_weight: float = 0.5
+## Holds the blend weight for running animations.
 @export var run_blend_weight: float = 0.5
+## Holds the blend weight for jumping animations.
 @export var jump_blend_weight: float = 0.5
 
+## Initializes the player node, setting up input actions.
 func _ready() -> void:
 	# Ensure input actions are registered
 	if not InputMap.has_action("move_forward"):
