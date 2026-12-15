@@ -1,0 +1,2 @@
+{"now": "2026-12-15T13:05:00", "wifi": {"signal_noise": "-73 dBm / -90 dBm", "channel": "6 (2GHz, 20MHz)", "rate": 72, "phymode": "802.11n"},
+ "speedtest": {"at": "2026-12-15T10:00:00", "dl_throughput": 9000000, "ul_throughput": 1000000, "base_rtt": 40, "responsiveness": 100}}

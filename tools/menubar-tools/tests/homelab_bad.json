@@ -1,0 +1,2 @@
+{"keys": {"menubar.truenas": "x"},
+ "truenas_pools": [{"name": "tank", "status": "DEGRADED", "healthy": false, "size": 21990232555520, "allocated": 10995116277760, "free": 10995116277760}]}

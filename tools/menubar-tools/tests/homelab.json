@@ -1,0 +1,7 @@
+{"keys": {"menubar.truenas": "x", "menubar.plex": "x", "menubar.qbit": "x", "menubar.qbit.user": "admin"},
+ "truenas_pools": [
+  {"name": "tank", "status": "ONLINE", "healthy": true, "size": 21990232555520, "allocated": 10995116277760, "free": 10995116277760},
+  {"name": "boot-pool", "status": "ONLINE", "healthy": true, "size": 107374182400, "allocated": 10737418240, "free": 96636764160}],
+ "plex_sessions_xml": "<MediaContainer size=\"1\"><Video type=\"movie\" title=\"Dune\"><User title=\"ethan\"/><Player title=\"Roku TV\" state=\"playing\"/></Video></MediaContainer>",
+ "qbit_transfer": {"dl_info_speed": 5242880, "up_info_speed": 1048576},
+ "qbit_torrents": [{"name": "ubuntu.iso", "progress": 0.5, "dlspeed": 4194304}, {"name": "show.s01.mkv", "progress": 0.123, "dlspeed": 1048576}]}

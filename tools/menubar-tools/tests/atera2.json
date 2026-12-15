@@ -1,0 +1,7 @@
+{"keys": {"menubar.atera": "x"},
+ "tickets_open": {"totalItemCount": 4, "totalPages": 1, "items": [
+  {"TicketID": 1100, "TicketTitle": "New hire laptop setup", "CustomerName": "Contoso", "TicketPriority": "Low"},
+  {"TicketID": 1102, "TicketTitle": "Backup job failed", "CustomerName": "Contoso", "TicketPriority": "High"},
+  {"TicketID": 1101, "TicketTitle": "Printer offline", "CustomerName": "Fabrikam", "TicketPriority": "Medium"},
+  {"TicketID": 1103, "TicketTitle": "VPN not connecting", "CustomerName": "Fabrikam", "TicketPriority": "High"}]},
+ "tickets_pending": {"totalItemCount": 1, "totalPages": 1, "items": []}}

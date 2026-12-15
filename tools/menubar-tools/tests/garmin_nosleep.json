@@ -1,0 +1,3 @@
+{"keys": {"menubar.garmin": "x"}, "config": {"garmin_email": "me@example.com"},
+ "summary": {"totalSteps": 640, "dailyStepGoal": 10000, "bodyBatteryMostRecentValue": 12, "bodyBatteryHighestValue": 40, "bodyBatteryLowestValue": 12},
+ "sleep": {"dailySleepDTO": {}}}
