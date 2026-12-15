@@ -632,6 +632,7 @@ impl Simulation {
         self.events.jumped = true;
     }
 
+    /// Attempts to initiate a mantle action based on player input and environment.
     fn try_mantle(&mut self, input: &PlayerInput) {
         if self.is_mantling() || self.is_wall_running() {
             return;
@@ -693,6 +694,7 @@ impl Simulation {
         }
     }
 
+    /// Integrates physics forces over time for different locomotion states.
     fn integrate(&mut self, input: &PlayerInput, dt: f32) {
         match self.player.locomotion.clone() {
             Locomotion::WallRun {
@@ -733,6 +735,7 @@ impl Simulation {
         self.apply_contacts(input, contacts, dt);
     }
 
+    /// Applies ground-specific forces like friction and acceleration.
     fn ground_forces(&mut self, input: &PlayerInput, dt: f32) {
         let wish_speed = if input.walk { WALK_SPEED } else { SPRINT_SPEED };
         let buffered = input.jump || self.player.jump_buffer > 0.0;
@@ -761,6 +764,7 @@ impl Simulation {
         self.player.vel.z = planar.z;
     }
 
+    /// Applies air-specific forces including gravity and horizontal acceleration.
     fn air_forces(&mut self, input: &PlayerInput, dt: f32) {
         self.player.vel.y += GRAVITY * dt;
         let wish = horizontal(input.wish_dir);
@@ -772,6 +776,7 @@ impl Simulation {
         }
     }
 
+    /// Handles sliding physics, including friction and slope-based boosts.
     fn slide_forces(&mut self, _input: &PlayerInput, time: f32, dt: f32) {
         let mut planar = horizontal(self.player.vel);
         let speed = planar.length();
@@ -796,6 +801,7 @@ impl Simulation {
         self.player.locomotion = Locomotion::Slide { time: time + dt };
     }
 
+    /// Applies forces specific to wall running, including vertical control.
     fn wall_forces(&mut self, normal: Vec3, time: f32, dt: f32) {
         let tangent = wall_tangent(normal, self.player.vel, self.player.yaw);
         let speed = horizontal(self.player.vel).length().max(WALL_RUN_MIN_SPEED);
@@ -820,6 +826,7 @@ impl Simulation {
         }
     }
 
+    /// Manages zip line forces, moving the player towards the anchor point.
     fn zip_forces(&mut self, anchor: Vec3) {
         let to = anchor - self.body_center();
         let dist = to.length();
@@ -830,6 +837,7 @@ impl Simulation {
         self.player.vel = to.normalize() * GRAPPLE_ZIP_SPEED;
     }
 
+    /// Handles pendulum-like forces in grappling, simulating rope behavior.
     fn pendulum_forces(&mut self, anchor: Vec3, rope: f32, dt: f32) {
         self.player.vel.y += GRAVITY * dt;
         let center = self.body_center();
@@ -849,6 +857,7 @@ impl Simulation {
         let _ = dt;
     }
 
+    /// Applies contact results from collision detection, updating grounded status.
     fn apply_contacts(&mut self, input: &PlayerInput, contacts: Contacts, dt: f32) {
         let was_grounded = self.player.grounded;
         self.player.grounded = contacts.grounded;
