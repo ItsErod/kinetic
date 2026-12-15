@@ -73,6 +73,7 @@ pub enum TargetKind {
     Popup,
 }
 
+/// Describes a target with health, required status, and trigger conditions.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TargetDef {
     pub id: String,
@@ -92,6 +93,7 @@ pub struct TargetDef {
     pub respawn_seconds: f32,
 }
 
+/// Describes a checkpoint with spawn position and area.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CheckpointDef {
     pub id: String,
@@ -113,6 +115,7 @@ pub enum PropKind {
     Pillar,
 }
 
+/// Describes a prop with kind, position, size, label, and orientation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PropDef {
     pub kind: PropKind,
@@ -123,6 +126,7 @@ pub struct PropDef {
     pub yaw: f32,
 }
 
+/// Describes a map definition including various elements like solids, slopes, targets, and props.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MapDef {
     pub id: String,
@@ -142,6 +146,7 @@ pub struct MapDef {
     pub props: Vec<PropDef>,
 }
 
+/// Loads a map definition from RON formatted text.
 pub fn load_map_ron(text: &str) -> Result<MapDef, String> {
     ron::from_str(text).map_err(|err| err.to_string())
 }
