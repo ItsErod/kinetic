@@ -100,6 +100,7 @@ private:
 	void DrawRim();
 	void DrawCompass(const AKineticCharacter* Ch, float Alpha);
 	void DrawAmmo(const UKineticCarbineComponent* Gun, float Alpha);
+	void DrawGrenades(const AKineticCharacter* Ch, float Alpha);
 	void DrawSpeed(const AKineticCharacter* Ch, float Alpha);
 	void DrawMarkers(float Alpha);
 	void DrawTags(const UKineticCarbineComponent* Gun, float Alpha);

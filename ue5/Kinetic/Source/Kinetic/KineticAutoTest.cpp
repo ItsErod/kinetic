@@ -3,6 +3,7 @@
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
 #include "KineticGameMode.h"
+#include "KineticSmartGrenade.h"
 #include "KineticSoldier.h"
 #include "KineticTablet.h"
 
@@ -162,7 +163,7 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 		}
 		C->TestLook(FVector2D(FMath::Sin((T - 16.f) * 1.5f) * 10.f * Dt, -3.f * Dt));
 	}
-	else if (T < Duration)
+	else if (T < 24.6f)
 	{
 		// Wrist tablet: raise, walk every tab while strolling at half speed, change a loadout part, lower.
 		UKineticTabletComponent* Tab = C->GetTablet();
@@ -177,6 +178,50 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 		if (Tab && TT > 5.6f && Tab->IsUp()) { Tab->Lower(); }
 		Phase(TT < 0.7f ? TEXT("tablet raise") : (TT < 5.6f ? TEXT("tablet pages") : TEXT("tablet lower")));
 		Move = FVector2D(0.f, TT > 0.7f && TT < 3.f ? 0.6f : 0.f);
+	}
+	else if (T < Duration)
+	{
+		// Smart grenade: tag Vex with one aimed shot, then throw well off to the side; the grenade must curve onto him.
+		Phase(TEXT("smart grenade"));
+		const float TT = T - 24.6f;
+		AKineticSoldier* Vex = nullptr;
+		for (TActorIterator<AKineticSoldier> It(GetWorld()); It; ++It)
+		{
+			if (It->Callsign == TEXT("Vex")) { Vex = *It; }
+		}
+		if (Step == 5 && Vex && C->GetController())
+		{
+			Place(C, FVector(0.f, -1000.f, 100.f), 180.f);
+			const FVector Eye = C->GetActorLocation() + FVector(0.f, 0.f, C->GetCamera()->GetRelativeLocation().Z);
+			const FRotator R = (Vex->GetMesh()->GetBoneLocation(TEXT("spine_03")) - Eye).Rotation();
+			C->GetController()->SetControlRotation(FRotator(R.Pitch, R.Yaw, 0.f));
+			++Step;
+		}
+		bAim = TT < 0.9f;
+		bFire = TT > 0.45f && TT < 0.52f;
+		if (TT > 0.9f && TT < 1.3f)
+		{
+			C->TestLook(FVector2D(40.f * Dt, 8.f * Dt));  // swing off target and up before throwing
+		}
+		if (Step == 6 && TT > 1.35f)
+		{
+			const AActor* Lock = C->GetGrenadeLock();
+			UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: grenade lock %s"), Lock ? *Cast<AKineticSoldier>(Lock)->Callsign : TEXT("none"));
+			C->ThrowGrenade();
+			++Step;
+		}
+		if (Step == 7)
+		{
+			for (TActorIterator<AKineticSmartGrenade> It(GetWorld()); It; ++It)
+			{
+				if (It->HasExploded() && Vex)
+				{
+					UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: grenade burst %.1f m from Vex, Vex %s"),
+						FVector::Dist(It->GetActorLocation(), Vex->GetActorLocation()) / 100.f, Vex->IsDead() ? TEXT("down") : TEXT("standing"));
+					++Step;
+				}
+			}
+		}
 	}
 	else
 	{

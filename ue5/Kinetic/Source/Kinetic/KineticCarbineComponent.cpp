@@ -352,9 +352,10 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	FVector Pos = FMath::Lerp(HipPosition, AdsPosition, AdsEase) + PosSpring.X + Bob + Breath;
 	FVector Rot = FMath::Lerp(RotToVec(HipRotation), FVector::ZeroVector, AdsEase) + RotSpring.X + BobRot + BreathRot;
 	TickReload(Dt, Pos, Rot);
-	if (LoweredAlpha > 0.f)
+	const float Lower = FMath::Max(LoweredAlpha, ThrowAlpha);
+	if (Lower > 0.f)
 	{
-		const float LE = LoweredAlpha * LoweredAlpha * (3.f - 2.f * LoweredAlpha);
+		const float LE = Lower * Lower * (3.f - 2.f * Lower);
 		Pos += LoweredOffset * LE;
 		Rot += LoweredRotation * LE;
 	}

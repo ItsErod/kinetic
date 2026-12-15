@@ -6,6 +6,7 @@ M_KinScreen: the wrist tablet hologram. Unlit, translucent and two sided. Emissi
 render target, set at runtime) ^ Gamma x Brightness; Opacity parameter for the unfold fade.
 M_KinFacade: world aligned megacity facade (concrete bands and window grid, a share of windows lit warm or cool),
 for the rooftop map's buildings and skyline. Params Color, WindowGlow, LitShare.
+M_KinFx: soft translucent unlit puff for blasts and smoke (edges fade by view angle). Params Color, Glow, Opacity.
 M_KinConcrete: world aligned roof concrete with panel seams and slight tone variation. Param Color, Roughness.
 """
 import os
@@ -174,9 +175,39 @@ def concrete_material():
     return m
 
 
+FX_OPACITY = r"""
+float f = saturate(dot(normalize(N), normalize(V)));
+return Op * pow(f, 1.6);
+"""
+
+
+def fx_material():
+    path = MAT_DIR + '/M_KinFx'
+    m = fresh(path, unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    col = color(m, 'Color', (1.0, 0.55, 0.2, 1), -900, -200)
+    glow = scalar(m, 'Glow', 1.0, -900, -50)
+    mul = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, -150)
+    MEL.connect_material_expressions(col, '', mul, 'A')
+    MEL.connect_material_expressions(glow, '', mul, 'B')
+    MEL.connect_material_property(mul, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    nrm = MEL.create_material_expression(m, unreal.MaterialExpressionVertexNormalWS, -900, 100)
+    cam = MEL.create_material_expression(m, unreal.MaterialExpressionCameraVectorWS, -900, 200)
+    op = scalar(m, 'Opacity', 0.6, -900, 300)
+    soft = custom(m, FX_OPACITY, ['N', 'V', 'Op'], -500, 150, unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    MEL.connect_material_expressions(nrm, '', soft, 'N')
+    MEL.connect_material_expressions(cam, '', soft, 'V')
+    MEL.connect_material_expressions(op, '', soft, 'Op')
+    MEL.connect_material_property(soft, '', unreal.MaterialProperty.MP_OPACITY)
+    MEL.recompile_material(m)
+    EAL.save_asset(path)
+    return m
+
+
 def main():
     lines = []
-    for name, fn in (('M_KinScreen', screen_material), ('M_KinFacade', facade_material), ('M_KinConcrete', concrete_material)):
+    for name, fn in (('M_KinScreen', screen_material), ('M_KinFacade', facade_material), ('M_KinConcrete', concrete_material), ('M_KinFx', fx_material)):
         try:
             lines.append('%s %s' % (name, 'ok' if fn() else 'FAILED'))
         except Exception as e:  # keep going so one bad material does not hide the others

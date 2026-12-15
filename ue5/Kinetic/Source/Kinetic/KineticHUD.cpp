@@ -325,6 +325,30 @@ void AKineticHUD::DrawAmmo(const UKineticCarbineComponent* Gun, float Alpha)
 	}
 }
 
+void AKineticHUD::DrawGrenades(const AKineticCharacter* Ch, float Alpha)
+{
+	if (!Ch)
+	{
+		return;
+	}
+	// Under the ammo: one diamond per smart grenade, the next one filling as it recharges, and the lock target.
+	const float X1 = Aspect * 0.62f, Y = 0.79f;
+	const FLinearColor C = WithAlpha(Ink, Alpha);
+	for (int32 i = 0; i < Ch->MaxGrenades; ++i)
+	{
+		const FVector2D P(X1 - 0.02f - i * 0.05f, Y);
+		const bool bHave = i < Ch->GetGrenades();
+		LensDiamond(P, 0.016f, bHave ? C : WithAlpha(C, 0.25f), bHave);
+		if (i == Ch->GetGrenades() && Ch->GetGrenadeRecharge01() < 1.f)
+		{
+			LensDiamond(P, 0.016f * Ch->GetGrenadeRecharge01(), WithAlpha(C, 0.7f), false);
+		}
+	}
+	const AKineticSoldier* Lock = Cast<AKineticSoldier>(Ch->GetGrenadeLock());
+	const FString Text = Lock ? FString::Printf(TEXT("SMART LOCK  %s"), *Lock->Callsign.ToUpper()) : FString(TEXT("SMART  NO LOCK"));
+	LensText(Text, FVector2D(X1 - 0.08f - Ch->MaxGrenades * 0.05f - 0.13f, Y), Lock ? WithAlpha(Threat, Alpha) : WithAlpha(C, 0.55f), 0.8f, true);
+}
+
 void AKineticHUD::DrawSpeed(const AKineticCharacter* Ch, float Alpha)
 {
 	if (!Ch || !bShowDebugText)
@@ -498,6 +522,7 @@ void AKineticHUD::DrawHUD()
 	DrawMarkers(Alpha * (1.f - 0.5f * Ads));
 	DrawTags(Gun, Alpha);
 	DrawAmmo(Gun, Alpha);
+	DrawGrenades(Ch, Alpha);
 	DrawSpeed(Ch, Alpha * (1.f - 0.5f * Ads));
 	DrawFlash(Alpha);
 	if (Tablet < 0.5f)

@@ -69,6 +69,8 @@ public:
 	void SetMotion(const FKineticViewmodelMotion& InMotion) { Motion = InMotion; }
 	/** 0 held, 1 dropped out of the way (wrist tablet up). */
 	void SetLowered(float Alpha) { LoweredAlpha = FMath::Clamp(Alpha, 0.f, 1.f); }
+	/** Drops the gun out of the way for a grenade throw (0..1), on top of SetLowered. */
+	void SetThrowLower(float Alpha) { ThrowAlpha = FMath::Clamp(Alpha, 0.f, 1.f); }
 	void StartReload();
 	void AddLookDelta(const FVector2D& Delta);
 
@@ -361,6 +363,7 @@ private:
 	bool bReloadEmpty = false;
 	int32 ReloadEventsFired = 0;
 	float LoweredAlpha = 0.f;
+	float ThrowAlpha = 0.f;
 	float AdsAlpha = 0.f;
 	int32 ShotIndex = 0;
 	float TimeSinceShot = 10.f;

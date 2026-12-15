@@ -474,6 +474,14 @@ float AKineticSoldier::TakeDamage(float DamageAmount, const FDamageEvent& Damage
 		At = P.HitInfo.ImpactPoint;
 		Bone = P.HitInfo.BoneName;
 	}
+	else if (DamageEvent.IsOfType(FRadialDamageEvent::ClassID))
+	{
+		// Blasts throw the body away from the burst and a little upward.
+		const FRadialDamageEvent& R = static_cast<const FRadialDamageEvent&>(DamageEvent);
+		Dir = ((GetActorLocation() - R.Origin).GetSafeNormal2D() + FVector(0.f, 0.f, 0.5f)).GetSafeNormal();
+		At = GetActorLocation() - Dir * 20.f;
+		Bone = TEXT("spine_03");
+	}
 	const float Vary = 1.f + FMath::FRandRange(-RandomVariation, RandomVariation);
 
 	if (Health <= 0.f)

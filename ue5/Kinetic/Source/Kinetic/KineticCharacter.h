@@ -64,6 +64,38 @@ public:
 	UKineticCarbineComponent* GetCarbine() const { return Carbine; }
 	UKineticTabletComponent* GetTablet() const { return Tablet; }
 
+	// Smart grenade (G, or the right shoulder with the tablet down)
+
+	/** Throws a smart grenade if one is left. It locks on the last enemy your shots hit, if alive and in range. */
+	bool ThrowGrenade();
+	int32 GetGrenades() const { return Grenades; }
+	/** 0..1 progress of the next grenade recharge (1 when full). */
+	float GetGrenadeRecharge01() const;
+	/** The enemy a grenade thrown now would lock on, or null. */
+	AActor* GetGrenadeLock() const;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	int32 MaxGrenades = 2;
+
+	/** Seconds to get one grenade back. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	float GrenadeRechargeTime = 12.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	float ThrowSpeed = 1500.f;
+
+	/** Extra upward speed so the throw arcs (cm/s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	float ThrowLift = 280.f;
+
+	/** Grenades only lock on targets within this range (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	float GrenadeLockRange = 6000.f;
+
+	/** Length of the throw motion (the gun dips out of the way), s. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Grenade")
+	float ThrowDuration = 0.45f;
+
 	// Components
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Kinetic")
@@ -362,6 +394,10 @@ private:
 	void OnNavRight();
 	void OnNavAccept();
 	void OnNavBack();
+	void OnGrenade();
+	int32 Grenades = 2;
+	float GrenadeT = 0.f;
+	float ThrowT = 0.f;
 
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> InputContext;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> MoveAction;
@@ -381,6 +417,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> NavRightAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> NavAcceptAction;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> NavBackAction;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> GrenadeAction;
 
 	// Helpers
 	FVector GetFeet() const;

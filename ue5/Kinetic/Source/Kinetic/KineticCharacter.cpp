@@ -2,6 +2,8 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticMovementComponent.h"
+#include "KineticSmartGrenade.h"
+#include "KineticSoldier.h"
 #include "KineticTablet.h"
 
 #include "Camera/CameraComponent.h"
@@ -306,6 +308,7 @@ void AKineticCharacter::BuildInput()
 	NavRightAction = MakeAction(EInputActionValueType::Boolean);
 	NavAcceptAction = MakeAction(EInputActionValueType::Boolean);
 	NavBackAction = MakeAction(EInputActionValueType::Boolean);
+	GrenadeAction = MakeAction(EInputActionValueType::Boolean);
 
 	// WASD into one 2D axis: X is right, Y is forward.
 	{
@@ -353,6 +356,7 @@ void AKineticCharacter::BuildInput()
 	InputContext->MapKey(NavBackAction, EKeys::Escape);
 	InputContext->MapKey(NavBackAction, EKeys::BackSpace);
 	InputContext->MapKey(NavBackAction, EKeys::Gamepad_FaceButton_Right);
+	InputContext->MapKey(GrenadeAction, EKeys::G);
 }
 
 void AKineticCharacter::PawnClientRestart()
@@ -409,6 +413,7 @@ void AKineticCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(NavRightAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavRight);
 	EIC->BindAction(NavAcceptAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavAccept);
 	EIC->BindAction(NavBackAction, ETriggerEvent::Started, this, &AKineticCharacter::OnNavBack);
+	EIC->BindAction(GrenadeAction, ETriggerEvent::Started, this, &AKineticCharacter::OnGrenade);
 }
 
 void AKineticCharacter::OnMove(const FInputActionValue& Value)
@@ -486,7 +491,60 @@ void AKineticCharacter::OnAimUp() { if (Carbine) { Carbine->SetAiming(false); } 
 void AKineticCharacter::OnReload() { if (Carbine && !TabletUp()) { Carbine->StartReload(); } }
 void AKineticCharacter::OnTablet() { if (Tablet) { Tablet->Toggle(); } }
 void AKineticCharacter::OnTabPrev() { if (TabletUp()) { Tablet->NextTab(-1); } }
-void AKineticCharacter::OnTabNext() { if (TabletUp()) { Tablet->NextTab(1); } }
+void AKineticCharacter::OnTabNext()
+{
+	if (TabletUp())
+	{
+		Tablet->NextTab(1);
+	}
+	else
+	{
+		ThrowGrenade();  // the right shoulder throws when the tablet is down
+	}
+}
+void AKineticCharacter::OnGrenade() { if (!TabletUp()) { ThrowGrenade(); } }
+
+AActor* AKineticCharacter::GetGrenadeLock() const
+{
+	AKineticSoldier* S = Carbine ? Cast<AKineticSoldier>(Carbine->GetLastHitEnemy()) : nullptr;
+	if (!S || S->IsDead() || FVector::Dist(S->GetActorLocation(), GetActorLocation()) > GrenadeLockRange)
+	{
+		return nullptr;
+	}
+	return S;
+}
+
+float AKineticCharacter::GetGrenadeRecharge01() const
+{
+	return Grenades >= MaxGrenades ? 1.f : FMath::Clamp(GrenadeT / FMath::Max(GrenadeRechargeTime, 0.1f), 0.f, 1.f);
+}
+
+bool AKineticCharacter::ThrowGrenade()
+{
+	if (Grenades <= 0 || ThrowT > 0.f)
+	{
+		return false;
+	}
+	--Grenades;
+	ThrowT = ThrowDuration;
+	// Out of the left hand, just below and in front of the eye, along the look direction with some lift.
+	const FRotator View = GetControlRotation();
+	const FVector Eye = Camera->GetComponentLocation();
+	const FVector Start = Eye + View.RotateVector(FVector(45.f, -18.f, -14.f));
+	const FVector Vel = View.Vector() * ThrowSpeed + FVector(0.f, 0.f, ThrowLift) + GetVelocity() * 0.5f;
+	FActorSpawnParameters P;
+	P.Owner = this;
+	P.Instigator = this;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	if (AKineticSmartGrenade* G = GetWorld()->SpawnActor<AKineticSmartGrenade>(AKineticSmartGrenade::StaticClass(), FTransform(View, Start), P))
+	{
+		AActor* Lock = GetGrenadeLock();
+		G->Launch(Vel, Lock, GetController());
+		const AKineticSoldier* S = Cast<AKineticSoldier>(Lock);
+		UKineticTabletComponent::AddLog(this, S ? FString::Printf(TEXT("Smart grenade out, locked on %s"), *S->Callsign.ToUpper()) : FString(TEXT("Smart grenade out, no lock")));
+	}
+	return true;
+}
 void AKineticCharacter::OnNavUp() { if (TabletUp()) { Tablet->NavRow(-1); } }
 void AKineticCharacter::OnNavDown() { if (TabletUp()) { Tablet->NavRow(1); } }
 void AKineticCharacter::OnNavLeft() { if (TabletUp()) { Tablet->NavValue(-1); } }
@@ -523,6 +581,29 @@ void AKineticCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	const float Dt = DeltaSeconds;
 	UKineticMovementComponent* Move = KMove();
+
+	// Grenades come back one at a time; the gun dips out of the way during a throw.
+	if (Grenades < MaxGrenades)
+	{
+		GrenadeT += Dt;
+		if (GrenadeT >= GrenadeRechargeTime)
+		{
+			GrenadeT = 0.f;
+			++Grenades;
+		}
+	}
+	else
+	{
+		GrenadeT = 0.f;
+	}
+	if (ThrowT > 0.f)
+	{
+		ThrowT = FMath::Max(ThrowT - Dt, 0.f);
+		if (Carbine)
+		{
+			Carbine->SetThrowLower(FMath::Sin(UE_PI * (1.f - ThrowT / FMath::Max(ThrowDuration, 0.01f))) * 0.7f);
+		}
+	}
 
 	const bool bGround = Move->IsMovingOnGround();
 	const bool bJustLanded = bGround && !bWasOnGround;
