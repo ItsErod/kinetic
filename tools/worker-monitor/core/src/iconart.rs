@@ -90,7 +90,7 @@ impl Canvas {
     }
 }
 
-/// Frames in one typing loop while busy (about 6 per second, so roughly 2 seconds).
+/// Frames in one typing loop while busy (about 5 per second, so roughly 2.6 seconds).
 pub const BUSY_FRAMES: u32 = 13;
 
 impl Canvas {

@@ -476,7 +476,7 @@ fn bar_from_cards(cards: &Value) -> BarShared {
 
 /// Keeps the menu bar item alive: icon, rotating text and width level.
 /// - poller thread: reads the machine cards every 20 s.
-/// - bar thread: redraws the icon at about 6 fps only while the M5 works (once per second otherwise, and only when something changed),
+/// - bar thread: redraws the icon at about 5 fps only while the M5 works (once per second otherwise, and only when something changed),
 ///   rotates the text every 4 s, and every 5 s checks the item position against the notch to pick level 1 (roomy), 2 (tight) or 3 (cramped).
 fn start_icon_animator(app: AppHandle) {
     use wm_core::barlogic::{pick_level, BarInfo};
@@ -559,7 +559,7 @@ fn start_icon_animator(app: AppHandle) {
                     }
                 }
             }
-            std::thread::sleep(Duration::from_millis(if anim { 167 } else { 1000 }));
+            std::thread::sleep(Duration::from_millis(if anim { 200 } else { 1000 }));
         }
     });
 }
