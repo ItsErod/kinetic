@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Represents a single frame of a ghost run with timestamp and position data.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct GhostFrame {
     pub t: f32,
@@ -11,6 +12,7 @@ pub struct GhostFrame {
     pub speed: f32,
 }
 
+/// Records a split in a ghost run with an ID and timestamp.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct SplitRecord {
     pub id: String,
@@ -29,6 +31,7 @@ pub struct GhostRun {
     pub frames: Vec<GhostFrame>,
 }
 
+/// Implements methods for `GhostRun`.
 impl GhostRun {
     /// Sample the hologram. Times before the first frame clamp to it.
     /// Times past the end clamp to the last frame.
