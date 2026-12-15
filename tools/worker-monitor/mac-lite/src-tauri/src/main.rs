@@ -274,6 +274,17 @@ fn main() {
                     }
                 })
                 .build(app)?;
+            if std::env::args().any(|a| a == "--show-popover") {
+                // Test aid: show the popover near the top right without focus, for screenshots.
+                if let Some(w) = app.get_webview_window("pop") {
+                    let scale = w.scale_factor().unwrap_or(2.0);
+                    if let Ok(Some(mon)) = w.current_monitor().or_else(|_| w.primary_monitor()) {
+                        let x = mon.position().x as f64 + mon.size().width as f64 - POP_WIDTH * scale - 24.0 * scale;
+                        let _ = w.set_position(PhysicalPosition::new(x.round() as i32, (30.0 * scale) as i32));
+                    }
+                    let _ = w.show();
+                }
+            }
             if show_at_start {
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.show();
