@@ -543,11 +543,13 @@ pub fn training_facility() -> MapDef {
     }
 }
 
+/// Calculates the height on a linear slope given z-coordinate.
 fn slope_height(z: f32, z0: f32, z1: f32, y0: f32, y1: f32) -> f32 {
     let t = ((z - z0) / (z1 - z0)).clamp(0.0, 1.0);
     y0 + (y1 - y0) * t
 }
 
+/// Shifts the target's position vertically by a specified floor height.
 fn shift_target(target: &mut TargetDef, floor_y: f32) {
     target.body_min.y += floor_y;
     target.body_max.y += floor_y;
@@ -555,6 +557,7 @@ fn shift_target(target: &mut TargetDef, floor_y: f32) {
     target.head_max.y += floor_y;
 }
 
+/// Creates a checkpoint definition with specific dimensions and spawn point.
 fn checkpoint(id: &str, z: f32, spawn_z: f32) -> CheckpointDef {
     CheckpointDef {
         id: id.into(),
@@ -564,6 +567,7 @@ fn checkpoint(id: &str, z: f32, spawn_z: f32) -> CheckpointDef {
     }
 }
 
+/// Adds boundary walls around the course area.
 fn add_bounds(solids: &mut Vec<SolidDef>, z0: f32, z1: f32, x: f32, height: f32) {
     solids.push(solid(
         (-x - 0.35, 0.0, z0),
@@ -577,6 +581,7 @@ fn add_bounds(solids: &mut Vec<SolidDef>, z0: f32, z1: f32, x: f32, height: f32)
     ));
 }
 
+/// Creates a solid object definition from minimum and maximum coordinates and material.
 fn solid(min: (f32, f32, f32), max: (f32, f32, f32), material: SurfaceMaterial) -> SolidDef {
     SolidDef {
         min: Vec3::new(min.0, min.1, min.2),
@@ -585,6 +590,7 @@ fn solid(min: (f32, f32, f32), max: (f32, f32, f32), material: SurfaceMaterial) 
     }
 }
 
+/// Creates a prop definition with kind, position, size, label, and default yaw.
 fn prop(kind: PropKind, position: (f32, f32, f32), size: (f32, f32, f32), label: &str) -> PropDef {
     PropDef {
         kind,
