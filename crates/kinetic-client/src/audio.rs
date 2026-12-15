@@ -71,6 +71,7 @@ pub(crate) fn service(
     mut state: Local<AudioState>,
     time: Res<Time>,
 ) {
+    // Ensures both SoundBank and Game resources are available before proceeding.
     let (Some(bank), Some(game)) = (bank, game) else {
         return;
     };
@@ -78,31 +79,38 @@ pub(crate) fn service(
     let volume = game.settings.master_volume.clamp(0.0, 1.0);
     let dt = time.delta_secs();
 
+    // Iterates over all shots in the game effects.
     for shot in &game.fx.shots {
         let handle = if shot.suppressed {
             bank.shot_suppressed.clone()
         } else {
             bank.shot.clone()
         };
+        // Calculates pitch variation for different weapons.
         let pitch = 0.94 + (shot.weapon as f32) * 0.045;
         play(&mut commands, handle, volume * 0.72, pitch);
+        // Plays the selected shot sound with adjusted volume and pitch.
         if shot.hitscan {
             play(&mut commands, bank.brass.clone(), volume * 0.22, 1.0);
         }
     }
+    // Iterates over all hits in the game effects.
     for hit in &game.fx.hits {
         if hit.head {
             play(&mut commands, bank.headshot.clone(), volume * 0.55, 1.0);
         } else {
             play(&mut commands, bank.hit.clone(), volume * 0.4, 1.0);
         }
+        // Plays shatter sound if the hit killed the target.
         if hit.killed {
             play(&mut commands, bank.shatter.clone(), volume * 0.5, 1.0);
         }
     }
+    // Checks if there are any explosions in the game effects.
     if !game.fx.explosions.is_empty() {
         play(&mut commands, bank.explosion.clone(), volume * 0.8, 1.0);
     }
+    // Checks if grapple spark effect should be played.
     if game.fx.grapple_spark {
         play(&mut commands, bank.grapple.clone(), volume * 0.46, 1.0);
     }
