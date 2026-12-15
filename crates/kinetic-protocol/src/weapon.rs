@@ -69,31 +69,38 @@ pub struct WeaponDef {
     pub hands: WeaponHands,
 }
 
+/// Provides default range value.
 fn default_range() -> f32 {
     120.0
 }
 
+/// Returns default camo key.
 fn default_camo() -> String {
     "field_gray".to_string()
 }
 
+/// Provides default muzzle offset.
 fn default_muzzle() -> [f32; 3] {
     [0.0, 0.02, -0.42]
 }
 
+/// Provides default optic offset.
 fn default_optic() -> [f32; 3] {
     [0.0, 0.055, -0.08]
 }
 
+/// Provides default underbarrel offset.
 fn default_underbarrel() -> [f32; 3] {
     [0.0, -0.04, -0.12]
 }
 
 impl WeaponDef {
+    /// Parses a RON string into a WeaponDef.
     pub fn from_ron(text: &str) -> Result<Self, String> {
         ron::from_str(text).map_err(|err| err.to_string())
     }
 
+    /// Calculates the time between shots.
     pub fn seconds_per_shot(&self) -> f32 {
         if self.rounds_per_minute <= f32::EPSILON {
             1.0
