@@ -2,6 +2,7 @@
 
 #include "KineticCarbineComponent.h"
 #include "KineticCharacter.h"
+#include "KineticGameMode.h"
 #include "KineticSoldier.h"
 #include "KineticTablet.h"
 
@@ -59,8 +60,16 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 	FVector2D Move = FVector2D::ZeroVector;
 	bool bJump = false, bCrouch = false, bFire = false, bAim = false;
 
+	const AKineticGameMode* GM = GetWorld()->GetAuthGameMode<AKineticGameMode>();
+	if (GM && GM->IsRooftops())
+	{
+		if (!TickRooftops(C, Dt, Move, bJump))
+		{
+			return;
+		}
+	}
 	// Long wall face is at y = -15.8 m; start just off it, facing down its length (+X), wall on the left.
-	if (T < 1.2f)
+	else if (T < 1.2f)
 	{
 		Phase(TEXT("idle look"));
 		if (Step == 0) { Place(C, FVector(150.f, -1500.f, 100.f), 0.f); ++Step; }
@@ -194,4 +203,78 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 	C->TestSetCrouch(bCrouch);
 	C->TestSetFire(bFire);
 	C->TestSetAim(bAim);
+}
+
+bool AKineticAutoTest::TickRooftops(AKineticCharacter* C, float Dt, FVector2D& Move, bool& bJump)
+{
+	if (T < 1.5f)
+	{
+		Phase(TEXT("rooftop look"));
+		if (Step == 0) { Place(C, FVector(-800.f, 0.f, 110.f), 0.f); ++Step; }
+		C->TestLook(FVector2D(FMath::Sin(T * 2.f) * 30.f * Dt, 0.f));
+	}
+	else if (T < 2.4f)
+	{
+		// North edge of the Bastion roof, the billboard on the right, the 9 m gap to the east roof ahead.
+		Phase(TEXT("roof run"));
+		if (Step == 1) { Place(C, FVector(700.f, 1170.f, 110.f), 0.f); ++Step; }
+		Move = FVector2D(0.1f, 1.f);
+	}
+	else if (T < 4.6f)
+	{
+		Phase(TEXT("billboard wall run"));
+		Move = FVector2D(0.3f, 1.f);
+		bJump = true;
+	}
+	else if (T < 5.6f)
+	{
+		Phase(TEXT("land on the east roof"));
+		Move = FVector2D(0.f, 1.f);
+		if (Step == 2 && T > 5.5f)
+		{
+			UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: after the gap at %s"), *C->GetActorLocation().ToString());
+			++Step;
+		}
+	}
+	else if (T < 9.6f)
+	{
+		Phase(TEXT("skyline pan"));
+		if (Step == 3) { Place(C, FVector(300.f, 300.f, 110.f), 90.f); ++Step; }
+		C->TestLook(FVector2D(90.f * Dt, FMath::Sin((T - 5.6f) * 1.6f) * 4.f * Dt));
+	}
+	else if (T < 12.f)
+	{
+		Phase(TEXT("helipad"));
+		if (Step == 4) { Place(C, FVector(-900.f, -2700.f, 710.f), -45.f); ++Step; }
+		C->TestLook(FVector2D(12.f * Dt, -6.f * Dt));
+	}
+	else if (T < 14.f)
+	{
+		Phase(TEXT("data roof"));
+		if (Step == 5) { Place(C, FVector(2850.f, -1750.f, -390.f), -55.f); ++Step; }
+		Move = FVector2D(0.f, T < 13.f ? 0.5f : 0.f);
+	}
+	else if (T < 17.5f)
+	{
+		Phase(TEXT("fall and respawn"));
+		if (Step == 6) { Place(C, FVector(1950.f, 400.f, 150.f), 0.f); ++Step; }
+		if (Step == 7 && C->GetActorLocation().Z > 50.f && C->GetActorLocation().X < -500.f)
+		{
+			UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: respawned at %s"), *C->GetActorLocation().ToString());
+			++Step;
+		}
+	}
+	else
+	{
+		Phase(TEXT("done"));
+		bDone = true;
+		C->TestSetMove(FVector2D::ZeroVector);
+		C->TestSetJump(false);
+		if (bQuitAtEnd)
+		{
+			FPlatformMisc::RequestExit(false, TEXT("KineticAutoTest"));
+		}
+		return false;
+	}
+	return true;
 }

@@ -44,6 +44,16 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Kinetic|Demo")
 	FRotator SunRotation = FRotator(-35.f, 40.f, 0.f);
 
+	/** Golden hour sun for the rooftops (decision 5): low, warm, behind the skyline to the east. */
+	UPROPERTY(EditAnywhere, Category = "Kinetic|Demo")
+	FRotator SunsetRotation = FRotator(-4.5f, 200.f, 0.f);
+
+	/** True when this match runs on the megacity rooftops (-KineticMap=Rooftops or ?Map=Rooftops). */
+	bool IsRooftops() const { return bRooftops; }
+
 private:
 	void SpawnDemoWorld();
+	void SpawnSoldiers(UWorld* World);
+	void SpawnLighting(UWorld* World, const FActorSpawnParameters& Params);
+	bool bRooftops = false;
 };

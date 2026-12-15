@@ -14,6 +14,8 @@ KINETIC automated test recording.
 #>
 param(
     [string]$Note = "",
+    # Course (the grey box test course) or Rooftops (the megacity rooftops route).
+    [ValidateSet("Course", "Rooftops")][string]$Map = "Course",
     [switch]$NoBuild,
     [switch]$Push,
     [string]$Recordings = ""
@@ -46,13 +48,15 @@ Remove-Item -Recurse -Force $Frames -ErrorAction SilentlyContinue
 $Log = Join-Path $Work "test.log"
 Write-Host "Running the auto test..."
 $p = Start-Process -FilePath $Editor -PassThru -ArgumentList @(
-    "`"$Uproject`"", "-game", "-windowed", "-ResX=854", "-ResY=480", "-KineticAutoTest", "-benchmark", "-fps=30",
+    "`"$Uproject`"", "-game", "-windowed", "-ResX=854", "-ResY=480", "-KineticAutoTest", "-KineticMap=$Map", "-benchmark", "-fps=30",
     "-dumpmovie", "-unattended", "-nosplash", "-nosound", "-log", "-abslog=`"$Log`"")
 if (-not $p.WaitForExit(600000)) { $p.Kill(); throw "The test run did not finish in 10 minutes." }
 
 # Check the run.
 $text = Get-Content $Log -Raw
-$phases = @("idle look", "run", "wall run", "ADS full auto", "empty reload", "hip fire burst", "tactical reload", "run and slide", "soldier close-up", "tablet raise", "tablet pages", "tablet lower", "done")
+$phases = if ($Map -eq "Rooftops") {
+    @("rooftop look", "roof run", "billboard wall run", "land on the east roof", "skyline pan", "helipad", "data roof", "fall and respawn", "done")
+} else { @("idle look", "run", "wall run", "ADS full auto", "empty reload", "hip fire burst", "tactical reload", "run and slide", "soldier close-up", "tablet raise", "tablet pages", "tablet lower", "done") }
 $missing = $phases | Where-Object { $text -notmatch [regex]::Escape("KINETIC TEST: $_") }
 $bad = @()
 foreach ($pat in @("InverseFast", "Ensure condition failed", "Fatal error", "Unhandled Exception", "control rotation was not finite")) {
@@ -96,7 +100,7 @@ $list = @()
 if (Test-Path $jsonPath) { $list = @(Get-Content $jsonPath -Raw | ConvertFrom-Json) }
 $entry = [pscustomobject]@{
     file = "clips/$clipName"; poster = "clips/" + (Split-Path $poster -Leaf)
-    date = (Get-Date -Format "yyyy-MM-dd HH:mm"); note = $Note; commit = $commit; branch = $branch
+    date = (Get-Date -Format "yyyy-MM-dd HH:mm"); note = $(if ($Map -ne "Course") { "[$Map] $Note" } else { $Note }); commit = $commit; branch = $branch
     status = $status; detail = ($detail -join "; "); size_kb = [int]((Get-Item $clip).Length / 1KB)
 }
 $list = @($entry) + $list

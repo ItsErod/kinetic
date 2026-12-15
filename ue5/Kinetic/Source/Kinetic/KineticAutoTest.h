@@ -12,6 +12,7 @@ class AKineticCharacter;
  * magazine at the range targets (empty reload), hip fire, tactical reload, then a run and slide. Then it quits.
  *
  * Tools/record-test.ps1 runs it with -benchmark -fps=30 -dumpmovie at 854x480 and turns the frames into a clip.
+ * On the rooftops (-KineticMap=Rooftops) it runs a shorter route of its own instead.
  * Every phase is logged as "KINETIC TEST: <phase>" so a run can be checked from the log alone.
  */
 UCLASS()
@@ -34,6 +35,8 @@ public:
 private:
 	void Phase(const TCHAR* Name);
 	void Place(AKineticCharacter* C, const FVector& Location, float Yaw);
+	/** The rooftop route (-KineticMap=Rooftops): billboard wall run across a gap, skyline pan, helipad, data roof, fall and respawn. */
+	bool TickRooftops(AKineticCharacter* C, float Dt, FVector2D& Move, bool& bJump);
 
 	float T = 0.f;
 	int32 Step = 0;
