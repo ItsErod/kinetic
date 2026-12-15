@@ -8,6 +8,7 @@ use crate::surface::{MeshCache, Surfaces};
 use crate::viewmodel::{MagMount, Socket};
 use crate::world::VIEW_LAYER;
 
+/// Builds a mechanical viewmodel kit based on weapon definition and type.
 pub fn build(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
