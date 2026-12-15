@@ -18,6 +18,9 @@ use tauri::{ActivationPolicy, AppHandle, Manager, PhysicalPosition};
 const FEED: &str = "https://desktop-6mubulu.tailce0fe0.ts.net/api/status";
 /// Machines shown in the popover, in order. Add "m5" and "pc" here to bring them back.
 const CARD_MACHINES: &[&str] = &["m1", "xeon"];
+/// Per-machine status endpoints (read only, tailnet only), tried first for machines that are not this Mac.
+/// Same URL shape for every machine, see tools/worker-monitor/status-server. Add the Xeon or the PC here later.
+const STATUS_ENDPOINTS: &[(&str, &str)] = &[("m1", "http://100.86.236.115:8791/v1/status")];
 /// Popover width in logical pixels.
 const POP_WIDTH: f64 = 360.0;
 
@@ -71,13 +74,15 @@ fn local() -> Option<(String, String, PathBuf, PathBuf, PathBuf)> {
 }
 
 /// Machines with the local one replaced by live local data.
-fn machines_now(feed: Option<&Value>) -> (Vec<wm_core::model::Machine>, Option<(String, PathBuf)>) {
+fn machines_now(feed: Option<&Value>, with_hw: bool) -> (Vec<wm_core::model::Machine>, Option<(String, PathBuf)>) {
     let mut machines = wm_core::feedparse::machines_from_feed(feed);
     let mut local_info = None;
     if let Some((id, name, queue_dir, log_path, flag)) = local() {
         if let Some(idx) = machines.iter().position(|m| m.id == id) {
             let mut lm = wm_core::godot_local::collect(&id, &name, &queue_dir, &log_path, &flag);
-            lm.hw = wm_core::machw::mac_hw();
+            if with_hw {
+                lm.hw = wm_core::machw::mac_hw();
+            }
             machines[idx] = lm;
             local_info = Some((id, queue_dir));
         }
@@ -86,7 +91,7 @@ fn machines_now(feed: Option<&Value>) -> (Vec<wm_core::model::Machine>, Option<(
 }
 
 fn snapshot_now(feed: Option<Value>) -> wm_core::model::Snapshot {
-    let (machines, _) = machines_now(feed.as_ref());
+    let (machines, _) = machines_now(feed.as_ref(), true);
     let online_count = machines.iter().filter(|m| matches!(m.state.as_str(), "online" | "busy" | "idle")).count() as u32;
     let queued_total: u32 = machines.iter().map(|m| m.queued).sum();
     wm_core::model::Snapshot { updated: sh_date("+%Y-%m-%d %H:%M:%S"), online_count, queued_total, machines }
@@ -96,6 +101,9 @@ fn snapshot_now(feed: Option<Value>) -> wm_core::model::Snapshot {
 struct Memory {
     /// machine id -> (when it was last seen live, its last data)
     machines: HashMap<String, (String, wm_core::model::Machine)>,
+    /// machine id -> (when it was last seen live, its last card) from a status endpoint
+    #[serde(default)]
+    cards: HashMap<String, (String, wm_core::cards::Card)>,
 }
 
 fn memory_path() -> Option<PathBuf> {
@@ -118,10 +126,58 @@ fn save_memory(m: &Memory) {
     }
 }
 
+type EndpointCache = Mutex<HashMap<String, (Instant, Option<wm_core::cards::Card>)>>;
+static ENDPOINTS: std::sync::OnceLock<EndpointCache> = std::sync::OnceLock::new();
+
+/// Reads one machine's status endpoint (cached 3 s, a failure is remembered for 8 s so a dead host never slows the popover).
+fn endpoint_card(id: &str, url: &str) -> Option<wm_core::cards::Card> {
+    let cache = ENDPOINTS.get_or_init(|| Mutex::new(HashMap::new()));
+    {
+        let g = cache.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((t, c)) = g.get(id) {
+            let ttl = if c.is_some() { 3 } else { 8 };
+            if t.elapsed() < Duration::from_secs(ttl) {
+                return c.clone();
+            }
+        }
+    }
+    let got = Command::new("/usr/bin/curl")
+        .args(["-s", "--connect-timeout", "2", "-m", "3", url])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok())
+        .and_then(|v| serde_json::from_value::<wm_core::cards::Card>(v["card"].clone()).ok())
+        .filter(|c| c.id == id);
+    let mut g = cache.lock().unwrap_or_else(|e| e.into_inner());
+    g.insert(id.to_string(), (Instant::now(), got.clone()));
+    got
+}
+
+/// The card for this Mac's own worker, built from local files only (used by the status endpoint, --print-card).
+fn local_card() -> Option<wm_core::cards::Card> {
+    let today = sh_date("+%Y-%m-%d");
+    let now = sh_date("+%H:%M:%S");
+    let (machines, local_info) = machines_now(None, false);
+    let (id, qd) = local_info?;
+    let m = machines.iter().find(|m| m.id == id)?;
+    let stats = wm_core::cards::scan_queue(&qd, &today);
+    Some(wm_core::cards::card_from(m, Some(&stats), &now, None))
+}
+
+/// A remembered card shown as offline with the time it was last seen live.
+fn stale_card(c: &wm_core::cards::Card, seen: &str, now: &str) -> wm_core::cards::Card {
+    let mut c = c.clone();
+    c.online = false;
+    c.updated = now.to_string();
+    c.note = format!("no live data, last seen {}", seen);
+    c
+}
+
 fn build_cards(feed: Option<Value>) -> Value {
     let today = sh_date("+%Y-%m-%d");
     let now = sh_date("+%H:%M:%S");
-    let (machines, local_info) = machines_now(feed.as_ref());
+    let (machines, local_info) = machines_now(feed.as_ref(), false);
     let local_id = local_info.as_ref().map(|(id, _)| id.clone()).unwrap_or_default();
     let mut mem = load_memory();
     let stamp = sh_date("+%Y-%m-%d %H:%M:%S");
@@ -136,20 +192,35 @@ fn build_cards(feed: Option<Value>) -> Value {
         save_memory(&mem);
     }
     let mut cards = Vec::new();
+    let mut cards_changed = false;
     for id in CARD_MACHINES {
         let Some(m) = machines.iter().find(|m| m.id == *id) else { continue };
         let card = if *id == local_id.as_str() {
             let stats = local_info.as_ref().map(|(_, qd)| wm_core::cards::scan_queue(qd, &today));
             wm_core::cards::card_from(m, stats.as_ref(), &now, None)
-        } else if m.state == "offline" {
-            match mem.machines.get(*id) {
-                Some((seen, old)) => wm_core::cards::card_from(old, None, &now, Some(seen.as_str())),
-                None => wm_core::cards::card_from(m, None, &now, None),
-            }
-        } else {
+        } else if let Some(c) = STATUS_ENDPOINTS.iter().find(|(eid, _)| eid == id).and_then(|(_, url)| endpoint_card(id, url)) {
+            // first choice: the machine's own status endpoint
+            mem.cards.insert(id.to_string(), (stamp.clone(), c.clone()));
+            cards_changed = true;
+            c
+        } else if m.state != "offline" {
+            // second choice: the dashboard feed
             wm_core::cards::card_from(m, None, &now, None)
+        } else {
+            // last choice: whatever was seen last, marked offline
+            let from_card = mem.cards.get(*id);
+            let from_feed = mem.machines.get(*id);
+            match (from_card, from_feed) {
+                (Some((cs, c)), Some((fs, _))) if cs >= fs => stale_card(c, cs, &now),
+                (Some((cs, c)), None) => stale_card(c, cs, &now),
+                (_, Some((seen, old))) => wm_core::cards::card_from(old, None, &now, Some(seen.as_str())),
+                _ => wm_core::cards::card_from(m, None, &now, None),
+            }
         };
         cards.push(card);
+    }
+    if cards_changed {
+        save_memory(&mem);
     }
     json!({ "updated": now, "cards": cards })
 }
@@ -243,6 +314,15 @@ fn toggle_popover(app: &AppHandle, icon_x: f64, icon_y: f64, icon_w: f64, icon_h
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--print-card") {
+        match local_card() {
+            Some(c) => {
+                println!("{}", serde_json::to_string(&c).unwrap_or_default());
+                return;
+            }
+            None => std::process::exit(1),
+        }
+    }
     let show_at_start = std::env::args().any(|a| a == "--show");
     tauri::Builder::default()
         .manage(Cache(Mutex::new(None)))
