@@ -6,7 +6,7 @@ extends Node
 ## Steps run one after another, timed in physics ticks so a run is the same on every machine. Step types:
 ##   wait {for}, warp {pos, face, space}, face {at, space}, pitch {deg}, hold {actions, for, taps, until},
 ##   tap {action}, goto {pos, space, timeout, radius}, shot {name}, mark {name}, bots {per_team}, bots_stop,
-##   weapon {id}, inject_error. space is "world" (default) or "course" (local to the parkour course node).
+##   weapon {id}, fov {deg}, inject_error. space is "world" (default) or "course" (local to the parkour course node).
 ## --replay-inject-error makes the run raise a real SCRIPT ERROR on purpose (to test that the gate fails).
 
 const QuietMode = preload("res://scripts/debug/quiet_mode.gd")
@@ -287,6 +287,15 @@ func _start_step() -> void:
 				bm.call("stop_match")
 		"weapon":
 			_weapon(str(_step.get("id", "")))
+		"fov":
+			# Gauntlet fixed judge cameras (KINETIC Pipeline, Dec 14 2026): same FOV every build.
+			var deg := float(_step.get("deg", 75.0))
+			if _player != null and _player.has_method("set_base_fov"):
+				_player.call("set_base_fov", deg)
+			else:
+				var cam := get_viewport().get_camera_3d()
+				if cam != null:
+					cam.fov = deg
 		"inject_error":
 			if _inject:
 				_raise_script_error()
