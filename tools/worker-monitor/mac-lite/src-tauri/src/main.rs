@@ -1,7 +1,8 @@
-// KINETIC Workers, macOS menu bar monitor, lite build (read-only grid). No npm, plain HTML/CSS/JS from ../../ui.
-// Data comes from the tailnet dashboard status feed (/api/status), the same feed the workers push to. Controls come later.
+// KINETIC Workers, macOS menu bar monitor. Data comes from wm-core: local queue files for this Mac, the dashboard feed for the rest.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use serde_json::{json, Value};
+use std::env;
+use std::path::PathBuf;
 use std::process::Command;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -12,7 +13,7 @@ use tauri::{ActivationPolicy, AppHandle, Manager};
 
 const FEED: &str = "https://desktop-6mubulu.tailce0fe0.ts.net/api/status";
 
-struct Cache(Mutex<Option<(Instant, Value)>>);
+struct Cache(Mutex<Option<(Instant, wm_core::model::Snapshot)>>);
 
 fn fetch_feed() -> Option<Value> {
     let out = Command::new("/usr/bin/curl").args(["-s", "-m", "6", FEED]).output().ok()?;
@@ -22,99 +23,78 @@ fn fetch_feed() -> Option<Value> {
     serde_json::from_slice::<Value>(&out.stdout).ok()
 }
 
-fn machine_of(w: &Value) -> &'static str {
-    let m = w["machine"].as_str().unwrap_or("").to_lowercase();
-    let n = w["worker"].as_str().unwrap_or("").to_lowercase();
-    if m.contains("m1") { "m1" } else if m.contains("m5") { "m5" } else if m.contains("xeon") || n.contains("xeon") { "xeon" } else if m.contains("pc") { "pc" } else { "other" }
+fn local() -> Option<(String, String, PathBuf, PathBuf, PathBuf)> {
+    let home = env::var("HOME").ok()?;
+    let m1_queue_dir = PathBuf::from(&home).join("kinetic-godot-queue");
+    if m1_queue_dir.is_dir() {
+        return Some(("m1".to_string(), "M1 Pro".to_string(), m1_queue_dir, PathBuf::from(&home).join("kinetic-worker-logs/godot/worker.log"), PathBuf::from(&home).join("godot-worker-disabled.flag")));
+    }
+    let m5_queue_dir = PathBuf::from(&home).join("kinetic-m5-worker/queue");
+    if m5_queue_dir.is_dir() {
+        return Some(("m5".to_string(), "M5 Pro".to_string(), m5_queue_dir, PathBuf::from(&home).join("kinetic-m5-worker/logs/worker.log"), PathBuf::from(&home).join("kinetic-m5-worker/STOPPED-BY-ETHAN")));
+    }
+    None
 }
 
-fn kind_of(name: &str) -> &'static str {
-    let n = name.to_lowercase();
-    if n.contains("build") { "TEST" } else if n.contains("strata") || n.contains("hunyuan") { "MODEL" } else { "CODE" }
-}
-
-fn can_none() -> Value {
-    json!({"pause": false, "resume": false, "cancel": false, "up": false, "down": false, "start": false})
-}
-
-fn build_snapshot(feed: Option<Value>) -> Value {
-    let now = chrono_like_now();
-    let ids = [("pc", "PC"), ("m1", "M1"), ("m5", "M5"), ("xeon", "Xeon")];
-    let mut machines: Vec<Value> = Vec::new();
-    let mut online = 0;
-    let mut queued_total = 0u64;
-    for (id, name) in ids.iter() {
-        let mut state = "offline".to_string();
-        let mut reason = if feed.is_some() { "not in the status feed yet".to_string() } else { "dashboard feed unreachable".to_string() };
-        let mut current = Value::Null;
-        let mut jobs: Vec<Value> = Vec::new();
-        let mut log: Vec<Value> = Vec::new();
-        let mut queued = 0u64;
-        if let Some(f) = &feed {
-            let workers: Vec<&Value> = f["workers"].as_array().map(|a| a.iter().filter(|w| machine_of(w) == *id).collect()).unwrap_or_default();
-            if !workers.is_empty() {
-                let any_running = workers.iter().any(|w| w["state"] == "running");
-                let all_stopped = workers.iter().all(|w| w["state"] == "stopped");
-                state = if any_running { "busy" } else if all_stopped { "paused" } else { "idle" }.to_string();
-                if state != "offline" && state != "paused" { online += 1; }
-                reason = workers.iter().filter(|w| w["state"] == "running").map(|w| w["worker"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>().join(", ");
-                for w in workers.iter() {
-                    let cj = w["current_job"].as_str().unwrap_or("");
-                    if w["state"] == "running" && !cj.is_empty() {
-                        let mut parts = cj.splitn(2, ' ');
-                        let jid = parts.next().unwrap_or("").to_string();
-                        let title = parts.next().unwrap_or("").to_string();
-                        let job = json!({"id": jid, "title": title, "kind": kind_of(w["worker"].as_str().unwrap_or("")), "lane": w["worker"].as_str().unwrap_or("").to_lowercase(), "state": "running", "progress": Value::Null, "started_at": w["started_at"], "can": can_none()});
-                        if current.is_null() { current = job.clone(); }
-                        jobs.push(job);
-                    }
-                    if let Some(lt) = w["log_tail"].as_array() {
-                        for l in lt.iter().rev().take(4).collect::<Vec<_>>().into_iter().rev() { log.push(l.clone()); }
-                    }
-                }
-            }
-            let owner_name = match *id { "pc" => "Gaming PC", "m1" => "M1 Pro worker", "m5" => "M5 Pro worker", _ => "Xeon worker" };
-            queued = f["jobs"].as_array().map(|a| a.iter().filter(|j| j["status"] == "queued" && j["owner"] == owner_name).count() as u64).unwrap_or(0);
+fn snapshot_now() -> wm_core::model::Snapshot {
+    let feed = fetch_feed();
+    let mut machines = wm_core::feedparse::machines_from_feed(feed.as_ref());
+    if let Some((id, name, queue_dir, log_path, flag)) = local() {
+        if let Some(idx) = machines.iter().position(|m| m.id == id) {
+            let mut local_machine = wm_core::godot_local::collect(&id, &name, &queue_dir, &log_path, &flag);
+            local_machine.hw = wm_core::machw::mac_hw();
+            machines[idx] = local_machine;
         }
-        queued_total += queued;
-        machines.push(json!({"id": id, "name": name, "state": state, "state_reason": reason, "current": current, "jobs": jobs, "queued": queued,
-            "hw": {"cpu": Value::Null, "gpu": Value::Null, "vram_used_mb": Value::Null, "vram_total_mb": Value::Null, "ram_used_mb": Value::Null, "ram_total_mb": Value::Null},
-            "log_tail": log, "preview": Value::Null}));
     }
-    json!({"updated": now, "online_count": online, "queued_total": queued_total, "machines": machines})
-}
-
-fn chrono_like_now() -> String {
-    let out = Command::new("/bin/date").arg("+%Y-%m-%d %H:%M:%S").output().ok();
-    out.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default()
+    let online_count = machines.iter().filter(|m| matches!(m.state.as_str(), "online" | "busy" | "idle")).count() as u32;
+    let queued_total: u32 = machines.iter().map(|m| m.queued).sum();
+    let updated = Command::new("/bin/date").arg("+%Y-%m-%d %H:%M:%S").output().ok()
+        .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().to_string().into())
+        .unwrap_or_default();
+    wm_core::model::Snapshot { updated, online_count, queued_total, machines }
 }
 
 #[tauri::command]
-fn get_snapshot(cache: tauri::State<Cache>) -> Value {
-    let mut g = cache.0.lock().unwrap();
-    if let Some((t, v)) = &*g {
-        if t.elapsed() < Duration::from_millis(1500) { return v.clone(); }
+fn get_snapshot(cache: tauri::State<Cache>) -> wm_core::model::Snapshot {
+    let mut g = cache.0.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((t, s)) = &*g {
+        if t.elapsed() < Duration::from_millis(1500) {
+            return s.clone();
+        }
     }
-    let v = build_snapshot(fetch_feed());
-    *g = Some((Instant::now(), v.clone()));
-    v
+    let s = snapshot_now();
+    *g = Some((Instant::now(), s.clone()));
+    s
 }
 
 #[tauri::command]
-fn get_detail(machine: String, cache: tauri::State<Cache>) -> Value {
+fn get_detail(machine: String, cache: tauri::State<Cache>) -> wm_core::model::Detail {
     let snap = get_snapshot(cache);
-    let m = snap["machines"].as_array().and_then(|a| a.iter().find(|m| m["id"] == machine.as_str()).cloned()).unwrap_or(Value::Null);
-    json!({"machine": m, "log": m["log_tail"], "code": Value::Null, "preview_large": Value::Null})
+    let m = snap.machines.iter().find(|m| m.id == machine).cloned().unwrap_or_default();
+    let log = m.log_tail.clone();
+    wm_core::model::Detail { machine: m, log, code: None, preview_large: None }
 }
 
 #[tauri::command]
-fn control(_req: Value) -> Value {
-    json!({"ok": false, "message": "read-only build, controls come in the next version"})
+fn control(req: wm_core::model::ControlReq) -> wm_core::model::ControlResult {
+    if let Some((id, _, queue_dir, _log, flag)) = local() {
+        if id == req.machine {
+            return wm_core::godot_control::apply(&queue_dir, &flag, &req);
+        }
+    }
+    wm_core::model::ControlResult {
+        ok: false,
+        message: "remote machines are read only in this build".to_string(),
+    }
 }
 
 fn toggle_window(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
-        if w.is_visible().unwrap_or(false) { let _ = w.hide(); } else { let _ = w.show(); }
+        if w.is_visible().unwrap_or(false) {
+            let _ = w.hide();
+        } else {
+            let _ = w.show();
+        }
     }
 }
 
@@ -147,7 +127,9 @@ fn main() {
                 })
                 .build(app)?;
             if show_at_start {
-                if let Some(w) = app.get_webview_window("main") { let _ = w.show(); }
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.show();
+                }
             }
             Ok(())
         })
