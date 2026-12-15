@@ -101,10 +101,143 @@ void AKineticCharacter::BeginPlay()
 	SavedGravityScale = KMove()->GravityScale;
 	CurrentFOV = BaseFOV;
 	EyeOffset = EyeHeightStand - StandHalfHeight;
+	LoadGunModel();
 	if (Carbine)
 	{
 		Carbine->Setup(Camera, ViewmodelRoot, MuzzleLight);
 	}
+}
+
+void AKineticCharacter::LoadGunModel()
+{
+	// The K7 is built by Tools/Blender/build_k7_carbine.py and imported by Tools/Unreal/import_art.py into Content/Generated,
+	// which is not in git. Without it the grey placeholder box stays.
+	static const TCHAR* Parts[] = {
+		TEXT("k7_upper"), TEXT("k7_lower"), TEXT("k7_grip"), TEXT("k7_stock"), TEXT("k7_handguard"), TEXT("k7_rail"),
+		TEXT("k7_charging"), TEXT("k7_barrel"), TEXT("k7_magazine"), TEXT("k7_sight"), TEXT("k7_glass"), TEXT("k7_reticle"),
+		TEXT("k7_counter"), TEXT("k7_counter_digits"),
+	};
+	UStaticMeshComponent* Mag = nullptr;
+	UStaticMeshComponent* Charging = nullptr;
+	for (const TCHAR* Name : Parts)
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Generated/Weapons/K7/k7_carbine/StaticMeshes/%s.%s"), Name, Name);
+		UStaticMesh* PartMesh = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!PartMesh)
+		{
+			continue;
+		}
+		UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(this, FName(Name));
+		Comp->SetStaticMesh(PartMesh);
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCastShadow(false);
+		Comp->bOnlyOwnerSee = true;
+		Comp->SetupAttachment(ViewmodelRoot);
+		// The glTF import keeps Blender's axes: muzzle along -Y. A quarter turn puts it along +X (forward).
+		Comp->SetRelativeRotation(FRotator(0.f, 90.f, 0.f));
+		Comp->RegisterComponent();
+		GunParts.Add(Comp);
+		if (FCString::Strcmp(Name, TEXT("k7_magazine")) == 0) { Mag = Comp; }
+		if (FCString::Strcmp(Name, TEXT("k7_charging")) == 0) { Charging = Comp; }
+	}
+	if (GunParts.Num() > 0)
+	{
+		GunBody->SetVisibility(false);
+		GunSight->SetVisibility(false);
+		if (Carbine)
+		{
+			Carbine->SetParts(Mag, Charging);
+		}
+		UE_LOG(LogTemp, Log, TEXT("KINETIC: K7 model loaded (%d parts)."), GunParts.Num());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("KINETIC: K7 model not found, using the placeholder gun. Run Tools/build-art.bat."));
+	}
+}
+
+void AKineticCharacter::FeedViewmodel(float Dt)
+{
+	UKineticMovementComponent* Move = KMove();
+	const FVector Vel = Move->Velocity;
+	const bool bGround = Move->IsMovingOnGround();
+
+	if (Carbine)
+	{
+		FKineticViewmodelMotion M;
+		const FTransform CamT = Camera->GetComponentTransform();
+		const FVector FlatFwd = FlatDir(CamT.GetUnitAxis(EAxis::X));
+		const FVector FlatRight = FlatDir(CamT.GetUnitAxis(EAxis::Y));
+		M.LocalVelocity = FVector(FVector::DotProduct(Vel, FlatFwd), FVector::DotProduct(Vel, FlatRight), Vel.Z);
+		M.bGround = bGround;
+		M.bSliding = MoveState == EKineticMoveState::Slide;
+		M.bWallRun = MoveState == EKineticMoveState::WallRun;
+		M.WallSide = M.bWallRun ? (FVector::DotProduct(FlatRight, -WallNormal) >= 0.f ? 1.f : -1.f) : 0.f;
+		M.bMantle = MoveState == EKineticMoveState::Mantle || MoveState == EKineticMoveState::Vault;
+		M.RunSpeed = RunSpeed;
+		Carbine->SetMotion(M);
+
+		const float RightSpeed = static_cast<float>(M.LocalVelocity.Y);
+		const float TargetRoll = bGround ? FMath::Clamp(RightSpeed / FMath::Max(RunSpeed, 1.f), -1.f, 1.f) * StrafeCameraRollDeg : 0.f;
+		StrafeRoll = FMath::Lerp(StrafeRoll, TargetRoll, 1.f - FMath::Exp(-8.f * Dt));
+	}
+
+	// Camera landing dip: a spring kicked down by the fall speed, with a little random variation.
+	if (bGround && !bPrevGroundCam)
+	{
+		const float Fall = FMath::Max(0.f, -PrevVelZ);
+		CamDipV -= FMath::Min(Fall * LandingCameraDip, LandingCameraDipMax) * FMath::FRandRange(0.85f, 1.15f);
+	}
+	bPrevGroundCam = bGround;
+	PrevVelZ = Vel.Z;
+	{
+		constexpr float MaxStep = 1.f / 240.f;
+		const int32 Steps = FMath::Clamp(FMath::CeilToInt(Dt / MaxStep), 1, 96);
+		const float H = FMath::Min(Dt, MaxStep * 96) / Steps;
+		for (int32 I = 0; I < Steps; ++I)
+		{
+			CamDipV += (-CameraDipStiffness * CamDip - CameraDipDamping * CamDipV) * H;
+			CamDip += CamDipV * H;
+		}
+	}
+	if (!FMath::IsFinite(CamDip) || !FMath::IsFinite(CamDipV) || FMath::Abs(CamDip) > 60.f)
+	{
+		CamDip = 0.f;
+		CamDipV = 0.f;
+	}
+	if (!FMath::IsFinite(StrafeRoll)) { StrafeRoll = 0.f; }
+}
+
+void AKineticCharacter::TestSetMove(const FVector2D& In)
+{
+	MoveInput = In;
+	if (MoveState == EKineticMoveState::Normal && !In.IsNearlyZero())
+	{
+		AddMovementInput(GetActorForwardVector(), In.Y);
+		AddMovementInput(GetActorRightVector(), In.X);
+	}
+}
+
+void AKineticCharacter::TestSetJump(bool bDown)
+{
+	if (bDown && !bJumpHeld) { OnJumpDown(); }
+	else if (!bDown && bJumpHeld) { OnJumpUp(); }
+}
+
+void AKineticCharacter::TestSetCrouch(bool bDown)
+{
+	if (bDown && !bCrouchHeld) { OnCrouchDown(); }
+	else if (!bDown && bCrouchHeld) { OnCrouchUp(); }
+}
+
+void AKineticCharacter::TestSetFire(bool bDown) { if (Carbine) { Carbine->SetTrigger(bDown); } }
+void AKineticCharacter::TestSetAim(bool bDown) { if (Carbine) { Carbine->SetAiming(bDown); } }
+void AKineticCharacter::TestReload() { OnReload(); }
+
+void AKineticCharacter::TestLook(const FVector2D& Degrees)
+{
+	const float S = FMath::Max(LookSensitivity, 1e-4f);
+	ApplyLook(FVector2D(Degrees.X / S, (bInvertMouseY ? -Degrees.Y : Degrees.Y) / S));
 }
 
 UKineticMovementComponent* AKineticCharacter::KMove() const
@@ -250,7 +383,11 @@ void AKineticCharacter::OnMoveStop(const FInputActionValue& Value)
 
 void AKineticCharacter::OnLook(const FInputActionValue& Value)
 {
-	const FVector2D Delta = Value.Get<FVector2D>();
+	ApplyLook(Value.Get<FVector2D>());
+}
+
+void AKineticCharacter::ApplyLook(const FVector2D& Delta)
+{
 	AController* C = GetController();
 	if (!C)
 	{
@@ -271,7 +408,8 @@ void AKineticCharacter::OnLook(const FInputActionValue& Value)
 	C->SetControlRotation(R);
 	if (Carbine)
 	{
-		Carbine->AddLookDelta(Delta);
+		// Degrees, so the gun sway does not depend on mouse sensitivity.
+		Carbine->AddLookDelta(FVector2D(Delta.X, bInvertMouseY ? -Delta.Y : Delta.Y) * LookSensitivity);
 	}
 }
 
@@ -420,6 +558,7 @@ void AKineticCharacter::Tick(float DeltaSeconds)
 
 	bCrouchPressed = false;
 	bWasOnGround = Move->IsMovingOnGround();
+	FeedViewmodel(Dt);
 	UpdateCamera(Dt);
 }
 
@@ -982,7 +1121,7 @@ void AKineticCharacter::UpdateCamera(float Dt)
 	const float EyeFromFeet = bIsCrouched ? EyeHeightLow : EyeHeightStand;
 	const float TargetEye = EyeFromFeet - HalfHeight;
 	EyeOffset = FMath::Lerp(EyeOffset, TargetEye, 1.f - FMath::Exp(-EyeLerpRate * Dt));
-	Camera->SetRelativeLocation(FVector(0.f, 0.f, EyeOffset));
+	Camera->SetRelativeLocation(FVector(0.f, 0.f, EyeOffset + CamDip));
 
 	// Roll: slide lean, then the wall run lean on top.
 	const float SlideRoll = MoveState == EKineticMoveState::Slide ? SlideCameraRollDeg : 0.f;
@@ -1009,6 +1148,7 @@ void AKineticCharacter::UpdateCamera(float Dt)
 		Roll = FMath::Lerp(BaseRoll, WallRoll, Eased);
 	}
 
+	Roll += StrafeRoll;
 	const FRotator Control = GetControlRotation();
 	Camera->SetWorldRotation(FRotator(Control.Pitch, Control.Yaw, Roll));
 

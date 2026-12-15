@@ -1,0 +1,145 @@
+#include "KineticAutoTest.h"
+
+#include "KineticCarbineComponent.h"
+#include "KineticCharacter.h"
+
+#include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/Controller.h"
+#include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
+
+AKineticAutoTest::AKineticAutoTest()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	// After the character, so our input lands before its next tick reads it.
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+}
+
+void AKineticAutoTest::Phase(const TCHAR* Name)
+{
+	if (LastPhase != Name)
+	{
+		LastPhase = Name;
+		UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: %s at %.2f s"), Name, T);
+	}
+}
+
+void AKineticAutoTest::Place(AKineticCharacter* C, const FVector& Location, float Yaw)
+{
+	C->SetActorLocation(Location, false, nullptr, ETeleportType::ResetPhysics);
+	C->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	if (AController* Ctrl = C->GetController())
+	{
+		Ctrl->SetControlRotation(FRotator(0.f, Yaw, 0.f));
+	}
+}
+
+void AKineticAutoTest::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (bDone)
+	{
+		return;
+	}
+	AKineticCharacter* C = Cast<AKineticCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (!C)
+	{
+		return;
+	}
+	const float Dt = DeltaSeconds;
+	T += Dt;
+
+	// Defaults each frame: nothing held unless the phase below says so.
+	FVector2D Move = FVector2D::ZeroVector;
+	bool bJump = false, bCrouch = false, bFire = false, bAim = false;
+
+	// Long wall face is at y = -15.8 m; start just off it, facing down its length (+X), wall on the left.
+	if (T < 1.2f)
+	{
+		Phase(TEXT("idle look"));
+		if (Step == 0) { Place(C, FVector(150.f, -1500.f, 100.f), 0.f); ++Step; }
+		C->TestLook(FVector2D(FMath::Sin(T * 4.f) * 40.f * Dt, 0.f));
+	}
+	else if (T < 2.3f)
+	{
+		Phase(TEXT("run"));
+		Move = FVector2D(-0.15f, 1.f);
+	}
+	else if (T < 4.4f)
+	{
+		Phase(TEXT("wall run"));
+		Move = FVector2D(-0.3f, 1.f);
+		bJump = true;
+	}
+	else if (T < 5.4f)
+	{
+		Phase(TEXT("drop off the wall"));
+		Move = FVector2D(0.f, 1.f);
+	}
+	else if (T < 6.0f)
+	{
+		Phase(TEXT("aim at range"));
+		if (Step == 1) { Place(C, FVector(0.f, -1200.f, 100.f), 180.f); ++Step; }
+		bAim = true;
+	}
+	else if (T < 8.6f)
+	{
+		Phase(TEXT("ADS full auto, empty the mag"));
+		bAim = true;
+		bFire = true;
+		// Pull down against the recoil and sweep across the targets.
+		C->TestLook(FVector2D(FMath::Sin((T - 6.f) * 2.4f) * 6.f * Dt, -5.5f * Dt));
+	}
+	else if (T < 11.2f)
+	{
+		Phase(TEXT("empty reload"));
+	}
+	else if (T < 11.9f)
+	{
+		Phase(TEXT("hip fire burst"));
+		bFire = true;
+		C->TestLook(FVector2D(0.f, -8.f * Dt));
+	}
+	else if (T < 14.0f)
+	{
+		Phase(TEXT("tactical reload"));
+		if (Step == 2) { C->TestReload(); ++Step; }
+	}
+	else if (T < 14.6f)
+	{
+		Phase(TEXT("turn"));
+		C->TestLook(FVector2D(180.f / 0.6f * Dt, 0.f));
+	}
+	else if (T < Duration)
+	{
+		Phase(TEXT("run and slide"));
+		Move = FVector2D(0.f, 1.f);
+		bCrouch = T > 15.3f;
+	}
+	else
+	{
+		Phase(TEXT("done"));
+		bDone = true;
+		C->TestSetMove(FVector2D::ZeroVector);
+		C->TestSetJump(false);
+		C->TestSetCrouch(false);
+		C->TestSetFire(false);
+		C->TestSetAim(false);
+		if (UKineticCarbineComponent* Gun = C->GetCarbine())
+		{
+			UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: ammo at end %d"), Gun->GetAmmo());
+		}
+		if (bQuitAtEnd)
+		{
+			FPlatformMisc::RequestExit(false, TEXT("KineticAutoTest"));
+		}
+		return;
+	}
+
+	C->TestSetMove(Move);
+	C->TestSetJump(bJump);
+	C->TestSetCrouch(bCrouch);
+	C->TestSetFire(bFire);
+	C->TestSetAim(bAim);
+}

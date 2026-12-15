@@ -83,6 +83,21 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Kinetic")
 	TObjectPtr<UKineticCarbineComponent> Carbine;
 
+	/** The K7 model parts (Tools/Unreal/import_art.py puts them in /Game/Generated/Weapons/K7). Empty when the art is not built. */
+	UPROPERTY(Transient, VisibleInstanceOnly, Category = "Kinetic")
+	TArray<TObjectPtr<UStaticMeshComponent>> GunParts;
+
+	// Automated test driver (KineticAutoTest). Same effect as the player's input.
+	/** Call every tick while held, like the input action does. */
+	void TestSetMove(const FVector2D& In);
+	void TestSetJump(bool bDown);
+	void TestSetCrouch(bool bDown);
+	void TestSetFire(bool bDown);
+	void TestSetAim(bool bDown);
+	void TestReload();
+	/** Turn by this many degrees (X yaw, Y pitch). */
+	void TestLook(const FVector2D& Degrees);
+
 	// Camera and look
 
 	/** Horizontal FOV in degrees. Godot's 95 was VERTICAL (about 125 horizontal at 16:9). */
@@ -115,6 +130,23 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
 	float CameraRollRate = 10.f;
+
+	/** Camera dip on landing, cm/s of dip velocity per cm/s of fall speed. Springs back up. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
+	float LandingCameraDip = 0.12f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
+	float LandingCameraDipMax = 160.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
+	float CameraDipStiffness = 140.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
+	float CameraDipDamping = 16.f;
+
+	/** Camera roll at full strafe speed (deg). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Camera")
+	float StrafeCameraRollDeg = 1.2f;
 
 	// Ground and jump
 
@@ -300,6 +332,9 @@ private:
 	void OnMove(const FInputActionValue& Value);
 	void OnMoveStop(const FInputActionValue& Value);
 	void OnLook(const FInputActionValue& Value);
+	void ApplyLook(const FVector2D& Delta);
+	void LoadGunModel();
+	void FeedViewmodel(float Dt);
 	void OnJumpDown();
 	void OnJumpUp();
 	void OnCrouchDown();
@@ -385,6 +420,11 @@ private:
 	float TravPeakZ = 0.f;
 
 	float EyeOffset = 75.f;
+	float CamDip = 0.f;
+	float CamDipV = 0.f;
+	float PrevVelZ = 0.f;
+	bool bPrevGroundCam = true;
+	float StrafeRoll = 0.f;
 	float BaseRoll = 0.f;
 	float CurrentFOV = 100.f;
 };

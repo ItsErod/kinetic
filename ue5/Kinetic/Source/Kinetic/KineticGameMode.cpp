@@ -1,5 +1,6 @@
 #include "KineticGameMode.h"
 
+#include "KineticAutoTest.h"
 #include "KineticCharacter.h"
 #include "KineticHUD.h"
 #include "KineticTestCourse.h"
@@ -14,6 +15,8 @@
 #include "EngineUtils.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/PlayerStart.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AKineticGameMode::AKineticGameMode()
 {
@@ -42,6 +45,12 @@ void AKineticGameMode::SpawnDemoWorld()
 	if (bSpawnDemoCourse && !TActorIterator<AKineticTestCourse>(World))
 	{
 		World->SpawnActor<AKineticTestCourse>(AKineticTestCourse::StaticClass(), FTransform::Identity, Params);
+	}
+
+	if (FParse::Param(FCommandLine::Get(), TEXT("KineticAutoTest")))
+	{
+		World->SpawnActor<AKineticAutoTest>(AKineticAutoTest::StaticClass(), FTransform::Identity, Params);
+		UE_LOG(LogTemp, Log, TEXT("KINETIC TEST: auto test spawned"));
 	}
 
 	if (!bSpawnDemoLighting || TActorIterator<ADirectionalLight>(World))

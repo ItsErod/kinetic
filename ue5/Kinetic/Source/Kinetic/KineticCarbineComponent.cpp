@@ -11,6 +11,44 @@
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 
+// Spring ------------------------------------------------------------------------------------------
+
+void FKineticSpring::Step(const FVector& Target, float Stiffness, float Damping, float Dt)
+{
+	// Explicit integration is unstable once Dt is long for this stiffness, so substep at 240 Hz.
+	constexpr float MaxStep = 1.f / 240.f;
+	constexpr int32 MaxSteps = 96;
+	const int32 Steps = FMath::Clamp(FMath::CeilToInt(Dt / MaxStep), 1, MaxSteps);
+	const float H = FMath::Min(Dt, MaxStep * MaxSteps) / Steps;
+	for (int32 I = 0; I < Steps; ++I)
+	{
+		const FVector Accel = -Stiffness * (X - Target) - Damping * V;
+		V += Accel * H;
+		X += V * H;
+	}
+}
+
+void FKineticSpring::Heal(double Limit)
+{
+	if (X.ContainsNaN() || V.ContainsNaN() || X.GetAbsMax() > Limit || V.GetAbsMax() > Limit * 100.0)
+	{
+		X = FVector::ZeroVector;
+		V = FVector::ZeroVector;
+	}
+}
+
+namespace
+{
+	float Smooth01(float A, float B, float T)
+	{
+		return FMath::SmoothStep(A, B, T);
+	}
+
+	FVector RotToVec(const FRotator& R) { return FVector(R.Pitch, R.Yaw, R.Roll); }
+}
+
+// Carbine -----------------------------------------------------------------------------------------
+
 UKineticCarbineComponent::UKineticCarbineComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -32,8 +70,26 @@ void UKineticCarbineComponent::Setup(UCameraComponent* InCamera, USceneComponent
 	Ammo = MagSize;
 	if (Viewmodel.IsValid())
 	{
-		Viewmodel->SetRelativeLocation(HipPosition);
+		Viewmodel->SetRelativeLocationAndRotation(HipPosition, HipRotation);
 	}
+	if (MuzzleLight.IsValid())
+	{
+		MuzzleLight->SetRelativeLocation(MuzzlePoint + FVector(14.f, 0.f, 0.f));
+		MuzzleLight->SetAttenuationRadius(450.f);
+	}
+}
+
+void UKineticCarbineComponent::SetParts(USceneComponent* InMagazine, USceneComponent* InChargingHandle)
+{
+	Magazine = InMagazine;
+	ChargingHandle = InChargingHandle;
+	MagRest = InMagazine ? InMagazine->GetRelativeLocation() : FVector::ZeroVector;
+	ChargingRest = InChargingHandle ? InChargingHandle->GetRelativeLocation() : FVector::ZeroVector;
+}
+
+float UKineticCarbineComponent::Vary() const
+{
+	return 1.f + FMath::FRandRange(-RandomVariation, RandomVariation);
 }
 
 void UKineticCarbineComponent::StartReload()
@@ -42,18 +98,18 @@ void UKineticCarbineComponent::StartReload()
 	{
 		return;
 	}
-	ReloadDuration = Ammo == 0 ? ReloadEmptyTime : ReloadTime;
+	bReloadEmpty = Ammo == 0;
+	ReloadDuration = bReloadEmpty ? ReloadEmptyTime : ReloadTime;
 	ReloadT = ReloadDuration;
+	ReloadEventsFired = 0;
 }
 
 void UKineticCarbineComponent::AddLookDelta(const FVector2D& Delta)
 {
-	const float Mult = FMath::Lerp(1.f, AdsSwayMult, AdsAlpha);
-	// The gun lags behind the turn: turning right pushes it left, looking up pushes it down.
-	SwayOffset.Y -= Delta.X * SwayPerLook * Mult;
-	SwayOffset.Z -= Delta.Y * SwayPerLook * Mult;
-	SwayOffset.Y = FMath::Clamp<double>(SwayOffset.Y, -SwayMax, SwayMax);
-	SwayOffset.Z = FMath::Clamp<double>(SwayOffset.Z, -SwayMax, SwayMax);
+	if (FMath::IsFinite(Delta.X) && FMath::IsFinite(Delta.Y))
+	{
+		LookAccum += Delta;
+	}
 }
 
 float UKineticCarbineComponent::GetCurrentSpreadDeg() const
@@ -65,10 +121,95 @@ float UKineticCarbineComponent::GetCurrentSpreadDeg() const
 	return FMath::Lerp(HipSpreadDeg + BloomDeg, AdsSpreadDeg, AdsAlpha);
 }
 
+void UKineticCarbineComponent::TickReload(float Dt, FVector& OutPos, FVector& OutRot)
+{
+	if (ReloadT <= 0.f)
+	{
+		if (Magazine.IsValid())
+		{
+			Magazine->SetRelativeLocation(MagRest);
+			Magazine->SetVisibility(true, true);
+		}
+		if (ChargingHandle.IsValid())
+		{
+			ChargingHandle->SetRelativeLocation(ChargingRest);
+		}
+		return;
+	}
+
+	const float P = 1.f - ReloadT / FMath::Max(ReloadDuration, 0.01f);
+	const float End = bReloadEmpty ? 0.90f : 0.86f;
+
+	// Gun: cant in, hold, cant back out.
+	const float W = Smooth01(0.f, 0.14f, P) * (1.f - Smooth01(End, 1.f, P));
+	OutPos += ReloadPoseOffset * W;
+	OutRot += RotToVec(ReloadPoseRotation) * W;
+
+	// Magazine: drops out, gone, new one rises from below, seats with a shove.
+	FVector MagOffset = FVector::ZeroVector;
+	bool bMagVisible = true;
+	if (P >= 0.18f && P < 0.34f)
+	{
+		const float T = (P - 0.18f) / 0.16f;
+		MagOffset = FVector(3.f * T, 0.f, -MagDropDistance * T * T);
+	}
+	else if (P >= 0.34f && P < 0.42f)
+	{
+		bMagVisible = false;
+	}
+	else if (P >= 0.42f && P < 0.58f)
+	{
+		const float T = Smooth01(0.42f, 0.58f, P);
+		MagOffset = FMath::Lerp(FVector(-4.f, -3.f, -32.f), FVector(0.f, 0.f, -4.f), T);
+	}
+	else if (P >= 0.58f && P < 0.62f)
+	{
+		MagOffset = FVector(0.f, 0.f, -4.f * (1.f - (P - 0.58f) / 0.04f));
+	}
+	if (Magazine.IsValid())
+	{
+		Magazine->SetRelativeLocation(MagRest + MagOffset);
+		Magazine->SetVisibility(bMagVisible, true);
+	}
+
+	// Charging handle on an empty reload: pull, then let it fly.
+	float Pull = 0.f;
+	if (bReloadEmpty)
+	{
+		if (P >= 0.70f && P < 0.78f) { Pull = Smooth01(0.70f, 0.78f, P); }
+		else if (P >= 0.78f && P < 0.80f) { Pull = 1.f - (P - 0.78f) / 0.02f; }
+	}
+	if (ChargingHandle.IsValid())
+	{
+		ChargingHandle->SetRelativeLocation(ChargingRest + FVector(-ChargingPull * Pull, 0.f, 0.f));
+	}
+
+	// Physical beats: the springs react to the hands working the gun.
+	if (ReloadEventsFired == 0 && P >= 0.18f)
+	{
+		++ReloadEventsFired;
+		PosSpring.V += FVector(0.f, 0.f, -35.f) * Vary();
+		RotSpring.V += FVector(-20.f, 0.f, 40.f) * Vary();
+	}
+	if (ReloadEventsFired == 1 && P >= 0.62f)
+	{
+		++ReloadEventsFired;
+		PosSpring.V += FVector(10.f, 0.f, 80.f) * Vary();
+		RotSpring.V += FVector(90.f, FMath::FRandRange(-20.f, 20.f), -30.f) * Vary();
+	}
+	if (bReloadEmpty && ReloadEventsFired == 2 && P >= 0.79f)
+	{
+		++ReloadEventsFired;
+		PosSpring.V += FVector(-90.f, 10.f, 15.f) * Vary();
+		RotSpring.V += FVector(-35.f, 25.f, 0.f) * Vary();
+	}
+}
+
 void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	const float Dt = DeltaTime;
+	const float Dt = FMath::Max(DeltaTime, 1e-4f);
+	Clock += Dt;
 
 	TimeSinceShot += Dt;
 	if (TimeSinceShot > RecoilResetTime)
@@ -81,8 +222,9 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	}
 	FovPunch = FMath::Max(0.f, FovPunch - (ShotFovPunchDeg / FMath::Max(ShotFovReturn, 0.01f)) * Dt);
 	HitMarkerT = FMath::Max(0.f, HitMarkerT - Dt);
+	SlideFireT = FMath::Max(0.f, SlideFireT - Dt);
 
-	// Reload
+	// Reload timer
 	if (ReloadT > 0.f)
 	{
 		ReloadT -= Dt;
@@ -96,6 +238,8 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	// ADS
 	const bool bWantAds = bAimHeld && ReloadT <= 0.f && !bBlocked;
 	AdsAlpha = FMath::Clamp(AdsAlpha + (bWantAds ? 1.f : -1.f) * Dt / FMath::Max(AdsTime, 0.01f), 0.f, 1.f);
+	const float AdsEase = FMath::SmoothStep(0.f, 1.f, AdsAlpha);
+	const float Loose = FMath::Lerp(1.f, AdsSwayMult, AdsEase);
 
 	// Fire
 	ShotCooldown -= Dt;
@@ -119,51 +263,99 @@ void UKineticCarbineComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	if (MuzzleLight.IsValid())
 	{
 		MuzzleLight->SetVisibility(MuzzleT > 0.f);
+		MuzzleLight->SetIntensity(5000.f * FMath::FRandRange(0.7f, 1.2f));
 	}
 
-	// Spring kick. A single explicit step is unstable once Dt is long for this stiffness
-	// (a 0.4 s hitch multiplies the offset about 50 times per frame), so substep it.
+	// Look rate (degrees of input per second), smoothed a touch so single mouse packets do not jerk the gun.
+	const FVector2D InstantRate = LookAccum / Dt;
+	LookAccum = FVector2D::ZeroVector;
+	LookRate = FMath::Lerp(LookRate, InstantRate, 1.f - FMath::Exp(-25.f * Dt));
+	if (LookRate.ContainsNaN()) { LookRate = FVector2D::ZeroVector; }
+
+	// Landing and jump: impulses scaled by how hard you hit.
+	const float Vz = Motion.LocalVelocity.Z;
+	if (Motion.bGround && !bWasGround)
 	{
-		constexpr float MaxStep = 1.f / 120.f;
-		constexpr int32 MaxSteps = 48;
-		const int32 Steps = FMath::Clamp(FMath::CeilToInt(Dt / MaxStep), 1, MaxSteps);
-		const float H = FMath::Min(Dt, MaxStep * MaxSteps) / Steps;
-		for (int32 I = 0; I < Steps; ++I)
-		{
-			const FVector Accel = -KickStiffness * KickOffset - KickDamping * KickVelocity;
-			KickVelocity += Accel * H;
-			KickOffset += KickVelocity * H;
-		}
+		const float Fall = FMath::Max(0.f, -PrevVz);
+		const float K = FMath::Min(Fall * LandingKick, LandingKickMax) * Vary();
+		PosSpring.V += FVector(0.f, FMath::FRandRange(-0.15f, 0.15f) * K, -K);
+		RotSpring.V += FVector(-K * 0.6f, 0.f, FMath::FRandRange(-0.3f, 0.3f) * K);
+	}
+	else if (!Motion.bGround && bWasGround && Vz > 100.f)
+	{
+		PosSpring.V += FVector(0.f, 0.f, JumpKick * Vary());
+		RotSpring.V += FVector(JumpKick * 0.5f, 0.f, 0.f);
+	}
+	bWasGround = Motion.bGround;
+	PrevVz = Vz;
+
+	// Spring targets ------------------------------------------------------------------------------
+	const float RunSpeed = FMath::Max(Motion.RunSpeed, 1.f);
+	const FVector V = Motion.LocalVelocity;
+
+	FVector PosTarget = FVector::ZeroVector;
+	FVector RotTarget = FVector::ZeroVector;
+
+	// Movement lag: the gun trails where you are going.
+	PosTarget.X = FMath::Clamp<double>(-V.X * MoveLag, -MoveLagMax, MoveLagMax);
+	PosTarget.Y = FMath::Clamp<double>(-V.Y * MoveLag, -MoveLagMax, MoveLagMax);
+	PosTarget.Z = FMath::Clamp<double>(-V.Z * MoveLag * 0.6f, -MoveLagMax, MoveLagMax);
+	RotTarget.Z += FMath::Clamp<double>(V.Y / RunSpeed, -1.0, 1.0) * StrafeRollDeg;
+
+	// Look sway: turning right drags the gun left and rolls it into the turn.
+	const float SwayYaw = FMath::Clamp(-LookRate.X * SwayPerLookRate, -SwayMaxDeg, SwayMaxDeg);
+	const float SwayPitch = FMath::Clamp(-LookRate.Y * SwayPerLookRate, -SwayMaxDeg, SwayMaxDeg);
+	RotTarget += FVector(SwayPitch, SwayYaw, SwayYaw * SwayRollFromYaw);
+
+	// Poses for the movement states.
+	if (Motion.bSliding)
+	{
+		PosTarget += SlidePoseOffset;
+		RotTarget.Z += SlideFireT > 0.f ? SlideFireCantDeg : SlideCantDeg;
+	}
+	if (Motion.bWallRun)
+	{
+		// Lean the gun away from the wall so it never clips into it.
+		RotTarget.Z += -Motion.WallSide * WallRunTiltDeg;
+		PosTarget.Y += -Motion.WallSide * WallRunShift;
+	}
+	if (Motion.bMantle)
+	{
+		PosTarget += MantlePoseOffset;
+		RotTarget += RotToVec(MantlePoseRotation);
 	}
 
-	// Sway returns to rest
-	SwayOffset = FMath::Lerp(SwayOffset, FVector::ZeroVector, 1.f - FMath::Exp(-SwayReturn * Dt));
+	PosTarget *= Loose;
+	RotTarget *= Loose;
 
-	// Self heal: never feed a non-finite offset to the viewmodel transform.
-	if (KickOffset.ContainsNaN() || KickVelocity.ContainsNaN() || KickOffset.GetAbsMax() > 1000.0)
-	{
-		KickOffset = FVector::ZeroVector;
-		KickVelocity = FVector::ZeroVector;
-	}
-	if (SwayOffset.ContainsNaN())
-	{
-		SwayOffset = FVector::ZeroVector;
-	}
+	PosSpring.Step(PosTarget, PosStiffness, PosDamping, Dt);
+	RotSpring.Step(RotTarget, RotStiffness, RotDamping, Dt);
+	PosSpring.Heal(200.0);
+	RotSpring.Heal(180.0);
 
-	// Pose
-	if (Viewmodel.IsValid())
+	// Bob, locked to distance travelled on the ground so feet and gun agree at any speed.
+	const float GroundSpeed = (Motion.bGround && !Motion.bSliding) ? FVector(V.X, V.Y, 0.f).Size() : 0.f;
+	BobPhase = FMath::Fmod(BobPhase + GroundSpeed * Dt / FMath::Max(BobStride, 1.f) * 2.f * UE_PI, 2.f * UE_PI);
+	BobWeight = FMath::Lerp(BobWeight, FMath::Clamp(GroundSpeed / RunSpeed, 0.f, 1.f), 1.f - FMath::Exp(-8.f * Dt));
+	const float BobA = BobAmount * BobWeight * Loose;
+	const FVector Bob(0.f, FMath::Sin(BobPhase) * BobA, FMath::Sin(2.f * BobPhase) * BobA * 0.5f);
+	const FVector BobRot(0.f, 0.f, FMath::Sin(BobPhase) * BobRollDeg * BobWeight * Loose);
+
+	// Breathing: slow noise, smaller when aimed.
+	const float Br = BreathAmount * FMath::Lerp(1.f, 0.35f, AdsEase);
+	const FVector Breath(0.f, FMath::PerlinNoise1D(Clock * 0.35f) * Br, FMath::PerlinNoise1D(Clock * 0.45f + 17.f) * Br);
+	const FVector BreathRot(FMath::PerlinNoise1D(Clock * 0.3f + 5.f) * Br * 0.8f, FMath::PerlinNoise1D(Clock * 0.25f + 9.f) * Br * 0.8f, 0.f);
+
+	// Pose ----------------------------------------------------------------------------------------
+	// ADS target: put the sight eye point on the camera axis, EyeRelief in front of the eye.
+	const FVector AdsPosition(EyeRelief - SightEyePoint.X, -SightEyePoint.Y, -SightEyePoint.Z);
+	FVector Pos = FMath::Lerp(HipPosition, AdsPosition, AdsEase) + PosSpring.X + Bob + Breath;
+	FVector Rot = FMath::Lerp(RotToVec(HipRotation), FVector::ZeroVector, AdsEase) + RotSpring.X + BobRot + BreathRot;
+	TickReload(Dt, Pos, Rot);
+
+	if (Viewmodel.IsValid() && !Pos.ContainsNaN() && !Rot.ContainsNaN())
 	{
-		const float AdsEase = FMath::SmoothStep(0.f, 1.f, AdsAlpha);
-		FVector Pos = FMath::Lerp(HipPosition, AdsPosition, AdsEase) + SwayOffset + KickOffset;
-		FRotator Rot = FRotator::ZeroRotator;
-		if (ReloadT > 0.f)
-		{
-			const float Phase = 1.f - ReloadT / FMath::Max(ReloadDuration, 0.01f);
-			const float Dip = FMath::Sin(Phase * UE_PI);
-			Pos += ReloadDip * Dip;
-			Rot = ReloadTilt * Dip;
-		}
-		Viewmodel->SetRelativeLocationAndRotation(Pos, Rot);
+		Viewmodel->SetRelativeLocationAndRotation(Pos, FRotator(Rot.X, Rot.Y, Rot.Z));
 	}
 }
 
@@ -194,7 +386,7 @@ void UKineticCarbineComponent::FireOnce()
 	const FVector Impact = bHit ? Hit.ImpactPoint : End;
 
 	const FVector Muzzle = Viewmodel.IsValid()
-		? Viewmodel->GetComponentTransform().TransformPosition(FVector(35.f, 0.f, 0.f))
+		? Viewmodel->GetComponentTransform().TransformPosition(MuzzlePoint)
 		: Start;
 	DrawDebugLine(World, Muzzle, Impact, FColor(255, 190, 90), false, 0.05f, 0, 0.6f);
 
@@ -207,6 +399,11 @@ void UKineticCarbineComponent::FireOnce()
 		if (HitActor)
 		{
 			UGameplayStatics::ApplyPointDamage(HitActor, Damage, Dir, Hit, OwnerPawn ? OwnerPawn->GetController() : nullptr, GetOwner(), UDamageType::StaticClass());
+			if (HitActor->IsA<APawn>())
+			{
+				LastHitEnemy = HitActor;
+				HitMarkerT = 0.15f;
+			}
 		}
 		UPrimitiveComponent* Comp = Hit.GetComponent();
 		if (Comp)
@@ -227,7 +424,15 @@ void UKineticCarbineComponent::FireOnce()
 
 	FovPunch += ShotFovPunchDeg;
 	MuzzleT = MuzzleFlashTime;
-	KickVelocity += FVector(-KickBack, FMath::FRandRange(-KickSide, KickSide), KickUp);
+	if (Motion.bSliding)
+	{
+		SlideFireT = 0.35f;
+	}
+
+	// Viewmodel kick into the springs, with a little variation every shot.
+	const float AdsMult = FMath::Lerp(1.f, AdsRecoilMult, AdsAlpha);
+	PosSpring.V += FVector(-KickBack * Vary(), FMath::FRandRange(-KickSide, KickSide), KickUp * Vary()) * AdsMult;
+	RotSpring.V += FVector(KickPitch * Vary(), FMath::FRandRange(-KickYaw, KickYaw), FMath::FRandRange(-KickRoll, KickRoll)) * AdsMult;
 }
 
 void UKineticCarbineComponent::ApplyRecoil()
@@ -254,7 +459,7 @@ void UKineticCarbineComponent::ApplyRecoil()
 
 	FRotator R = C->GetControlRotation();
 	R.Pitch = FMath::Clamp<double>(FRotator::NormalizeAxis(R.Pitch) + Kick.Y + FMath::FRandRange(-Jitter, Jitter), -89.f, 89.f);
-	R.Yaw += Kick.X + FMath::FRandRange(-Jitter, Jitter);
+	R.Yaw = FRotator::NormalizeAxis(R.Yaw + Kick.X + FMath::FRandRange(-Jitter, Jitter));
 	C->SetControlRotation(R);
 }
 

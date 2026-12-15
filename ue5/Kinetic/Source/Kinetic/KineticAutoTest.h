@@ -1,0 +1,42 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "KineticAutoTest.generated.h"
+
+class AKineticCharacter;
+
+/**
+ * Scripted test run for recordings. Start the game with -KineticAutoTest and the game mode spawns this. It drives the
+ * player through the test course on a fixed timeline: look around, run, wall run along the long wall, aim and empty a
+ * magazine at the range targets (empty reload), hip fire, tactical reload, then a run and slide. Then it quits.
+ *
+ * Tools/record-test.ps1 runs it with -benchmark -fps=30 -dumpmovie at 854x480 and turns the frames into a clip.
+ * Every phase is logged as "KINETIC TEST: <phase>" so a run can be checked from the log alone.
+ */
+UCLASS()
+class KINETIC_API AKineticAutoTest : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AKineticAutoTest();
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Total length of the script in seconds. */
+	UPROPERTY(EditAnywhere, Category = "Kinetic")
+	float Duration = 16.f;
+
+	/** Quit the game when the script ends. */
+	UPROPERTY(EditAnywhere, Category = "Kinetic")
+	bool bQuitAtEnd = true;
+
+private:
+	void Phase(const TCHAR* Name);
+	void Place(AKineticCharacter* C, const FVector& Location, float Yaw);
+
+	float T = 0.f;
+	int32 Step = 0;
+	FString LastPhase;
+	bool bDone = false;
+};
