@@ -374,6 +374,7 @@ pub(crate) fn draw(
     game.fx.reload_finished = false;
 }
 
+/// Spawns a spark effect at a given position with specified parameters.
 fn spawn_span(
     commands: &mut Commands,
     assets: &FxAssets,
