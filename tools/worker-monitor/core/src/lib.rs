@@ -13,3 +13,4 @@ pub mod machw;
 pub mod pclanes;
 pub mod nvsmi;
 pub mod tailfile;
+pub mod cards;

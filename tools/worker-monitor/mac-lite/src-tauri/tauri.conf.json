@@ -9,8 +9,25 @@
     "macOSPrivateApi": false,
     "windows": [
       {
+        "label": "pop",
+        "title": "KINETIC Workers",
+        "url": "popover.html",
+        "width": 360,
+        "height": 430,
+        "decorations": false,
+        "transparent": false,
+        "backgroundColor": "#0b0c0e",
+        "shadow": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "resizable": false
+      },
+      {
         "label": "main",
         "title": "KINETIC Workers",
+        "url": "index.html",
         "width": 960,
         "height": 600,
         "decorations": false,

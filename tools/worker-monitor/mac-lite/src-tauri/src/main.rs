@@ -1,26 +1,60 @@
-// KINETIC Workers, macOS menu bar monitor. Data comes from wm-core: local queue files for this Mac, the dashboard feed for the rest.
+// KINETIC Workers, macOS menu bar monitor. Clicking the icon opens a small popover under it with one card per machine.
+// Data comes from wm-core: local queue files for this Mac, the dashboard feed for the rest, a remembered copy when the feed is down.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::env;
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{ActivationPolicy, AppHandle, Manager};
+use tauri::{ActivationPolicy, AppHandle, Manager, PhysicalPosition};
 
 const FEED: &str = "https://desktop-6mubulu.tailce0fe0.ts.net/api/status";
+/// Machines shown in the popover, in order. Add "m5" and "pc" here to bring them back.
+const CARD_MACHINES: &[&str] = &["m1", "xeon"];
+/// Popover width in logical pixels.
+const POP_WIDTH: f64 = 360.0;
 
 struct Cache(Mutex<Option<(Instant, wm_core::model::Snapshot)>>);
+struct FeedCache(Arc<Mutex<Option<(Instant, Option<Value>)>>>);
+static LAST_BLUR_MS: AtomicU64 = AtomicU64::new(0);
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+fn sh_date(fmt: &str) -> String {
+    Command::new("/bin/date").arg(fmt).output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default()
+}
 
 fn fetch_feed() -> Option<Value> {
-    let out = Command::new("/usr/bin/curl").args(["-s", "-m", "6", FEED]).output().ok()?;
+    let out = Command::new("/usr/bin/curl").args(["-s", "--connect-timeout", "2", "-m", "4", FEED]).output().ok()?;
     if !out.status.success() {
         return None;
     }
     serde_json::from_slice::<Value>(&out.stdout).ok()
+}
+
+/// The feed, cached for 8 seconds so a dead feed never blocks every refresh.
+fn feed_cached(cache: &Arc<Mutex<Option<(Instant, Option<Value>)>>>) -> Option<Value> {
+    {
+        let g = cache.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((t, v)) = &*g {
+            if t.elapsed() < Duration::from_secs(8) {
+                return v.clone();
+            }
+        }
+    }
+    let v = fetch_feed();
+    let mut g = cache.lock().unwrap_or_else(|e| e.into_inner());
+    *g = Some((Instant::now(), v.clone()));
+    v
 }
 
 fn local() -> Option<(String, String, PathBuf, PathBuf, PathBuf)> {
@@ -36,40 +70,115 @@ fn local() -> Option<(String, String, PathBuf, PathBuf, PathBuf)> {
     None
 }
 
-fn snapshot_now() -> wm_core::model::Snapshot {
-    let feed = fetch_feed();
-    let mut machines = wm_core::feedparse::machines_from_feed(feed.as_ref());
+/// Machines with the local one replaced by live local data.
+fn machines_now(feed: Option<&Value>) -> (Vec<wm_core::model::Machine>, Option<(String, PathBuf)>) {
+    let mut machines = wm_core::feedparse::machines_from_feed(feed);
+    let mut local_info = None;
     if let Some((id, name, queue_dir, log_path, flag)) = local() {
         if let Some(idx) = machines.iter().position(|m| m.id == id) {
-            let mut local_machine = wm_core::godot_local::collect(&id, &name, &queue_dir, &log_path, &flag);
-            local_machine.hw = wm_core::machw::mac_hw();
-            machines[idx] = local_machine;
+            let mut lm = wm_core::godot_local::collect(&id, &name, &queue_dir, &log_path, &flag);
+            lm.hw = wm_core::machw::mac_hw();
+            machines[idx] = lm;
+            local_info = Some((id, queue_dir));
         }
     }
+    (machines, local_info)
+}
+
+fn snapshot_now(feed: Option<Value>) -> wm_core::model::Snapshot {
+    let (machines, _) = machines_now(feed.as_ref());
     let online_count = machines.iter().filter(|m| matches!(m.state.as_str(), "online" | "busy" | "idle")).count() as u32;
     let queued_total: u32 = machines.iter().map(|m| m.queued).sum();
-    let updated = Command::new("/bin/date").arg("+%Y-%m-%d %H:%M:%S").output().ok()
-        .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().to_string().into())
-        .unwrap_or_default();
-    wm_core::model::Snapshot { updated, online_count, queued_total, machines }
+    wm_core::model::Snapshot { updated: sh_date("+%Y-%m-%d %H:%M:%S"), online_count, queued_total, machines }
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct Memory {
+    /// machine id -> (when it was last seen live, its last data)
+    machines: HashMap<String, (String, wm_core::model::Machine)>,
+}
+
+fn memory_path() -> Option<PathBuf> {
+    let home = env::var("HOME").ok()?;
+    Some(PathBuf::from(home).join("Library/Application Support/KineticWorkersMac/last-seen.json"))
+}
+
+fn load_memory() -> Memory {
+    memory_path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
+}
+
+fn save_memory(m: &Memory) {
+    if let Some(p) = memory_path() {
+        if let Some(dir) = p.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        if let Ok(t) = serde_json::to_string(m) {
+            let _ = std::fs::write(p, t);
+        }
+    }
+}
+
+fn build_cards(feed: Option<Value>) -> Value {
+    let today = sh_date("+%Y-%m-%d");
+    let now = sh_date("+%H:%M:%S");
+    let (machines, local_info) = machines_now(feed.as_ref());
+    let local_id = local_info.as_ref().map(|(id, _)| id.clone()).unwrap_or_default();
+    let mut mem = load_memory();
+    let stamp = sh_date("+%Y-%m-%d %H:%M:%S");
+    let mut changed = false;
+    if feed.is_some() {
+        for m in machines.iter().filter(|m| m.id != local_id && m.state != "offline") {
+            mem.machines.insert(m.id.clone(), (stamp.clone(), m.clone()));
+            changed = true;
+        }
+    }
+    if changed {
+        save_memory(&mem);
+    }
+    let mut cards = Vec::new();
+    for id in CARD_MACHINES {
+        let Some(m) = machines.iter().find(|m| m.id == *id) else { continue };
+        let card = if *id == local_id.as_str() {
+            let stats = local_info.as_ref().map(|(_, qd)| wm_core::cards::scan_queue(qd, &today));
+            wm_core::cards::card_from(m, stats.as_ref(), &now, None)
+        } else if m.state == "offline" {
+            match mem.machines.get(*id) {
+                Some((seen, old)) => wm_core::cards::card_from(old, None, &now, Some(seen.as_str())),
+                None => wm_core::cards::card_from(m, None, &now, None),
+            }
+        } else {
+            wm_core::cards::card_from(m, None, &now, None)
+        };
+        cards.push(card);
+    }
+    json!({ "updated": now, "cards": cards })
 }
 
 #[tauri::command]
-fn get_snapshot(cache: tauri::State<Cache>) -> wm_core::model::Snapshot {
-    let mut g = cache.0.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((t, s)) = &*g {
-        if t.elapsed() < Duration::from_millis(1500) {
-            return s.clone();
+async fn get_cards(feed: tauri::State<'_, FeedCache>) -> Result<Value, String> {
+    let cache = feed.0.clone();
+    tauri::async_runtime::spawn_blocking(move || build_cards(feed_cached(&cache))).await.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn get_snapshot(cache: tauri::State<Cache>, feed: tauri::State<FeedCache>) -> wm_core::model::Snapshot {
+    {
+        let g = cache.0.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((t, s)) = &*g {
+            if t.elapsed() < Duration::from_millis(1500) {
+                return s.clone();
+            }
         }
     }
-    let s = snapshot_now();
+    let s = snapshot_now(feed_cached(&feed.0));
+    let mut g = cache.0.lock().unwrap_or_else(|e| e.into_inner());
     *g = Some((Instant::now(), s.clone()));
     s
 }
 
 #[tauri::command]
-fn get_detail(machine: String, cache: tauri::State<Cache>) -> wm_core::model::Detail {
-    let snap = get_snapshot(cache);
+fn get_detail(machine: String, cache: tauri::State<Cache>, feed: tauri::State<FeedCache>) -> wm_core::model::Detail {
+    let snap = get_snapshot(cache, feed);
     let m = snap.machines.iter().find(|m| m.id == machine).cloned().unwrap_or_default();
     let mut log = m.log_tail.clone();
     if let Some((id, _, _, log_path, _)) = local() {
@@ -90,13 +199,10 @@ fn control(req: wm_core::model::ControlReq) -> wm_core::model::ControlResult {
             return wm_core::godot_control::apply(&queue_dir, &flag, &req);
         }
     }
-    wm_core::model::ControlResult {
-        ok: false,
-        message: "remote machines are read only in this build".to_string(),
-    }
+    wm_core::model::ControlResult { ok: false, message: "remote machines are read only in this build".to_string() }
 }
 
-fn toggle_window(app: &AppHandle) {
+fn toggle_full_window(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         if w.is_visible().unwrap_or(false) {
             let _ = w.hide();
@@ -106,14 +212,45 @@ fn toggle_window(app: &AppHandle) {
     }
 }
 
+/// Opens the popover centered under the tray icon (rect is in physical pixels), or closes it.
+fn toggle_popover(app: &AppHandle, icon_x: f64, icon_y: f64, icon_w: f64, icon_h: f64) {
+    let Some(w) = app.get_webview_window("pop") else { return };
+    if w.is_visible().unwrap_or(false) {
+        let _ = w.hide();
+        return;
+    }
+    // A click on the icon while the popover is open first blurs (and hides) it; do not reopen on that same click.
+    if now_ms().saturating_sub(LAST_BLUR_MS.load(Ordering::Relaxed)) < 300 {
+        return;
+    }
+    let scale = w.scale_factor().unwrap_or(2.0);
+    let width = POP_WIDTH * scale;
+    let mut x = icon_x + icon_w / 2.0 - width / 2.0;
+    let y = icon_y + icon_h + 2.0 * scale;
+    if let Ok(Some(mon)) = w.current_monitor() {
+        let left = mon.position().x as f64 + 4.0 * scale;
+        let right = mon.position().x as f64 + mon.size().width as f64 - width - 4.0 * scale;
+        if x > right {
+            x = right;
+        }
+        if x < left {
+            x = left;
+        }
+    }
+    let _ = w.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32));
+    let _ = w.show();
+    let _ = w.set_focus();
+}
+
 fn main() {
     let show_at_start = std::env::args().any(|a| a == "--show");
     tauri::Builder::default()
         .manage(Cache(Mutex::new(None)))
-        .invoke_handler(tauri::generate_handler![get_snapshot, get_detail, control])
+        .manage(FeedCache(Arc::new(Mutex::new(None))))
+        .invoke_handler(tauri::generate_handler![get_cards, get_snapshot, get_detail, control])
         .setup(move |app| {
             app.set_activation_policy(ActivationPolicy::Accessory);
-            let show = MenuItem::with_id(app, "show", "Show monitor", true, None::<&str>)?;
+            let show = MenuItem::with_id(app, "show", "Open full window", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
             let icon = Image::from_bytes(include_bytes!("../../../icons/menubar-template.png"))?;
@@ -124,13 +261,16 @@ fn main() {
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {
-                    "show" => toggle_window(app),
+                    "show" => toggle_full_window(app),
                     "quit" => app.exit(0),
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
-                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
-                        toggle_window(tray.app_handle());
+                    if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, rect, .. } = event {
+                        let scale = tray.app_handle().get_webview_window("pop").and_then(|w| w.scale_factor().ok()).unwrap_or(2.0);
+                        let p = rect.position.to_physical::<f64>(scale);
+                        let s = rect.size.to_physical::<f64>(scale);
+                        toggle_popover(tray.app_handle(), p.x, p.y, s.width, s.height);
                     }
                 })
                 .build(app)?;
@@ -141,11 +281,16 @@ fn main() {
             }
             Ok(())
         })
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            tauri::WindowEvent::Focused(false) if window.label() == "pop" => {
+                LAST_BLUR_MS.store(now_ms(), Ordering::Relaxed);
+                let _ = window.hide();
+            }
+            _ => {}
         })
         .run(tauri::generate_context!())
         .expect("error while running KINETIC Workers");

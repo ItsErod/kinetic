@@ -1,0 +1,35 @@
+{
+ "updated": "12:07:41",
+ "cards": [
+  {
+   "id": "m1",
+   "name": "M1 Pro",
+   "online": true,
+   "worker_state": "running",
+   "job": "GDOC0014 Doc comments for camp.rs",
+   "done_today": 23,
+   "queued": 619,
+   "log": [
+    "2026-12-15 12:05:11 GDOC0013 DONE commit 3fa9c21",
+    "2026-12-15 12:05:21 start GDOC0014 crates/kinetic-client/src/camp.rs",
+    "2026-12-15 12:06:02 GDOC0014 inserting 14 comments"
+   ],
+   "last_result": "GDOC0013: commit 3fa9c21 on godot-mac (pushed), 83s",
+   "updated": "12:07:41",
+   "note": ""
+  },
+  {
+   "id": "xeon",
+   "name": "Xeon",
+   "online": false,
+   "worker_state": "no data",
+   "job": "",
+   "done_today": null,
+   "queued": 0,
+   "log": [],
+   "last_result": "",
+   "updated": "12:07:41",
+   "note": "dashboard feed unreachable"
+  }
+ ]
+}
