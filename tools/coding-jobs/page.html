@@ -61,6 +61,7 @@ function api(method, path, body) {
 function load() {
   return api("GET", "/api/state").then(function (s) { S.state = s; if (S.view === "job") return api("GET", "/api/jobs/" + S.jobId).then(function (d) { S.detail = d; }); }).then(render).catch(function () { document.getElementById("sub").textContent = "server not reachable"; });
 }
+if (/^#CJ\d+$/.test(location.hash)) { S.view = "job"; S.jobId = location.hash.slice(1); }
 var form = { project: "", newName: "", brief: "", verify: "", files: "", context: "", size: "any", machines: { m1: true, m5: true, xeon: true, pc: true } };
 function pill(s) { return h("span", { class: "pill " + s }, [s]); }
 function diffEl(text) {
@@ -125,7 +126,7 @@ function renderMachines() {
 }
 function renderList() {
   var st = S.state, rows = st.jobs.map(function (j) {
-    return h("tr", { class: "job", onclick: function () { S.view = "job"; S.jobId = j.id; S.detail = null; S.msg = ""; load(); } }, [
+    return h("tr", { class: "job", onclick: function () { S.view = "job"; S.jobId = j.id; S.detail = null; S.msg = ""; location.hash = j.id; load(); } }, [
       h("td", null, [j.id]), h("td", null, [pill(j.status)]), h("td", null, [(st.projects[j.project] || {}).label || j.project]),
       h("td", null, [j.title]), h("td", { class: "dim" }, [j.claimed_by || (j.machines || []).join(" ")]), h("td", { class: "dim" }, [j.note || ""]), h("td", { class: "dim" }, [j.created])]);
   });
@@ -140,7 +141,7 @@ function act(path, body, confirmText) {
 function renderJob() {
   var d = S.detail, st = S.state;
   if (!d) return h("section", null, [h("div", { class: "dim" }, ["Loading..."])]);
-  if (d.error) return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; render(); } }, ["Back"]), h("div", null, [d.error])]);
+  if (d.error) return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; history.replaceState(null, "", location.pathname); render(); } }, ["Back"]), h("div", null, [d.error])]);
   var res = d.result || {}, id = d.id, p = (st.projects[d.project] || {});
   var tabs = ["Diff", "Files", "Verify", "Log"], cur = S.tab || "Diff";
   var kv = h("div", { class: "kv" }, [
@@ -166,7 +167,7 @@ function renderJob() {
   else if (cur === "Files") body = h("pre", null, [(res.stat || "") + "\n" + (res.changed || []).join("\n")]);
   else if (cur === "Verify") body = h("pre", null, [d.verify_output || "No verify output."]);
   else body = h("pre", null, [d.log || ""]);
-  return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; S.msg = ""; load(); } }, ["Back to queue"]),
+  return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; S.msg = ""; history.replaceState(null, "", location.pathname); load(); } }, ["Back to queue"]),
     h("h2", null, [id + "  " + d.title]), kv,
     h("h2", null, ["What was asked"]), h("pre", { style: "max-height:160px;white-space:pre-wrap" }, [d.brief]),
     d.summary ? h("h2", { style: "margin-top:10px" }, ["Summary"]) : null, d.summary ? h("pre", { style: "max-height:200px;white-space:pre-wrap" }, [d.summary]) : null,
@@ -195,5 +196,6 @@ function render() {
 }
 load();
 setInterval(function () { if (!S.busy) load(); }, 5000);
-<\/script></body></html>
+</script></body></html>
+
 
