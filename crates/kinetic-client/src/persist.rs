@@ -9,6 +9,7 @@ use kinetic_protocol::{
 };
 use kinetic_sim::Simulation;
 
+/// Returns the path to the root directory containing game assets.
 pub fn asset_root() -> PathBuf {
     let mut candidates = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
@@ -26,6 +27,7 @@ pub fn asset_root() -> PathBuf {
     PathBuf::from("assets")
 }
 
+/// Returns the path to the directory where game saves are stored.
 pub fn save_dir() -> PathBuf {
     if let Ok(dir) = std::env::var("KINETIC_SAVE_DIR") {
         return PathBuf::from(dir);
@@ -40,6 +42,7 @@ pub fn save_dir() -> PathBuf {
     PathBuf::from("saves")
 }
 
+/// Loads game settings from a RON file in the specified directory.
 pub fn load_settings(dir: &Path) -> Settings {
     let path = dir.join("settings.ron");
     if let Ok(text) = std::fs::read_to_string(&path) {
@@ -51,6 +54,7 @@ pub fn load_settings(dir: &Path) -> Settings {
     Settings::default()
 }
 
+/// Saves the given game settings to a RON file in the specified directory.
 pub fn save_settings(dir: &Path, settings: &Settings) {
     if let Err(err) = std::fs::create_dir_all(dir) {
         eprintln!("KINETIC could not create saves: {err}");
@@ -66,10 +70,12 @@ pub fn save_settings(dir: &Path, settings: &Settings) {
     }
 }
 
+/// Constructs the path for a ghost run file based on the map ID.
 pub fn ghost_path(dir: &Path, map_id: &str) -> PathBuf {
     dir.join(format!("ghost_{map_id}.ron"))
 }
 
+/// Loads a ghost run from a RON file in the specified directory.
 pub fn load_ghost(dir: &Path, map_id: &str) -> Option<GhostRun> {
     let text = std::fs::read_to_string(ghost_path(dir, map_id)).ok()?;
     ron::from_str(&text).ok()
@@ -82,6 +88,7 @@ pub fn save_ghost(dir: &Path, ghost: &GhostRun) {
     }
 }
 
+/// Array of filenames for weapon definitions.
 const WEAPON_FILES: [&str; 4] = [
     "tactical_smg.ron",
     "service_carbine.ron",
@@ -89,6 +96,7 @@ const WEAPON_FILES: [&str; 4] = [
     "impulse_grenade.ron",
 ];
 
+/// Loads weapon definitions from RON files in the asset directory.
 pub fn load_weapons(root: &Path) -> Vec<WeaponDef> {
     let dir = root.join("data/weapons");
     let mut weapons = Vec::new();
@@ -111,6 +119,7 @@ pub fn load_weapons(root: &Path) -> Vec<WeaponDef> {
     weapons
 }
 
+/// Retrieves modification timestamps for all weapon definition files.
 pub fn weapon_stamps(root: &Path) -> Vec<SystemTime> {
     WEAPON_FILES
         .iter()
@@ -129,6 +138,7 @@ pub fn load_feel(root: &Path) -> ViewmodelFeel {
     try_load_feel(root).unwrap_or_else(builtin_feel)
 }
 
+/// Attempts to load first-person animation tunables from a RON file.
 pub fn try_load_feel(root: &Path) -> Option<ViewmodelFeel> {
     let path = root.join(FEEL_FILE);
     let text = std::fs::read_to_string(&path).ok()?;
@@ -141,12 +151,14 @@ pub fn try_load_feel(root: &Path) -> Option<ViewmodelFeel> {
     }
 }
 
+/// Retrieves the modification timestamp for the viewmodel feel file.
 pub fn feel_stamp(root: &Path) -> Option<SystemTime> {
     std::fs::metadata(root.join(FEEL_FILE))
         .and_then(|meta| meta.modified())
         .ok()
 }
 
+/// Loads the training facility map definition from a RON file.
 pub fn load_map(root: &Path) -> MapDef {
     let path = root.join("data/maps/training_facility.ron");
     if let Ok(text) = std::fs::read_to_string(&path) {
@@ -158,6 +170,7 @@ pub fn load_map(root: &Path) -> MapDef {
     training_facility()
 }
 
+/// Initializes the simulation environment with assets, settings, and maps.
 pub fn boot_sim() -> (PathBuf, PathBuf, Settings, Simulation, MapDef) {
     let root = asset_root();
     let saves = save_dir();
