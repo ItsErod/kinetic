@@ -429,6 +429,7 @@ pub fn build(
     }
 }
 
+/// Represents a gun with methods for attaching parts.
 struct Gun<'a, 'w, 's> {
     commands: &'a mut Commands<'w, 's>,
     meshes: &'a mut Assets<Mesh>,
@@ -439,6 +440,7 @@ struct Gun<'a, 'w, 's> {
 }
 
 impl Gun<'_, '_, '_> {
+    /// Attaches a mesh to the gun with specified properties.
     fn attach(
         &mut self,
         mesh: Handle<Mesh>,
@@ -461,6 +463,7 @@ impl Gun<'_, '_, '_> {
         self.commands.entity(self.parent).add_child(entity);
     }
 
+    /// Creates a block-shaped part of the gun.
     fn block(&mut self, p: Vec3, size: Vec3, mat: &Handle<StandardMaterial>, rot: Quat) {
         let mesh = self.cache.panel(self.meshes, size, 0.005, 0.22);
         self.attach(mesh, p, Vec3::ONE, rot, mat);
@@ -483,6 +486,7 @@ impl Gun<'_, '_, '_> {
         );
     }
 
+    /// Creates a ring-shaped part of the gun.
     fn hoop(&mut self, p: Vec3, radius: f32, mat: &Handle<StandardMaterial>, rot: Quat) {
         self.attach(self.ring.clone(), p, Vec3::splat(radius), rot, mat);
     }
