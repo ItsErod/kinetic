@@ -15,6 +15,7 @@ use crate::Game;
 
 pub const VIEW_LAYER: usize = 1;
 
+/// Spawns the solid objects from the game map into the scene.
 pub fn spawn(
     mut commands: Commands,
     game: Res<Game>,
@@ -128,6 +129,7 @@ pub fn spawn(
     crate::atmosphere::height_fog(&mut commands, &mut images);
 }
 
+/// Creates a cuboid mesh and transform based on given minimum and maximum points.
 fn cuboid(min: PVec, max: PVec) -> (Mesh, Transform) {
     let size = glam_v(size(min, max)).max(Vec3::splat(0.02));
     (
@@ -136,10 +138,12 @@ fn cuboid(min: PVec, max: PVec) -> (Mesh, Transform) {
     )
 }
 
+/// Calculates the midpoint between two points.
 fn mid(a: PVec, b: PVec) -> PVec {
     PVec::new((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5)
 }
 
+/// Calculates the size of the box between two points.
 fn size(a: PVec, b: PVec) -> PVec {
     PVec::new((b.x - a.x).abs(), (b.y - a.y).abs(), (b.z - a.z).abs())
 }
@@ -148,6 +152,7 @@ pub fn glam_v(v: PVec) -> Vec3 {
     Vec3::new(v.x, v.y, v.z)
 }
 
+/// Converts a PVec to a Bevy Vec3.
 fn slope_mesh(slope: &SlopeDef) -> Mesh {
     let y0 = slope.y_at_z_min;
     let y1 = slope.y_at_z_max;
