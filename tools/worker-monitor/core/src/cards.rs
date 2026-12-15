@@ -29,6 +29,9 @@ pub struct Card {
     pub last_result: String,
     pub updated: String,
     pub note: String,
+    /// short extra facts shown on one line, for example "model 14B", "mode low", "progress 213/496"
+    #[serde(default)]
+    pub extra: Vec<String>,
 }
 
 /// Counts jobs finished today (status starts with done and finished_at starts with the date) and finds the latest finished job.
@@ -119,5 +122,52 @@ pub fn card_from(m: &Machine, stats: Option<&QueueStats>, updated: &str, stale_s
         }
         None => (None, String::new()),
     };
-    Card { id: m.id.clone(), name: m.name.clone(), online, worker_state, job, done_today, queued: m.queued, log, last_result, updated: updated.to_string(), note: clip(&note, 60) }
+    Card { id: m.id.clone(), name: m.name.clone(), online, worker_state, job, done_today, queued: m.queued, log, last_result, updated: updated.to_string(), note: clip(&note, 60), extra: Vec::new() }
+}
+
+/// "qwen/qwen3-coder-30b" -> "30B", "qwen/qwen2.5-coder-14b" -> "14B", anything else is shown trimmed.
+pub fn model_label(raw: &str) -> String {
+    let t = raw.trim().to_lowercase();
+    for tag in ["30b", "14b", "7b", "32b", "8b"] {
+        if t.ends_with(tag) || t.contains(&format!("-{}", tag)) {
+            return tag.to_uppercase();
+        }
+    }
+    clip(raw.rsplit('/').next().unwrap_or(raw), 20)
+}
+
+/// Adds the M5 worker facts that are not in the generic queue scan: model in use, priority mode, done/total, backlog, paused on battery.
+/// root is the M5 worker folder (~/kinetic-m5-worker), home is the user's home (for the battery flag). Missing files are simply skipped.
+pub fn m5_extras(card: &mut Card, root: &Path, home: &Path) {
+    let status: Option<serde_json::Value> = fs::read_to_string(root.join("queue/status.json")).ok().and_then(|t| serde_json::from_str(&t).ok());
+    let model_raw = status
+        .as_ref()
+        .and_then(|v| v["model"].as_str().map(|s| s.to_string()))
+        .filter(|s| !s.is_empty())
+        .or_else(|| fs::read_to_string(root.join("model")).ok().map(|s| s.trim().to_string()))
+        .unwrap_or_default();
+    let mut extra = Vec::new();
+    if !model_raw.is_empty() {
+        extra.push(format!("model {}", model_label(&model_raw)));
+    }
+    if let Ok(mode) = fs::read_to_string(root.join("prio.mode")) {
+        let mode = mode.trim();
+        if !mode.is_empty() {
+            extra.push(format!("priority {}", clip(mode, 12)));
+        }
+    }
+    if let Some(v) = &status {
+        if let (Some(d), Some(t)) = (v["done"].as_u64(), v["total"].as_u64()) {
+            extra.push(format!("done {}/{}", d, t));
+        }
+        if let Some(b) = v["backlog"].as_u64() {
+            extra.push(format!("backlog {}", b));
+        }
+    }
+    if home.join("m5-on-battery.flag").exists() {
+        card.worker_state = "paused".to_string();
+        card.note = "paused on battery".to_string();
+        extra.push("on battery".to_string());
+    }
+    card.extra = extra;
 }

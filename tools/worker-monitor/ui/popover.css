@@ -55,3 +55,5 @@ body { display: flex; flex-direction: column; border: 1px solid var(--line); bor
 .ts { margin-top: 5px; color: var(--dim); font-size: 10px; text-align: right; }
 .foot { padding: 4px 10px 6px; color: var(--dim); font-size: 10px; border-top: 1px solid var(--line); }
 .empty { color: var(--dim); padding: 16px; text-align: center; }
+
+.extra { color: #8fa3b8; font-size: 11px; margin: 4px 0 2px; }

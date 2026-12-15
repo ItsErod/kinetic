@@ -117,3 +117,28 @@ fn long_text_is_clipped_and_has_no_em_dash() {
     assert!(c.job.chars().count() <= 44);
     assert!(c.job.ends_with("..."));
 }
+
+#[test]
+fn m5_extras_read_model_mode_progress_and_battery() {
+    use wm_core::cards::{m5_extras, model_label, Card};
+    assert_eq!(model_label("qwen/qwen3-coder-30b"), "30B");
+    assert_eq!(model_label("qwen/qwen2.5-coder-14b"), "14B");
+    let d = std::env::temp_dir().join(format!("wm-m5x-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(d.join("w/queue")).unwrap();
+    std::fs::write(d.join("w/queue/status.json"), r#"{"state":"working","model":"qwen/qwen2.5-coder-14b","done":213,"total":496,"backlog":54}"#).unwrap();
+    std::fs::write(d.join("w/prio.mode"), "low\n").unwrap();
+    let mut c = Card::default();
+    c.worker_state = "running".into();
+    m5_extras(&mut c, &d.join("w"), &d);
+    assert_eq!(c.extra, vec!["model 14B", "priority low", "done 213/496", "backlog 54"]);
+    assert_eq!(c.worker_state, "running");
+    std::fs::write(d.join("m5-on-battery.flag"), "").unwrap();
+    m5_extras(&mut c, &d.join("w"), &d);
+    assert_eq!(c.worker_state, "paused");
+    assert_eq!(c.note, "paused on battery");
+    // missing files never panic
+    let mut e = Card::default();
+    m5_extras(&mut e, &d.join("nope"), &d.join("nope2"));
+    let _ = std::fs::remove_dir_all(&d);
+}

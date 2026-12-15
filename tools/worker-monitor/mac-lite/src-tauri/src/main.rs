@@ -17,13 +17,15 @@ use tauri::{ActivationPolicy, AppHandle, Manager, PhysicalPosition};
 
 const FEED: &str = "https://desktop-6mubulu.tailce0fe0.ts.net/api/status";
 /// Machines shown in the popover, in order. Add "m5" and "pc" here to bring them back.
-const CARD_MACHINES: &[&str] = &["m1", "xeon"];
+const CARD_MACHINES: &[&str] = &["m1", "m5", "xeon", "pc"];
 /// Per-machine status endpoints (read only, tailnet only), tried first for machines that are not this Mac.
 /// Same URL shape for every machine, see tools/worker-monitor/status-server. Add the Xeon or the PC here later.
 /// (machine id, label for messages, url, peer id). With a peer id the answer is only that peer's reachability as seen by the endpoint's machine.
 /// Tried in order, so the Xeon asks itself first and then asks the M1 to ping it.
 const STATUS_SOURCES: &[(&str, &str, &str, &str)] = &[
     ("m1", "M1 endpoint", "http://100.86.236.115:8791/v1/status", ""),
+    ("m5", "M5 endpoint", "http://100.83.2.50:8791/v1/status", ""),
+    ("pc", "PC endpoint", "http://100.93.45.116:8791/v1/status", ""),
     ("xeon", "Xeon endpoint", "http://100.80.159.53:8791/v1/status", ""),
     ("xeon", "M1 ping", "http://100.86.236.115:8791/v1/status", "xeon"),
 ];
@@ -196,6 +198,7 @@ fn from_sources(id: &str, name: &str, now: &str, failed: &mut Vec<&'static str>)
                 last_result: String::new(),
                 updated: now.to_string(),
                 note,
+                ..Default::default()
             };
             return Source::Ping(c);
         } else {
@@ -206,6 +209,16 @@ fn from_sources(id: &str, name: &str, now: &str, failed: &mut Vec<&'static str>)
 }
 
 /// The card for this Mac's own worker, built from local files only (used by the status endpoint, --print-card).
+/// Adds the M5 specific facts (model, priority, backlog, battery) when this Mac is the M5.
+fn enrich_local(id: &str, card: &mut wm_core::cards::Card) {
+    if id == "m5" {
+        if let Ok(home) = env::var("HOME") {
+            let home = PathBuf::from(home);
+            wm_core::cards::m5_extras(card, &home.join("kinetic-m5-worker"), &home);
+        }
+    }
+}
+
 fn local_card() -> Option<wm_core::cards::Card> {
     let today = sh_date("+%Y-%m-%d");
     let now = sh_date("+%H:%M:%S");
@@ -213,7 +226,9 @@ fn local_card() -> Option<wm_core::cards::Card> {
     let (id, qd) = local_info?;
     let m = machines.iter().find(|m| m.id == id)?;
     let stats = wm_core::cards::scan_queue(&qd, &today);
-    Some(wm_core::cards::card_from(m, Some(&stats), &now, None))
+    let mut c = wm_core::cards::card_from(m, Some(&stats), &now, None);
+    enrich_local(&id, &mut c);
+    Some(c)
 }
 
 /// A remembered card shown as offline with the time it was last seen live.
@@ -242,13 +257,26 @@ fn build_cards(feed: Option<Value>) -> Value {
     if changed {
         save_memory(&mem);
     }
+    // ask every remote endpoint at once so one dead machine never slows the popover
+    let mut urls: Vec<&str> = STATUS_SOURCES.iter().filter(|(sid, _, _, _)| *sid != local_id.as_str()).map(|s| s.2).collect();
+    urls.sort();
+    urls.dedup();
+    std::thread::scope(|sc| {
+        for u in &urls {
+            sc.spawn(move || {
+                endpoint_json(u);
+            });
+        }
+    });
     let mut cards = Vec::new();
     let mut cards_changed = false;
     for id in CARD_MACHINES {
         let Some(m) = machines.iter().find(|m| m.id == *id) else { continue };
         let card = if *id == local_id.as_str() {
             let stats = local_info.as_ref().map(|(_, qd)| wm_core::cards::scan_queue(qd, &today));
-            wm_core::cards::card_from(m, stats.as_ref(), &now, None)
+            let mut c = wm_core::cards::card_from(m, stats.as_ref(), &now, None);
+            enrich_local(id, &mut c);
+            c
         } else {
             let mut failed: Vec<&'static str> = Vec::new();
             match from_sources(id, &m.name, &now, &mut failed) {
@@ -280,6 +308,11 @@ fn build_cards(feed: Option<Value>) -> Value {
                         _ => wm_core::cards::card_from(m, None, &now, None),
                     };
                     c.note = if c.note.starts_with("no live data") { format!("{} ({})", c.note, why) } else { why };
+                    if *id == "pc" && !mem.cards.contains_key("pc") && !mem.machines.contains_key("pc") {
+                        // never seen yet: a calm message, it fills in by itself once the PC is connected
+                        c.note = "not connected yet, will appear when the PC is set up".to_string();
+                        c.worker_state = "not connected".to_string();
+                    }
                     c
                 }
             }

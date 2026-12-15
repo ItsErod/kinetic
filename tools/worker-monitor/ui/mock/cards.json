@@ -19,6 +19,27 @@
    "note": ""
   },
   {
+   "id": "m5",
+   "name": "M5 Pro",
+   "online": true,
+   "worker_state": "running",
+   "job": "M5929 Carbine Sound Effects",
+   "done_today": 16,
+   "queued": 79,
+   "log": [
+    "13:10:28 start M5929 godot/scripts/fx/carbine_sound_effects.gd"
+   ],
+   "last_result": "M5928: commit 41ab2c3 on godot-mac, 44s",
+   "updated": "13:10:30",
+   "note": "",
+   "extra": [
+    "model 14B",
+    "priority low",
+    "done 213/496",
+    "backlog 54"
+   ]
+  },
+  {
    "id": "xeon",
    "name": "Xeon",
    "online": false,
@@ -30,6 +51,19 @@
    "last_result": "",
    "updated": "12:07:41",
    "note": "dashboard feed unreachable"
+  },
+  {
+   "id": "pc",
+   "name": "Gaming PC",
+   "online": false,
+   "worker_state": "not connected",
+   "job": "",
+   "done_today": null,
+   "queued": 0,
+   "log": [],
+   "last_result": "",
+   "updated": "13:10:30",
+   "note": "not connected yet, will appear when the PC is set up"
   }
  ]
 }

@@ -40,6 +40,7 @@
     st.appendChild(stat("done today", c.done_today === null || c.done_today === undefined ? "n/a" : String(c.done_today)));
     st.appendChild(stat("queued", String(c.queued)));
     d.appendChild(st);
+    if (c.extra && c.extra.length) d.appendChild(el("div", "extra", c.extra.join("   ")));
     if (c.last_result) d.appendChild(el("div", "last", "last " + c.last_result));
     if (c.log && c.log.length) {
       var lg = el("div", "log");
