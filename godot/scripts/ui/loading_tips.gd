@@ -1,5 +1,7 @@
+## This script manages in-game tips and a progress bar with a timer.
 extends Control
 
+## Holds an array of game tips to be displayed randomly.
 @export var TIPS: PackedStringArray = [
 	"Slide into a jump to keep speed.",
 	"Wall run needs speed above 6.4.",
@@ -22,10 +24,14 @@ extends Control
 	"Communicate with your team using voice chat."
 ]
 
+## References the Label node for displaying tips.
 @onready var tip_label: Label = $TipLabel
+## References the ProgressBar node for showing progress.
 @onready var progress_bar: ProgressBar = $ProgressBar
+## References the Timer node that controls tip display intervals.
 @onready var timer: Timer = $Timer
 
+## Initializes the UI elements and sets up the timer.
 func _ready() -> void:
 	tip_label.rect_min_size = Vector2(500, 100)
 	tip_label.valign = "center"
@@ -41,6 +47,7 @@ func _ready() -> void:
 	
 	set_process(true)
 
+## Displays a random or specified tip with a fade-in and fade-out effect.
 func show_tip(index: int = -1) -> void:
 	if index == -1:
 		index = randi() % TIPS.size()
@@ -50,18 +57,23 @@ func show_tip(index: int = -1) -> void:
 	tween.tween_property(tip_label, "modulate:a", 1, 1.0)
 	tween.chain().tween_property(tip_label, "modulate:a", 0, 1.0).call_deferred("_show_next_tip")
 
+## Starts the timer with a customizable interval.
 func start(interval: float = 4.0) -> void:
 	timer.wait_time = interval
 	timer.start()
 
+## Stops the timer, halting further tip displays.
 func stop() -> void:
 	timer.stop()
 
+## Updates the progress bar's value based on input.
 func set_progress(v: float) -> void:
 	progress_bar.value = v
 
+## Handles the timer timeout event to show a new tip.
 func _on_timer_timeout() -> void:
 	show_tip()
 
+## Processes each frame to update the progress bar's value.
 func _process(delta: float) -> void:
 	set_progress((timer.time_left / timer.wait_time))
