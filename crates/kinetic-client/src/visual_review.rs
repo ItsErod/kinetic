@@ -11,10 +11,12 @@ use kinetic_sim::Locomotion;
 use crate::viewmodel::Feel;
 use crate::{input::Latch, Game};
 
+/// Checks if the visual review mode is enabled by checking command-line arguments.
 pub fn enabled() -> bool {
     std::env::args().any(|arg| arg == "--visual-review")
 }
 
+/// Determines if the game should be interactive based on whether visual review mode is not enabled.
 pub fn interactive() -> bool {
     !enabled()
 }
@@ -29,8 +31,10 @@ enum Pose {
     Sprint,
 }
 
+/// Defines a type alias for a view configuration used in the visual review process.
 type View = (&'static str, [f32; 3], f32, f32, usize, Pose);
 
+/// Captures screenshots of the game from predefined viewpoints during the visual review process.
 pub fn capture(
     mut commands: Commands,
     mut game: ResMut<Game>,
