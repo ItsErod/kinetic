@@ -143,6 +143,14 @@ void AKineticAutoTest::Tick(float DeltaSeconds)
 		// Close look at a Bastion contractor (Moss stands at 13 m, -7 m facing the spawn).
 		Phase(TEXT("soldier close-up"));
 		if (Step == 3) { Place(C, FVector(1010.f, -620.f, 100.f), -15.f); ++Step; }
+		// Hold Moss in the slide pose, then the wall run pose, then let him go.
+		for (TActorIterator<AKineticSoldier> It(GetWorld()); It; ++It)
+		{
+			if (It->Callsign == TEXT("Moss"))
+			{
+				It->DebugPose = T < 16.9f ? 1 : (T < 17.8f ? 2 : 0);
+			}
+		}
 		C->TestLook(FVector2D(FMath::Sin((T - 16.f) * 1.5f) * 10.f * Dt, -3.f * Dt));
 	}
 	else if (T < Duration)

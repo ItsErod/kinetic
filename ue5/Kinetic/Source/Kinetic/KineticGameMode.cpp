@@ -50,15 +50,16 @@ void AKineticGameMode::SpawnDemoWorld()
 
 	if (bSpawnDemoSoldiers && !TActorIterator<AKineticSoldier>(World))
 	{
-		struct FSoldierSpot { const TCHAR* Callsign; EKineticTeam Team; FVector Loc; float Yaw; FVector Patrol; };
+		struct FSoldierSpot { const TCHAR* Callsign; EKineticTeam Team; FVector Loc; float Yaw; FVector Patrol; EKineticSoldierStyle Style = EKineticSoldierStyle::Patrol; };
 		// Kestrel downrange behind the targets, Bastion around the vault boxes and in the wall run corridor.
 		const FSoldierSpot Spots[] = {
 			{ TEXT("Vex"),    EKineticTeam::Kestrel, FVector(-2300.f, -1450.f, 100.f), 0.f,   FVector::ZeroVector },
 			{ TEXT("Harrow"), EKineticTeam::Kestrel, FVector(-2300.f, -1000.f, 100.f), 0.f,   FVector::ZeroVector },
-			{ TEXT("Kite"),   EKineticTeam::Kestrel, FVector(-2600.f, -400.f, 100.f),  0.f,   FVector(0.f, -1500.f, 0.f) },
+			{ TEXT("Kite"),   EKineticTeam::Kestrel, FVector(-2600.f, -400.f, 100.f),  0.f,   FVector(0.f, -1500.f, 0.f), EKineticSoldierStyle::Slider },
 			{ TEXT("Anvil"),  EKineticTeam::Bastion, FVector(600.f, 400.f, 100.f),     180.f, FVector(0.f, 900.f, 0.f) },
 			{ TEXT("Moss"),   EKineticTeam::Bastion, FVector(1300.f, -700.f, 100.f),   180.f, FVector::ZeroVector },
-			{ TEXT("Rook"),   EKineticTeam::Bastion, FVector(3200.f, 0.f, 100.f),      180.f, FVector(-1200.f, 0.f, 0.f) },
+			// Rook runs the long wall's north face (y -15.8 m) from x 6 m to 34 m and back.
+			{ TEXT("Rook"),   EKineticTeam::Bastion, FVector(600.f, -1300.f, 100.f),   0.f,   FVector(2800.f, 0.f, 0.f), EKineticSoldierStyle::WallRunner },
 		};
 		for (const FSoldierSpot& S : Spots)
 		{
@@ -68,6 +69,7 @@ void AKineticGameMode::SpawnDemoWorld()
 				Sol->Callsign = S.Callsign;
 				Sol->Team = S.Team;
 				Sol->PatrolOffset = S.Patrol;
+				Sol->Style = S.Style;
 				Sol->FinishSpawning(T);
 			}
 		}

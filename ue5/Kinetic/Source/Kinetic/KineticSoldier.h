@@ -5,6 +5,7 @@
 #include "KineticSoldier.generated.h"
 
 class UAnimSequenceBase;
+class UKineticSoldierAnim;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
@@ -13,6 +14,18 @@ enum class EKineticTeam : uint8
 {
 	Kestrel UMETA(DisplayName = "Kestrel Tactical (red)"),
 	Bastion UMETA(DisplayName = "Bastion Security (blue)")
+};
+
+/** How a contractor moves on the course. */
+UENUM(BlueprintType)
+enum class EKineticSoldierStyle : uint8
+{
+	/** Stands its ground (patrols if PatrolOffset is set). */
+	Patrol,
+	/** Runs from the spawn to PatrolOffset and back, taking the wall beside the path as a wall run. */
+	WallRunner,
+	/** Sprints from the spawn to PatrolOffset and back with a slide in the middle of each leg. */
+	Slider
 };
 
 /**
@@ -61,6 +74,39 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic")
 	float PatrolSpeed = 320.f;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kinetic")
+	EKineticSoldierStyle Style = EKineticSoldierStyle::Patrol;
+
+	/** Run speed of the wall runner and slider (cm/s), and the wall run's peak height (cm). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float RunSpeed = 620.f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float WallRunRise = 70.f;
+
+	/** Slide length (s) and its start and end speed as a share of RunSpeed. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float SlideTime = 0.95f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float SlideStartSpeed = 1.3f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float SlideEndSpeed = 0.35f;
+
+	/** Pose tuning passed to the animation (see KineticSoldierAnim.h). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float WallRunRollDeg = 22.f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Moves")
+	float SlideHipDrop = 62.f;
+
+	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic|Physics")
+	float FlinchDeg = 14.f;
+
+	/** Test hook: 1 holds the slide pose, 2 the wall run pose (wall on the right), 0 normal. */
+	int32 DebugPose = 0;
+
 	UPROPERTY(Config, EditAnywhere, BlueprintReadWrite, Category = "Kinetic")
 	float RespawnDelay = 4.f;
 
@@ -100,11 +146,17 @@ private:
 	void Respawn();
 	void ApplyTeamColor();
 	void AlignGun();
+	void TickPatrol(float Dt);
+	void TickWallRunner(float Dt);
+	void TickSlider(float Dt);
+	void FeedAnim(float Dt);
+	void FindWall();
 
 	UPROPERTY(Transient) TObjectPtr<UAnimSequenceBase> IdleAnim;
 	UPROPERTY(Transient) TObjectPtr<UAnimSequenceBase> JogAnim;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> TeamMaterial;
 	UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> GunParts;
+	UPROPERTY(Transient) TObjectPtr<UKineticSoldierAnim> Anim;
 
 	TObjectPtr<UAnimSequenceBase> PlayingAnim;
 	float Health = 100.f;
@@ -117,6 +169,23 @@ private:
 
 	FName HitBone = NAME_None;
 	float HitT = 0.f;
-	bool bLoggedPose = false;
 	bool bGunAligned = false;
+
+	// Moves
+	float GroundZ = 90.f;
+	float LegDist = 0.f;      // progress along the current leg (cm)
+	bool bLegForward = true;  // spawn to offset, or back
+	float PauseT = 0.f;       // turn around pause at the end of a leg
+	float SlideT = -1.f;      // time into the slide, -1 when not sliding
+	bool bSlidThisLeg = false;
+	float WallLateral = 0.f;  // signed distance from the path to the wall (cm, + to the right of spawn->offset)
+	bool bHasWall = false;
+	float WallRunW = 0.f;
+	bool bWasOnWall = false;
+	float SlideW = 0.f;
+	FVector PrevLocation = FVector::ZeroVector;
+	float PrevYaw = 0.f;
+	float SmoothSpeed = 0.f;
+	float SmoothYawRate = 0.f;
+	bool bWasFalling = false;
 };
