@@ -2,7 +2,8 @@
 """KINETIC per-machine status endpoint (read only, no controls, no secrets).
 
 Serves the same card JSON the Worker Monitor app builds for this machine:
-  GET /v1/status  ->  {"machine": "<id>", "generated": "<time>", "card": {...}}
+  GET /v1/status  ->  {"machine": "<id>", "generated": "<time>", "card": {...}, "peers": {"<id>": {"reachable": true, "ms": 31, "checked": "<time>"}}}
+Optional --peer id=ip (repeatable) makes this machine also report whether other tailnet machines answer a tailscale ping (no SSH, no credentials).
 It runs a producer command (the monitor app with --print-card) and caches its output for a few seconds.
 It binds to this machine's Tailscale IP only and answers only the addresses in --allow, so nothing else can read it.
 The same script works for any machine: change --cmd (and --port) for the Xeon or the PC.
@@ -34,8 +35,43 @@ def tailscale_ip():
     return ""
 
 
+class Peers:
+    """Pings other tailnet machines in the background and remembers the last answer."""
+
+    def __init__(self, peers):
+        self.peers = peers
+        self.state = {}
+        if peers:
+            threading.Thread(target=self.loop, daemon=True).start()
+
+    def ping(self, ip):
+        for exe in TAILSCALE:
+            try:
+                out = subprocess.run([exe, "ping", "-c", "1", "--timeout", "4s", ip], capture_output=True, text=True, timeout=12)
+            except Exception:
+                continue
+            text = out.stdout + out.stderr
+            if "pong from" in text:
+                ms = 0
+                try:
+                    ms = int(float(text.split(" in ")[-1].strip().split("ms")[0]))
+                except Exception:
+                    pass
+                return True, ms
+            return False, 0
+        return False, 0
+
+    def loop(self):
+        while True:
+            for pid, ip in self.peers.items():
+                ok, ms = self.ping(ip)
+                self.state[pid] = {"reachable": ok, "ms": ms, "checked": time.strftime("%Y-%m-%d %H:%M:%S")}
+            time.sleep(15)
+
+
 class Producer:
-    def __init__(self, cmd, ttl):
+    def __init__(self, cmd, ttl, peers=None):
+        self.peers = peers
         self.cmd = shlex.split(cmd)
         self.ttl = ttl
         self.lock = threading.Lock()
@@ -49,7 +85,7 @@ class Producer:
             try:
                 out = subprocess.run(self.cmd, capture_output=True, text=True, timeout=20)
                 card = json.loads(out.stdout)
-                body = json.dumps({"machine": card.get("id", ""), "generated": time.strftime("%Y-%m-%d %H:%M:%S"), "card": card}).encode()
+                body = json.dumps({"machine": card.get("id", ""), "generated": time.strftime("%Y-%m-%d %H:%M:%S"), "card": card, "peers": dict(self.peers.state) if self.peers else {}}).encode()
                 self.body, self.at = body, time.time()
             except Exception as e:
                 if not self.body:
@@ -90,15 +126,17 @@ def main():
     ap.add_argument("--cmd", required=True, help="command that prints the card JSON")
     ap.add_argument("--port", type=int, default=8791)
     ap.add_argument("--allow", default="", help="comma separated client IPs that may read (this machine is always allowed)")
+    ap.add_argument("--peer", action="append", default=[], help="id=ip of another machine to ping, repeatable")
+    ap.add_argument("--bind", default="", help="bind address (default: this machine's Tailscale IP)")
     ap.add_argument("--ttl", type=float, default=3.0)
     a = ap.parse_args()
     while True:
-        ip = tailscale_ip()
+        ip = a.bind or tailscale_ip()
         if ip:
             break
         time.sleep(20)
     allow = set(x.strip() for x in a.allow.split(",") if x.strip()) | {ip}
-    srv = HTTPServer((ip, a.port), make_handler(Producer(a.cmd, a.ttl), allow))
+    srv = HTTPServer((ip, a.port), make_handler(Producer(a.cmd, a.ttl, Peers(dict(x.split("=", 1) for x in a.peer if "=" in x))), allow))
     print("status server on %s:%d allowing %s" % (ip, a.port, ",".join(sorted(allow))), flush=True)
     srv.serve_forever()
 

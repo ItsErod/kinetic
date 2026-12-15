@@ -20,7 +20,13 @@ const FEED: &str = "https://desktop-6mubulu.tailce0fe0.ts.net/api/status";
 const CARD_MACHINES: &[&str] = &["m1", "xeon"];
 /// Per-machine status endpoints (read only, tailnet only), tried first for machines that are not this Mac.
 /// Same URL shape for every machine, see tools/worker-monitor/status-server. Add the Xeon or the PC here later.
-const STATUS_ENDPOINTS: &[(&str, &str)] = &[("m1", "http://100.86.236.115:8791/v1/status")];
+/// (machine id, label for messages, url, peer id). With a peer id the answer is only that peer's reachability as seen by the endpoint's machine.
+/// Tried in order, so the Xeon asks itself first and then asks the M1 to ping it.
+const STATUS_SOURCES: &[(&str, &str, &str, &str)] = &[
+    ("m1", "M1 endpoint", "http://100.86.236.115:8791/v1/status", ""),
+    ("xeon", "Xeon endpoint", "http://100.80.159.53:8791/v1/status", ""),
+    ("xeon", "M1 ping", "http://100.86.236.115:8791/v1/status", "xeon"),
+];
 /// Popover width in logical pixels.
 const POP_WIDTH: f64 = 360.0;
 
@@ -126,18 +132,18 @@ fn save_memory(m: &Memory) {
     }
 }
 
-type EndpointCache = Mutex<HashMap<String, (Instant, Option<wm_core::cards::Card>)>>;
+type EndpointCache = Mutex<HashMap<String, (Instant, Option<Value>)>>;
 static ENDPOINTS: std::sync::OnceLock<EndpointCache> = std::sync::OnceLock::new();
 
-/// Reads one machine's status endpoint (cached 3 s, a failure is remembered for 8 s so a dead host never slows the popover).
-fn endpoint_card(id: &str, url: &str) -> Option<wm_core::cards::Card> {
+/// Reads one status endpoint (cached 3 s, a failure is remembered for 8 s so a dead host never slows the popover).
+fn endpoint_json(url: &str) -> Option<Value> {
     let cache = ENDPOINTS.get_or_init(|| Mutex::new(HashMap::new()));
     {
         let g = cache.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some((t, c)) = g.get(id) {
-            let ttl = if c.is_some() { 3 } else { 8 };
+        if let Some((t, v)) = g.get(url) {
+            let ttl = if v.is_some() { 3 } else { 8 };
             if t.elapsed() < Duration::from_secs(ttl) {
-                return c.clone();
+                return v.clone();
             }
         }
     }
@@ -147,11 +153,56 @@ fn endpoint_card(id: &str, url: &str) -> Option<wm_core::cards::Card> {
         .ok()
         .filter(|o| o.status.success())
         .and_then(|o| serde_json::from_slice::<Value>(&o.stdout).ok())
-        .and_then(|v| serde_json::from_value::<wm_core::cards::Card>(v["card"].clone()).ok())
-        .filter(|c| c.id == id);
+        .filter(|v| v.get("error").is_none());
     let mut g = cache.lock().unwrap_or_else(|e| e.into_inner());
-    g.insert(id.to_string(), (Instant::now(), got.clone()));
+    g.insert(url.to_string(), (Instant::now(), got.clone()));
     got
+}
+
+/// What a machine's sources said: a live card, a ping-only card (reachable or not), or nothing.
+enum Source {
+    Live(wm_core::cards::Card),
+    Ping(wm_core::cards::Card),
+    None,
+}
+
+fn from_sources(id: &str, name: &str, now: &str, failed: &mut Vec<&'static str>) -> Source {
+    for (sid, label, url, peer) in STATUS_SOURCES.iter().filter(|(sid, _, _, _)| *sid == id) {
+        let Some(v) = endpoint_json(url) else {
+            failed.push(label);
+            continue;
+        };
+        if peer.is_empty() {
+            match serde_json::from_value::<wm_core::cards::Card>(v["card"].clone()) {
+                Ok(c) if c.id == *sid => return Source::Live(c),
+                _ => failed.push(label),
+            }
+        } else if let Some(p) = v["peers"].get(*peer).filter(|p| p["reachable"].is_boolean()) {
+            let up = p["reachable"].as_bool().unwrap_or(false);
+            let note = if up {
+                format!("via M1: answers ping ({} ms), no worker data yet", p["ms"].as_u64().unwrap_or(0))
+            } else {
+                "via M1: no answer to ping".to_string()
+            };
+            let c = wm_core::cards::Card {
+                id: id.to_string(),
+                name: name.to_string(),
+                online: up,
+                worker_state: if up { "idle".to_string() } else { "no data".to_string() },
+                job: "needs status service".to_string(),
+                done_today: None,
+                queued: 0,
+                log: vec![],
+                last_result: String::new(),
+                updated: now.to_string(),
+                note,
+            };
+            return Source::Ping(c);
+        } else {
+            failed.push(label);
+        }
+    }
+    Source::None
 }
 
 /// The card for this Mac's own worker, built from local files only (used by the status endpoint, --print-card).
@@ -198,23 +249,39 @@ fn build_cards(feed: Option<Value>) -> Value {
         let card = if *id == local_id.as_str() {
             let stats = local_info.as_ref().map(|(_, qd)| wm_core::cards::scan_queue(qd, &today));
             wm_core::cards::card_from(m, stats.as_ref(), &now, None)
-        } else if let Some(c) = STATUS_ENDPOINTS.iter().find(|(eid, _)| eid == id).and_then(|(_, url)| endpoint_card(id, url)) {
-            // first choice: the machine's own status endpoint
-            mem.cards.insert(id.to_string(), (stamp.clone(), c.clone()));
-            cards_changed = true;
-            c
-        } else if m.state != "offline" {
-            // second choice: the dashboard feed
-            wm_core::cards::card_from(m, None, &now, None)
         } else {
-            // last choice: whatever was seen last, marked offline
-            let from_card = mem.cards.get(*id);
-            let from_feed = mem.machines.get(*id);
-            match (from_card, from_feed) {
-                (Some((cs, c)), Some((fs, _))) if cs >= fs => stale_card(c, cs, &now),
-                (Some((cs, c)), None) => stale_card(c, cs, &now),
-                (_, Some((seen, old))) => wm_core::cards::card_from(old, None, &now, Some(seen.as_str())),
-                _ => wm_core::cards::card_from(m, None, &now, None),
+            let mut failed: Vec<&'static str> = Vec::new();
+            match from_sources(id, &m.name, &now, &mut failed) {
+                Source::Live(c) => {
+                    // first choice: the machine's own status endpoint
+                    mem.cards.insert(id.to_string(), (stamp.clone(), c.clone()));
+                    cards_changed = true;
+                    c
+                }
+                Source::Ping(c) => c,
+                Source::None if m.state != "offline" => {
+                    // next choice: the dashboard feed
+                    wm_core::cards::card_from(m, None, &now, None)
+                }
+                Source::None => {
+                    // last choice: whatever was seen last, marked offline, or a plain list of what failed
+                    let why = if feed.is_some() {
+                        format!("{} unreachable, not in PC feed", failed.join(", "))
+                    } else {
+                        failed.push("PC feed");
+                        format!("{} unreachable", failed.join(" and "))
+                    };
+                    let from_card = mem.cards.get(*id);
+                    let from_feed = mem.machines.get(*id);
+                    let mut c = match (from_card, from_feed) {
+                        (Some((cs, c)), Some((fs, _))) if cs >= fs => stale_card(c, cs, &now),
+                        (Some((cs, c)), None) => stale_card(c, cs, &now),
+                        (_, Some((seen, old))) => wm_core::cards::card_from(old, None, &now, Some(seen.as_str())),
+                        _ => wm_core::cards::card_from(m, None, &now, None),
+                    };
+                    c.note = if c.note.starts_with("no live data") { format!("{} ({})", c.note, why) } else { why };
+                    c
+                }
             }
         };
         cards.push(card);
