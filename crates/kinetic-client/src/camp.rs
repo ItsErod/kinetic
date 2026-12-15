@@ -28,6 +28,7 @@ pub struct CampPalette {
 }
 
 impl CampPalette {
+    /// Returns the CampPalette for a given Corp.
     pub fn for_corp(corp: Corp) -> Self {
         match corp {
             Corp::Kestrel => Self {
