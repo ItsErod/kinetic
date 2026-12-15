@@ -417,7 +417,89 @@ fn toggle_popover(app: &AppHandle, icon_x: f64, icon_y: f64, icon_w: f64, icon_h
     let _ = w.set_focus();
 }
 
+/// Dot state for one machine card: working (bright), online and idle (dim), or offline (hollow).
+fn dot_for(card: &Value) -> wm_core::iconart::Dot {
+    use wm_core::iconart::Dot;
+    if card["online"].as_bool() != Some(true) {
+        return Dot::Offline;
+    }
+    match card["worker_state"].as_str().unwrap_or("") {
+        "running" | "failing" => Dot::Working,
+        _ => Dot::Idle,
+    }
+}
+
+/// Keeps the menu bar icon alive. A poller thread reads the four machine cards every 15 s. The animator thread redraws only while the
+/// M5 is working (5 frames a second); otherwise it draws one still frame when something changed and then sleeps.
+fn start_icon_animator(app: AppHandle) {
+    use wm_core::iconart::{render, Dot, H, W};
+    let states: Arc<Mutex<[Dot; 4]>> = Arc::new(Mutex::new([Dot::Offline; 4]));
+    let st = states.clone();
+    std::thread::spawn(move || {
+        let feed: Arc<Mutex<Option<(Instant, Option<Value>)>>> = Arc::new(Mutex::new(None));
+        loop {
+            let cards = build_cards(feed_cached(&feed));
+            let mut d = [Dot::Offline; 4];
+            for (i, id) in ["m1", "m5", "xeon", "pc"].iter().enumerate() {
+                if let Some(c) = cards["cards"].as_array().and_then(|a| a.iter().find(|c| c["id"] == *id)) {
+                    d[i] = dot_for(c);
+                }
+            }
+            *st.lock().unwrap_or_else(|e| e.into_inner()) = d;
+            std::thread::sleep(Duration::from_secs(15));
+        }
+    });
+    std::thread::spawn(move || {
+        let mut frame: u32 = 0;
+        let mut last: Option<([Dot; 4], bool, u32)> = None;
+        let mut templated = false;
+        loop {
+            let d = *states.lock().unwrap_or_else(|e| e.into_inner());
+            let anim = d[1] == Dot::Working;
+            if anim {
+                frame = frame.wrapping_add(1);
+            }
+            let key = (d, anim, if anim { frame } else { 0 });
+            if last != Some(key) {
+                if let Some(t) = app.tray_by_id("main") {
+                    let _ = t.set_icon(Some(Image::new_owned(render(frame, anim, d), W as u32, H as u32)));
+                    if !templated {
+                        let _ = t.set_icon_as_template(true);
+                        templated = true;
+                    }
+                }
+                last = Some(key);
+            }
+            std::thread::sleep(Duration::from_millis(if anim { 200 } else { 1000 }));
+        }
+    });
+}
+
+/// Debug: writes a contact sheet of icon frames (working frames, then still states) and exits.
+fn dump_icon_frames() {
+    use wm_core::iconart::{contact_sheet, png_encode, render, Dot};
+    let mut frames = Vec::new();
+    let mix = [Dot::Working, Dot::Working, Dot::Idle, Dot::Offline];
+    for f in [0u32, 1, 2, 3, 4, 6, 8, 10] {
+        frames.push(render(f, true, mix));
+    }
+    frames.push(render(0, false, [Dot::Idle, Dot::Idle, Dot::Idle, Dot::Offline]));
+    frames.push(render(0, false, [Dot::Offline; 4]));
+    frames.push(render(0, false, [Dot::Working, Dot::Idle, Dot::Idle, Dot::Idle]));
+    frames.push(render(0, false, [Dot::Working; 4]));
+    let (w, h, img) = contact_sheet(&frames, 4);
+    if let Ok(home) = env::var("HOME") {
+        let dir = PathBuf::from(home).join("kinetic-monitor-shots");
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("icon-frames.png"), png_encode(w, h, &img));
+    }
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--show-icon-frames") {
+        dump_icon_frames();
+        return;
+    }
     if std::env::args().any(|a| a == "--print-card") {
         match local_card() {
             Some(c) => {
@@ -437,7 +519,7 @@ fn main() {
             let show = MenuItem::with_id(app, "show", "Open full window", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
-            let icon = Image::from_bytes(include_bytes!("../../../icons/menubar-template.png"))?;
+            let icon = Image::new_owned(wm_core::iconart::render(0, false, [wm_core::iconart::Dot::Offline; 4]), wm_core::iconart::W as u32, wm_core::iconart::H as u32);
             TrayIconBuilder::with_id("main")
                 .icon(icon)
                 .icon_as_template(true)
@@ -458,6 +540,7 @@ fn main() {
                     }
                 })
                 .build(app)?;
+            start_icon_animator(app.handle().clone());
             if std::env::args().any(|a| a == "--show-popover") {
                 // Test aid: show the popover near the top right without focus, for screenshots.
                 if let Some(w) = app.get_webview_window("pop") {
