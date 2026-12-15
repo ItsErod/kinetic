@@ -6,6 +6,7 @@ use kinetic_protocol::TargetKind;
 use crate::world::CourseTarget;
 use crate::Game;
 
+/// Holds asset handles for various visual effects.
 #[derive(Resource)]
 pub struct FxAssets {
     cube: Handle<Mesh>,
@@ -17,6 +18,7 @@ pub struct FxAssets {
     line_mat: Handle<StandardMaterial>,
 }
 
+/// Component to track the remaining lifetime of an effect.
 #[derive(Component)]
 pub(crate) struct Lifetime {
     life: f32,
@@ -28,15 +30,19 @@ pub(crate) struct Drift {
     spin: f32,
 }
 
+/// Component marking entities as part of a grapple cable.
 #[derive(Component)]
 pub(crate) struct Cable;
 
+/// Component marking entities as ghost bodies.
 #[derive(Component)]
 pub(crate) struct GhostBody;
 
+/// Private component for speed line effects.
 #[derive(Component)]
 struct SpeedLine;
 
+/// Initializes visual effect assets and entities.
 pub fn boot(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -104,6 +110,7 @@ pub fn boot(
     });
 }
 
+/// Creates a glowing material with specified color and emissive properties.
 fn glow(color: Color, emissive: LinearRgba) -> StandardMaterial {
     StandardMaterial {
         base_color: color,
@@ -112,6 +119,7 @@ fn glow(color: Color, emissive: LinearRgba) -> StandardMaterial {
     }
 }
 
+/// Spawns and updates visual effects based on game state.
 pub(crate) fn draw(
     mut commands: Commands,
     mut game: ResMut<Game>,
