@@ -7,38 +7,67 @@ If you hit any, copy the error text back to me and I'll fix it.
 Goal of the test: decide whether Unreal gets you "the look" with less work than
 Godot, and whether the movement can feel as good. About 2 to 3 hours.
 
-## 1. Install (30 to 60 min, mostly downloads)
+## 1. Install with commands (30 to 60 min, mostly downloads)
 
-1. In the Epic Games Launcher (your own account, you accept Epic's terms),
-   go to Unreal Engine > Library and install **5.9**.
-2. Install **Visual Studio 2022** (Community is free) with the workload
-   **Game development with C++**. In the installer's right panel, also tick the
-   newest Windows SDK and ".NET desktop build tools" if they aren't already.
-   Unreal's own install docs list the exact parts for 5.9 if anything is missing.
-3. Update your GPU driver. Lumen hardware ray tracing needs a DX12 card with
-   ray tracing (RTX 20 series or newer, or RX 6000 or newer).
+Run these in PowerShell or Terminal. Each installer shows its own license, and
+accepting it is your call, so the commands leave that prompt to you.
 
-## 2. Open the project (10 to 20 min)
+```powershell
+winget install --id EpicGames.EpicGamesLauncher -e
+winget install --id Microsoft.VisualStudio.2022.Community -e --override "--add Microsoft.VisualStudio.Workload.NativeGame --includeRecommended --passive --wait"
+```
 
-1. Pull the branch `claude/project-thread-rglbyy` and find `ue5/Kinetic`.
-2. Double click `Kinetic.uproject`. It will say the Kinetic module is missing
-   and ask to rebuild. Click **Yes**.
-   - If the rebuild fails, right click `Kinetic.uproject` > **Generate Visual
-     Studio project files**, open `Kinetic.sln`, set the config to
-     **Development Editor**, and build. The error list shows what broke. Send it
-     to me.
-3. First launch compiles shaders for a while. Let it finish.
+- Unreal 5.9 itself has no winget package. Install it from the Launcher:
+  Unreal Engine > Library > plus button > 5.9 > Install. You said you're
+  already downloading it, so this may be done.
+- If the build in step 2 says it wants a different Visual Studio or MSVC
+  version, it prints the exact one. Install that one and run the build again.
+- Update your GPU driver. Lumen hardware ray tracing wants RTX 20 series or
+  newer, or RX 6000 or newer. Older cards fall back to software Lumen.
+
+## 2. Build and play (one command)
+
+From the repo, on branch `claude/project-thread-rglbyy`:
+
+```powershell
+cd ue5\Kinetic
+.\build-and-play.bat
+```
+
+That builds the C++ and opens the game in a window. No editor steps needed: the
+game mode spawns the grey box course, a sun, sky, sky light and fog into an empty
+engine map, and drops you in facing the wall run corridor.
+
+- If Unreal isn't in `C:\Program Files\Epic Games\UE_5.9`, run
+  `set UE_ROOT=D:\your\path\UE_5.9` first (in cmd), or
+  `$env:UE_ROOT="D:\your\path\UE_5.9"` (in PowerShell).
+- The raw build command, if you or another session want to run it by hand:
+
+```bat
+"C:\Program Files\Epic Games\UE_5.9\Engine\Build\BatchFiles\Build.bat" KineticEditor Win64 Development -Project="FULL\PATH\TO\ue5\Kinetic\Kinetic.uproject" -WaitMutex
+```
+
+- Play without the editor afterwards:
+
+```bat
+"C:\Program Files\Epic Games\UE_5.9\Engine\Binaries\Win64\UnrealEditor.exe" "FULL\PATH\TO\ue5\Kinetic\Kinetic.uproject" -game -windowed -ResX=1600 -ResY=900
+```
+
+- The first start compiles shaders, which can take 10 to 30 minutes. Later
+  starts are quick.
+- If the build fails, send me the error lines and I'll fix them.
+- If the window opens but you see only black or grey with no course, the empty
+  engine map I picked may not exist in 5.9. Open the editor instead
+  (double click `Kinetic.uproject`), do **File > New Level > Empty Level**,
+  and press **Play**. The game mode builds everything there too.
 
 ## 3. Movement test (30 min)
 
-1. **File > New Level > Basic**. Delete the default floor.
-2. In the **Place Actors** panel search for **KineticTestCourse**, drag it in and
-   set its location to 0, 0, 0. Move the PlayerStart near the middle, a bit
-   above the floor.
-3. Press **Play**. The game mode is set in the project, so you should spawn as
-   the Kinetic character with a placeholder grey gun.
-4. Try each move. The course has a long wall-run corridor, low and high vault
-   blocks, two mantle ledges, a slide ramp and a target range.
+To quit the game window, press the backtick key and type `quit`, or press Alt+F4.
+Inside the editor's Play mode, Shift+F1 frees the mouse and Esc stops playing.
+
+Try each move. The course has a long wall-run corridor, low and high vault
+blocks, two mantle ledges, a slide ramp and a target range.
 
 | Move | How | What should happen |
 |---|---|---|
@@ -59,7 +88,10 @@ If something is backwards, these are switches on the character (see step 5):
 
 ## 4. The look test (45 to 60 min): this is the real decision
 
-1. New level, **File > New Level > Basic** again (it has a sky and sun).
+1. Open the editor (double click `Kinetic.uproject`), then **File > New Level >
+   Basic** (it has a sky and sun, so the game mode won't add another). Delete its
+   **Floor**, because the test course brings its own floor when you press Play.
+   Build your room at least 80 m out along X so it sits clear of the course.
 2. Turn on **Modeling Mode** (top toolbar mode dropdown). Use **Box** to block out
    one room: floor, four walls, a ceiling, and one big window cut out of a wall
    (draw a box through the wall and use **Boolean > Subtract**).
@@ -69,7 +101,8 @@ If something is backwards, these are switches on the character (see step 5):
 4. Rotate the **DirectionalLight** so sunlight comes through the window. Watch
    the light bounce off the floor onto the ceiling. That bounce is Lumen, and
    you get it with no light baking.
-5. Drop the KineticTestCourse or just a PlayerStart in the room and run around.
+5. Drop a **PlayerStart** inside the room, press **Play** and run around. Save the
+   level (Ctrl+S) so you keep it. It stays on your PC, not in git.
 
 What to look for, compared to Godot:
 - Does the room look "real" with zero tuning? Bounce light, soft shadows,

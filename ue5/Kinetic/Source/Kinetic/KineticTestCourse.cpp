@@ -54,6 +54,7 @@ AKineticTestCourse::AKineticTestCourse()
 	PrimaryActorTick.bCanEverTick = false;
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	Root->SetMobility(EComponentMobility::Movable);
 	SetRootComponent(Root);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -61,6 +62,7 @@ AKineticTestCourse::AKineticTestCourse()
 	for (const FCourseBlock& B : CourseBlocks)
 	{
 		UStaticMeshComponent* Mesh = CreateDefaultSubobject<UStaticMeshComponent>(B.Name);
+		Mesh->SetMobility(EComponentMobility::Movable);
 		Mesh->SetupAttachment(Root);
 		if (CubeMesh.Succeeded())
 		{

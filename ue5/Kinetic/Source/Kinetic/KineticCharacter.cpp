@@ -198,6 +198,9 @@ void AKineticCharacter::PawnClientRestart()
 				Sub->AddMappingContext(InputContext, 0);
 			}
 		}
+		// Lock the mouse to the game so it plays without clicking into the window first.
+		PC->SetInputMode(FInputModeGameOnly());
+		PC->SetShowMouseCursor(false);
 	}
 }
 
