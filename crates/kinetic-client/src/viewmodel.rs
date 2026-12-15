@@ -342,6 +342,7 @@ fn arms_transform(cfg: &ViewmodelFeel) -> Transform {
     }
 }
 
+/// Spawns a new weapon entity and returns its ID.
 fn spawn_weapon(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
@@ -368,6 +369,7 @@ fn spawn_weapon(
     root
 }
 
+/// Calculates local transform for each segment of the weapon display.
 fn segment_transform(digit: u8, bit: u8) -> Transform {
     let x = -0.09 + digit as f32 * 0.026;
     let (y, z) = match bit {
@@ -399,6 +401,7 @@ fn aim_rotation(yaw: f32, pitch: f32, roll: f32) -> Quat {
     Quat::from_axis_angle(look, roll) * aimed
 }
 
+/// Returns camo color based on name.
 fn camo(name: &str) -> Color {
     match name {
         "night_ops" => Color::srgb(0.55, 0.61, 0.68),
@@ -408,6 +411,7 @@ fn camo(name: &str) -> Color {
     }
 }
 
+/// Converts PoseDef to Pose.
 fn pose_of(def: &PoseDef) -> Pose {
     Pose {
         pos: Vec3::from_array(def.offset),
