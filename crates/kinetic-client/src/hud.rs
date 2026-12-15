@@ -399,6 +399,7 @@ pub(crate) fn draw(
     }
 }
 
+/// Formats time in minutes and seconds.
 fn format_time(seconds: f32) -> String {
     let seconds = seconds.max(0.0);
     let mins = (seconds / 60.0) as u32;
@@ -428,6 +429,7 @@ fn zone_banner(pos: Vec3) -> &'static str {
         "HUB"
     }
 }
+/// Provides station hint based on player position.
 fn station_hint(pos: Vec3) -> Option<&'static str> {
     if pos.x > 4.0 && pos.x < 8.5 && pos.z > 6.0 && pos.z < 11.0 {
         Some("GUNSMITH WORKBENCH  //  nanobot assembly lands in v0.2.0")
