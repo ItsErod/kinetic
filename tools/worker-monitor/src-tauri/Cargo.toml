@@ -11,6 +11,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+wm-core = { path = "../core" }
 sysinfo = "0.33"
 chrono = "0.4"
 base64 = "0.22"
@@ -26,3 +27,5 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+[workspace]

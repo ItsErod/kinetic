@@ -2,7 +2,7 @@
 
 use std::fs;
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub fn apply_priority() {
     let _ = std::process::Command::new("/usr/sbin/taskpolicy")
@@ -11,7 +11,7 @@ pub fn apply_priority() {
 }
 
 pub fn ensure_autostart(enabled: bool) {
-    let path = dirs::home_dir().unwrap_or_else(|| Path::new("/").to_path_buf())
+    let path = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| Path::new("/").to_path_buf())
         .join("Library/LaunchAgents/dev.erod.kinetic.workermonitor.plist");
 
     if enabled {
@@ -45,8 +45,9 @@ pub fn ensure_autostart(enabled: bool) {
         );
 
         if !path.exists() || fs::read_to_string(&path).unwrap_or_default() != plist_content {
-            let mut file = fs::File::create(&path).unwrap_or_else(|_| panic!("Failed to create plist file"));
-            writeln!(file, "{}", plist_content).unwrap_or_else(|_| panic!("Failed to write to plist file"));
+            if let Ok(mut file) = fs::File::create(&path) {
+                let _ = writeln!(file, "{}", plist_content);
+            }
         }
     } else {
         let _ = fs::remove_file(&path);

@@ -91,11 +91,13 @@ pub fn load() -> Config {
     cfg
 }
 
-/// Returns the hub URL for the current platform.
-pub fn hub_url(&self) -> &str {
-    if cfg!(target_os = "macos") {
-        &self.hub_url_mac
-    } else {
-        &self.hub_url_win
+impl Config {
+    /// Returns the hub URL for the current platform.
+    pub fn hub_url(&self) -> &str {
+        if cfg!(target_os = "macos") {
+            &self.hub_url_mac
+        } else {
+            &self.hub_url_win
+        }
     }
 }

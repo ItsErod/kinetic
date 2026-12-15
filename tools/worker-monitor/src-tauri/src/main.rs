@@ -2,6 +2,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod autostart;
+#[cfg(target_os = "macos")]
+mod autostart_mac;
 mod collect;
 mod config;
 mod control;
