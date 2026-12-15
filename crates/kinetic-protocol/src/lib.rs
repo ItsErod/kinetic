@@ -5,11 +5,17 @@
 
 #![deny(warnings)]
 
+/// Contains map-related definitions and functions.
 pub mod map;
+/// Handles network communication messages.
 pub mod net;
+/// Manages ghost runs and leaderboard entries.
 pub mod run;
+/// Stores user settings and keybindings.
 pub mod settings;
+/// Defines viewmodel feels and keyframes.
 pub mod viewmodel;
+/// Describes weapons and their fire modes.
 pub mod weapon;
 
 pub use map::{
