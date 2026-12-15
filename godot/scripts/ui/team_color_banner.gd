@@ -1,11 +1,17 @@
+## This script manages and displays banners for two teams in a 3D scene.
 extends Node3D
 
+## Holds the red banner instance.
 @onready var banner_red := MeshInstance3D.new()
+## Holds the blue banner instance.
 @onready var banner_blue := MeshInstance3D.new()
 
+## Defines the color for the red team.
 const RED_COLOR := Color(1.0, 0.25, 0.2)
+## Defines the color for the blue team.
 const BLUE_COLOR := Color(0.25, 0.55, 1.0)
 
+## Initializes the banners and sets up signal connections.
 func _ready() -> void:
 	# Create red banner
 	banner_red.mesh = create_quad_mesh(Vector2(10, 1), Vector2(-5, -0.5))
@@ -27,6 +33,7 @@ func _ready() -> void:
 		if player.has_method("_on_team_changed"):
 			player.connect("_on_team_changed", Callable(_on_team_changed))
 
+## Creates a quad mesh with specified size and position.
 func create_quad_mesh(size: Vector2, position: Vector2) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var array := []
@@ -54,6 +61,7 @@ func create_quad_mesh(size: Vector2, position: Vector2) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, [array])
 	return mesh
 
+## Handles team change events to show/hide the appropriate banner.
 func _on_team_changed(team: String) -> void:
 	banner_red.visible = team == "red"
 	banner_blue.visible = team == "blue"
