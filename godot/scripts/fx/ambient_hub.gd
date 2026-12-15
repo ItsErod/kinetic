@@ -1,7 +1,10 @@
+## Initializes and configures an ambient light in a 3D scene.
 extends Node3D
 
+## Holds the reference to the directional light node.
 @onready var ambient_light: DirectionalLight3D = $DirectionalLight3D
 
+## Sets up the ambient light when the node is ready.
 func _ready() -> void:
 	if not ambient_light:
 		return
