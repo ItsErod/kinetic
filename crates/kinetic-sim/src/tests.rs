@@ -611,6 +611,7 @@ fn score_map() -> MapDef {
     map
 }
 
+/// Initializes the simulation and optionally shoots a projectile.
 fn start_and_finish(sim: &mut Simulation, shoot: bool) {
     sim.player.pos = Vec3::new(0.0, 0.05, 1.2);
     sim.tick(&PlayerInput::default());
