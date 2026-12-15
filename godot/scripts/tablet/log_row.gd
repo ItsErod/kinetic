@@ -1,15 +1,24 @@
+## A control node for displaying an entry with details like ID, title, author, date, and lock status.
 extends Control
 
+## Holds the data dictionary of the entry to be displayed.
 @export var entry: Dictionary = {}
+## Indicates whether the entry is locked.
 @export var locked: bool = false
 
+## Label for displaying the entry's ID.
 @onready var label_id := Label.new()
+## Label for displaying the entry's title.
 @onready var label_title := Label.new()
+## Label for displaying the entry's author.
 @onready var label_author := Label.new()
+## Label for displaying the entry's date.
 @onready var label_date := Label.new()
 @onready var lock_label := Label.new()
+## ColorRect used as a visual indicator for the entry's collection.
 @onready var collection_bar := ColorRect.new()
 
+## Initializes the control node by setting its size and adding child nodes.
 func _ready() -> void:
 	set_size(Vector2(1280, 80))
 	
@@ -52,6 +61,7 @@ func _ready() -> void:
 	lock_label.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
 	lock_label.rect_position = Vector2(150, 10)
 
+## Sets up the entry display based on the provided data and lock status.
 func setup(entry: Dictionary, locked: bool) -> void:
 	self.entry = entry
 	self.locked = locked
