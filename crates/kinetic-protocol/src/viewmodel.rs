@@ -170,6 +170,7 @@ pub struct ReloadDef {
     pub rack_kick: f32,
 }
 
+/// Holds inspect-specific parameters for the viewmodel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InspectDef {
     pub duration: f32,
