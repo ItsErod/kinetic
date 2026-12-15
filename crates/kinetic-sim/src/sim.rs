@@ -173,6 +173,7 @@ impl Default for Gauntlet {
     }
 }
 
+/// A simple random number generator used within the simulation.
 #[derive(Clone, Debug)]
 struct Rng(u32);
 
