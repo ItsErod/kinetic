@@ -568,8 +568,8 @@ bool AKineticCharacter::WallCheck(bool bLatching, FVector& OutNormal, UPrimitive
 		}
 		if (bWallRunNeedsTag)
 		{
-			const AActor* Owner = Comp->GetOwner();
-			if (!Comp->ComponentHasTag(TEXT("wallrun")) && !(Owner && Owner->ActorHasTag(TEXT("wallrun"))))
+			const AActor* HitOwner = Comp->GetOwner();
+			if (!Comp->ComponentHasTag(TEXT("wallrun")) && !(HitOwner && HitOwner->ActorHasTag(TEXT("wallrun"))))
 			{
 				continue;
 			}
