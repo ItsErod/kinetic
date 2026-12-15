@@ -582,6 +582,7 @@ fn facility_spawn_reaches_the_launch_gate() {
     );
 }
 
+/// Function to create a score map for testing.
 fn score_map() -> MapDef {
     let mut map = empty_map();
     map.solids.push(solid((-4.0, -1.0, -2.0), (4.0, 0.0, 12.0)));
