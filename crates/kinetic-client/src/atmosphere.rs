@@ -314,11 +314,14 @@ impl Panorama {
 
 /// Cosine-weighted diffuse convolution or GGX specular prefilter samples.
 fn filter_samples(diffuse: bool, mip: u32, mip_count: u32) -> Vec<Vec3> {
+    // Skips filtering if not diffuse and at base mip level.
     if !diffuse && mip == 0 {
         return Vec::new();
     }
     let count = if diffuse { 64_u32 } else { 32_u32 };
+    // Calculates roughness based on current mip level.
     let roughness = mip as f32 / (mip_count - 1).max(1) as f32;
+    // Computes alpha squared from roughness for specular calculations.
     let alpha_squared = roughness.powi(4);
     (0..count)
         .filter_map(|i| {
@@ -412,18 +415,21 @@ pub fn height_fog(commands: &mut Commands, images: &mut Assets<Image>) {
 
 /// Defines the size of the cube map faces.
 fn overcast_sky() -> Image {
+    // Defines the size of the cube map faces for overcast sky.
     let size = 64;
     let mut pixels = Vec::with_capacity(size * size * 6 * 4);
     for face in 0..6 {
         for y in 0..size {
             for x in 0..size {
                 let d = cube_direction(face, x as u32, y as u32, size as u32);
+                // Calculates high value based on y component of direction.
                 let high = d.y.max(0.0).sqrt();
                 let clouds =
                     ((d.x * 8.0 + (d.z * 5.0).sin()).sin() * (d.z * 7.0 + d.y * 4.0).cos() * 0.5
                         + 0.5)
                         * 0.08;
 
+                // Defines color below horizon for sky.
                 let below = Vec3::new(0.02, 0.02, 0.03);
 
                 let gradient = [
@@ -470,6 +476,7 @@ mod tests {
 
     #[test]
     fn panorama_wraps_longitude_and_clamps_poles() {
+        // Tests panorama sampling behavior around poles and longitude wrap.
         let panorama = Panorama {
             width: 4,
             height: 2,
