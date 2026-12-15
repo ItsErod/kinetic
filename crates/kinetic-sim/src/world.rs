@@ -25,10 +25,12 @@ pub struct Slope {
 }
 
 impl Slope {
+    /// Checks if the given xz coordinates are within the slope's bounds.
     pub fn contains_xz(&self, x: f32, z: f32) -> bool {
         x >= self.x_min && x <= self.x_max && z >= self.z_min && z <= self.z_max
     }
 
+    /// Calculates the height of the slope at a given z coordinate.
     pub fn height(&self, z: f32) -> f32 {
         let span = (self.z_max - self.z_min).max(0.001);
         let t = ((z - self.z_min) / span).clamp(0.0, 1.0);
@@ -48,6 +50,7 @@ impl Slope {
         }
     }
 
+    /// Represents a target with various attributes including health and position.
     pub fn normal(&self) -> Vec3 {
         let dz = self.z_max - self.z_min;
         let dy = self.y_at_z_max - self.y_at_z_min;
@@ -77,6 +80,7 @@ pub struct Target {
 }
 
 impl Target {
+    /// Determines if the target counts as a miss based on hit status and kind.
     pub fn counts_as_miss(&self) -> bool {
         if self.hit {
             return false;
@@ -115,6 +119,7 @@ pub struct World {
 }
 
 impl World {
+    /// Creates a World instance from a MapDef definition.
     pub fn from_map(map: &MapDef) -> Self {
         let v = |p: kinetic_protocol::Vec3| Vec3::new(p.x, p.y, p.z);
         Self {
@@ -190,6 +195,7 @@ impl World {
         }
     }
 
+    /// Performs a raycast against solid objects in the world.
     pub fn raycast(&self, origin: Vec3, dir: Vec3, max_t: f32) -> Option<RayHit> {
         let mut best: Option<RayHit> = None;
         for (index, solid) in self.solids.iter().enumerate() {
@@ -263,6 +269,7 @@ impl World {
         best
     }
 
+    /// Finds the highest slope under a given position.
     pub fn slope_under(&self, pos: Vec3) -> Option<&Slope> {
         let mut best: Option<&Slope> = None;
         let mut best_h = f32::MIN;
@@ -279,6 +286,7 @@ impl World {
         best
     }
 
+    /// Checks if a point overlaps with any solid objects in the world.
     pub fn overlaps(&self, feet: Vec3, half_h: f32) -> bool {
         let center = feet + Vec3::new(0.0, half_h, 0.0);
         let half = Vec3::new(PLAYER_RADIUS, half_h, PLAYER_RADIUS);
