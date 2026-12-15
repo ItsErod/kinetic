@@ -1,11 +1,15 @@
+## A node representing a TV wall with a frame and screen.
 extends Node3D
 
+## Holds the size of the TV.
 @export var size: Vector2 = Vector2(1.0, 0.5)
 
+## Initializes the TV by building its components and adding it to a group.
 func _ready() -> void:
 	build(size)
 	add_to_group("wall_tv")
 
+## Builds the TV's frame and screen based on the given size.
 func build(size: Vector2) -> void:
 	# Create the frame box
 	var frame := MeshInstance3D.new()
@@ -19,6 +23,7 @@ func build(size: Vector2) -> void:
 	screen.material_override = create_screen_material()
 	add_child(screen)
 
+## Creates a mesh for the TV's frame.
 func create_frame_mesh(size: Vector2) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var vertices := PackedVector3Array([
@@ -46,6 +51,7 @@ func create_frame_mesh(size: Vector2) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
+## Creates a material for the TV's frame.
 func create_frame_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader_code = """
@@ -58,6 +64,7 @@ void fragment() {
 """
 	return material
 
+## Creates a mesh for the TV's screen quad.
 func create_screen_quad_mesh(size: Vector2) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var vertices := PackedVector3Array([
@@ -85,6 +92,7 @@ func create_screen_quad_mesh(size: Vector2) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
+## Creates a material for the TV's screen.
 func create_screen_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader_code = """
