@@ -26,6 +26,7 @@ pub struct SoundBank {
 }
 
 impl SoundBank {
+    /// Loads audio sources into the assets and returns a SoundBank instance.
     pub fn load(assets: &mut Assets<AudioSource>) -> Self {
         Self {
             shot: assets.add(source(gunshot(false))),
