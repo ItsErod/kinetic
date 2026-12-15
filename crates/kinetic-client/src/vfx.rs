@@ -393,6 +393,7 @@ fn spawn_span(
     ));
 }
 
+/// Ends the look_dir function.
 fn look_dir(yaw: f32, pitch: f32) -> Vec3 {
     let cp = pitch.cos();
     Vec3::new(yaw.sin() * cp, pitch.sin(), yaw.cos() * cp)
