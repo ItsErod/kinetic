@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding jobs</title>
+<style>
+:root{--bg:#0b0c0e;--panel:#111317;--line:#23262d;--text:#d7dade;--dim:#7c828c;--green:#3ccf6e;--amber:#e5a33b;--red:#e0303a;--blue:#2f7bff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:ui-monospace,'SF Mono',Menlo,'Cascadia Mono',Consolas,monospace;font-size:13px;line-height:1.45}
+header{display:flex;align-items:baseline;gap:14px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header .brand{letter-spacing:.12em;font-weight:700;font-size:12px}
+header .sub{color:var(--dim);font-size:11px}
+main{max-width:1100px;margin:0 auto;padding:14px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+h2{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700}
+label{display:block;color:var(--dim);font-size:11px;margin:8px 0 3px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:160px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}.checks label{display:flex;align-items:center;gap:5px;margin:0;color:var(--text)}.checks input{width:auto}
+button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--dim)}button.go{border-color:#1f5a37;color:var(--green)}button.bad{border-color:#6b1c21;color:var(--red)}button.pri{border-color:#1b3f80;color:var(--blue)}
+button:disabled{opacity:.4;cursor:default}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.msg{color:var(--amber);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{color:var(--dim);font-weight:400;text-align:left;font-size:11px;padding:3px 6px;border-bottom:1px solid var(--line)}
+td{padding:5px 6px;border-bottom:1px solid #1a1d22;vertical-align:top}
+tr.job{cursor:pointer}tr.job:hover{background:#15181d}
+.pill{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill.queued{color:var(--blue);border-color:#1b3f80}.pill.running{color:var(--green);border-color:#1f5a37}.pill.review{color:var(--amber);border-color:#5c4519}
+.pill.approved{color:var(--green);border-color:#1f5a37}.pill.failed,.pill.rejected{color:var(--red);border-color:#6b1c21}.pill.cancelled{color:var(--dim)}
+.dim{color:var(--dim)}
+.machines{display:flex;gap:8px;flex-wrap:wrap}.mach{border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:5px;padding:5px 9px;min-width:150px}.mach.on{border-left-color:var(--green)}
+pre{margin:0;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:auto;max-height:520px;white-space:pre;font-size:12px}
+.diff .a{color:var(--green)}.diff .d{color:var(--red)}.diff .h{color:var(--blue)}.diff .f{color:var(--amber);font-weight:700}
+.back{margin-bottom:8px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin-bottom:8px}.kv .k{color:var(--dim)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{border-color:var(--blue);color:var(--blue)}
+.hide{display:none}
+</style></head><body>
+<header><span class="brand">CODING JOBS</span><span class="sub" id="sub">loading</span></header>
+<main id="main"></main>
+<script>
+"use strict";
+var S = { state: null, view: "list", jobId: null, detail: null, msg: "", busy: false };
+function h(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== false && attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+  }
+  (kids || []).forEach(function (c) { if (c === null || c === undefined) return; e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+  return e;
+}
+function api(method, path, body) {
+  var o = { method: method, headers: { "X-CJ-Client": "1" } };
+  if (body !== undefined) { o.body = JSON.stringify(body); o.headers["Content-Type"] = "application/json"; }
+  return fetch(path, o).then(function (r) { return r.json(); });
+}
+function load() {
+  return api("GET", "/api/state").then(function (s) { S.state = s; if (S.view === "job") return api("GET", "/api/jobs/" + S.jobId).then(function (d) { S.detail = d; }); }).then(render).catch(function () { document.getElementById("sub").textContent = "server not reachable"; });
+}
+var form = { project: "", newName: "", brief: "", verify: "", files: "", context: "", size: "any", machines: { m1: true, m5: true, xeon: true, pc: true } };
+function pill(s) { return h("span", { class: "pill " + s }, [s]); }
+function diffEl(text) {
+  var pre = h("pre", { class: "diff" });
+  (text || "").split("\n").forEach(function (l) {
+    var c = "";
+    if (l.indexOf("diff --git") === 0) c = "f"; else if (l.indexOf("@@") === 0) c = "h"; else if (l.charAt(0) === "+" && l.indexOf("+++") !== 0) c = "a"; else if (l.charAt(0) === "-" && l.indexOf("---") !== 0) c = "d";
+    pre.appendChild(h("span", { class: c }, [l + "\n"]));
+  });
+  return pre;
+}
+function field(label, el) { return h("div", null, [h("label", null, [label]), el]); }
+function renderForm() {
+  var st = S.state, projects = st.projects, names = Object.keys(projects);
+  if (!form.project) form.project = names.length ? names[0] : "__new";
+  var sel = h("select", { onchange: function (e) { form.project = e.target.value; var p = projects[form.project]; if (p && !form.verify) form.verify = ""; render(); } });
+  names.forEach(function (n) { var o = h("option", { value: n }, [projects[n].label || n]); if (n === form.project) o.selected = true; sel.appendChild(o); });
+  var on = h("option", { value: "__new" }, ["New project from scratch"]); if (form.project === "__new") on.selected = true; sel.appendChild(on);
+  var kids = [h("h2", null, ["Submit a job"]), field("Project", sel)];
+  if (form.project === "__new") kids.push(field("New project name", h("input", { value: form.newName, oninput: function (e) { form.newName = e.target.value; }, placeholder: "for example scratch" })));
+  var proj = projects[form.project];
+  if (proj && proj.notes) kids.push(h("div", { class: "dim" }, [proj.notes + (proj.safe_verify_only ? " (verify limited to syntax checks and unit tests, no network)" : "")]));
+  var brief = h("textarea", { oninput: function (e) { form.brief = e.target.value; }, placeholder: "What should be built or changed? Be specific about files and behavior." }); brief.value = form.brief;
+  kids.push(field("Brief", brief));
+  kids.push(h("div", { class: "row" }, [
+    field("Verify command (runs in the job folder, no network)", h("input", { value: form.verify, oninput: function (e) { form.verify = e.target.value; }, placeholder: "python3 hello.py" })),
+    field("Files to look at (comma separated, optional)", h("input", { value: form.files, oninput: function (e) { form.files = e.target.value; }, placeholder: "src/main.py, README.md" })),
+    field("Model size", (function () { var s = h("select", { onchange: function (e) { form.size = e.target.value; } }); [["any", "Any worker"], ["small", "Small model is fine"], ["big", "Needs the big model"]].forEach(function (o) { var x = h("option", { value: o[0] }, [o[1]]); if (form.size === o[0]) x.selected = true; s.appendChild(x); }); return s; })())
+  ]));
+  var ctx = h("textarea", { oninput: function (e) { form.context = e.target.value; }, placeholder: "Optional. Paste existing code or notes the worker should see, for projects with no repo." }); ctx.value = form.context; ctx.style.minHeight = "50px";
+  kids.push(field("Extra context (optional)", ctx));
+  var checks = h("div", { class: "checks" });
+  Object.keys(st.machine_names).forEach(function (m) {
+    var cb = h("input", { type: "checkbox", onchange: function (e) { form.machines[m] = e.target.checked; } }); cb.checked = !!form.machines[m];
+    checks.appendChild(h("label", null, [cb, st.machine_names[m]]));
+  });
+  kids.push(h("label", null, ["Machines allowed"])); kids.push(checks);
+  kids.push(h("div", { class: "actions" }, [h("button", { class: "go", disabled: S.busy ? "disabled" : false, onclick: submit }, ["Submit job"]), h("span", { class: "msg" }, [S.msg])]));
+  return h("section", null, kids);
+}
+function submit() {
+  var body = { project: form.project === "__new" ? "" : form.project, new_project: form.project === "__new" ? form.newName : "", brief: form.brief, verify: form.verify,
+    files: form.files.split(",").map(function (x) { return x.trim(); }).filter(Boolean), context: form.context, size: form.size,
+    machines: Object.keys(form.machines).filter(function (m) { return form.machines[m]; }) };
+  if (form.project === "__new" && !form.newName.trim()) { S.msg = "Name the new project first."; return render(); }
+  S.busy = true; render();
+  api("POST", "/api/jobs", body).then(function (r) {
+    S.busy = false;
+    if (r.error) { S.msg = r.error; return render(); }
+    S.msg = "Submitted " + r.id; form.brief = ""; form.context = ""; form.files = ""; if (form.project === "__new") { form.project = ""; form.newName = ""; }
+    load();
+  });
+}
+function renderMachines() {
+  var st = S.state, box = h("div", { class: "machines" }), nowMs = Date.now();
+  Object.keys(st.machine_names).forEach(function (m) {
+    var v = st.machines[m], on = false, txt = "never seen";
+    if (v) { var age = (new Date().getTime() / 1000) - v.at_ts; on = age < 180; txt = (on ? "online" : "last seen " + v.at) + (v.job ? ", doing " + v.job : (on ? ", idle" : "")); }
+    box.appendChild(h("div", { class: "mach" + (on ? " on" : "") }, [h("div", null, [st.machine_names[m]]), h("div", { class: "dim" }, [txt]), h("div", { class: "dim" }, [v && v.model ? v.model : ""])]));
+  });
+  return h("section", null, [h("h2", null, ["Workers"]), box]);
+}
+function renderList() {
+  var st = S.state, rows = st.jobs.map(function (j) {
+    return h("tr", { class: "job", onclick: function () { S.view = "job"; S.jobId = j.id; S.detail = null; S.msg = ""; load(); } }, [
+      h("td", null, [j.id]), h("td", null, [pill(j.status)]), h("td", null, [(st.projects[j.project] || {}).label || j.project]),
+      h("td", null, [j.title]), h("td", { class: "dim" }, [j.claimed_by || (j.machines || []).join(" ")]), h("td", { class: "dim" }, [j.note || ""]), h("td", { class: "dim" }, [j.created])]);
+  });
+  var t = h("table", null, [h("tr", null, ["Job", "State", "Project", "Brief", "Machine", "Note", "Created"].map(function (x) { return h("th", null, [x]); }))].concat(rows));
+  return h("section", null, [h("h2", null, ["Queue"]), st.jobs.length ? t : h("div", { class: "dim" }, ["No jobs yet."])]);
+}
+function act(path, body, confirmText) {
+  if (confirmText && !window.confirm(confirmText)) return;
+  S.busy = true; S.msg = "Working..."; render();
+  api("POST", path, body || {}).then(function (r) { S.busy = false; S.msg = r.message || r.error || (r.ok ? "Done." : ""); load(); });
+}
+function renderJob() {
+  var d = S.detail, st = S.state;
+  if (!d) return h("section", null, [h("div", { class: "dim" }, ["Loading..."])]);
+  if (d.error) return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; render(); } }, ["Back"]), h("div", null, [d.error])]);
+  var res = d.result || {}, id = d.id, p = (st.projects[d.project] || {});
+  var tabs = ["Diff", "Files", "Verify", "Log"], cur = S.tab || "Diff";
+  var kv = h("div", { class: "kv" }, [
+    h("span", { class: "k" }, ["Project"]), h("span", null, [p.label || d.project]),
+    h("span", { class: "k" }, ["State"]), h("span", null, [pill(d.status), " " + (d.note || "")]),
+    h("span", { class: "k" }, ["Machine"]), h("span", null, [(d.claimed_by || "none yet") + (res.model ? " with " + res.model : "")]),
+    h("span", { class: "k" }, ["Verify"]), h("span", null, [(d.verify || "none") + (d.verify_ok === true ? "  PASSED" : d.verify_ok === false ? "  FAILED" : "")]),
+    h("span", { class: "k" }, ["Changed"]), h("span", null, [(res.changed || []).join(", ") || "nothing yet"]),
+    h("span", { class: "k" }, ["Branch"]), h("span", null, [d.branch || ((p.remote ? "job/" + id + " (pushed on approve)" : "job/" + id + " (local only on approve)"))])
+  ]);
+  var bar = h("div", { class: "actions" }, [
+    h("button", { class: "go", disabled: d.status === "review" && !S.busy ? false : "disabled", onclick: function () { act("/api/jobs/" + id + "/approve", {}, "Commit this patch to branch job/" + id + (p.remote ? " and push only that branch?" : " (local only)?")); } }, ["Approve"]),
+    h("a", { href: "/api/jobs/" + id + "/patch" }, [h("button", null, ["Download patch"])]),
+    h("a", { href: "/api/jobs/" + id + "/zip" }, [h("button", null, ["Download zip"])]),
+    h("button", { class: "bad", disabled: ["review", "failed", "queued"].indexOf(d.status) >= 0 ? false : "disabled", onclick: function () { act("/api/jobs/" + id + "/reject", {}); } }, ["Reject"]),
+    h("button", { disabled: ["queued", "running"].indexOf(d.status) >= 0 ? false : "disabled", onclick: function () { act("/api/jobs/" + id + "/cancel", {}); } }, ["Cancel"]),
+    h("button", { class: "pri", disabled: ["failed", "rejected", "cancelled", "review"].indexOf(d.status) >= 0 ? false : "disabled", onclick: function () { act("/api/jobs/" + id + "/requeue", {}); } }, ["Run again"]),
+    h("span", { class: "msg" }, [S.msg])
+  ]);
+  var tb = h("div", { class: "tabs" }, tabs.map(function (t) { return h("button", { class: t === cur ? "on" : "", onclick: function () { S.tab = t; render(); } }, [t]); }));
+  var body;
+  if (cur === "Diff") body = d.patch ? diffEl(d.patch) : h("div", { class: "dim" }, ["No diff yet."]);
+  else if (cur === "Files") body = h("pre", null, [(res.stat || "") + "\n" + (res.changed || []).join("\n")]);
+  else if (cur === "Verify") body = h("pre", null, [d.verify_output || "No verify output."]);
+  else body = h("pre", null, [d.log || ""]);
+  return h("section", null, [h("button", { class: "back", onclick: function () { S.view = "list"; S.msg = ""; load(); } }, ["Back to queue"]),
+    h("h2", null, [id + "  " + d.title]), kv,
+    h("h2", null, ["What was asked"]), h("pre", { style: "max-height:160px;white-space:pre-wrap" }, [d.brief]),
+    d.summary ? h("h2", { style: "margin-top:10px" }, ["Summary"]) : null, d.summary ? h("pre", { style: "max-height:200px;white-space:pre-wrap" }, [d.summary]) : null,
+    bar, tb, body]);
+}
+function renderProjects() {
+  var st = S.state, f = S.pf || (S.pf = { label: "", repo: "", base: "main", remote: false, verify: "", safe: false });
+  var rows = Object.keys(st.projects).map(function (k) { var p = st.projects[k]; return h("tr", null, [h("td", null, [p.label || k]), h("td", { class: "dim" }, [p.repo_url || p.local_path || "no repo, starts empty"]), h("td", { class: "dim" }, [p.remote ? "pushes job branches" : "local only"]), h("td", { class: "dim" }, [p.notes || ""])]); });
+  var add = h("div", { class: "hide", id: "padd" }, [
+    h("div", { class: "row" }, [field("Name", h("input", { oninput: function (e) { f.label = e.target.value; } })), field("Repo (git URL or a folder on the M1)", h("input", { oninput: function (e) { f.repo = e.target.value; } })), field("Base branch", h("input", { value: "main", oninput: function (e) { f.base = e.target.value; } }))]),
+    h("div", { class: "row" }, [field("Default verify command", h("input", { oninput: function (e) { f.verify = e.target.value; } }))]),
+    h("div", { class: "checks" }, [h("label", null, [h("input", { type: "checkbox", onchange: function (e) { f.remote = e.target.checked; } }), "Allow pushing job/<id> branches to the remote"]), h("label", null, [h("input", { type: "checkbox", onchange: function (e) { f.safe = e.target.checked; } }), "Work scripts: verify limited to syntax checks"])]),
+    h("div", { class: "actions" }, [h("button", { class: "go", onclick: function () { api("POST", "/api/projects", { label: f.label, repo: f.repo, base: f.base, remote: f.remote, verify: f.verify, safe_verify_only: f.safe }).then(function (r) { S.msg = r.error || "Saved."; S.pf = null; load(); }); } }, ["Save project"])])]);
+  return h("section", null, [h("h2", null, ["Projects"]), h("table", null, [h("tr", null, ["Name", "Repo", "Approve", "Notes"].map(function (x) { return h("th", null, [x]); }))].concat(rows)),
+    h("div", { class: "actions" }, [h("button", { onclick: function () { document.getElementById("padd").classList.toggle("hide"); } }, ["Add or edit a project"])]), add]);
+}
+function render() {
+  var main = document.getElementById("main"), st = S.state;
+  if (!st) return;
+  document.getElementById("sub").textContent = "private, tailnet only, " + st.jobs.filter(function (j) { return j.status === "queued"; }).length + " queued, " + st.jobs.filter(function (j) { return j.status === "review"; }).length + " to review";
+  var active = document.activeElement, keep = active && active.tagName && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && S.view === "list" ? null : 1;
+  if (!keep) return;  // do not rebuild the page while a field is being typed in
+  while (main.firstChild) main.removeChild(main.firstChild);
+  if (S.view === "job") main.appendChild(renderJob());
+  else { main.appendChild(renderForm()); main.appendChild(renderMachines()); main.appendChild(renderList()); main.appendChild(renderProjects()); }
+}
+load();
+setInterval(function () { if (!S.busy) load(); }, 5000);
+<\/script></body></html>
+

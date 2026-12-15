@@ -1,0 +1,59 @@
+{
+ "projects": {
+  "forever-presence": {
+   "label": "Forever Presence",
+   "repo_url": "https://github.com/ItsErod/wow-forever-presence.git",
+   "local_path": "",
+   "base": "main",
+   "remote": true,
+   "verify": "",
+   "safe_verify_only": false,
+   "machines": [],
+   "notes": "WoW Forever addon and Windows tray companion. Approve pushes only job/<id>."
+  },
+  "kinetic": {
+   "label": "KINETIC",
+   "repo_url": "https://github.com/ItsErod/kinetic.git",
+   "local_path": "",
+   "base": "main",
+   "remote": true,
+   "verify": "",
+   "safe_verify_only": false,
+   "machines": [],
+   "notes": "Game repo. Prefer the KINETIC queues for game work."
+  },
+  "the-bridge": {
+   "label": "The Bridge (hq.erod.dev)",
+   "repo_url": "",
+   "local_path": "",
+   "base": "main",
+   "remote": false,
+   "verify": "",
+   "safe_verify_only": false,
+   "machines": [],
+   "notes": "No repo reachable from the workers. Paste the relevant code into Extra context. Local branch only."
+  },
+  "work-scripts": {
+   "label": "Work scripts (Protege, BioStar, printers)",
+   "repo_url": "",
+   "local_path": "",
+   "base": "main",
+   "remote": false,
+   "verify": "python3 -m py_compile script.py",
+   "safe_verify_only": true,
+   "machines": [],
+   "notes": "Code only. Verify limited to syntax checks, runs with no network. Never run against live systems."
+  },
+  "scratch": {
+   "label": "Scratch",
+   "repo_url": "",
+   "local_path": "",
+   "base": "main",
+   "remote": false,
+   "verify": "",
+   "safe_verify_only": false,
+   "machines": [],
+   "notes": "New project, starts empty."
+  }
+ }
+}
