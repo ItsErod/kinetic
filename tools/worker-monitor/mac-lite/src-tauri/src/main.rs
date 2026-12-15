@@ -71,7 +71,15 @@ fn get_snapshot(cache: tauri::State<Cache>) -> wm_core::model::Snapshot {
 fn get_detail(machine: String, cache: tauri::State<Cache>) -> wm_core::model::Detail {
     let snap = get_snapshot(cache);
     let m = snap.machines.iter().find(|m| m.id == machine).cloned().unwrap_or_default();
-    let log = m.log_tail.clone();
+    let mut log = m.log_tail.clone();
+    if let Some((id, _, _, log_path, _)) = local() {
+        if id == machine {
+            let full = wm_core::tailfile::tail_lines(&log_path, 200);
+            if !full.is_empty() {
+                log = full;
+            }
+        }
+    }
     wm_core::model::Detail { machine: m, log, code: None, preview_large: None }
 }
 
