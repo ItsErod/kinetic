@@ -7,7 +7,10 @@ mod autostart_mac;
 mod collect;
 mod config;
 mod control;
-mod model;
+// One model type for the whole app: the same file is compiled inside wm-core, so re-export it here.
+mod model {
+    pub use wm_core::model::*;
+}
 mod tray;
 
 use std::sync::{Mutex, MutexGuard};
