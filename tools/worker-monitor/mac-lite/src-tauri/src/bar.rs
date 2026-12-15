@@ -1,7 +1,12 @@
 //! Native bits for the menu bar item: monospaced title font and where the item sits relative to the notch.
 //! Everything here runs on the main thread through Tauri's with_inner_tray_icon.
+use objc2::rc::Retained;
 use objc2::MainThreadMarker;
-use objc2_app_kit::{NSFont, NSWindowOcclusionState};
+use objc2_app_kit::{NSFont, NSImage, NSWindowOcclusionState};
+use objc2_foundation::{NSData, NSSize};
+use std::cell::RefCell;
+use std::collections::HashMap;
+use wm_core::iconart::{png_encode, render, Dot, H, W};
 use tauri::tray::TrayIcon;
 use wm_core::barlogic::Geometry;
 
@@ -46,4 +51,46 @@ pub fn probe(tray: &TrayIcon) -> Option<Geometry> {
     })
     .ok()
     .flatten()
+}
+
+thread_local! {
+    /// Finished NSImages per (frame, animating, dot states), kept on the main thread so each animation frame is only a setImage call.
+    static IMAGES: RefCell<HashMap<(u32, bool, [u8; 4]), Retained<NSImage>>> = RefCell::new(HashMap::new());
+}
+
+/// Shows the icon frame in the status item button (template image, 22 pt tall like the Tauri tray). Returns false if it could not.
+pub fn set_icon_cached(tray: &TrayIcon, frame: u32, anim: bool, dots: [Dot; 4]) -> bool {
+    let codes = [0, 1, 2, 3].map(|i| match dots[i] {
+        Dot::Working => 2u8,
+        Dot::Idle => 1,
+        Dot::Offline => 0,
+    });
+    let key = (if anim { frame % wm_core::iconart::BUSY_FRAMES } else { 0 }, anim, codes);
+    tray.with_inner_tray_icon(move |inner| {
+        let mtm = MainThreadMarker::new()?;
+        let item = inner.ns_status_item()?;
+        let button = item.button(mtm)?;
+        let img = IMAGES.with(|c| {
+            let mut c = c.borrow_mut();
+            if c.len() > 300 {
+                c.clear();
+            }
+            if let Some(i) = c.get(&key) {
+                return Some(i.clone());
+            }
+            let rgba = render(key.0, anim, dots);
+            let png = png_encode(W, H, &rgba);
+            let data = NSData::with_bytes(&png);
+            let img = NSImage::initWithData(NSImage::alloc(), &data)?;
+            img.setSize(NSSize::new(W as f64 * 22.0 / H as f64, 22.0));
+            img.setTemplate(true);
+            c.insert(key, img.clone());
+            Some(img)
+        })?;
+        button.setImage(Some(&img));
+        Some(())
+    })
+    .ok()
+    .flatten()
+    .is_some()
 }

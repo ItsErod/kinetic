@@ -523,7 +523,9 @@ fn start_icon_animator(app: AppHandle) {
                     font_set = true;
                 }
                 if last_icon != Some(key) {
-                    let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, sh.dots), W as u32, H as u32)));
+                    if !bar::set_icon_cached(&t, frame, anim, sh.dots) {
+                        let _ = t.set_icon_templated(Some(Image::new_owned(render(frame, anim, sh.dots), W as u32, H as u32)));
+                    }
                     last_icon = Some(key);
                 }
                 let tick = (start.elapsed().as_secs() / 4) as usize;
