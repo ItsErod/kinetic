@@ -312,10 +312,12 @@ impl Simulation {
         self.update_gauntlet(DT);
     }
 
+    /// Returns the horizontal speed of the player.
     pub fn horizontal_speed(&self) -> f32 {
         horizontal(self.player.vel).length()
     }
 
+    /// Returns the eye height of the player.
     pub fn eye_height(&self) -> f32 {
         if self.is_sliding() {
             EYE_SLIDE
@@ -324,6 +326,7 @@ impl Simulation {
         }
     }
 
+    /// Calculates the spread in degrees for the active weapon.
     pub fn spread_degrees(&self) -> f32 {
         let Some(weapon) = self.weapons.get(self.active) else {
             return 0.0;
@@ -335,6 +338,7 @@ impl Simulation {
             + (weapon.ads_spread_degrees - weapon.hip_spread_degrees) * self.ads
     }
 
+    /// Returns the grapple anchor position if any.
     pub fn grapple_anchor(&self) -> Option<Vec3> {
         if let Some(pending) = &self.pending {
             return Some(pending.anchor);
@@ -347,6 +351,7 @@ impl Simulation {
         }
     }
 
+    /// Calculates the live delta time between gauntlets.
     pub fn live_delta(&self) -> Option<f32> {
         let pb = self.pb.as_ref()?;
         if self.gauntlet.finished {
@@ -359,18 +364,22 @@ impl Simulation {
         Some(self.gauntlet.time - pb_t)
     }
 
+    /// Checks if the player is currently wall running.
     pub fn is_wall_running(&self) -> bool {
         matches!(self.player.locomotion, Locomotion::WallRun { .. })
     }
 
+    /// Checks if the player is currently sliding.
     pub fn is_sliding(&self) -> bool {
         matches!(self.player.locomotion, Locomotion::Slide { .. })
     }
 
+    /// Checks if the player is currently mantling.
     pub fn is_mantling(&self) -> bool {
         matches!(self.player.locomotion, Locomotion::Mantle { .. })
     }
 
+    /// Calculates half the player's height based on stance.
     fn half_height(&self) -> f32 {
         if self.is_sliding() {
             SLIDE_HALF_HEIGHT
@@ -379,14 +388,17 @@ impl Simulation {
         }
     }
 
+    /// Calculates the center of the player's body.
     fn body_center(&self) -> Vec3 {
         self.player.pos + Vec3::Y * self.half_height()
     }
 
+    /// Calculates the eye position of the player.
     fn eye_pos(&self) -> Vec3 {
         self.player.pos + Vec3::Y * self.eye_height()
     }
 
+    /// Decays various timers by the given delta time.
     fn decay_timers(&mut self, dt: f32) {
         if let Some((_, time)) = &mut self.wall_lockout {
             *time -= dt;
@@ -408,6 +420,7 @@ impl Simulation {
         }
     }
 
+    /// Finishes reloading the active weapon.
     fn finish_reload(&mut self) {
         let Some(weapon) = self.weapons.get(self.active) else {
             return;
@@ -421,6 +434,7 @@ impl Simulation {
         self.events.reload_finished = true;
     }
 
+    /// Switches to a different weapon slot if possible.
     fn switch_weapon(&mut self, input: &PlayerInput) {
         let Some(slot) = input.weapon_slot else {
             return;
@@ -435,12 +449,14 @@ impl Simulation {
         self.cooldown = 0.0;
     }
 
+    /// Updates the aim-down-sights (ADS) state.
     fn update_ads(&mut self, aim: bool, dt: f32) {
         let target = if aim { 1.0 } else { 0.0 };
         let rate = 1.0 - (-dt / 0.07).exp();
         self.ads += (target - self.ads) * rate;
     }
 
+    /// Steps through the mantle animation process.
     fn step_mantle(&mut self, dt: f32) -> bool {
         let Locomotion::Mantle {
             from,
@@ -479,6 +495,7 @@ impl Simulation {
         true
     }
 
+    /// Handles grapple input and logic.
     fn handle_grapple(&mut self, input: &PlayerInput, dt: f32) {
         if input.grapple_pressed {
             if let Some(hit) = self.world.raycast(
@@ -526,6 +543,7 @@ impl Simulation {
         }
     }
 
+    /// Performs a slingshot effect from the grapple point.
     fn slingshot(&mut self, anchor: Vec3) {
         let offset = self.body_center() - anchor;
         let radial = offset.normalize_or_zero();
@@ -537,6 +555,7 @@ impl Simulation {
         self.player.vel = tangential * GRAPPLE_SLING + radial * radial_vel.min(0.0);
     }
 
+    /// Handles jump, slide, and mantle actions based on input.
     fn handle_jump_slide_mantle(&mut self, input: &PlayerInput) {
         if self.is_wall_running() && input.jump_pressed {
             self.wall_kick();
@@ -560,6 +579,7 @@ impl Simulation {
         self.try_mantle(input);
     }
 
+    /// Executes a jump action for the player.
     fn do_jump(&mut self) {
         self.player.vel.y = JUMP_SPEED;
         self.player.grounded = false;
@@ -571,6 +591,7 @@ impl Simulation {
         self.events.jumped = true;
     }
 
+    /// Starts a slide action for the player.
     fn start_slide(&mut self) {
         let dir = horizontal(self.player.vel).normalize_or_zero();
         if dir.length_squared() < 0.5 {
@@ -581,6 +602,7 @@ impl Simulation {
         self.events.slide_started = true;
     }
 
+    /// Leaves a slide or ground state.
     fn leave_slide(&mut self) {
         if self.is_sliding() {
             self.player.locomotion = if self.player.grounded {
@@ -591,6 +613,7 @@ impl Simulation {
         }
     }
 
+    /// Performs a wall kick action.
     fn wall_kick(&mut self) {
         let Locomotion::WallRun {
             wall_id, normal, ..
