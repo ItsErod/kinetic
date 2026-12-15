@@ -1,7 +1,10 @@
+## This script initializes and configures a GPU particle system for dust effects in a 3D scene.
 extends Node3D
 
+## Holds the reference to the GPU particles node used for creating dust effects.
 @onready var dust_particles := GPUParticles3D.new()
 
+## Called when the node enters the scene tree; sets up the dust particle system.
 func _ready() -> void:
 	# Create and configure the dust particles
 	dust_particles.name = "HubDustProp"
