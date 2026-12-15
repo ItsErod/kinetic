@@ -4,9 +4,12 @@ extends Node3D
 ## This includes durations, intensities, and visual effects to enhance player experience.
 
 @export var feedback_duration: float = 1.0 ## Duration of the feedback effect in seconds.
+## Holds the intensity level of the feedback effect ranging from 0.0 to 1.0.
 @export var feedback_intensity: float = 1.0 ## Intensity level of the feedback effect (0.0 - 1.0).
+## Toggles the enablement of visual feedback effects.
 @export var use_visual_effects: bool = true ## Toggle to enable or disable visual feedback effects.
 
+## Called when the node is added to the scene tree for initialization.
 func _ready() -> void:
 	## Initialize any necessary components or connections here.
 	pass
