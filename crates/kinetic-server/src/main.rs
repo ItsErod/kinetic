@@ -8,6 +8,7 @@ use kinetic_protocol::{builtin_weapons, training_facility, MantleMode, VERSION};
 use kinetic_sim::{PlayerInput, Simulation};
 use std::time::Instant;
 
+/// Main function to start the KINETIC server.
 fn main() {
     let started = Instant::now();
     let steps = boot_and_step(256);
@@ -21,11 +22,13 @@ fn main() {
     println!("Social hub matchmaking and Arena PvP land in v0.2.0.");
 }
 
+/// Defines a struct `Boot` to hold the result of the simulation boot process.
 struct Boot {
     ticks: u64,
     z: f32,
 }
 
+/// Function to boot and step the simulation for a given number of times.
 fn boot_and_step(count: u32) -> Boot {
     let mut sim = Simulation::new(
         training_facility(),
