@@ -308,6 +308,7 @@ pub fn spawn(
     }
 }
 
+/// Holds references to game resources and commands for constructing entities.
 struct Kit<'a, 'w, 's> {
     commands: &'a mut Commands<'w, 's>,
     meshes: &'a mut Assets<Mesh>,
@@ -316,6 +317,7 @@ struct Kit<'a, 'w, 's> {
 }
 
 impl Kit<'_, '_, '_> {
+    /// Creates a block entity with specified position, size, and material.
     fn block(&mut self, position: Vec3, size: Vec3, material: &Handle<StandardMaterial>) -> Entity {
         self.commands
             .spawn((
@@ -326,6 +328,7 @@ impl Kit<'_, '_, '_> {
             .id()
     }
 
+    /// Creates a beam entity between two points with given width and material.
     fn beam(&mut self, a: Vec3, b: Vec3, width: f32, material: &Handle<StandardMaterial>) {
         let delta = b - a;
         let entity = self.block(
@@ -339,6 +342,7 @@ impl Kit<'_, '_, '_> {
         );
     }
 
+    /// Constructs a fixture entity at the specified position with optional warm lighting.
     fn fixture(&mut self, position: Vec3, warm: bool) {
         self.block(
             position + Vec3::Y * 0.12,
@@ -370,6 +374,7 @@ impl Kit<'_, '_, '_> {
         ));
     }
 
+    /// Creates a sign entity with text label at the specified position and orientation.
     fn sign(&mut self, position: Vec3, size: Vec2, label: &str, yaw: f32) {
         let rot = Quat::from_rotation_y(yaw);
         let board = self.block(
@@ -395,6 +400,7 @@ impl Kit<'_, '_, '_> {
         );
     }
 
+    /// Renders a stencil of digits or characters on a surface at the given position.
     fn stencil(&mut self, position: Vec3, number: &str, height: f32, yaw: f32) {
         const DIGITS: [[u8; 7]; 10] = [
             [14, 17, 19, 21, 25, 17, 14],
@@ -472,6 +478,7 @@ impl Kit<'_, '_, '_> {
     }
 }
 
+/// Spawns a target entity based on definition, including body and head parts.
 pub fn target(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
