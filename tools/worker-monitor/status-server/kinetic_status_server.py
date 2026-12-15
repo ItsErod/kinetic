@@ -63,7 +63,16 @@ class Peers:
                 except Exception:
                     pass
                 return True, ms
-            return False, 0
+            break
+        # fallback: plain ICMP ping over the tailnet (the Tailscale CLI can fail under launchd)
+        wait = "2000" if sys.platform == "darwin" else "2"
+        try:
+            out = subprocess.run(["ping", "-c", "1", "-W", wait, ip], capture_output=True, text=True, timeout=8)
+            if out.returncode == 0:
+                m = re.search(r"time[=<]([0-9.]+)", out.stdout)
+                return True, int(float(m.group(1))) if m else 0
+        except Exception:
+            pass
         return False, 0
 
     def loop(self):
