@@ -7,3 +7,6 @@ pub mod hdrqueue;
 pub mod txtqueue;
 pub mod hwparse;
 pub mod godot_local;
+pub mod godot_control;
+pub mod feedparse;
+pub mod machw;
