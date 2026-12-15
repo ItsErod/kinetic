@@ -25,6 +25,7 @@ func _ready() -> void:
 
 ## Applies damage to the player after reducing it by resistance.
 func take_damage(amount: int) -> void:
+	# Checks if the incoming damage amount is non-positive, skipping further processing if true.
 	if amount <= 0:
 		return
 	
@@ -32,6 +33,7 @@ func take_damage(amount: int) -> void:
 	var effective_damage = round(amount * damage_resistance)
 	current_health -= effective_damage
 	
+	# Ensures that health does not drop below zero.
 	if current_health < 0:
 		current_health = 0
 	
@@ -40,11 +42,13 @@ func take_damage(amount: int) -> void:
 
 ## Regenerates the player's health over time.
 func regenerate_health(delta: float) -> void:
+	# Prevents health from exceeding the maximum allowed value.
 	if current_health >= max_health:
 		return
 	
 	current_health += round(regeneration_rate * delta)
 	
+	# Caps health at the maximum limit even if it exceeds during regeneration.
 	if current_health > max_health:
 		current_health = max_health
 	
