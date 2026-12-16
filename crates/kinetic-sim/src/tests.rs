@@ -69,6 +69,7 @@ fn wall_run_holds_then_dips() {
     sim.player.pos = Vec3::new(0.55, 5.0, 0.0);
     sim.player.vel = Vec3::new(0.0, 0.0, 13.0);
     sim.player.grounded = false;
+    // Makes sure the player is not grounded initially.
     let input = hold_jump(0.0);
 
     for _ in 0..ticks(0.35) {
@@ -84,6 +85,7 @@ fn wall_run_holds_then_dips() {
         "altitude should hold during the first phase, y={}",
         sim.player.pos.y
     );
+    // Stores the initial altitude during the hold phase.
     let held = sim.player.pos.y;
 
     for _ in 0..ticks(0.85) {
@@ -111,6 +113,7 @@ fn wall_kick_alternates_walls() {
     }
     assert!(sim.is_wall_running(), "setup should be on wall A");
     let before = sim.horizontal_speed();
+    // Stores the horizontal speed before the jump press.
     let wall_a = match sim.player.locomotion {
         Locomotion::WallRun { wall_id, .. } => wall_id,
         _ => panic!("missing wall id"),
@@ -134,6 +137,7 @@ fn wall_kick_alternates_walls() {
     for _ in 0..ticks(0.18) {
         sim.tick(&input);
     }
+    // Checks if the player can re-latch the same wall immediately.
     let relatched_a = match sim.player.locomotion {
         Locomotion::WallRun { wall_id, .. } => wall_id == wall_a,
         _ => false,
@@ -165,7 +169,9 @@ fn slide_accelerates_on_a_downhill_and_bleeds_on_flat() {
         y_at_z_min: 8.0,
         y_at_z_max: 0.0,
     });
+    // Initializes simulation with the slope map.
     let mut slope = sim_of(slope_map);
+    // Calculates initial height based on the slope equation.
     let height = 8.0 + (4.0 / 30.0) * (0.0 - 8.0);
     slope.player.pos = Vec3::new(0.0, height, 4.0);
     slope.player.vel = Vec3::new(0.0, 0.0, 10.0);
@@ -175,6 +181,7 @@ fn slide_accelerates_on_a_downhill_and_bleeds_on_flat() {
         crouch: true,
         ..PlayerInput::default()
     };
+    // Stores the start horizontal speed before sliding.
     let start = slope.horizontal_speed();
     for _ in 0..ticks(0.5) {
         slope.tick(&crouch);
@@ -185,6 +192,7 @@ fn slide_accelerates_on_a_downhill_and_bleeds_on_flat() {
         "downhill slide should gain speed: {start} -> {slope_speed}"
     );
 
+    // Creates a flat surface for the second part of the slide test.
     let mut flat_map = empty_map();
     flat_map
         .solids
