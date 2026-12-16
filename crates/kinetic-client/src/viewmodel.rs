@@ -315,11 +315,13 @@ pub fn spawn(
         for digit in 0..2 {
             for bit in 0..7 {
                 let local = segment_transform(digit, bit);
+                // Determines which mesh to use based on the segment bit position.
                 let mesh = if bit == 0 || bit == 3 || bit == 6 {
                     horiz.clone()
                 } else {
                     vert.clone()
                 };
+                // Spawns a new entity for each ammo segment and adds it as a child of the gun.
                 let seg = commands
                     .spawn((
                         AmmoSeg { digit, bit },
@@ -377,7 +379,9 @@ fn spawn_weapon(
 
 /// Calculates local transform for each segment of the weapon display.
 fn segment_transform(digit: u8, bit: u8) -> Transform {
+    // Calculates the x-coordinate for the segment transform.
     let x = -0.09 + digit as f32 * 0.026;
+    // Matches the bit value to determine y and z coordinates for the segment transform.
     let (y, z) = match bit {
         0 => (0.014, -0.02),
         1 => (0.007, -0.02),
@@ -387,6 +391,7 @@ fn segment_transform(digit: u8, bit: u8) -> Transform {
         5 => (-0.007, -0.02),
         _ => (-0.014, -0.02),
     };
+    // Adjusts the x-coordinate further based on the bit value.
     let x = match bit {
         1 | 4 => x - 0.006,
         2 | 5 => x + 0.006,
@@ -399,6 +404,7 @@ fn aim_rotation(yaw: f32, pitch: f32, roll: f32) -> Quat {
     let cp = pitch.cos();
     let look = Vec3::new(yaw.sin() * cp, pitch.sin(), yaw.cos() * cp);
     let look = look.normalize_or_zero();
+    // Checks if the look vector is too short to avoid unstable rotations.
     if look.length_squared() < 0.5 {
         return Quat::IDENTITY;
     }
@@ -465,10 +471,12 @@ pub(crate) fn animate(
     mut weapons: Query<(&WeaponView, &mut Visibility), Without<AmmoSeg>>,
     mut segments: Query<(&AmmoSeg, &WeaponView, &mut Visibility), Without<ViewmodelRoot>>,
 ) {
+    // Limits the delta time to prevent excessive updates.
     let dt = time.delta_secs().min(0.05);
     let f = feel.as_mut();
     let cfg = &f.cfg;
     let sim = &game.sim;
+    // Retrieves the active weapon from the simulation.
     let weapon = sim.weapons.get(sim.active);
     f.since_shot += dt;
     f.time += dt;
