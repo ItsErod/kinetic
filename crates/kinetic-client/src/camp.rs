@@ -91,6 +91,7 @@ impl CampKit<'_, '_, '_> {
 
     /// Emissive material in the faction glow color, scaled by strength.
     pub fn glow(&mut self, strength: f32) -> Handle<StandardMaterial> {
+        // Stores the faction's glow color in a variable.
         let g = self.palette.glow;
         self.materials.add(StandardMaterial {
             base_color: self.palette.primary,
