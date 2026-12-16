@@ -37,6 +37,7 @@ func _ready() -> void:
 
 ## Sets a new state for the player.
 func set_state(new_state: String) -> void:
+	# Checks if the new state is different from the current state before changing it.
 	if new_state != current_state:
 		current_state = new_state
 		emit_signal("state_changed", new_state)
