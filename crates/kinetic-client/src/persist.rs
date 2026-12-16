@@ -11,8 +11,10 @@ use kinetic_sim::Simulation;
 
 /// Returns the path to the root directory containing game assets.
 pub fn asset_root() -> PathBuf {
+    // Collects potential asset directories based on executable location.
     let mut candidates = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
+        // Checks if the executable's directory exists.
         if let Some(dir) = exe.parent() {
             candidates.push(dir.join("assets"));
         }
@@ -20,7 +22,9 @@ pub fn asset_root() -> PathBuf {
     candidates.push(PathBuf::from("assets"));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets"));
     for candidate in &candidates {
+        // Iterates through each candidate directory to find valid assets.
         if candidate.join("data/weapons/tactical_smg.ron").is_file() {
+            // Returns the first valid candidate directory containing necessary files.
             return candidate.clone();
         }
     }
@@ -29,11 +33,14 @@ pub fn asset_root() -> PathBuf {
 
 /// Returns the path to the directory where game saves are stored.
 pub fn save_dir() -> PathBuf {
+    // Checks for an environment variable to override save directory.
     if let Ok(dir) = std::env::var("KINETIC_SAVE_DIR") {
         return PathBuf::from(dir);
     }
+    // Attempts to determine the parent directory of the executable.
     if let Ok(exe) = std::env::current_exe() {
         if let Some(parent) = exe.parent() {
+            // Checks if the parent directory contains an 'assets' folder.
             if parent.join("assets").is_dir() {
                 return parent.join("saves");
             }
@@ -46,6 +53,7 @@ pub fn save_dir() -> PathBuf {
 pub fn load_settings(dir: &Path) -> Settings {
     let path = dir.join("settings.ron");
     if let Ok(text) = std::fs::read_to_string(&path) {
+        // Deserializes settings from RON format.
         match Settings::from_ron(&text) {
             Ok(settings) => return settings,
             Err(err) => eprintln!("KINETIC settings ignored ({err}). Using defaults."),
