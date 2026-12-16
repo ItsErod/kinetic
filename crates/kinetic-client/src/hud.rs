@@ -298,9 +298,11 @@ pub(crate) fn draw(
             *text = Text::new(zone_banner(sim.player.pos));
         }
     }
+    // Updates text and color for live delta value display.
     if let Ok((mut text, mut color)) = delta.single_mut() {
         // Begins updating delta text based on live delta value.
         if let Some(value) = sim.live_delta() {
+            // Checks if the delta value is negative or positive to format text accordingly.
             if value <= 0.0 {
                 *text = Text::new(format!("-{:.2}", -value));
                 color.0 = Color::srgb(0.45, 1.0, 0.62);
@@ -313,6 +315,7 @@ pub(crate) fn draw(
         }
     }
 
+    // Retrieves horizontal speed from simulation.
     let speed_value = sim.horizontal_speed();
     if let Ok(mut text) = speed.single_mut() {
         *text = Text::new(if game.settings.show_speedometer {
@@ -330,6 +333,7 @@ pub(crate) fn draw(
         node.width = px(width);
     }
 
+    // Updates telemetry text based on game settings and simulation data.
     if let Ok(mut text) = telemetry.single_mut() {
         if game.settings.show_telemetry {
             let mode = match game.settings.mantle_mode {
@@ -337,11 +341,13 @@ pub(crate) fn draw(
                 MantleMode::FullAuto => "full auto mantle",
                 MantleMode::TapJumpOnly => "tap jump only",
             };
+            // Maps active weapon index to its display name.
             let weapon = sim
                 .weapons
                 .get(sim.active)
                 .map(|w| w.display_name.as_str())
                 .unwrap_or("-");
+            // Retrieves gun details from simulation.
             let gun = sim.guns.get(sim.active);
             let mag = gun.map(|g| g.mag).unwrap_or(0);
             let reserve = gun.map(|g| g.reserve).unwrap_or(0);
@@ -364,6 +370,7 @@ pub(crate) fn draw(
         }
     }
 
+    // Updates hint text based on player position and gauntlet status.
     if let Ok(mut text) = hint.single_mut() {
         let near = station_hint(sim.player.pos);
         if sim.gauntlet.active {
@@ -375,6 +382,7 @@ pub(crate) fn draw(
         }
     }
     if let Ok(mut text) = dps_text.single_mut() {
+        // Checks if player is within firing range.
         let in_range = sim.player.pos.x < -8.0 && sim.player.pos.z < -6.0;
         if in_range {
             let total: f32 = pulse.dps.iter().map(|(_, damage)| damage).sum();
