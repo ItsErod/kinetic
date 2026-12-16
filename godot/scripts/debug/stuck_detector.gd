@@ -1,11 +1,17 @@
+## This script manages player movement tracking and determines if the player is stuck.
 extends RefCounted
 
+## The maximum time window for considering player movement.
 const WINDOW: float = 3.0
+## The minimum distance required to consider a move significant.
 const MIN_MOVE: float = 0.5
 
+## Stores the positions of the player over time.
 var _positions: Array[Vector3] = []
+## Records the last time input was held.
 var _last_input_time: float = 0.0
 
+## Updates the player's position and checks if they are stuck.
 func update(delta: float, pos: Vector3, input_held: bool) -> bool:
 	if input_held:
 		_last_input_time = Time.get_ticks_msec()
@@ -22,10 +28,12 @@ func update(delta: float, pos: Vector3, input_held: bool) -> bool:
 	
 	return false
 
+## Resets the stored positions and last input time.
 func reset():
 	_positions.clear()
 	_last_input_time = 0.0
 
+## Calculates how long the player has been stuck based on input and position data.
 func stuck_seconds() -> float:
 	var current_time = Time.get_ticks_msec()
 	if _positions.size() <= 1 or not Input.is_action_pressed("move_forward") and not Input.is_action_pressed("move_back") and not Input.is_action_pressed("move_left") and not Input.is_action_pressed("move_right"):
