@@ -22,6 +22,7 @@ func _ready() -> void:
 
 	# Connect signals if needed
 	var hub_builder := get_tree().get_first_node_in_group("hub_builder")
+	# Checks if the hub_builder node exists and has the method to connect signals.
 	if hub_builder != null && hub_builder.has_method("connect_parkour_signals"):
 		hub_builder.connect_parkour_signals(self)
 
