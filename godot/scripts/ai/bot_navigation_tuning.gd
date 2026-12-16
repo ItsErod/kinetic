@@ -29,6 +29,7 @@ func _ready() -> void:
 
 ## Updates the navigation position for a given bot type.
 func update_navigation_position(bot_type: String, new_position: Vector3) -> void:
+	# Checks if the bot type is patrol to update its position.
 	if bot_type == "patrol":
 		emit_signal("navigation_update", bot_type, new_position)
 	elif bot_type == "chase":
@@ -36,5 +37,6 @@ func update_navigation_position(bot_type: String, new_position: Vector3) -> void
 
 ## Ends the navigation for a given bot type.
 func end_navigation(bot_type: String) -> void:
+	# Checks if the bot type is either patrol or chase to end its navigation.
 	if bot_type == "patrol" or bot_type == "chase":
 		emit_signal("navigation_end", bot_type)
