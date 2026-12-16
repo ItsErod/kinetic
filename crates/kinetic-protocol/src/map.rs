@@ -497,6 +497,7 @@ pub fn training_facility() -> MapDef {
         let y = slope_height(188.0, 167.55, 198.2, 0.0, -4.0);
         shift_target(target, y);
     }
+    // Adjusts the height of course_6 due to its location on a slope.
     if let Some(target) = targets.iter_mut().find(|target| target.id == "course_6") {
         let y = slope_height(236.0, 214.0, 244.0, -4.0, 0.0);
         shift_target(target, y);
