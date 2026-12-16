@@ -42,6 +42,7 @@ pub fn build(
     let black = &surfaces.steel;
     let light = &surfaces.cyan;
     let pistol = weapon.id.contains("pistol");
+    // Checks if the weapon is a pistol by looking for "pistol" in its ID.
     let grenade = weapon.kind == WeaponKind::Projectile;
     if grenade {
         // Ribbed impulse canister, armored end caps, pull ring, safety spoon.
@@ -83,6 +84,7 @@ pub fn build(
             Quat::from_rotation_x(std::f32::consts::FRAC_PI_2),
         );
     } else {
+        // Checks if the weapon is a carbine by looking for "carbine" in its ID.
         let carbine = weapon.id.contains("carbine");
         let receiver_len = if pistol {
             0.18
@@ -91,6 +93,7 @@ pub fn build(
         } else {
             0.25
         };
+        // Determines the length of the receiver based on the type of weapon.
         let front = if pistol {
             -0.20
         } else if carbine {
@@ -169,6 +172,7 @@ pub fn build(
             steel,
             Quat::from_rotation_x(-0.3),
         );
+        // Retrieves the muzzle offset from the weapon definition.
         let muzzle = Vec3::from_array(weapon.muzzle_offset);
         kit.cylinder(
             Vec3::new(0.0, muzzle.y, (front + muzzle.z) * 0.5),
