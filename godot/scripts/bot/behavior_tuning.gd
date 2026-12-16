@@ -19,18 +19,21 @@ func _ready() -> void:
 
 ## Sets the aggression weight with validation.
 func set_aggression(weight: float) -> void:
+	# Ensures the aggression weight stays within a valid range (0 to 1).
 	if weight >= 0.0 and weight <= 1.0:
 		aggression_weight = weight
 		emit_signal("behavior_changed")
 
 ## Sets the patrol route variation with validation.
 func set_patrol_variation(variation: int) -> void:
+	# Prevents setting a non-positive value for patrol route variation, ensuring variability.
 	if variation > 0:
 		patrol_route_variation = variation
 		emit_signal("behavior_changed")
 
 ## Sets the target selection threshold with validation.
 func set_target_selection(threshold: float) -> void:
+	# Limits the target selection threshold to a logical range (0 to 1), avoiding invalid values.
 	if threshold >= 0.0 and threshold <= 1.0:
 		target_selection_threshold = threshold
 		emit_signal("behavior_changed")
