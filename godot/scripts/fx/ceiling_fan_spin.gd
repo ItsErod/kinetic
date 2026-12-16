@@ -18,19 +18,25 @@ extends Node3D
 func _ready() -> void:
 	# Load resources
 	var blade_mesh := ResourceLoader.load(blade_mesh_path) as Mesh
+	# Checks if the blade mesh was successfully loaded.
 	if blade_mesh == null:
 		push_error("Failed to load blade mesh at path: " + blade_mesh_path)
+		# Returns early if the blade mesh failed to load, preventing further execution.
 		return
 	
+	# Loads the material file for the fan's blades.
 	var blade_material := ResourceLoader.load(blade_material_path) as ShaderMaterial
+	# Converts the loaded resource into a ShaderMaterial type.
 	if blade_material == null:
 		push_error("Failed to load blade material at path: " + blade_material_path)
 		return
 	
 	# Setup fan motor sound
 	fan_motor_sound.stream = ResourceLoader.load(motor_sound_path) as AudioStream
+	# Checks if the motor sound was successfully loaded.
 	if fan_motor_sound.stream == null:
 		push_error("Failed to load motor sound at path: " + motor_sound_path)
+		# Returns early if the motor sound failed to load, preventing further execution.
 		return
 	
 	add_child(fan_motor_sound)
