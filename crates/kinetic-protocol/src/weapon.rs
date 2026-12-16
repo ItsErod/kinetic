@@ -102,6 +102,7 @@ impl WeaponDef {
 
     /// Calculates the time between shots.
     pub fn seconds_per_shot(&self) -> f32 {
+        // Handles division by zero for rounds per minute.
         if self.rounds_per_minute <= f32::EPSILON {
             1.0
         } else {
