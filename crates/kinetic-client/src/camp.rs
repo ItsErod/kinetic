@@ -313,6 +313,7 @@ fn spawn_puddles(kit: &mut CampKit) {
         let extent = radius * squash.max(1.0);
         let inside_hangar = x.abs() + extent < 28.0 && z - extent > -28.0 && z + extent < 24.0;
         let apron = x.abs() - extent > 34.0;
+        // Skips placing objects that are outside both the hangar and apron areas.
         if !(inside_hangar || apron) {
             continue;
         }
@@ -339,6 +340,7 @@ fn spawn_perimeter(kit: &mut CampKit) {
         kit.palette.primary,
     ];
     let mut paints: Vec<Handle<StandardMaterial>> = Vec::new();
+    // Creates a normal map texture for the materials used in perimeter structures.
     let ribs = ridge_normal(kit, true, false, 0.7, 8);
     for c in colors {
         paints.push(kit.materials.add(StandardMaterial {
@@ -391,6 +393,7 @@ fn spawn_perimeter(kit: &mut CampKit) {
     for side in [-1.0_f32, 1.0] {
         for row in 0..3 {
             for k in 0..12 {
+                // Offsets every other row of sandbags for a staggered effect.
                 let offset = if row % 2 == 0 { 0.0 } else { 0.3 };
                 let z = -26.0 + k as f32 * 0.62 + offset;
                 kit.cube(
