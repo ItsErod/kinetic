@@ -4,7 +4,9 @@ extends Node
 ## Contains exported variables for score multipliers for time, accuracy, and hits.
 
 @export var time_multiplier: float = 0.5
+## Multiplier for scoring based on accuracy percentage.
 @export var accuracy_multiplier: float = 2.0
+## Multiplier for scoring based on number of hits.
 @export var hits_multiplier: float = 10.0
 
 func _ready() -> void:
