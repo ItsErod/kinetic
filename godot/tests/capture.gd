@@ -4,10 +4,13 @@ extends SceneTree
 ## Usage: Godot_v4.8-stable_win64.exe --path godot --script res://tests/capture.gd -- --out=C:/some/dir
 
 var frame := 0
+## Stores the output directory path where screenshots and fps data will be saved.
 var out := ""
+## Array to store frames per second (FPS) samples collected during the run.
 var samples: Array = []
 
 
+## Initializes the capture script by parsing command line arguments and setting up the scene.
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
@@ -18,6 +21,7 @@ func _initialize() -> void:
 	root.add_child(load("res://scenes/main.tscn").instantiate())
 
 
+## Simulates input events based on provided action and press state.
 func _press(action: String, pressed: bool) -> void:
 	if InputMap.has_action(action):
 		var ev := InputEventAction.new()
@@ -26,11 +30,13 @@ func _press(action: String, pressed: bool) -> void:
 		Input.parse_input_event(ev)
 
 
+## Saves a screenshot with a specified label to the output directory.
 func _shot(label: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_png(out + "/" + label + ".png")
 
 
+## Main loop that increments the frame counter and triggers actions at specific intervals.
 func _process(_delta: float) -> bool:
 	frame += 1
 	if frame > 90:
