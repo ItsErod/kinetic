@@ -16,6 +16,7 @@ var current_rotation := Vector3.ZERO
 
 ## Initializes the script, checks if the parent is a valid Camera3D.
 func _ready() -> void:
+	# Checks if the parent node is a valid Camera3D before proceeding.
 	if camera == null or not camera.is_class("Camera3D"):
 		queue_free()
 		return
@@ -27,11 +28,14 @@ func punch(pitch_deg: float = 0.6, roll_deg: float = 0.2) -> void:
 
 ## Processes physics updates to smoothly transition the camera's rotation.
 func _process(delta: float) -> void:
+	# Ensures the camera reference is still valid during processing.
 	if camera == null or not camera.is_class("Camera3D"):
 		queue_free()
 		return
 
+	# Calculates the force exerted by the spring based on the difference between target and current rotations.
 	var spring_force := (target_rotation - current_rotation) * stiffness
+	# Calculates the force exerted by the damper based on the current rotation speed.
 	var damper_force := current_rotation * damping
 	current_rotation += (spring_force - damper_force) * delta
 
