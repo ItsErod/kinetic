@@ -23,12 +23,18 @@ pub fn spawn(
     surfaces: Res<Surfaces>,
     mut images: ResMut<Assets<Image>>,
 ) {
+    // Stores the concrete material for later use.
     let concrete = surfaces.concrete.clone();
+    // Stores the steel material for later use.
     let steel = surfaces.steel.clone();
+    // Stores the rubber material for later use.
     let rubber = surfaces.grip.clone();
     let hazard = surfaces.amber.clone();
+    // Stores the hazard material for later use.
     let cyan = surfaces.cyan.clone();
+    // Stores the cyan accent material for later use.
     let amber = surfaces.amber.clone();
+    // Stores the amber accent material for later use.
     let holo = surfaces.blue.clone();
 
     for solid in &game.map.solids {
@@ -59,6 +65,7 @@ pub fn spawn(
 
     let mut target_cache = crate::surface::MeshCache::default();
     for (index, target) in game.map.targets.iter().enumerate() {
+        // Calculates the center of the target body.
         let center = glam_v(mid(target.body_min, target.body_max));
         let root = commands
             .spawn((
@@ -81,6 +88,7 @@ pub fn spawn(
         );
     }
 
+    // Skips spawning marker props to replace old floating markers.
     for prop in &game.map.props {
         // Mesh wayfinding replaces the old floating marker bars.
         if prop.kind == PropKind::Marker {
