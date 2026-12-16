@@ -1199,7 +1199,9 @@ impl Simulation {
                     self.grenades[i].pos = start + delta;
                 }
             }
+            // Checks if the grenade's fuse has run out.
             if self.grenades[i].fuse <= 0.0 {
+                // Removes the exploded grenade from the list.
                 let grenade = self.grenades.remove(i);
                 self.explode(grenade);
             } else {
@@ -1210,14 +1212,20 @@ impl Simulation {
 
     /// Handles the explosion effects and damage application when a grenade detonates.
     fn explode(&mut self, grenade: Grenade) {
+        // Calculates the center of the player's body.
         let center = self.body_center();
+        // Computes the offset between grenade and player.
         let offset = center - grenade.pos;
+        // Determines the distance to the grenade.
         let dist = offset.length();
+        // Checks if the player is within the explosion radius.
         if dist < grenade.radius.max(0.1) {
             let falloff = 1.0 - dist / grenade.radius.max(0.1);
+            // Normalizes direction vector unless very close to avoid division by zero.
             let dir = if dist > 0.05 { offset / dist } else { Vec3::Y };
             self.player.vel += dir * grenade.impulse * falloff;
             self.player.grounded = false;
+            // Changes locomotion state if not wall running or mantling.
             if !self.is_wall_running() && !self.is_mantling() {
                 self.player.locomotion = Locomotion::Air;
             }
