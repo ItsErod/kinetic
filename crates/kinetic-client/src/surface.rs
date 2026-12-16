@@ -307,8 +307,11 @@ pub fn beveled_box(size: Vec3, bevel: f32, tile: f32) -> Mesh {
     let mut uvs = Vec::new();
     let mut indices = Vec::new();
     for mut face in faces {
+        // Calculates the normal vector for the face.
         let mut n = (face[1] - face[0]).cross(face[2] - face[0]).normalize();
+        // Finds the center of the face by averaging its vertices.
         let center = face.iter().copied().sum::<Vec3>() / face.len() as f32;
+        // Checks if the normal points inward and reverses it if so.
         if n.dot(center) < 0.0 {
             face.reverse();
             n = -n;
@@ -317,6 +320,7 @@ pub fn beveled_box(size: Vec3, bevel: f32, tile: f32) -> Mesh {
         for p in &face {
             positions.push(p.to_array());
             normals.push(n.to_array());
+            // Determines UV mapping based on the dominant axis of the normal.
             let uv = if n.y.abs() > 0.6 {
                 Vec2::new(p.x, p.z)
             } else if n.x.abs() > 0.6 {
