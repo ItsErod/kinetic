@@ -300,11 +300,15 @@ pub(crate) fn draw(
             0.0
         };
         transform.translation = target.rest + Vec3::Y * rise;
+        // Checks if the target has been hit and is not already dead.
         if state.hit && !target.dead {
             target.dead = true;
             *visibility = Visibility::Hidden;
+            // Loops to create 8 sparks in different directions after hitting the target.
             for i in 0..8 {
+                // Calculates the angle for each spark direction.
                 let angle = i as f32;
+                // Creates a normalized direction vector for the spark.
                 let dir = Vec3::new(angle.cos(), 1.0, angle.sin()).normalize();
                 spawn_span(
                     &mut commands,
@@ -317,6 +321,7 @@ pub(crate) fn draw(
                 );
             }
         }
+        // Checks if the target was previously dead but no longer is.
         if !state.hit && target.dead {
             target.dead = false;
             *visibility = Visibility::Inherited;
@@ -330,6 +335,7 @@ pub(crate) fn draw(
             doomed.push(entity);
             continue;
         }
+        // Checks if there is a drift component attached to the entity.
         if let Some(drift) = drift {
             transform.translation += drift.vel * dt;
             transform.rotate_y(drift.spin * dt);
@@ -340,6 +346,7 @@ pub(crate) fn draw(
             }
         }
     }
+    // Despawns all entities marked as doomed.
     for entity in doomed {
         commands.entity(entity).despawn();
     }
@@ -348,6 +355,7 @@ pub(crate) fn draw(
     *lines -= dt;
     if speed > 13.0 && *lines <= 0.0 {
         *lines = 0.05;
+        // Determines the side direction perpendicular to the look vector.
         let side = Vec3::Y.cross(look).normalize_or_zero();
         let offset = side
             * (if time.elapsed_secs().sin() > 0.0 {
