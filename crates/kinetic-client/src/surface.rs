@@ -35,6 +35,7 @@ impl Surfaces {
     /// The overlay camera uses forward shading even when the world uses deferred SSR.
     pub fn forward_copy(&self, materials: &mut Assets<StandardMaterial>) -> Self {
         let mut palette = self.clone();
+        // Iterates over all material handles to modify their rendering method.
         for handle in [
             &mut palette.concrete,
             &mut palette.steel,
@@ -50,6 +51,7 @@ impl Surfaces {
             &mut palette.paint,
             &mut palette.grime,
         ] {
+            // Retrieves the original material from the assets to clone and modify.
             let mut material = materials.get(&*handle).expect("shared material").clone();
             material.opaque_render_method = bevy::material::OpaqueRendererMethod::Forward;
             *handle = materials.add(material);
@@ -66,6 +68,7 @@ pub fn boot(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let mut textured = |name: &str| {
+        // Defines a closure to load texture images with specified parameters.
         let mut load = |suffix: &str, srgb| {
             let path = game
                 .asset_root
@@ -167,6 +170,7 @@ fn mipmaps(image: &mut Image, srgb: bool, normal: bool) {
     let mut level = image.data.take().expect("PNG pixels");
     assert_eq!(level.len(), width * height * 4);
     let mut data = level.clone();
+    // Initializes the first level of mipmaps with the original image data.
     while width > 1 || height > 1 {
         let nw = (width / 2).max(1);
         let nh = (height / 2).max(1);
@@ -174,6 +178,7 @@ fn mipmaps(image: &mut Image, srgb: bool, normal: bool) {
         for y in 0..nh {
             for x in 0..nw {
                 let mut rgba = [0.0_f32; 4];
+                // Averages pixel values from the current level to create the next mipmap level.
                 for dy in 0..2 {
                     for dx in 0..2 {
                         let offset = (((y * 2 + dy).min(height - 1)) * width
@@ -190,6 +195,7 @@ fn mipmaps(image: &mut Image, srgb: bool, normal: bool) {
                     }
                 }
                 if normal {
+                    // Normalizes the normal map vector and scales it for texture coordinates.
                     let n = (Vec3::new(rgba[0], rgba[1], rgba[2]) * 2.0 - Vec3::ONE)
                         .normalize_or_zero()
                         * 0.5
@@ -227,6 +233,7 @@ impl MeshCache {
         bevel: f32,
         tile: f32,
     ) -> Handle<Mesh> {
+        // Creates a unique key based on size, bevel, and tiling parameters.
         let key = [
             size.x.to_bits(),
             size.y.to_bits(),
