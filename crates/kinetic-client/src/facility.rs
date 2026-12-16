@@ -332,6 +332,7 @@ impl Kit<'_, '_, '_> {
     /// Creates a beam entity between two points with given width and material.
     fn beam(&mut self, a: Vec3, b: Vec3, width: f32, material: &Handle<StandardMaterial>) {
         let delta = b - a;
+        // Calculates the midpoint between two points for beam placement.
         let entity = self.block(
             (a + b) * 0.5,
             Vec3::new(width, delta.length(), width),
@@ -350,6 +351,7 @@ impl Kit<'_, '_, '_> {
             Vec3::new(2.1, 0.25, 0.55),
             &self.surfaces.steel.clone(),
         );
+        // Selects different materials based on whether the fixture is warm or not.
         let mat = if warm {
             &self.surfaces.amber
         } else {
@@ -377,6 +379,7 @@ impl Kit<'_, '_, '_> {
 
     /// Creates a sign entity with text label at the specified position and orientation.
     fn sign(&mut self, position: Vec3, size: Vec2, label: &str, yaw: f32) {
+        // Calculates the rotation quaternion from yaw.
         let rot = Quat::from_rotation_y(yaw);
         let board = self.block(
             position,
@@ -386,6 +389,7 @@ impl Kit<'_, '_, '_> {
         self.commands
             .entity(board)
             .insert(Transform::from_translation(position).with_rotation(rot));
+        // Calculates the height of the stencil text.
         let height = (size.x * 0.88 / (label.len() as f32 * 6.0) * 7.0).min(size.y * 0.55);
         self.stencil(position + rot * Vec3::Z * 0.069, label, height, yaw);
         let strip = self.block(
@@ -415,8 +419,10 @@ impl Kit<'_, '_, '_> {
             [14, 17, 17, 14, 17, 17, 14],
             [14, 17, 17, 15, 1, 1, 14],
         ];
+        // Calculates the cell size for each digit segment.
         let cell = height / 7.0;
         let mut mesh: Option<Mesh> = None;
+        // Initializes an optional mesh for building the stencil.
         for (i, digit) in number.bytes().enumerate() {
             let glyph = match digit {
                 b'0'..=b'9' => DIGITS[(digit - b'0') as usize],
