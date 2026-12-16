@@ -13,20 +13,25 @@ signal lamp_off
 
 ## Initializes the node, setting up glow intensity and connecting signals.
 func _ready() -> void:
+	# Checks if the current object has a method named "set_glow_intensity" before proceeding.
 	if not has_method("set_glow_intensity"):
 		return
 	
 	set_glow_intensity(glow_intensity)
 	
+	# Retrieves all nodes in the scene tree that are part of the "hub_lamps" group.
 	var hub_lamps = get_tree().get_nodes_in_group("hub_lamps")
 	for lamp in hub_lamps:
+		# Checks if the current lamp node has a method named "_on_lamp_on".
 		if lamp.has_method("_on_lamp_on"):
 			lamp._on_lamp_on.connect(_on_lamp_on)
+		# Connects the "_on_lamp_on" signal from each lamp to the local "_on_lamp_on" function.
 		if lamp.has_method("_on_lamp_off"):
 			lamp._on_lamp_off.connect(_on_lamp_off)
 
 ## Updates the glow intensity of the light node.
 func set_glow_intensity(intensity: float) -> void:
+	# Ensures that the light_node is not null before attempting to modify its properties.
 	if light_node != null:
 		light_node.modulate.a = intensity
 
