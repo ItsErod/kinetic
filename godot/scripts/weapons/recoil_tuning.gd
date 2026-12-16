@@ -5,13 +5,19 @@ extends Node3D
 ## Provides signals for recoil start and end.
 
 @export var recoil_strength: float = 10.0 ## Default recoil strength
+## Holds the speed at which the recoil recovers.
 @export var recovery_speed: float = 8.0 ## Default recovery speed
+## Holds the angle of bullet spread during recoil.
 @export var spread_angle: float = 2.0 ## Default spread angle in degrees
 
+## Emitted when the recoil effect starts.
 signal recoil_started
+## Emitted when the recoil effect ends.
 signal recoil_ended
 
+## Stores the current amount of applied recoil.
 var current_recoil: float = 0.0
+## Indicates whether the weapon is currently recoiling.
 var is_recoiling: bool = false
 
 func _ready() -> void:
