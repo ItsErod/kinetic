@@ -34,5 +34,6 @@ static func volume_db(speed: float) -> float:
 	else:
 		return lerp(MIN_DB, MAX_DB, (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED))
 
+## Returns an array of all defined surface types.
 static func surfaces() -> Array[String]:
 	return ["concrete", "metal", "glass", "wood"]
