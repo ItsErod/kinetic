@@ -38,18 +38,23 @@ impl GhostRun {
     pub fn sample(&self, t: f32) -> Option<GhostFrame> {
         let frames = &self.frames;
         if frames.is_empty() {
+            // Returns None if there are no frames to sample from.
             return None;
         }
+        // Clamps the timestamp to the first frame's time if it's earlier.
         if t <= frames[0].t {
             return Some(frames[0].clone());
         }
+        // Clamps the timestamp to the last frame's time if it's later.
         if t >= frames[frames.len() - 1].t {
             return Some(frames[frames.len() - 1].clone());
         }
         let mut lo = 0;
         let mut hi = frames.len() - 1;
+        // Starts binary search to find the closest frames around the timestamp.
         while hi - lo > 1 {
             let mid = (lo + hi) / 2;
+            // Adjusts the lower bound if the middle frame's time is less than or equal to the timestamp.
             if frames[mid].t <= t {
                 lo = mid;
             } else {
@@ -58,6 +63,7 @@ impl GhostRun {
         }
         let a = &frames[lo];
         let b = &frames[hi];
+        // Calculates the span between two frames' timestamps, ensuring non-zero division.
         let span = (b.t - a.t).max(1.0e-6);
         let u = ((t - a.t) / span).clamp(0.0, 1.0);
         Some(GhostFrame {
@@ -77,6 +83,7 @@ impl GhostRun {
     pub fn time_at_z(&self, z: f32) -> Option<f32> {
         for frame in &self.frames {
             if frame.position[2] >= z {
+                // Returns the first timestamp where the ghost reaches or exceeds the specified z-coordinate.
                 return Some(frame.t);
             }
         }
