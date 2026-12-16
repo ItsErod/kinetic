@@ -341,7 +341,9 @@ impl Default for Contacts {
 /// Moves a body through the world and resolves collisions.
 pub fn move_body(pos: &mut Vec3, vel: &mut Vec3, dt: f32, half_h: f32, world: &World) -> Contacts {
     let mut contacts = Contacts::default();
+    // Calculates number of sub-steps for movement.
     let steps = ((vel.length() * dt) / 0.12).ceil().clamp(1.0, 8.0) as u32;
+    // Determines time interval for each sub-step.
     let sub = dt / steps as f32;
     for _ in 0..steps {
         *pos += *vel * sub;
@@ -362,6 +364,7 @@ fn resolve_slope(
     world: &World,
     contacts: &mut Contacts,
 ) {
+    // Initializes variable to track best slope hit.
     let mut best: Option<(f32, Vec3, Vec3)> = None;
     for slope in &world.slopes {
         if !slope.contains_xz(pos.x, pos.z) {
@@ -369,6 +372,7 @@ fn resolve_slope(
         }
         let height = slope.height(pos.z);
         if let Some((best_h, _, _)) = best {
+            // Skips current slope if height is not better than the best found so far.
             if height <= best_h {
                 continue;
             }
@@ -381,6 +385,7 @@ fn resolve_slope(
     let above = pos.y - height;
     // Snap when the feet are on or slightly under the deck and not launching.
     if above < 0.45 && above > -0.8 && vel.y <= 1.5 {
+        // Further checks if player is moving slowly or below deck level.
         if vel.y <= 0.15 || above < 0.08 {
             pos.y = height;
             let into = vel.dot(normal);
@@ -403,10 +408,13 @@ fn resolve_solids(
     world: &World,
     contacts: &mut Contacts,
 ) {
+    // Defines half-extents for collision detection.
     let half = Vec3::new(PLAYER_RADIUS, half_h, PLAYER_RADIUS);
+    // Limits iterations to prevent infinite loops in tight spaces.
     for _ in 0..4 {
         let mut pushed = false;
         for (index, solid) in world.solids.iter().enumerate() {
+            // Calculates center point considering player's height.
             let center = *pos + Vec3::new(0.0, half_h, 0.0);
             let emin = solid.min - half;
             let emax = solid.max + half;
