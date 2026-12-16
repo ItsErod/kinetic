@@ -15,6 +15,7 @@ static func intensity(speed: float, min_speed: float = 10.0, max_speed: float = 
 		var t := (speed - min_speed) / (max_speed - min_speed)
 		return t * t * (3.0 - 2.0 * t)
 
+## Calculates the field of view bonus based on speed.
 static func fov_bonus(speed: float, max_bonus: float = 8.0) -> float:
 	"""
 	Calculates the field of view bonus based on speed.
