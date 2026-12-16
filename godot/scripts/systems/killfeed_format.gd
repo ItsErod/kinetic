@@ -13,6 +13,7 @@ static func format(killer: String, victim: String, weapon: String, headshot: boo
 	
 	return "[" + killer_team + "] " + formatted_killer + " > " + formatted_victim + " (" + formatted_weapon + hs_suffix + ")"
 
+## Returns the color associated with a given team identifier.
 static func color_for(team: String) -> Color:
 	match team.to_upper():
 		"R":
@@ -22,6 +23,7 @@ static func color_for(team: String) -> Color:
 		_:
 			return Color(1.0, 1.0, 1.0)
 
+## Trims a player's name to a specified maximum length, appending a tilde if truncated.
 static func trim_name(name: String, max_len: int = 14) -> String:
 	if name.length() <= max_len:
 		return name
