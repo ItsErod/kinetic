@@ -101,6 +101,7 @@ pub fn spawn(
         (Vec3::new(16.4, 6.3, 12.6), "MOBILITY / PARKOUR", "02"),
         (Vec3::new(0.0, 5.1, 20.0), "KINETIC / GAUNTLET", "03"),
     ] {
+        // Calculates the rotation angle for signs based on their position.
         let yaw = if p.z < 0.0 { 0.0 } else { std::f32::consts::PI };
         kit.sign(p, Vec2::new(6.4, 1.0), label, yaw);
         kit.stencil(p + Vec3::Y * 1.25, number, 0.7, yaw);
