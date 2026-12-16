@@ -4,12 +4,17 @@ extends Node
 ## Adjusts bot navigation parameters with exported variables and input actions.
 
 @export var obstacle_avoidance_enabled: bool = true
+## Sets the distance at which bots start avoiding obstacles.
 @export var avoidance_distance: float = 10.0
+## Defines the maximum distance for obstacle avoidance.
 @export var max_avoidance_distance: float = 50.0
+## Defines the minimum distance for obstacle avoidance.
 @export var min_avoidance_distance: float = 5.0
 
+## Emitted when any navigation parameter changes.
 signal navigation_changed(obstacle_avoidance_enabled: bool, avoidance_distance: float)
 
+## Initializes the node by setting up input actions and connecting signals.
 func _ready() -> void:
 	# Register input actions. The action must exist before an event can be added to it.
 	_bind("bot_nav_obstacle_avoidance_toggle", KEY_E)
