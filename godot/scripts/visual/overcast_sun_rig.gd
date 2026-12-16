@@ -1,9 +1,13 @@
+## Sets up a scene with a directional light and sky color.
 extends Node3D
 
+## Holds the color value for the sky.
 @export var sky_colour: Color = Color(0.06, 0.07, 0.09)
 
+## Creates a new DirectionalLight3D node.
 @onready var directional_light := DirectionalLight3D.new()
 
+## Initializes the scene by adding the directional light and setting its properties.
 func _ready() -> void:
 	add_child(directional_light)
 	
@@ -20,6 +24,7 @@ func _ready() -> void:
 	# Set the sky colour
 	set_sky_colour(sky_colour)
 
+## Adjusts the overcast effect by changing light energy and shadow blur.
 func set_overcast(amount: float) -> void:
 	if amount < 0.0 or amount > 1.0:
 		return
@@ -31,6 +36,7 @@ func set_overcast(amount: float) -> void:
 	directional_light.light_energy = new_energy
 	directional_light.shadow_blur = new_blur
 
+## Changes the sky color in the environment.
 func set_sky_colour(colour: Color) -> void:
 	var world_environment := get_tree().get_first_node_in_group("WorldEnvironment")
 	if world_environment != null and world_environment.has_method("background_set_skybox_override"):
