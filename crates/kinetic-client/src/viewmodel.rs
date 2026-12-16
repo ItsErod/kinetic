@@ -200,8 +200,10 @@ pub fn spawn(
     mut images: ResMut<Assets<Image>>,
     surfaces: Res<Surfaces>,
 ) {
+    // Loads viewmodel feel configuration from assets.
     let cfg = crate::persist::load_feel(&game.asset_root);
     let stamp = crate::persist::feel_stamp(&game.asset_root);
+    // Copies surface materials for use in rendering.
     let surfaces = surfaces.forward_copy(&mut materials);
     let world_camera = commands
         .spawn((
@@ -247,6 +249,7 @@ pub fn spawn(
             RenderLayers::layer(VIEW_LAYER),
         ))
         .id();
+    // Spawns the pivot entity for weapon motions.
     let pivot = commands
         .spawn((
             WeaponPivot,
@@ -257,6 +260,7 @@ pub fn spawn(
         .id();
     commands.entity(view_root).add_child(pivot);
 
+    // Determines if the arms model should be loaded.
     let arms_path = game.asset_root.join(&cfg.arms.model);
     let mut arms_entity = None;
     if cfg.arms.enabled && arms_path.is_file() {
@@ -287,7 +291,9 @@ pub fn spawn(
         commands.entity(rig).add_child(arms);
     }
 
+    // Creates a horizontal mesh for display purposes.
     let horiz = meshes.add(Cuboid::new(0.014, 0.0025, 0.0025));
+    // Creates a vertical mesh for display purposes.
     let vert = meshes.add(Cuboid::new(0.0025, 0.012, 0.0025));
     let display = materials.add(StandardMaterial {
         base_color: Color::srgb(0.05, 0.2, 0.22),
