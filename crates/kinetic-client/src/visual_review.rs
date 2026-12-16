@@ -108,7 +108,9 @@ pub fn capture(
     ];
     // Let the first material pipelines compile before collecting evidence.
     let tour_frame = frame.saturating_sub(240);
+    // Calculates the index of the current view based on the adjusted frame count.
     let index = (tour_frame / 180) as usize;
+    // Checks if the current view index exceeds the number of defined views to end the tour.
     if index >= VIEWS.len() {
         exit.write(AppExit::Success);
         return;
