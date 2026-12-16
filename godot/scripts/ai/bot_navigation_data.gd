@@ -22,12 +22,15 @@ signal navigation_data_updated
 func _ready() -> void:
 	# Ensure input actions are registered
 	if not InputMap.has_action("bot_move"):
+		# Creates a new InputEventKey instance to map the bot move action.
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_E
 		InputMap.add_action("bot_move")
 		InputMap.action_add_event("bot_move", ev)
 	
+	# Checks if the "bot_stop" action is already registered in InputMap.
 	if not InputMap.has_action("bot_stop"):
+		# Creates a new InputEventKey instance to map the bot stop action.
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_Q
 		InputMap.add_action("bot_stop")
@@ -35,6 +38,7 @@ func _ready() -> void:
 
 	# Connect signals if needed
 	var tablet_node = get_tree().get_first_node_in_group("wrist_tablet")
+	# Checks if the retrieved tablet node exists and has the method "connect_navigation_signal".
 	if tablet_node != null and tablet_node.has_method("connect_navigation_signal"):
 		tablet_node.connect_navigation_signal(self, "navigation_data_updated")
 
