@@ -48,6 +48,7 @@ pub fn boot(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    // Creates a unit cube mesh resource for reusability across different effects.
     let cube = meshes.add(Cuboid::new(1.0, 1.0, 1.0));
     let cable_mat = materials.add(glow(
         Color::srgb(0.3, 0.95, 1.0),
@@ -137,9 +138,11 @@ pub(crate) fn draw(
     >,
     mut lines: Local<f32>,
 ) {
+    // Checks if FxAssets are available; exits early if not.
     let Some(assets) = assets else { return };
     let dt = time.delta_secs();
     let origin_eye = game.sim.player.pos + Vec3::Y * game.sim.eye_height();
+    // Calculates the player's eye position based on their position and eye height.
     let look = look_dir(game.sim.player.yaw, game.sim.player.pitch);
 
     for shot in game.fx.shots.iter().take(8) {
@@ -157,6 +160,7 @@ pub(crate) fn draw(
             0.035,
             Vec3::ZERO,
         );
+        // Conditionally spawns tracer and brass effects if the shot is hitscan.
         if shot.hitscan {
             let end = shot.end;
             let delta = end - origin;
