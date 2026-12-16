@@ -19,6 +19,7 @@ func add(kind: String, data: Dictionary = {}):
 		"kind": kind,
 		"data": data
 	}
+	# Checks if the number of events exceeds the maximum allowed.
 	if events.size() >= max_events:
 		events.pop_front()
 	events.append(event)
@@ -31,12 +32,14 @@ func recent(count: int) -> Array:
 func filter(kind: String) -> Array:
 	var filtered: Array = []
 	for event in events:
+		# Compares each event's kind with the specified kind for filtering.
 		if event["kind"] == kind:
 			filtered.append(event)
 	return filtered
 
 ## Converts all logged events into a single string representation.
 func to_text() -> String:
+	# Starts building a string representation of all logged events.
 	var text = ""
 	for event in events:
 		text += str(event) + "\n"
