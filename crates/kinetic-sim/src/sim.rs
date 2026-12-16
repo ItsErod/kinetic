@@ -331,6 +331,7 @@ impl Simulation {
 
     /// Calculates the spread in degrees for the active weapon.
     pub fn spread_degrees(&self) -> f32 {
+        // Returns the spread in degrees for the active weapon, considering ADS state.
         let Some(weapon) = self.weapons.get(self.active) else {
             return 0.0;
         };
@@ -343,6 +344,7 @@ impl Simulation {
 
     /// Returns the grapple anchor position if any.
     pub fn grapple_anchor(&self) -> Option<Vec3> {
+        // Returns the grapple anchor position if any, checking pending and current locomotion states.
         if let Some(pending) = &self.pending {
             return Some(pending.anchor);
         }
@@ -356,6 +358,7 @@ impl Simulation {
 
     /// Calculates the live delta time between gauntlets.
     pub fn live_delta(&self) -> Option<f32> {
+        // Gets the player's body part data reference, returning None if it doesn't exist.
         let pb = self.pb.as_ref()?;
         if self.gauntlet.finished {
             return Some(self.gauntlet.final_time - pb.final_time);
@@ -363,6 +366,7 @@ impl Simulation {
         if !self.gauntlet.active {
             return None;
         }
+        // Calculates the time at which the player was at the current z-position based on past body part data.
         let pb_t = pb.time_at_z(self.player.pos.z)?;
         Some(self.gauntlet.time - pb_t)
     }
