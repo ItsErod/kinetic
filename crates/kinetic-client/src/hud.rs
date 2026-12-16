@@ -259,6 +259,7 @@ pub(crate) fn draw(
 ) {
     let dt = time.delta_secs();
     pulse.clock += dt;
+    // Calculates frames per second based on time delta.
     let instant = 1.0 / dt.max(0.0001);
     pulse.fps = pulse.fps * 0.9 + instant * 0.1;
     for hit in &game.fx.hits {
@@ -290,6 +291,7 @@ pub(crate) fn draw(
         sim.gauntlet.time
     };
     if let Ok(mut text) = timer.single_mut() {
+        // Updates timer text based on game state.
         if sim.gauntlet.active || sim.gauntlet.finished {
             *text = Text::new(format_time(shown));
         } else {
@@ -297,6 +299,7 @@ pub(crate) fn draw(
         }
     }
     if let Ok((mut text, mut color)) = delta.single_mut() {
+        // Begins updating delta text based on live delta value.
         if let Some(value) = sim.live_delta() {
             if value <= 0.0 {
                 *text = Text::new(format!("-{:.2}", -value));
