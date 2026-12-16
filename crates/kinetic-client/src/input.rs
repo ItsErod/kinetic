@@ -35,8 +35,10 @@ pub fn look_and_buttons(
     mouse: Res<AccumulatedMouseMotion>,
     mut cursor: Query<&mut CursorOptions>,
 ) {
+    // Clones the keybindings from game settings.
     let binds = game.settings.keybinds.clone();
     let sens = game.settings.mouse_sensitivity;
+    // Checks if the cursor is locked to process mouse input.
     if cursor
         .iter()
         .any(|cursor| cursor.grab_mode == CursorGrabMode::Locked)
