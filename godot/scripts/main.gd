@@ -5,6 +5,7 @@ extends Node3D
 
 const InputSetup = preload("res://scripts/input_setup.gd")
 
+## Array of paths to scripts that represent different parts of the game.
 const PARTS := [
 	"res://scripts/hub/hub_builder.gd",
 	"res://scripts/hub/lighting_pass.gd",
@@ -80,6 +81,7 @@ const PARTS := [
 ]
 
 
+## Initializes the game by setting up input and loading game components.
 func _ready() -> void:
 	preload("res://scripts/debug/quiet_mode.gd").apply_window()
 	InputSetup.ensure()
