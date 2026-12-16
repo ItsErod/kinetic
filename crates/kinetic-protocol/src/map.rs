@@ -615,6 +615,7 @@ fn silhouette(
     trigger_speed: f32,
     respawn_seconds: f32,
 ) -> TargetDef {
+    // Destructures feet tuple into x, y, z coordinates.
     let (x, y, z) = feet;
     TargetDef {
         id,
@@ -637,6 +638,7 @@ mod tests {
 
     #[test]
     fn facility_is_a_short_multiroute_gauntlet() {
+        // Loads the training facility map configuration.
         let map = training_facility();
         assert_eq!(map.id, "training_facility");
         assert!(map.display_name.contains("Training"));
