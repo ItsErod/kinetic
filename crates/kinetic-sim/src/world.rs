@@ -305,6 +305,7 @@ impl World {
     }
 }
 
+/// Represents a ray hit with distance, point, normal, and target information.
 #[derive(Clone, Debug)]
 pub struct RayHit {
     pub distance: f32,
@@ -315,6 +316,7 @@ pub struct RayHit {
     pub head: bool,
 }
 
+/// Holds contact information for collision resolution.
 #[derive(Clone, Debug)]
 pub struct Contacts {
     pub grounded: bool,
