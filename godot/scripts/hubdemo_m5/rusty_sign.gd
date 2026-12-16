@@ -1,8 +1,12 @@
+## This script sets up a sign with a rusty mesh and area light in a 3D scene.
 extends Node3D
 
+## Holds the instance of the sign's mesh.
 @onready var sign_mesh_instance: MeshInstance3D = $SignMesh
+## Holds the instance of the sign's light.
 @onready var sign_light: AreaLight3D = $SignLight
 
+## Initializes the sign by building its mesh and setting up its light.
 func _ready() -> void:
 	_build_sign_mesh()
 	_setup_sign_light()
@@ -14,6 +18,7 @@ func _setup_sign_light() -> void:
 	sign_light.light_energy = 10.0
 	sign_light.light_color = Color(0.8, 0.6, 0.2)
 
+## Creates and returns an ArrayMesh representing a rusty surface.
 func _create_rusty_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var arrays := []
