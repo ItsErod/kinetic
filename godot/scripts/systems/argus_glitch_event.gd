@@ -19,6 +19,7 @@ var _glitch_duration: float = 0.0
 var _lines: Array[String] = []
 var _line_count: int = 0
 
+## Called when the node is added to the scene tree; prints readiness message.
 func _ready() -> void:
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = seed
@@ -87,6 +88,7 @@ func _end_glitch() -> void:
 	_active = false
 	glitch_ended.emit()
 
+## Attempts to trigger a flicker effect on all relevant nodes.
 func _try_flicker() -> void:
 	var nodes := get_tree().get_nodes_in_group("practical_flicker")
 	for n in nodes:
