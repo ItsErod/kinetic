@@ -4,9 +4,12 @@ extends Node3D
 ## This script defines the tuning parameters for the slide hop ability.
 
 @export var slide_hop_speed: float = 10.0 ## Speed of the slide hop movement.
+## Stores the vertical height reached during a slide hop jump.
 @export var slide_hop_jump_height: float = 5.0 ## Height of the slide hop jump.
+## Defines the time interval before another slide hop can be performed.
 @export var slide_hop_cooldown: float = 2.0 ## Cooldown time between slide hops.
 
+## Called when the node enters the scene tree; sets up input mappings.
 func _ready() -> void:
 	## Ensure that the input actions are registered.
 	if not InputMap.has_action("slidehop"):
