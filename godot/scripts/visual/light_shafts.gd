@@ -1,15 +1,24 @@
+## This script manages and renders light shafts for area lights in a 3D scene.
 extends Node3D
 
+## Holds all nodes tagged as "area_lights" from the scene tree.
 @onready var area_lights = get_tree().get_nodes_in_group("area_lights")
+## Cylinder mesh used to represent light shafts visually.
 @onready var light_shaft_mesh = CylinderMesh.new()
+## Shader material applied to the light shaft mesh for rendering effects.
 @onready var light_shaft_material = ShaderMaterial.new()
 
+## Defines the maximum visibility distance for light shafts.
 const VISIBILITY_RANGE_END = 40.0
+## Maximum height of the light shaft cylinder mesh.
 const MAX_HEIGHT = 10.0
+## Alpha value controlling transparency of the light shaft material.
 const ALPHA_VALUE = 0.06
 
+## Flag indicating whether light shaft rendering is enabled.
 var enabled = false
 
+## Initializes the light shaft mesh, shader, and material properties.
 func _ready() -> void:
 	light_shaft_mesh.top_radius = 0.1
 	light_shaft_mesh.bottom_radius = 0.1
@@ -30,6 +39,7 @@ void fragment() {
 }
 """
 	
+	## Shader object created from the GLSL code.
 	var shader = Shader.new()
 	shader.code = shader_code
 	light_shaft_material.shader = shader
@@ -40,6 +50,7 @@ void fragment() {
 		
 	get_tree().create_timer(2.0).timeout.connect(_on_timeout)
 
+## Handles timeout event to refresh light shafts periodically.
 func _on_timeout():
 	area_lights = get_tree().get_nodes_in_group("area_lights")
 	for light in area_lights:
@@ -64,6 +75,7 @@ func add_light_shaft(light: Node) -> void:
 	
 	add_child(cone_instance)
 
+## Enables or disables the rendering of all light shafts.
 func set_enabled(on: bool) -> void:
 	enabled = on
 	for child in get_children():
