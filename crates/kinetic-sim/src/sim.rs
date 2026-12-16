@@ -283,7 +283,9 @@ impl Simulation {
         self.decay_timers(DT);
         self.tick_grenades(DT);
 
+        // Resets the simulation run if restart is requested.
         if input.restart {
+            // Checks if gauntlet is active or finished before resetting.
             let to_gate = self.gauntlet.active || self.gauntlet.finished;
             self.reset_run(to_gate);
             return;
@@ -295,6 +297,7 @@ impl Simulation {
         }
         self.update_ads(input.aim, DT);
 
+        // Steps through mantle animation if in progress.
         if self.step_mantle(DT) {
             self.fire(input);
             self.update_targets(DT);
