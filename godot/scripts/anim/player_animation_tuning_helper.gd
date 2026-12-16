@@ -17,6 +17,7 @@ extends Node3D
 
 ## Initializes the script, checks for the player node, connects signals, and applies initial tuning settings.
 func _ready() -> void:
+	# Checks if the player node is missing and logs an error if so.
 	if player == null:
 		push_error("KINETIC: Player node not found.")
 		return
@@ -29,12 +30,16 @@ func _ready() -> void:
 
 ## Applies the current tuning settings to the player character by setting various parameters.
 func apply_tuning() -> void:
+	# Checks if the player has the method "set_walk_speed" before setting it.
 	if player.has_method("set_walk_speed"):
 		player.set_walk_speed(walk_speed)
+	# Checks if the player has the method "set_run_speed" before setting it.
 	if player.has_method("set_run_speed"):
 		player.set_run_speed(run_speed)
+	# Checks if the player has the method "set_jump_height" before setting it.
 	if player.has_method("set_jump_height"):
 		player.set_jump_height(jump_height)
+	# Checks if the player has the method "set_crouch_speed" before setting it.
 	if player.has_method("set_crouch_speed"):
 		player.set_crouch_speed(crouch_speed)
 
