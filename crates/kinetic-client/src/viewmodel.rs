@@ -901,8 +901,11 @@ pub(crate) fn animate(
             *visibility = Visibility::Hidden;
             continue;
         }
+        // Calculates the digit value to display based on segment and magnitude.
         let value = if seg.digit == 0 { mag / 10 } else { mag % 10 };
+        // Determines if the segment should be lit based on magnitude.
         let on = mag >= 10 || seg.digit == 1;
+        // Checks if the segment should be visible by comparing with DIGITS array.
         let lit = on && DIGITS[(value as usize).min(9)][seg.bit as usize];
         *visibility = if lit {
             Visibility::Inherited
@@ -926,11 +929,14 @@ pub fn capture_mouse(
 pub fn reload_feel(time: Res<Time>, game: Res<Game>, mut feel: ResMut<Feel>, mut wait: Local<f32>) {
     *wait += time.delta_secs();
     if *wait < 0.5 {
+        // Skips reloading if less than half a second has passed.
         return;
     }
     *wait = 0.0;
+    // Gets the timestamp of the current feel configuration file.
     let stamp = crate::persist::feel_stamp(&game.asset_root);
     if stamp.is_none() || stamp == feel.stamp {
+        // Skips reloading if no new stamp or same as existing stamp.
         return;
     }
     feel.stamp = stamp;
@@ -954,6 +960,7 @@ pub struct ArmsRig {
 
 /// Checks if an entity is under another in the hierarchy.
 fn under(entity: Entity, ancestor: Entity, parents: &Query<&ChildOf>) -> bool {
+    // Starts from the given entity and traverses up the hierarchy.
     let mut current = entity;
     for _ in 0..64 {
         let Ok(parent) = parents.get(current) else {
@@ -982,6 +989,7 @@ pub fn arms_setup(
         return;
     };
     for entity in &meshes {
+        // Checks if mesh is under the arms anchor in the scene hierarchy.
         if under(entity, anchor, &parents) {
             debug!("KINETIC arms: tagging mesh {entity:?} for the viewmodel layer");
             commands.entity(entity).insert((
