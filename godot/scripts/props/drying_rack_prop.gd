@@ -1,8 +1,12 @@
+## This script loads a mesh and material, creates a mesh instance and a decal, and adds them to the scene.
 extends Node3D
 
+## Holds the file path for the mesh resource.
 @export var mesh_resource_path: String = ""
+## Holds the file path for the material resource.
 @export var material_resource_path: String = ""
 
+## Called when the node is added to the scene. Loads resources and creates visual elements.
 func _ready() -> void:
 	if mesh_resource_path == "":
 		push_error("Mesh resource path is empty.")
