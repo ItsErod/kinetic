@@ -11,6 +11,7 @@ use std::time::Instant;
 /// Main function to start the KINETIC server.
 fn main() {
     let started = Instant::now();
+    // Calls the `boot_and_step` function with a specified number of steps (ticks).
     let steps = boot_and_step(256);
     println!("KINETIC server {VERSION}");
     println!(
@@ -30,6 +31,7 @@ struct Boot {
 
 /// Function to boot and step the simulation for a given number of times.
 fn boot_and_step(count: u32) -> Boot {
+    // Creates a new instance of the `Simulation` struct with predefined parameters.
     let mut sim = Simulation::new(
         training_facility(),
         builtin_weapons(),
@@ -52,6 +54,7 @@ mod tests {
 
     #[test]
     fn headless_sim_advances() {
+        // Runs a test to ensure the headless simulation advances correctly.
         let boot = boot_and_step(128);
         assert_eq!(boot.ticks, 128);
         assert!(boot.z > 1.0, "z {}", boot.z);
