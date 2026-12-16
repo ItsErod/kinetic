@@ -1,19 +1,25 @@
+## This script applies color patterns to floor meshes in a 3D scene.
 extends Node3D
 
+## Holds the pattern type for coloring the floors.
 @export var pattern: String = "stripe"
+## Controls the size of the pattern elements on the floor.
 @export var size: float = 2.0
 
+## Stores predefined team colors for use in patterns.
 const TEAM_COLORS := [
 	Color(0.25, 0.55, 1.0),  # Blue
 	Color(1.0, 0.25, 0.2)   # Red
 ]
 
+## Initializes the script and applies color markings to all floor nodes.
 func _ready() -> void:
 	var floors = get_tree().get_nodes_in_group("floor")
 	for floor in floors:
 		if floor is MeshInstance3D:
 			_add_floor_markings(floor)
 
+## Adds color markings to a specific floor mesh instance.
 func _add_floor_markings(floor: MeshInstance3D) -> void:
 	var mesh = floor.mesh as ArrayMesh
 	if not mesh:
@@ -41,6 +47,7 @@ func _add_floor_markings(floor: MeshInstance3D) -> void:
 	
 	floor.queue_redraw()
 
+## Determines the color for a vertex using the stripe pattern.
 func _calculate_color(vertex: Vector3) -> Color:
 	match pattern:
 		"stripe":
