@@ -20,18 +20,21 @@ func _ready() -> void:
 		ev.physical_keycode = KEY_UP
 		InputMap.action_add_event("move_forward", ev)
 	
+	# Checks if the "move_back" action is already defined in the input map.
 	if not InputMap.has_action("move_back"):
 		InputMap.add_action("move_back")
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_DOWN
 		InputMap.action_add_event("move_back", ev)
 	
+	# Checks if the "move_left" action is already defined in the input map.
 	if not InputMap.has_action("move_left"):
 		InputMap.add_action("move_left")
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_LEFT
 		InputMap.action_add_event("move_left", ev)
 	
+	# Checks if the "move_right" action is already defined in the input map.
 	if not InputMap.has_action("move_right"):
 		InputMap.add_action("move_right")
 		var ev := InputEventKey.new()
