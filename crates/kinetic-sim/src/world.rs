@@ -32,6 +32,7 @@ impl Slope {
 
     /// Calculates the height of the slope at a given z coordinate.
     pub fn height(&self, z: f32) -> f32 {
+        // Ensures span is never zero to avoid division by zero error.
         let span = (self.z_max - self.z_min).max(0.001);
         let t = ((z - self.z_min) / span).clamp(0.0, 1.0);
         self.y_at_z_min + (self.y_at_z_max - self.y_at_z_min) * t
@@ -43,6 +44,7 @@ impl Slope {
         let dy = self.y_at_z_max - self.y_at_z_min;
         // Height falls as Z increases when dy is negative, so downhill points +Z.
         let dir = Vec3::new(0.0, 0.0, -dy.signum() * dz.abs());
+        // Checks if calculated direction vector is effectively zero.
         if dir.length_squared() < 1.0e-8 {
             Vec3::ZERO
         } else {
@@ -272,6 +274,7 @@ impl World {
     /// Finds the highest slope under a given position.
     pub fn slope_under(&self, pos: Vec3) -> Option<&Slope> {
         let mut best: Option<&Slope> = None;
+        // Tracks the highest height found among slopes.
         let mut best_h = f32::MIN;
         for slope in &self.slopes {
             if !slope.contains_xz(pos.x, pos.z) {
@@ -289,6 +292,7 @@ impl World {
     /// Checks if a point overlaps with any solid objects in the world.
     pub fn overlaps(&self, feet: Vec3, half_h: f32) -> bool {
         let center = feet + Vec3::new(0.0, half_h, 0.0);
+        // Adjusts center point to account for player radius.
         let half = Vec3::new(PLAYER_RADIUS, half_h, PLAYER_RADIUS);
         for solid in &self.solids {
             let emin = solid.min - half;
