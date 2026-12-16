@@ -598,13 +598,18 @@ fn spawn_signage(kit: &mut CampKit) {
         ..default()
     });
     let emblem = kit.glow(0.8);
+    // Clones the steel surface material for use in construction.
     let frame = kit.surfaces.steel.clone();
+    // Clones the cyan surface material for use in construction.
     let cyan = kit.surfaces.cyan.clone();
+    // Clones the amber surface material for use in construction.
     let amber = kit.surfaces.amber.clone();
+    // Clones the gunmetal surface material for use in construction.
     let dark = kit.surfaces.gunmetal.clone();
     // Posters and PA speakers on the inner faces of the hangar ribs.
     for side in [-1.0_f32, 1.0] {
         let x = side * 27.97;
+        // Iterates over three z positions to place components vertically.
         for z in [-15.0_f32, -3.0, 9.0] {
             kit.cube(Vec3::new(x, 3.4, z), Vec3::new(0.04, 2.5, 1.7), &frame);
             kit.cube(
@@ -662,6 +667,7 @@ fn spawn_signage(kit: &mut CampKit) {
         alpha_mode: AlphaMode::Add,
         ..default()
     });
+    // Iterates six times to create segments of the banner.
     for k in 0..6 {
         kit.cube(
             Vec3::new(0.0, 3.2 + k as f32 * 0.22, 13.0),
@@ -671,7 +677,9 @@ fn spawn_signage(kit: &mut CampKit) {
     }
     // Nanobot assembly spawn pad around the hub spawn point.
     let ring = kit.glow(4.0);
+    // Creates an annulus mesh for the outer ring of the pad.
     let ring_mesh = kit.meshes.add(Annulus::new(1.25, 1.6));
+    // Creates an annulus mesh for the inner ring of the pad.
     let inner_mesh = kit.meshes.add(Annulus::new(0.55, 0.65));
     let core_mesh = kit.meshes.add(Circle::new(1.2));
     let flat = Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
