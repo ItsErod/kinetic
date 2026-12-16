@@ -299,6 +299,7 @@ fn grapple_tap_zips_and_hold_swings_then_slingshots() {
 fn grenade_explosion_boosts_the_thrower() {
     let mut map = empty_map();
     map.solids.push(solid((-6.0, -1.0, -6.0), (6.0, 0.0, 6.0)));
+    // Initializes the simulation environment with the given map.
     let mut sim = sim_of(map);
     sim.player.pos = Vec3::new(0.0, 0.02, 0.0);
     sim.player.grounded = true;
@@ -312,6 +313,7 @@ fn grenade_explosion_boosts_the_thrower() {
         pitch: -1.25,
         ..PlayerInput::default()
     };
+    // Loops for a short duration (0.4 seconds) with idle input.
     for _ in 0..ticks(0.4) {
         sim.tick(&idle);
     }
@@ -320,9 +322,11 @@ fn grenade_explosion_boosts_the_thrower() {
         pitch: -1.25,
         ..PlayerInput::default()
     });
+    // Flag to check if the player has been boosted by the grenade.
     let mut boosted = false;
     for _ in 0..ticks(1.6) {
         sim.tick(&idle);
+        // Checks if the player's vertical position or velocity exceeds certain thresholds.
         if sim.player.pos.y > 0.6 || sim.player.vel.y > 4.0 {
             boosted = true;
             break;
@@ -337,6 +341,7 @@ fn grenade_explosion_boosts_the_thrower() {
 
 #[test]
 fn missed_target_adds_two_seconds_and_a_hit_does_not() {
+    // Creates a map definition for scoring tests.
     let map = score_map();
     let mut missed = sim_of(map.clone());
     start_and_finish(&mut missed, false);
@@ -345,6 +350,7 @@ fn missed_target_adds_two_seconds_and_a_hit_does_not() {
     let raw = missed.gauntlet.final_time - missed.gauntlet.penalties;
     assert!((missed.gauntlet.final_time - (raw + 2.0)).abs() < 1.0e-3);
 
+    // Creates another simulation instance for hitting the target.
     let mut hit = sim_of(map);
     start_and_finish(&mut hit, true);
     assert_eq!(hit.gauntlet.missed, 0);
@@ -364,6 +370,7 @@ fn personal_best_ghost_records_and_replays() {
         wish_dir: Vec3::Z,
         ..PlayerInput::default()
     };
+    // Simulates running forward for 0.4 seconds.
     for _ in 0..ticks(0.4) {
         sim.tick(&input);
     }
@@ -375,6 +382,7 @@ fn personal_best_ghost_records_and_replays() {
     assert!(sim.gauntlet.finished);
     assert!(sim.events.new_pb);
     let pb = sim.pb.clone().expect("pb stored");
+    // Samples the player's state at the same time as the recorded frame.
     let sampled = pb.sample(frame.t).expect("sample");
     let error = (Vec3::from_array(sampled.position) - Vec3::from_array(frame.position)).length();
     assert!(error < 1.0e-3, "playback error {error}");
