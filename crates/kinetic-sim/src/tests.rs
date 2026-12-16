@@ -600,6 +600,7 @@ fn facility_spawn_reaches_the_launch_gate() {
 
 /// Function to create a score map for testing.
 fn score_map() -> MapDef {
+    // Initializes an empty game map for configuration.
     let mut map = empty_map();
     map.solids.push(solid((-4.0, -1.0, -2.0), (4.0, 0.0, 12.0)));
     map.launch_gate = Aabb::new(v(-2.0, 0.0, 0.8), v(2.0, 2.5, 1.6));
