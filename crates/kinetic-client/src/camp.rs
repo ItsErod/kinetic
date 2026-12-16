@@ -947,7 +947,9 @@ pub struct Drone {
 
 /// Function to spawn surveillance drones around the camp.
 fn spawn_drones(kit: &mut CampKit) {
+    // Clones the gunmetal surface material for drone bodies.
     let body = kit.surfaces.gunmetal.clone();
+    // Creates a glowing light material for drone lights.
     let light = kit.glow(2.0);
     let paths = [
         (0.0_f32, 0.0_f32, 34.0_f32, 22.0_f32),
@@ -955,6 +957,7 @@ fn spawn_drones(kit: &mut CampKit) {
         (30.0, 60.0, 20.0, 26.0),
     ];
     for (i, (cx, cz, radius, height)) in paths.into_iter().enumerate() {
+        // Spawns the main body of the drone as a cuboid.
         let hull = kit
             .commands
             .spawn((
@@ -971,6 +974,7 @@ fn spawn_drones(kit: &mut CampKit) {
                 Transform::IDENTITY,
             ))
             .id();
+        // Spawns the light on the drone as a small cuboid.
         let lamp = kit
             .commands
             .spawn((
@@ -997,6 +1001,7 @@ fn spawn_drones(kit: &mut CampKit) {
 /// Moves drones around their circles.
 pub fn animate_drones(time: Res<Time>, mut drones: Query<(&Drone, &mut Transform)>) {
     for (drone, mut transform) in &mut drones {
+        // Calculates the angle of rotation based on time and speed.
         let a = drone.phase + time.elapsed_secs() * drone.speed;
         transform.translation = drone.center
             + Vec3::new(
@@ -1026,7 +1031,9 @@ fn spawn_rain(kit: &mut CampKit) {
         unlit: true,
         ..default()
     });
+    // Seeds a pseudo-random number generator for consistent randomness.
     let mut seed: u32 = 0x9E37_79B9;
+    // Defines a closure to generate pseudo-random numbers.
     let mut next = move || {
         seed ^= seed << 13;
         seed ^= seed >> 17;
@@ -1041,6 +1048,7 @@ fn spawn_rain(kit: &mut CampKit) {
         if x.abs() < 29.0 && z < 24.0 && z > -29.0 {
             continue;
         }
+        // Randomly places the rain streak within the defined top boundary.
         let y = next() * RAIN_TOP;
         kit.commands.spawn((
             Mesh3d(mesh.clone()),
