@@ -906,6 +906,7 @@ impl Simulation {
                 let on_slope = contacts.on_slope;
                 let too_slow = self.horizontal_speed() < SLIDE_MIN_KEEP;
                 let timed_out = !on_slope && time > SLIDE_MAX_TIME;
+                // Checks conditions to transition out of slide state.
                 if too_slow || timed_out || (!input.crouch && time > 0.45 && !on_slope) {
                     self.player.locomotion = if self.player.grounded {
                         Locomotion::Ground
@@ -937,9 +938,11 @@ impl Simulation {
         if !input.jump || self.player.grounded || self.is_wall_running() {
             return;
         }
+        // Checks if horizontal speed is below minimum for wall running.
         if self.horizontal_speed() < WALL_RUN_MIN_SPEED {
             return;
         }
+        // Excludes certain locomotion states from wall running.
         if matches!(
             self.player.locomotion,
             Locomotion::GrappleZip { .. }
@@ -948,9 +951,11 @@ impl Simulation {
         ) {
             return;
         }
+        // Probes environment for potential wall surfaces.
         let Some(hit) = self.probe_wall() else {
             return;
         };
+        // Checks if the detected wall is locked out.
         if self.wall_locked(hit.id) {
             return;
         }
@@ -991,13 +996,16 @@ impl Simulation {
 
     /// Probes the environment to detect nearby walls for potential wall running.
     fn probe_wall(&self) -> Option<WallProbe> {
+        // Calculates travel direction based on player velocity.
         let travel = horizontal(self.player.vel);
         let forward = if travel.length_squared() > 0.04 {
             travel.normalize()
         } else {
             look_dir(self.player.yaw, 0.0)
         };
+        // Calculates right direction perpendicular to forward.
         let right = Vec3::Y.cross(forward).normalize_or_zero();
+        // Ensures right direction has sufficient length.
         if right.length_squared() < 0.5 {
             return None;
         }
