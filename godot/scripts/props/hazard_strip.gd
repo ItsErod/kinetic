@@ -1,12 +1,19 @@
+## This script creates and configures a 3D hazard strip with customizable dimensions and appearance.
 extends Node3D
 
+## Holds the length of the hazard strip.
 @export var strip_length: float = 10.0
+## Holds the width of the hazard strip.
 @export var strip_width: float = 0.5
+## Holds the texture scale for the hazard strip's material.
 @export var texture_scale: Vector2 = Vector2(1.0, 1.0)
 
+## Stores the MeshInstance3D used to render the hazard strip.
 @onready var mesh_instance := MeshInstance3D.new()
+## Stores the StandardMaterial3D applied to the hazard strip.
 @onready var material := StandardMaterial3D.new()
 
+## Initializes the hazard strip by setting up its mesh and material.
 func _ready() -> void:
 	# Create the mesh for the hazard strip
 	var quad_mesh := PlaneMesh.new()
