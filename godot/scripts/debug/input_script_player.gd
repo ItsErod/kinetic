@@ -25,6 +25,7 @@ func load_steps(new_steps: Array) -> void:
 
 ## Starts playing the sequence.
 func start() -> void:
+	# Updates the start time only if the sequence is not already playing.
 	if not playing:
 		playing = true
 		start_time = Time.get_ticks_msec()
@@ -45,14 +46,18 @@ func _process(delta: float) -> void:
 	if not playing:
 		return
 
+	# Calculates the elapsed time adjusted by playback speed.
 	var elapsed_time := (Time.get_ticks_msec() - start_time) / 1000.0 * playback_speed
 
+	# Iterates through each step in the sequence.
 	while current_step_index < steps.size():
 		var step := steps[current_step_index]
+		# Breaks the loop if the current step's time hasn't arrived yet.
 		if step.t > elapsed_time:
 			break
 
 		if InputMap.has_action(step.action):
+			# Checks if the action exists in the InputMap before processing.
 			if step.pressed:
 				Input.action_press(step.action)
 			else:
@@ -60,6 +65,7 @@ func _process(delta: float) -> void:
 
 		current_step_index += 1
 
+	# Stops the sequence if all steps have been processed.
 	if current_step_index >= steps.size():
 		playing = false
 		emit_signal("finished")
