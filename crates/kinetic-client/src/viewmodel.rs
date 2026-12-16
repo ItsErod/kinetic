@@ -1204,18 +1204,25 @@ pub fn arms_ik(
         scale: base.scale,
     };
     let anchor_tf = *anchor_tf;
+    // Checks if the environment variable is set to skip arm calculations.
     if std::env::var("KINETIC_ARMS_REST").is_ok() {
         return;
     }
     let arms = &feel.cfg.arms;
+    // Calculates the inverse affine transformation for converting coordinates.
     let to_local = anchor_tf.compute_affine().inverse();
     let anchor_rot = anchor_tf.rotation;
+    // Defines a closure to transform quaternions relative to the anchor's rotation.
     let in_anchor = |q: Quat| anchor_rot.inverse() * q * anchor_rot;
     // Hand targets come in ViewmodelRoot space; move them to camera space.
     let gun_rot = in_anchor(root.rotation * feel.pivot_rot);
+    // Transforms the right hand target position from root to local space.
     let right_target = to_local.transform_point3(root.transform_point(feel.hand_right));
+    // Transforms the left hand target position from root to local space.
     let left_target = to_local.transform_point3(root.transform_point(feel.hand_left));
+    // Transforms the right pole vector from base to local space.
     let pole_r = to_local.transform_vector3(Vec3::from_array(arms.pole_right));
+    // Transforms the left pole vector from base to local space.
     let pole_l = to_local.transform_vector3(Vec3::from_array(arms.pole_left));
     let right_rot = gun_rot * in_anchor(euler(deg3(arms.hand_rot_right)));
     let left_rot = Quat::IDENTITY.slerp(gun_rot, feel.left_on_gun)
