@@ -601,6 +601,7 @@ impl Simulation {
     /// Starts a slide action for the player.
     fn start_slide(&mut self) {
         let dir = horizontal(self.player.vel).normalize_or_zero();
+        // Checks if the player's velocity is below a threshold to prevent sliding.
         if dir.length_squared() < 0.5 {
             return;
         }
@@ -626,9 +627,12 @@ impl Simulation {
             wall_id, normal, ..
         } = self.player.locomotion
         else {
+            // Exits function early if the player is not currently sliding.
             return;
         };
+        // Calculates the tangent direction based on the current velocity and yaw.
         let tangent = wall_tangent(normal, self.player.vel, self.player.yaw);
+        // Projects the player's velocity onto the tangent direction.
         let along = self.player.vel.dot(tangent).max(0.0);
         self.player.vel = tangent * (along + WALL_KICK_FORWARD) + normal * WALL_KICK_OUT;
         self.player.vel.y = WALL_KICK_UP;
@@ -654,12 +658,15 @@ impl Simulation {
             let Some(hit) = self.world.raycast(origin, forward, 0.9) else {
                 continue;
             };
+            // Skips further checks if the raycast did not hit a solid object.
             let Some(index) = hit.solid else { continue };
             let solid = &self.world.solids[index];
             let rise = solid.max.y - self.player.pos.y;
+            // Ensures the height difference between the player and the hit point is within a mantleable range.
             if !(0.4..=MANTLE_HIGH).contains(&rise) {
                 continue;
             }
+            // Prevents mantling when approaching from an angle that's too shallow.
             if hit.normal.dot(forward) > -0.2 {
                 continue;
             }
@@ -669,6 +676,7 @@ impl Simulation {
                 MantleMode::TapJumpOnly => input.jump_pressed,
                 MantleMode::AutoVaultLowTapHigh => low || input.jump_pressed,
             };
+            // Checks if the mantle action is allowed based on the current mantle mode and input state.
             if !allowed {
                 continue;
             }
