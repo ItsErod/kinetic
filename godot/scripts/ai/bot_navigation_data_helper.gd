@@ -23,10 +23,12 @@ func _ready() -> void:
 
 ## Updates the current navigation data with new values and emits an update signal if changes are made.
 func update_navigation_data(new_data: Dictionary) -> void:
+	# Checks if the new data dictionary is empty, skipping updates if so.
 	if new_data.is_empty():
 		return
 	
 	for key in new_data.keys():
+		# Iterates over keys in the new data to update current settings selectively.
 		if key in current_navigation_data:
 			current_navigation_data[key] = new_data[key]
 	
