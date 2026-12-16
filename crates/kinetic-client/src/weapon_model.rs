@@ -302,6 +302,7 @@ pub fn build(
         Quat::IDENTITY,
     );
 
+    // Iterates over predefined socket positions and offsets for attaching parts.
     for (socket, offset) in [
         (Socket::Muzzle, weapon.muzzle_offset),
         (Socket::Optic, weapon.optic_offset),
@@ -316,6 +317,7 @@ pub fn build(
                 Visibility::default(),
             ))
             .id();
+        // Checks if the current socket is the magazine to add specific properties.
         if matches!(socket, Socket::Magazine) {
             kit.commands.entity(mount).insert(MagMount {
                 index,
@@ -327,6 +329,7 @@ pub fn build(
         if grenade {
             continue;
         }
+        // Matches the socket type to create corresponding visual components.
         match socket {
             Socket::Muzzle => {
                 kit.cylinder(
@@ -407,6 +410,7 @@ pub fn build(
                 }
             }
             Socket::Magazine => {
+                // Determines the length of the magazine based on whether it's a pistol or not.
                 let length = if pistol { 0.09 } else { 0.16 };
                 kit.block(
                     Vec3::new(0.0, -length * 0.35, 0.0),
