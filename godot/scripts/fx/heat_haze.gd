@@ -1,11 +1,17 @@
+## A Godot script for a spatial object that applies a screen-space distortion effect using a custom shader.
 extends MeshInstance3D
 
+## Holds the strength of the distortion effect.
 @export var strength: float = 0.01
+## Controls the speed of the distortion effect.
 @export var speed: float = 0.3
 
+## Stores the material used by the mesh instance.
 @onready var shader_material: ShaderMaterial = ShaderMaterial.new()
+## Contains the shader code applied to the material.
 @onready var shader: Shader = Shader.new()
 
+## Initializes the mesh and sets up the shader when the node is ready.
 func _ready() -> void:
 	# Create a simple quad mesh
 	var mesh := PlaneMesh.new()
@@ -38,10 +44,12 @@ void fragment() {
 	# Billboard off
 	self.rotation_degrees.x = 90.0
 
+## Called every frame, updates shader uniforms if the method exists.
 func _process(delta: float) -> void:
 	if has_method("_update_shader_uniforms"):
 		_update_shader_uniforms()
 	
+## Updates the shader parameters with the current values of `strength` and `speed`.
 func _update_shader_uniforms() -> void:
 	if shader_material.has_shader_parameter("strength"):
 		shader_material.set_shader_parameter("strength", strength)
