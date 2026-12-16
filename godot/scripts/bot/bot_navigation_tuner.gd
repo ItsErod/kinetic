@@ -22,11 +22,13 @@ func _ready() -> void:
 		ev.physical_keycode = KEY_E
 		InputMap.action_add_event("bot_nav_obstacle_avoidance_toggle", ev)
 	
+	# Checks if the "bot_nav_increase_avoidance_distance" action exists in the input map.
 	if not InputMap.has_action("bot_nav_increase_avoidance_distance"):
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_Q
 		InputMap.action_add_event("bot_nav_increase_avoidance_distance", ev)
 	
+	# Checks if the "bot_nav_decrease_avoidance_distance" action exists in the input map.
 	if not InputMap.has_action("bot_nav_decrease_avoidance_distance"):
 		var ev := InputEventKey.new()
 		ev.physical_keycode = KEY_Z
@@ -38,6 +40,7 @@ func _ready() -> void:
 ## Handles input events to adjust navigation parameters.
 func _on_input(event: InputEvent) -> void:
 	if event is InputEventKey:
+		# Toggles the obstacle avoidance feature when the corresponding key is pressed.
 		if Input.is_action_just_pressed("bot_nav_obstacle_avoidance_toggle"):
 			obstacle_avoidance_enabled = not obstacle_avoidance_enabled
 			navigation_changed.emit(obstacle_avoidance_enabled, avoidance_distance)
