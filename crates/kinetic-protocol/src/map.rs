@@ -157,8 +157,11 @@ pub fn load_map_ron(text: &str) -> Result<MapDef, String> {
 /// near 40 seconds before miss penalties. Editing
 /// `assets/data/maps/training_facility.ron` overrides this builtin.
 pub fn training_facility() -> MapDef {
+    // Initializes an empty vector to store SolidDef objects.
     let mut solids = Vec::new();
+    // Initializes an empty vector to store PropDef objects.
     let mut props = Vec::new();
+    // Initializes an empty vector to store TargetDef objects.
     let mut targets = Vec::new();
 
     // Hub slab.
