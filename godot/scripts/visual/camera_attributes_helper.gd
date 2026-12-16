@@ -1,7 +1,9 @@
+## This script provides utility functions for applying camera attributes presets.
 extends RefCounted
 
 class_name CameraAttributesHelper
 
+## Applies a predefined set of camera attributes to the given camera based on the specified preset.
 static func apply(camera: Camera3D, preset: String) -> void:
 	if camera == null:
 		return
@@ -21,5 +23,6 @@ static func apply(camera: Camera3D, preset: String) -> void:
 		
 	camera.camera_attributes = practical
 
+## Returns an array containing all available camera attribute presets.
 static func presets() -> Array[String]:
 	return ["indoor", "overcast", "arena"]
