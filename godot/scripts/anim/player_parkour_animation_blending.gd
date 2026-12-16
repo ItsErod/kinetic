@@ -28,6 +28,7 @@ func _ready() -> void:
 
 ## Starts the blend process to transition to a new animation.
 func start_blend(new_animation: String) -> void:
+	# Checks if the requested new animation is already playing to avoid redundant blending.
 	if current_animation == new_animation:
 		return
 	
@@ -37,6 +38,7 @@ func start_blend(new_animation: String) -> void:
 
 ## Calculates the blend time required for transitioning between animations.
 func get_blend_time_for_transition(next_animation: String) -> float:
+	# Uses pattern matching to determine the correct blend time between two animations.
 	match [current_animation, next_animation]:
 		["walk", "run"]:
 			return walk_to_run_blend_time
