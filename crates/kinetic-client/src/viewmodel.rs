@@ -624,6 +624,7 @@ pub(crate) fn animate(
         dt,
     );
     f.slide = damp(f.slide, sliding as u8 as f32, cfg.slide.pose.rate, dt);
+    // Sets the wall side based on player's wall normal.
     if wallrun {
         f.wall_side = sim.player.wall_normal.dot(right).signum();
     }
@@ -698,7 +699,9 @@ pub(crate) fn animate(
     }
     if grounded && !f.was_grounded {
         let s = landing_strength(f.max_fall, im.min_fall, im.max_fall);
+        // Calculates landing strength based on fall distance.
         if s > 0.0 {
+            // Generates a random factor for impact effects.
             let rr = hash01(&mut f.seed);
             f.impact_pos
                 .kick(Vec3::new(0.0, -im.land_dip, 0.012) * s, im.pos_spring);
@@ -727,6 +730,7 @@ pub(crate) fn animate(
         );
     }
     f.was_grounded = grounded;
+    // Calculates inertia target based on vertical velocity.
     let inertia_target = if !grounded && !wallrun && !grappling {
         (-sim.player.vel.y * im.air_inertia).clamp(-im.air_inertia_max, im.air_inertia_max)
     } else {
@@ -748,6 +752,7 @@ pub(crate) fn animate(
             )
         })
         .unwrap_or(Vec3::from_array(cfg.base));
+    // Interpolates between base and ADS positions.
     let mut pos = Vec3::from_array(cfg.base).lerp(ads_pos, ads);
     let mut rot = Vec3::ZERO;
     let side = f.wall_side;
@@ -763,6 +768,7 @@ pub(crate) fn animate(
             -cfg.wallrun.rot[2].to_radians() * side,
         ),
     };
+    // Iterates through different pose layers with their respective weights.
     for (layer, weight) in [
         (pose_of(&cfg.sprint.pose), f.sprint),
         (pose_of(&cfg.slide.pose), f.slide * hip),
@@ -773,6 +779,7 @@ pub(crate) fn animate(
         pos += layer.pos * weight;
         rot += layer.rot * weight;
     }
+    // Calculates breath animation phase and amount.
     let breath_phase = TAU * cfg.ads.breath_rate * f.time;
     let breath_amount = cfg.ads.breath_deg.to_radians() * (ads + cfg.ads.idle_breath * hip);
     let breath = Vec3::new(
@@ -780,6 +787,7 @@ pub(crate) fn animate(
         (breath_phase * 0.5 + 1.3).sin() * breath_amount * 0.7,
         0.0,
     );
+    // Scales impact effects based on ADS state.
     let impact_scale = 1.0 - 0.6 * ads;
     pos += bob_pos
         + f.sway_pos.value
