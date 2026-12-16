@@ -1,22 +1,31 @@
+## This script manages camera rotation dynamics with spring and damper effects.
 extends Node
 
+## Holds the stiffness value for the spring force calculation.
 @export var stiffness: float = 220.0
+## Holds the damping value for the damper force calculation.
 @export var damping: float = 26.0
 
+## References the parent node which should be a Camera3D.
 @onready var camera = get_parent()
 
+## Stores the target rotation vector for the camera.
 var target_rotation := Vector3.ZERO
+## Stores the current rotation vector of the camera.
 var current_rotation := Vector3.ZERO
 
+## Initializes the script, checks if the parent is a valid Camera3D.
 func _ready() -> void:
 	if camera == null or not camera.is_class("Camera3D"):
 		queue_free()
 		return
 
+## Adjusts the target rotation based on pitch and roll angles in degrees.
 func punch(pitch_deg: float = 0.6, roll_deg: float = 0.2) -> void:
 	target_rotation.x += deg_to_rad(pitch_deg)
 	target_rotation.z += deg_to_rad(roll_deg)
 
+## Processes physics updates to smoothly transition the camera's rotation.
 func _process(delta: float) -> void:
 	if camera == null or not camera.is_class("Camera3D"):
 		queue_free()
