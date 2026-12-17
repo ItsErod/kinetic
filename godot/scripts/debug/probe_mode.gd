@@ -60,6 +60,7 @@ var _route_index := 0
 var _route_prefix := ""
 
 
+## Called when the node enters the scene tree; processes command-line arguments.
 func _ready() -> void:
 	preload("res://scripts/debug/quiet_mode.gd").apply_window()
 	var args := OS.get_cmdline_args()

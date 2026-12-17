@@ -1,7 +1,10 @@
+## This script defines configuration presets for different rendering settings.
 extends RefCounted
 
+## List of available preset names.
 const NAMES := ["max4k", "competitive"]
 
+## Dictionary holding configuration presets for various settings.
 static var PRESETS: Dictionary = {
 	"max4k": {
 		"res_w": 3840,
@@ -95,18 +98,22 @@ static var PRESETS: Dictionary = {
 	}
 }
 
+## Retrieves a duplicate of the specified preset configuration.
 static func get_preset(name: String) -> Dictionary:
 	if name in PRESETS:
 		return PRESETS[name].duplicate()
 	else:
 		return {}
 
+## Returns a duplicate list of available preset names.
 static func names() -> Array:
 	return NAMES.duplicate()
 
+## Checks if a given preset name exists.
 static func has_preset(name: String) -> bool:
 	return name in PRESETS
 
+## Creates an FSR variant of the specified preset.
 static func fsr_variant(name: String) -> Dictionary:
 	var preset = get_preset(name)
 	preset["scaling"] = "fsr2"
@@ -117,6 +124,7 @@ static func fsr_variant(name: String) -> Dictionary:
 	preset["mipmap_bias"] = -0.585
 	return preset
 
+## Validates a dictionary against required keys and constraints.
 static func validate(d: Dictionary) -> Array:
 	var problems: Array = []
 	

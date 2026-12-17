@@ -228,7 +228,14 @@ func _refresh_bone(bone: String) -> void:
 	for mi in bone_meshes(bone):
 		var m := mi as MeshInstance3D
 		if external_base and (m.name == "Mesh" or (player_model != null and str(m.name).begins_with("Armor_"))):
-			m.visible = false
+			# ch02: the pm06 mirror collapses shadow only bones (first person head, arms) on the GLB, so the code
+			# parts of those bones stay on as shadow casters and the body keeps a full shadow on the floor.
+			var keep_shadow := player_model != null and _shadow_only.has(bone) and not _hidden.has(bone)
+			m.visible = keep_shadow
+			if keep_shadow:
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				if _layer > 0:
+					m.layers = 1 << (_layer - 1)
 			continue
 		m.visible = not _hidden.has(bone)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if _shadow_only.has(bone) else _shadow_mode()

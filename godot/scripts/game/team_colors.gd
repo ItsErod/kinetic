@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Constants for team colors
 const RED := Color(1.0, 0.18, 0.12)
+## Represents the color blue used for one of the teams.
 const BLUE := Color(0.2, 0.5, 1.0)
 
 ## Returns the color for a given team string

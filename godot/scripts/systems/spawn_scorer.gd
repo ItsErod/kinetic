@@ -1,5 +1,7 @@
+## This script calculates scores for spawn positions based on proximity to enemies and allies.
 extends RefCounted
 
+## Calculates the score for a given spawn position considering enemies, allies, and team side.
 static func score(spawn: Vector3, enemies: Array[Vector3], allies: Array[Vector3], team_side_x: float) -> float:
 	var enemy_score = 0.0
 	for enemy in enemies:
@@ -18,6 +20,7 @@ static func score(spawn: Vector3, enemies: Array[Vector3], allies: Array[Vector3
 
 	return enemy_score + ally_score * 0.5 + side_score * 0.2
 
+## Finds the best spawn index from an array of spawn positions by calculating their scores.
 static func best(spawns: Array[Vector3], enemies: Array[Vector3], allies: Array[Vector3], side: float) -> int:
 	if spawns.size() == 0:
 		return -1

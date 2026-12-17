@@ -12,6 +12,11 @@ const FLOOR_TOLERANCE := 0.25
 const WALL_HEIGHT := 3.0
 const DARK_LUMA := 0.25
 const OLD_WEIGHT := 0.35
+## i01i hero upgrade: meshes in these groups (or under them) are wall run surfaces and get 1024 px per m sets.
+const WALLRUN_GROUPS := [&"wallrun", &"wallrun_strip_marker"]
+## Player path anchors: points or bodies the player moves along. Meshes within HERO_RADIUS of one go hero.
+const PATH_GROUPS := [&"wallrun_strip_marker", &"wallrun", &"player_path", &"player_spawn", &"course_start", &"vault", &"mantle", &"slide", &"ramp", &"rail", &"block"]
+const HERO_RADIUS := 2.0
 const ORIGINAL_COLOR := &"_material_pass_original_color"
 const TEST_FLOOR := Vector3(6, 0.2, 6)
 const TEST_WALL := Vector3(1, 4, 1)
@@ -53,14 +58,16 @@ func _apply_world() -> void:
 	if not is_inside_tree():
 		return
 	var counts := run_on(get_tree().root)
-	print("MATERIAL_PASS meshes={meshes} tagged={tagged} heuristic={heuristic} skipped={skipped} textured_sets={textured_sets} fallback_sets={fallback_sets}".format(counts))
+	print("MATERIAL_PASS meshes={meshes} tagged={tagged} heuristic={heuristic} skipped={skipped} textured_sets={textured_sets} fallback_sets={fallback_sets} hero={hero} hero_sets={hero_sets}".format(counts))
 
 
 func run_on(root: Node) -> Dictionary:
-	var counts := {"meshes": 0, "tagged": 0, "heuristic": 0, "skipped": 0, "textured_sets": 0, "fallback_sets": 0}
+	var counts := {"meshes": 0, "tagged": 0, "heuristic": 0, "skipped": 0, "textured_sets": 0, "fallback_sets": 0, "hero": 0, "hero_sets": 0}
 	if root == null or not _load_library():
 		return counts
 	var used := {}
+	var heroes := {}
+	var anchors := _path_anchors(root)
 	var pending: Array[Node] = [root]
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
@@ -69,17 +76,70 @@ func run_on(root: Node) -> Dictionary:
 			_watch_builder(node)
 		if node is MeshInstance3D:
 			counts.meshes += 1
-			if not _paint(node, counts, used):
+			if not _paint(node, counts, used, anchors, heroes):
 				counts.skipped += 1
 	for surface in used:
 		if _lib.has_method("has_set") and _lib.has_set(surface):
 			counts.textured_sets += 1
 		else:
 			counts.fallback_sets += 1
+	for surface in heroes:
+		if _lib.has_method("has_hero_set") and _lib.has_hero_set(surface):
+			counts.hero_sets += 1
 	return counts
 
 
-func _paint(item: MeshInstance3D, counts: Dictionary, used: Dictionary) -> bool:
+## World boxes of the player path, grown by HERO_RADIUS: path marker points and parkour piece bodies.
+func _path_anchors(root: Node) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	if not root.is_inside_tree():
+		return boxes
+	var seen := {}
+	for group in PATH_GROUPS:
+		for node in root.get_tree().get_nodes_in_group(group):
+			if seen.has(node) or not node is Node3D or not (node == root or root.is_ancestor_of(node)):
+				continue
+			seen[node] = true
+			var box := _world_box(node)
+			boxes.append(box.grow(HERO_RADIUS))
+	return boxes
+
+
+## World AABB of a node and its MeshInstance3D children; a bare point for markers.
+static func _world_box(node: Node3D) -> AABB:
+	var box := AABB(node.global_position, Vector3.ZERO)
+	var pending: Array[Node] = [node]
+	while not pending.is_empty():
+		var item: Node = pending.pop_back()
+		pending.append_array(item.get_children())
+		if item is MeshInstance3D and item.mesh != null:
+			box = box.merge(item.global_transform * item.mesh.get_aabb())
+	return box
+
+
+static func _in_groups(item: Node, groups: Array) -> bool:
+	var ancestor: Node = item
+	while ancestor != null:
+		for group in groups:
+			if ancestor.is_in_group(group):
+				return true
+		ancestor = ancestor.get_parent()
+	return false
+
+
+func _is_hero(item: MeshInstance3D, anchors: Array[AABB]) -> bool:
+	if _in_groups(item, WALLRUN_GROUPS):
+		return true
+	if anchors.is_empty() or not item.is_inside_tree():
+		return false
+	var box := item.global_transform * item.mesh.get_aabb()
+	for anchor in anchors:
+		if anchor.intersects(box):
+			return true
+	return false
+
+
+func _paint(item: MeshInstance3D, counts: Dictionary, used: Dictionary, anchors: Array[AABB] = [], heroes: Dictionary = {}) -> bool:
 	if item.mesh == null or item.layers & SKIP_LAYERS or item.material_override is ShaderMaterial:
 		return false
 	var ancestor: Node = item
@@ -109,7 +169,14 @@ func _paint(item: MeshInstance3D, counts: Dictionary, used: Dictionary) -> bool:
 	var tagged := not surface.is_empty()
 	if not tagged:
 		surface = _guess(item, label, color)
-	var base := _lib.get_material(surface) as BaseMaterial3D
+	var base: BaseMaterial3D = null
+	if _lib.has_method("get_hero_material") and _lib.has_hero(surface) and _is_hero(item, anchors):
+		base = _lib.get_hero_material(surface) as BaseMaterial3D
+		if base != null:
+			heroes[surface] = true
+			counts.hero += 1
+	if base == null:
+		base = _lib.get_material(surface) as BaseMaterial3D
 	if base == null:
 		return false
 	var material := base.duplicate() as BaseMaterial3D
@@ -169,6 +236,8 @@ static func self_test() -> bool:
 	var slab := _test_box(root, TEST_FLOOR)
 	slab.set_meta(&"surface", "concrete_floor")
 	var wall := _test_box(root, TEST_WALL)
+	var runner := _test_box(root, TEST_WALL)
+	runner.add_to_group(&"wallrun")
 	var light := _test_box(root, Vector3.ONE)
 	var glow := StandardMaterial3D.new()
 	glow.emission_enabled = true
@@ -176,7 +245,9 @@ static func self_test() -> bool:
 	var painter := new()
 	var counts: Dictionary = painter.run_on(root)
 	var ok := slab.material_override != null and wall.material_override != null and light.material_override == null
-	ok = ok and counts.tagged == 1 and counts.heuristic == 1 and counts.skipped == 1
+	ok = ok and runner.material_override != null and (runner.material_override as BaseMaterial3D).detail_enabled
+	ok = ok and not (wall.material_override as BaseMaterial3D).detail_enabled
+	ok = ok and counts.tagged == 1 and counts.heuristic == 2 and counts.skipped == 1 and counts.hero == 1
 	root.free()
 	painter.free()
 	return ok

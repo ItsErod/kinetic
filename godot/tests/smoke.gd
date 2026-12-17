@@ -4,6 +4,7 @@ extends SceneTree
 ## The gate also fails on any SCRIPT ERROR or Parse Error in the output.
 
 const DIRS := ["res://scripts", "res://shaders", "res://scenes"]
+## Defines steps with corresponding action inputs and their timing.
 const STEPS := {
 	10: ["move_forward", true],
 	30: ["jump", true],
@@ -24,12 +25,16 @@ const STEPS := {
 	262: ["tablet", false],
 	280: ["move_forward", false],
 }
+## Marks the end frame for the simulation.
 const END_FRAME := 320
 
+## Current frame count in the simulation.
 var frame := 0
+## Indicates if any resource failed to load during the test.
 var failed := false
 
 
+## Initializes the test by checking directories and loading the main scene.
 func _initialize() -> void:
 	for dir in DIRS:
 		_check_dir(dir)
@@ -42,6 +47,7 @@ func _initialize() -> void:
 	root.add_child(packed.instantiate())
 
 
+## Recursively checks a directory for resources.
 func _check_dir(dir: String) -> void:
 	var d := DirAccess.open(dir)
 	if d == null:

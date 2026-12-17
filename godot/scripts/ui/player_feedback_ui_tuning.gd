@@ -5,11 +5,15 @@ extends Node3D
 ## Groups feedback settings by feedback type. Includes 5 feedback profiles.
 
 @export var FEEDBACK_DURATION_DEFAULT: float = 1.0
+## Default opacity for feedback messages.
 @export var FEEDBACK_OPACITY_DEFAULT: float = 0.8
+## Default color for feedback messages (red accent).
 @export var FEEDBACK_COLOR_DEFAULT: Color = Color(1.0, 0.25, 0.2) # Red accent
 
+## Signal emitted when a feedback message is displayed.
 signal feedback_display(type: String, message: String)
 
+## Enumeration of different types of feedback.
 enum FeedbackType {
 	POSITIVE,
 	NEGATIVE,
@@ -18,8 +22,10 @@ enum FeedbackType {
 	INFORMATION
 }
 
+## Dictionary holding feedback profiles by type.
 var feedback_profiles: Dictionary[FeedbackType, Dictionary] = {}
 
+## Initializes feedback profiles with default settings.
 func _ready() -> void:
 	# Initialize feedback profiles
 	feedback_profiles[FeedbackType.POSITIVE] = {
@@ -52,6 +58,7 @@ func _ready() -> void:
 		"color": Color(0.25, 0.55, 1.0) # Blue accent
 	}
 
+## Displays feedback based on the given type and message.
 func display_feedback(type: FeedbackType, message: String) -> void:
 	if type in feedback_profiles:
 		var profile = feedback_profiles[type]
@@ -59,5 +66,6 @@ func display_feedback(type: FeedbackType, message: String) -> void:
 	else:
 		print("Unknown feedback type:", type)
 
+## Retrieves the feedback profile for a specific type.
 func get_feedback_profile(type: FeedbackType) -> Dictionary:
 	return feedback_profiles.get(type, {})

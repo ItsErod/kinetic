@@ -1,8 +1,12 @@
+## This script sets up a UI for capturing and displaying player and camera feedback.
 extends Node
 
+## Holds the label used to display feedback information.
 @onready var feedback_label = Label.new()
+## Holds the button that triggers feedback capture when pressed.
 @onready var capture_button = Button.new()
 
+## Initializes the UI elements and connects signals.
 func _ready() -> void:
 	# Set up the UI elements
 	feedback_label.custom_minimum_size = Vector2(300, 100)
@@ -15,6 +19,7 @@ func _ready() -> void:
 	capture_button.connect("pressed", Callable(_capture_feedback))
 	add_child(capture_button)
 
+## Captures and displays player and camera positions and rotations as feedback.
 func _capture_feedback() -> void:
 	var feedback_text := ""
 

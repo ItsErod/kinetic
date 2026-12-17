@@ -1,4 +1,6 @@
 extends Node3D
+
+const HunyuanHero = preload("res://scripts/hub/hunyuan_hero.gd")
 ## East hub armory. All displays are static scenery except the turntable.
 
 const TURN_RATE := 0.3
@@ -10,13 +12,15 @@ const BENCH_RANGE := 8.0
 const ENTRY_ENERGY := 0.8
 const ENTRY_RANGE := 4.0
 const AMBER := Color(0.85, 0.78, 0.63)
-const RED := Color(0.69, 0.16, 0.16)
+# Dull amber, never red: red and blue are reserved for team light (i08 2.2, armory door end).
+const WARN := Color(0.72, 0.52, 0.24)
 const INK := Color(0.68, 0.67, 0.61)
 const STEEL := Color(0.16, 0.16, 0.17)
 const DARK := Color(0.12, 0.12, 0.13)
 const BAR_SPACING := 0.145
 const RACK_ROWS := 4
 const HERO := Vector3(50.4, 0, 14.45)
+const WEAPON_DISPLAY := "res://scripts/weapons/weapon_display.gd"
 const WEST := -90.0
 
 var _materials: Dictionary[String, StandardMaterial3D] = {}
@@ -26,6 +30,9 @@ var _turntable: Node3D
 var _guns := 0
 var _props := 0
 var _lights := 0
+
+
+var _hero_can := false
 
 
 func _ready() -> void:
@@ -75,7 +82,7 @@ func _palette() -> void:
 	_materials["glass_dirty"].roughness = 0.22
 	_finish("stencil", Color(0.49, 0.48, 0.43))
 	_finish("lamp", AMBER, 0, true)
-	_finish("entry", RED, 0, true)
+	_finish("entry", WARN, 0, true)
 
 
 func _group(parent: Node3D, title: String, pos: Vector3, yaw: float = 0.0) -> Node3D:
@@ -191,7 +198,7 @@ func _shell() -> void:
 	_label(self, Vector3(39.88, 4.17, 13.5), "ARMORY", 0.017, WEST)
 	_box(self, Vector3(39.97, 3.46, 13.5), Vector3(0.26, 0.29, 0.9))
 	_box(self, Vector3(39.81, 3.46, 13.5), Vector3(0.1, 0.16, 0.75), "entry")
-	_omni(Vector3(39.53, 3.4, 13.5), RED, ENTRY_ENERGY, ENTRY_RANGE)
+	_omni(Vector3(39.53, 3.4, 13.5), WARN, ENTRY_ENERGY, ENTRY_RANGE)
 
 
 func _panel(start: Vector3, length: float, along_z: bool) -> void:
@@ -322,19 +329,12 @@ func _racks() -> void:
 			for x in [-0.42, 0.33]:
 				_box(rack, Vector3(x, y - 0.056, 0.16), Vector3(0.04, 0.03, 0.2), "edge")
 			_mount(rack, _build_carbine(), Vector3(0, y, 0.17))
-	var board := _prop("Pegboard", Vector3(56.86, 1.6, 13.5), WEST)
-	_box(board, Vector3.ZERO, Vector3(3.8, 2.4, 0.12), "metal_painted")
-	_solid(Vector3(56.77, 1.6, 13.5), Vector3(0.38, 2.4, 3.8))
-	for i in 19:
-		_box(board, Vector3(-1.8 + i * 0.2, 0, 0.063), Vector3(0.02, 2.3, 0.009))
-	for x in [-1.2, 0.0, 1.2]:
-		for y in [-0.66, 0.0, 0.66]:
-			var small: bool = y == 0
-			var spread := 0.066 if small else 0.135
-			for dx in [-spread, spread]:
-				_drum(board, Vector3(x + dx, y, 0.16), 0.012, 0.2, "edge", Vector3(90, 0, 0))
-			var model := _build_pistol() if small else _build_smg()
-			_mount(board, model, Vector3(x, y + 0.06, 0.17))
+	# i08n: the north wall bays, the sights board and the skins board are weapons/weapon_display.gd.
+	if ResourceLoader.exists(WEAPON_DISPLAY):
+		var display := (load(WEAPON_DISPLAY) as GDScript).new() as Node3D
+		if display != null:
+			display.name = "WeaponDisplay"
+			add_child(display)
 
 
 func _counter() -> void:
@@ -348,9 +348,15 @@ func _counter() -> void:
 		_box(c, Vector3(0, 1, z), Vector3(3.05, 0.24, 0.025), "glass_dirty")
 		_box(c, Vector3(0, 1.12, z), Vector3(3.2, 0.035, 0.04), "edge")
 	_box(c, Vector3(0, 1.12, 0), Vector3(3.12, 0.025, 1.06), "glass_dirty")
-	_mount(c, _build_pistol(), Vector3(-1, 0.934, -0.05), -90)
-	_mount(c, _build_smg(), Vector3(0, 0.955, -0.1), -90)
-	_mount(c, _build_knife(), Vector3(1, 0.934, 0), -90)
+	var pistol := _build_pistol()
+	var smg := _build_smg()
+	var knife := _build_knife()
+	_mount(c, pistol, Vector3(-1, 0.934, -0.05), -90)
+	_mount(c, smg, Vector3(0, 0.955, -0.1), -90)
+	_mount(c, knife, Vector3(1, 0.934, 0), -90)
+	HunyuanHero.swap(pistol, "pistol", 0.100, Vector3.ZERO)
+	HunyuanHero.swap(smg, "smg_hunyuan", 0.330, Vector3.ZERO)
+	HunyuanHero.swap(knife, "knife", 0.150, Vector3.ZERO, "gunmetal", Color(0.24, 0.24, 0.25))
 	_label(c, Vector3(0, 0.55, 0.565), "02   /   ISSUE", 0.006)
 
 
@@ -363,7 +369,9 @@ func _showpiece() -> void:
 	_drum(_turntable, Vector3(0, 0.05, 0), 0.63, 0.03, "rubber")
 	for x in [-0.23, 0.32]:
 		_drum(_turntable, Vector3(x, 0.22, 0), 0.016, 0.32, "edge")
-	_mount(_turntable, _build_carbine(), Vector3(0, 0.4, 0))
+	var hero_carbine := _build_carbine()
+	_mount(_turntable, hero_carbine, Vector3(0, 0.4, 0))
+	HunyuanHero.swap(hero_carbine, "carbine", 0.421, Vector3.ZERO)
 	_drum(base, Vector3(0, 4.54, 0), 0.22, 0.4, "gunmetal")
 	_drum(base, Vector3(0, 4.33, 0), 0.17, 0.02, "lamp")
 	var spot := SpotLight3D.new()
@@ -436,6 +444,8 @@ func _can(pos: Vector3, large: bool) -> void:
 	_box(can, Vector3(0, 0.335, 0), Vector3(0.2, 0.01, 0.04), "edge")
 	_box(can, Vector3(-0.19, 0.24, 0.15), Vector3(0.045, 0.15, 0.02))
 	_label(can, Vector3(0.02, 0.14, 0.148), "5.56" if large else "9MM", 0.0036)
+	if not _hero_can:
+		_hero_can = HunyuanHero.swap(can, "prop_ammo_crate", 0.252, Vector3(0, 0.113, 0), "metal_painted", Color(0.27, 0.29, 0.24))
 
 
 func _cart() -> void:
@@ -493,7 +503,7 @@ static func self_test() -> bool:
 	var room = new()
 	root.add_child(room)
 	room._ready()
-	var ok: bool = room._guns == 21 and room._lights == 3 and room._props > 0
+	var ok: bool = room._guns == 12 and room._lights == 3 and room._props > 0
 	var before: float = room._turntable.rotation.y
 	room._process(1.0)
 	ok = ok and is_equal_approx(room._turntable.rotation.y, before + TURN_RATE)

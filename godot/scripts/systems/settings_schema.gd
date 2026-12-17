@@ -1,7 +1,9 @@
+## This class defines a schema for game settings and provides methods to sanitize input values.
 extends RefCounted
 
 class_name SettingsSchema
 
+## Holds the schema definition for various game settings with their types, ranges, and default values.
 const SCHEMA := {
 	"fov": { "type": "float", "min": 60.0, "max": 110.0, "default": 90.0 },
 	"sensitivity": { "type": "float", "min": 0.1, "max": 10.0, "default": 2.0 },
@@ -10,6 +12,7 @@ const SCHEMA := {
 	"shadow_quality": { "type": "int", "min": 0, "max": 3, "default": 2 }
 }
 
+## Sanitizes input settings by ensuring they adhere to the defined schema constraints.
 static func sanitize(values: Dictionary) -> Dictionary:
 	var sanitized_values = {}
 	for key in values.keys():
@@ -29,6 +32,7 @@ static func sanitize(values: Dictionary) -> Dictionary:
 	
 	return sanitized_values
 
+## Returns a dictionary of default settings based on the schema.
 static func defaults() -> Dictionary:
 	var default_values = {}
 	for key in SCHEMA.keys():

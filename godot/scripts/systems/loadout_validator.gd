@@ -1,7 +1,10 @@
+## This script validates a player's loadout against an item catalog and checks for duplicates.
 extends RefCounted
 
+## Holds the valid weapon slots for a character.
 const SLOTS := ["primary", "sidearm", "blade", "tactical"]
 
+## Validates if the given loadout is compatible with the provided catalog.
 static func validate(loadout: Dictionary, catalog: Dictionary) -> Dictionary:
 	var result = {
 		"ok": true,
@@ -32,6 +35,7 @@ static func validate(loadout: Dictionary, catalog: Dictionary) -> Dictionary:
 	
 	return result
 
+## Provides a default loadout configuration with predefined items for each slot.
 static func default_loadout() -> Dictionary:
 	return {
 		"primary": "default_primary",

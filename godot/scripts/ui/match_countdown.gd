@@ -1,14 +1,22 @@
+## A control node for displaying a countdown timer with customizable text and colors.
 extends Control
 
+## Holds the font size for the label text.
 @export var font_size: int = 72
+## Stores the color of the main text.
 @export var text_color: Color = Color(1.0, 1.0, 1.0)
+## Stores the accent color used at the end of the countdown.
 @export var accent_color: Color = Color(1.0, 0.25, 0.2)
 
+## Emitted when the countdown reaches zero.
 signal finished
 
+## Creates a new Timer instance.
 @onready var timer := Timer.new()
+## Creates a new Label instance.
 @onready var label := Label.new()
 
+## Initializes the timer, label, and sets up their properties.
 func _ready() -> void:
 	add_child(timer)
 	add_child(label)
@@ -26,6 +34,7 @@ func _ready() -> void:
 	
 	visible = false
 
+## Starts the countdown with a specified number of seconds.
 func start(seconds: int = 5) -> void:
 	if not is_instance_valid(timer):
 		return
@@ -35,6 +44,7 @@ func start(seconds: int = 5) -> void:
 	_update_label()
 	timer.start()
 
+## Stops the countdown and hides the control.
 func cancel() -> void:
 	if not is_instance_valid(timer):
 		return
@@ -42,6 +52,7 @@ func cancel() -> void:
 	timer.stop()
 	visible = false
 
+## Updates the label's text based on the current countdown value.
 func _update_label() -> void:
 	if not is_instance_valid(label):
 		return
@@ -52,6 +63,7 @@ func _update_label() -> void:
 		label.text = "GO"
 		label.add_theme_color_override("font_color", accent_color)
 
+## Handles the timeout signal from the timer to update the countdown.
 func _on_timeout() -> void:
 	if not is_instance_valid(timer) or not is_instance_valid(label):
 		return
