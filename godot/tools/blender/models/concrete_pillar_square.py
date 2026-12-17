@@ -13,6 +13,7 @@ faces as single quads and carrying chamfers in the plan profile plus thin no bev
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import math
 import kinetic_lib as kl
 
 A = kl.args()
