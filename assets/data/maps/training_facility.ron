@@ -1,0 +1,1452 @@
+(
+    id: "training_facility",
+    display_name: "Training Facility",
+    spawn: (
+        x: 0.0,
+        y: 0.05,
+        z: 6.0,
+    ),
+    spawn_yaw: 0.0,
+    gate_spawn: (
+        x: 0.0,
+        y: 0.05,
+        z: 21.4,
+    ),
+    gate_yaw: 0.0,
+    solids: [
+        (
+            min: (
+                x: -28.0,
+                y: -1.2,
+                z: -28.0,
+            ),
+            max: (
+                x: 28.0,
+                y: 0.0,
+                z: 24.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (x: -27.05, y: 0.0, z: 16.7),
+            max: (x: -26.15, y: 1.0, z: 19.3),
+            material: steel,
+        ),
+        (
+            min: (x: -27.6, y: 0.0, z: 10.55),
+            max: (x: -27.0, y: 1.5, z: 11.05),
+            material: steel,
+        ),
+        (
+            min: (x: 27.0, y: 0.0, z: 10.55),
+            max: (x: 27.6, y: 1.5, z: 11.05),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -23.0,
+                y: 0.0,
+                z: -24.6,
+            ),
+            max: (
+                x: -9.0,
+                y: 3.6,
+                z: -23.8,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -19.0,
+                y: 0.0,
+                z: -23.6,
+            ),
+            max: (
+                x: -18.82,
+                y: 1.25,
+                z: -8.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -15.0,
+                y: 0.0,
+                z: -23.6,
+            ),
+            max: (
+                x: -14.82,
+                y: 1.25,
+                z: -8.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -22.6,
+                y: 1.15,
+                z: -23.78,
+            ),
+            max: (
+                x: -9.4,
+                y: 1.28,
+                z: -23.7,
+            ),
+            material: hazard,
+        ),
+        (
+            min: (
+                x: 14.0,
+                y: 0.0,
+                z: -6.0,
+            ),
+            max: (
+                x: 14.55,
+                y: 5.2,
+                z: 12.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 18.2,
+                y: 0.0,
+                z: -6.0,
+            ),
+            max: (
+                x: 18.75,
+                y: 5.2,
+                z: 12.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 7.6,
+                y: 0.0,
+                z: -1.0,
+            ),
+            max: (
+                x: 10.4,
+                y: 0.82,
+                z: 1.2,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: 7.6,
+                y: 0.0,
+                z: 3.4,
+            ),
+            max: (
+                x: 10.4,
+                y: 1.72,
+                z: 5.4,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -9.2,
+                y: 0.0,
+                z: -1.2,
+            ),
+            max: (
+                x: -7.0,
+                y: 7.4,
+                z: 1.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -9.2,
+                y: 0.0,
+                z: -14.0,
+            ),
+            max: (
+                x: -7.0,
+                y: 6.2,
+                z: -11.8,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: 4.6,
+                y: 0.0,
+                z: 7.2,
+            ),
+            max: (
+                x: 7.6,
+                y: 1.02,
+                z: 9.6,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: 8.2,
+                y: 0.0,
+                z: 7.0,
+            ),
+            max: (
+                x: 9.5,
+                y: 2.25,
+                z: 9.8,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -7.5,
+                y: 0.0,
+                z: -26.4,
+            ),
+            max: (
+                x: 7.5,
+                y: 4.4,
+                z: -25.7,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -3.4,
+                y: -0.5,
+                z: 20.0,
+            ),
+            max: (
+                x: 3.4,
+                y: 0.0,
+                z: 167.55,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.4,
+                y: -4.6,
+                z: 198.0,
+            ),
+            max: (
+                x: 3.4,
+                y: -4.0,
+                z: 214.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.4,
+                y: -0.5,
+                z: 244.0,
+            ),
+            max: (
+                x: 3.4,
+                y: 0.0,
+                z: 250.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.4,
+                y: -0.5,
+                z: 274.0,
+            ),
+            max: (
+                x: 3.4,
+                y: 0.0,
+                z: 360.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.75,
+                y: 0.0,
+                z: 24.0,
+            ),
+            max: (
+                x: -3.4,
+                y: 2.4,
+                z: 104.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 3.4,
+                y: 0.0,
+                z: 24.0,
+            ),
+            max: (
+                x: 3.75,
+                y: 2.4,
+                z: 104.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.75,
+                y: -5.0,
+                z: 164.0,
+            ),
+            max: (
+                x: -3.4,
+                y: 2.8,
+                z: 248.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 3.4,
+                y: -5.0,
+                z: 164.0,
+            ),
+            max: (
+                x: 3.75,
+                y: 2.8,
+                z: 248.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.75,
+                y: 0.0,
+                z: 276.0,
+            ),
+            max: (
+                x: -3.4,
+                y: 2.4,
+                z: 356.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 3.4,
+                y: 0.0,
+                z: 276.0,
+            ),
+            max: (
+                x: 3.75,
+                y: 2.4,
+                z: 356.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -5.5499997,
+                y: 0.0,
+                z: 104.0,
+            ),
+            max: (
+                x: -5.2,
+                y: 3.2,
+                z: 164.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 5.2,
+                y: 0.0,
+                z: 104.0,
+            ),
+            max: (
+                x: 5.5499997,
+                y: 3.2,
+                z: 164.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.55,
+                y: 0.0,
+                z: 108.0,
+            ),
+            max: (
+                x: -2.95,
+                y: 6.4,
+                z: 158.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: 2.95,
+                y: 0.0,
+                z: 108.0,
+            ),
+            max: (
+                x: 3.55,
+                y: 6.4,
+                z: 158.0,
+            ),
+            material: concrete,
+        ),
+        (
+            min: (
+                x: -3.2,
+                y: -3.02,
+                z: 200.0,
+            ),
+            max: (
+                x: 3.2,
+                y: -2.2,
+                z: 212.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -5.4,
+                y: 0.0,
+                z: 246.0,
+            ),
+            max: (
+                x: -4.7,
+                y: 8.0,
+                z: 278.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: 4.7,
+                y: 0.0,
+                z: 246.0,
+            ),
+            max: (
+                x: 5.4,
+                y: 8.0,
+                z: 278.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -1.2,
+                y: 6.2,
+                z: 256.0,
+            ),
+            max: (
+                x: 1.2,
+                y: 7.05,
+                z: 266.0,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -3.2,
+                y: 0.0,
+                z: 286.0,
+            ),
+            max: (
+                x: 3.2,
+                y: 0.84,
+                z: 288.2,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -3.2,
+                y: 0.0,
+                z: 298.0,
+            ),
+            max: (
+                x: 3.2,
+                y: 1.68,
+                z: 300.1,
+            ),
+            material: steel,
+        ),
+        (
+            min: (
+                x: -3.2,
+                y: 0.0,
+                z: 310.0,
+            ),
+            max: (
+                x: 3.2,
+                y: 0.9,
+                z: 312.0,
+            ),
+            material: steel,
+        ),
+    ],
+    slopes: [
+        (
+            x_min: -3.4,
+            x_max: 3.4,
+            z_min: 167.55,
+            z_max: 198.2,
+            y_at_z_min: 0.0,
+            y_at_z_max: -4.0,
+        ),
+        (
+            x_min: -3.4,
+            x_max: 3.4,
+            z_min: 214.0,
+            z_max: 244.0,
+            y_at_z_min: -4.0,
+            y_at_z_max: 0.0,
+        ),
+    ],
+    targets: [
+        (
+            id: "range_1",
+            kind: static,
+            body_min: (
+                x: -20.880001,
+                y: 0.72,
+                z: -23.36,
+            ),
+            body_max: (
+                x: -20.32,
+                y: 1.48,
+                z: -23.04,
+            ),
+            head_min: (
+                x: -20.74,
+                y: 1.52,
+                z: -23.320002,
+            ),
+            head_max: (
+                x: -20.460001,
+                y: 1.84,
+                z: -23.08,
+            ),
+            hp: 40.0,
+            required: false,
+            trigger_radius: 8.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 2.5,
+        ),
+        (
+            id: "range_2",
+            kind: static,
+            body_min: (
+                x: -16.68,
+                y: 0.72,
+                z: -23.36,
+            ),
+            body_max: (
+                x: -16.119999,
+                y: 1.48,
+                z: -23.04,
+            ),
+            head_min: (
+                x: -16.539999,
+                y: 1.52,
+                z: -23.320002,
+            ),
+            head_max: (
+                x: -16.26,
+                y: 1.84,
+                z: -23.08,
+            ),
+            hp: 40.0,
+            required: false,
+            trigger_radius: 8.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 2.5,
+        ),
+        (
+            id: "range_3",
+            kind: static,
+            body_min: (
+                x: -12.48,
+                y: 0.72,
+                z: -23.36,
+            ),
+            body_max: (
+                x: -11.92,
+                y: 1.48,
+                z: -23.04,
+            ),
+            head_min: (
+                x: -12.34,
+                y: 1.52,
+                z: -23.320002,
+            ),
+            head_max: (
+                x: -12.059999,
+                y: 1.84,
+                z: -23.08,
+            ),
+            hp: 40.0,
+            required: false,
+            trigger_radius: 8.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 2.5,
+        ),
+        (
+            id: "course_1",
+            kind: static,
+            body_min: (
+                x: 1.07,
+                y: 0.72,
+                z: 41.84,
+            ),
+            body_max: (
+                x: 1.63,
+                y: 1.48,
+                z: 42.16,
+            ),
+            head_min: (
+                x: 1.21,
+                y: 1.52,
+                z: 41.88,
+            ),
+            head_max: (
+                x: 1.49,
+                y: 1.84,
+                z: 42.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_2",
+            kind: static,
+            body_min: (
+                x: -1.68,
+                y: 0.72,
+                z: 67.84,
+            ),
+            body_max: (
+                x: -1.12,
+                y: 1.48,
+                z: 68.16,
+            ),
+            head_min: (
+                x: -1.54,
+                y: 1.52,
+                z: 67.88,
+            ),
+            head_max: (
+                x: -1.26,
+                y: 1.84,
+                z: 68.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_3",
+            kind: static,
+            body_min: (
+                x: 0.52,
+                y: 0.72,
+                z: 91.84,
+            ),
+            body_max: (
+                x: 1.08,
+                y: 1.48,
+                z: 92.16,
+            ),
+            head_min: (
+                x: 0.66,
+                y: 1.52,
+                z: 91.88,
+            ),
+            head_max: (
+                x: 0.94,
+                y: 1.84,
+                z: 92.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_4",
+            kind: static,
+            body_min: (
+                x: 1.9200001,
+                y: 0.72,
+                z: 123.84,
+            ),
+            body_max: (
+                x: 2.48,
+                y: 1.48,
+                z: 124.16,
+            ),
+            head_min: (
+                x: 2.06,
+                y: 1.52,
+                z: 123.88,
+            ),
+            head_max: (
+                x: 2.3400002,
+                y: 1.84,
+                z: 124.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_5",
+            kind: static,
+            body_min: (
+                x: -1.88,
+                y: -1.9488418,
+                z: 187.84,
+            ),
+            body_max: (
+                x: -1.32,
+                y: -1.1888418,
+                z: 188.16,
+            ),
+            head_min: (
+                x: -1.74,
+                y: -1.1488419,
+                z: 187.88,
+            ),
+            head_max: (
+                x: -1.46,
+                y: -0.8288418,
+                z: 188.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_6",
+            kind: static,
+            body_min: (
+                x: 0.9200001,
+                y: -0.34666657,
+                z: 235.84,
+            ),
+            body_max: (
+                x: 1.48,
+                y: 0.41333342,
+                z: 236.16,
+            ),
+            head_min: (
+                x: 1.0600001,
+                y: 0.45333338,
+                z: 235.88,
+            ),
+            head_max: (
+                x: 1.34,
+                y: 0.77333343,
+                z: 236.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_7",
+            kind: static,
+            body_min: (
+                x: -0.28,
+                y: 0.72,
+                z: 291.84,
+            ),
+            body_max: (
+                x: 0.28,
+                y: 1.48,
+                z: 292.16,
+            ),
+            head_min: (
+                x: -0.14,
+                y: 1.52,
+                z: 291.88,
+            ),
+            head_max: (
+                x: 0.14,
+                y: 1.84,
+                z: 292.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "course_8",
+            kind: static,
+            body_min: (
+                x: -1.38,
+                y: 0.72,
+                z: 331.84,
+            ),
+            body_max: (
+                x: -0.82000005,
+                y: 1.48,
+                z: 332.16,
+            ),
+            head_min: (
+                x: -1.24,
+                y: 1.52,
+                z: 331.88,
+            ),
+            head_max: (
+                x: -0.96000004,
+                y: 1.84,
+                z: 332.12,
+            ),
+            hp: 40.0,
+            required: true,
+            trigger_radius: 0.0,
+            trigger_speed: 0.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "ambush_canyon",
+            kind: popup,
+            body_min: (
+                x: -0.28,
+                y: 0.72,
+                z: 135.84,
+            ),
+            body_max: (
+                x: 0.28,
+                y: 1.48,
+                z: 136.16,
+            ),
+            head_min: (
+                x: -0.14,
+                y: 1.52,
+                z: 135.88,
+            ),
+            head_max: (
+                x: 0.14,
+                y: 1.84,
+                z: 136.12,
+            ),
+            hp: 40.0,
+            required: false,
+            trigger_radius: 2.05,
+            trigger_speed: 8.0,
+            respawn_seconds: 0.0,
+        ),
+        (
+            id: "ambush_finish",
+            kind: popup,
+            body_min: (
+                x: 1.12,
+                y: 0.72,
+                z: 323.84,
+            ),
+            body_max: (
+                x: 1.68,
+                y: 1.48,
+                z: 324.16,
+            ),
+            head_min: (
+                x: 1.26,
+                y: 1.52,
+                z: 323.88,
+            ),
+            head_max: (
+                x: 1.54,
+                y: 1.84,
+                z: 324.12,
+            ),
+            hp: 40.0,
+            required: false,
+            trigger_radius: 6.5,
+            trigger_speed: 9.0,
+            respawn_seconds: 0.0,
+        ),
+    ],
+    pitfalls: [
+        (
+            min: (
+                x: -6.0,
+                y: -12.0,
+                z: 250.2,
+            ),
+            max: (
+                x: 6.0,
+                y: 1.2,
+                z: 273.6,
+            ),
+        ),
+    ],
+    checkpoints: [
+        (
+            id: "split_canyon",
+            min: (
+                x: -4.0,
+                y: -6.0,
+                z: 100.0,
+            ),
+            max: (
+                x: 4.0,
+                y: 4.0,
+                z: 101.4,
+            ),
+            spawn: (
+                x: 0.0,
+                y: 0.05,
+                z: 104.0,
+            ),
+        ),
+        (
+            id: "split_slide",
+            min: (
+                x: -4.0,
+                y: -6.0,
+                z: 160.0,
+            ),
+            max: (
+                x: 4.0,
+                y: 4.0,
+                z: 161.4,
+            ),
+            spawn: (
+                x: 0.0,
+                y: 0.05,
+                z: 165.0,
+            ),
+        ),
+        (
+            id: "split_gap",
+            min: (
+                x: -4.0,
+                y: -6.0,
+                z: 242.0,
+            ),
+            max: (
+                x: 4.0,
+                y: 4.0,
+                z: 243.4,
+            ),
+            spawn: (
+                x: 0.0,
+                y: 0.05,
+                z: 246.2,
+            ),
+        ),
+        (
+            id: "split_vault",
+            min: (
+                x: -4.0,
+                y: -6.0,
+                z: 278.0,
+            ),
+            max: (
+                x: 4.0,
+                y: 4.0,
+                z: 279.4,
+            ),
+            spawn: (
+                x: 0.0,
+                y: 0.05,
+                z: 281.0,
+            ),
+        ),
+        (
+            id: "split_final",
+            min: (
+                x: -4.0,
+                y: -6.0,
+                z: 318.0,
+            ),
+            max: (
+                x: 4.0,
+                y: 4.0,
+                z: 319.4,
+            ),
+            spawn: (
+                x: 0.0,
+                y: 0.05,
+                z: 320.5,
+            ),
+        ),
+    ],
+    launch_gate: (
+        min: (
+            x: -1.7,
+            y: 0.0,
+            z: 19.3,
+        ),
+        max: (
+            x: 1.7,
+            y: 3.2,
+            z: 20.6,
+        ),
+    ),
+    finish: (
+        min: (
+            x: -3.0,
+            y: 0.0,
+            z: 346.0,
+        ),
+        max: (
+            x: 3.0,
+            y: 3.5,
+            z: 352.0,
+        ),
+    ),
+    props: [
+        (
+            kind: bench,
+            position: (
+                x: 6.1,
+                y: 1.08,
+                z: 8.4,
+            ),
+            size: (
+                x: 2.8,
+                y: 0.08,
+                z: 2.2,
+            ),
+            label: "GUNSMITH // v0.2.0",
+            yaw: 0.0,
+        ),
+        (
+            kind: locker,
+            position: (
+                x: 8.85,
+                y: 1.2,
+                z: 8.4,
+            ),
+            size: (
+                x: 1.15,
+                y: 2.1,
+                z: 2.4,
+            ),
+            label: "ARMOR LOCKER // v0.2.0",
+            yaw: 0.0,
+        ),
+        (
+            kind: holo_wall,
+            position: (
+                x: 0.0,
+                y: 2.3,
+                z: -26.05,
+            ),
+            size: (
+                x: 14.4,
+                y: 3.6,
+                z: 0.12,
+            ),
+            label: "LEADERBOARD // v0.2.0",
+            yaw: 0.0,
+        ),
+        (
+            kind: marker,
+            position: (
+                x: -16.0,
+                y: 2.4,
+                z: -16.0,
+            ),
+            size: (
+                x: 0.08,
+                y: 0.5,
+                z: 3.2,
+            ),
+            label: "FIRING RANGE",
+            yaw: 0.0,
+        ),
+        (
+            kind: marker,
+            position: (
+                x: 16.4,
+                y: 3.2,
+                z: 3.0,
+            ),
+            size: (
+                x: 0.08,
+                y: 0.4,
+                z: 2.4,
+            ),
+            label: "PARKOUR BAY",
+            yaw: 0.0,
+        ),
+        (
+            kind: gate_pillar,
+            position: (
+                x: -2.35,
+                y: 1.8,
+                z: 20.0,
+            ),
+            size: (
+                x: 0.28,
+                y: 3.6,
+                z: 0.28,
+            ),
+            label: "GAUNTLET",
+            yaw: 0.0,
+        ),
+        (
+            kind: gate_pillar,
+            position: (
+                x: 2.35,
+                y: 1.8,
+                z: 20.0,
+            ),
+            size: (
+                x: 0.28,
+                y: 3.6,
+                z: 0.28,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 3.55,
+                z: 20.0,
+            ),
+            size: (
+                x: 4.4,
+                y: 0.08,
+                z: 0.18,
+            ),
+            label: "LAUNCH",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.04,
+                z: 132.0,
+            ),
+            size: (
+                x: 1.2,
+                y: 0.02,
+                z: 18.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: marker,
+            position: (
+                x: 0.0,
+                y: -2.4,
+                z: 206.0,
+            ),
+            size: (
+                x: 2.4,
+                y: 0.04,
+                z: 0.08,
+            ),
+            label: "SLIDE",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 6.55,
+                z: 261.0,
+            ),
+            size: (
+                x: 2.2,
+                y: 0.08,
+                z: 8.0,
+            ),
+            label: "GRAPPLE",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 30.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 48.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 66.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 84.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 102.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 120.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 138.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 156.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 174.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 192.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 210.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 228.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 246.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 264.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 282.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 300.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 318.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+        (
+            kind: light_strip,
+            position: (
+                x: 0.0,
+                y: 0.03,
+                z: 336.0,
+            ),
+            size: (
+                x: 0.16,
+                y: 0.015,
+                z: 4.0,
+            ),
+            label: "",
+            yaw: 0.0,
+        ),
+    ],
+)

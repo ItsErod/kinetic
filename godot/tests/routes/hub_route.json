@@ -1,0 +1,22 @@
+[
+  {"t": 0.0, "note": "spawn: wait for the player to land on the start pad"},
+  {"t": 1.5, "action": "move_forward", "pressed": true, "note": "sprint forward along the course"},
+  {"t": 3.0, "action": "jump", "pressed": true},
+  {"t": 3.1, "action": "jump", "pressed": false},
+  {"t": 4.5, "action": "crouch", "pressed": true, "note": "slide"},
+  {"t": 5.5, "action": "crouch", "pressed": false},
+  {"t": 6.5, "action": "move_right", "pressed": true, "note": "angle toward the wall run corridor"},
+  {"t": 7.2, "action": "jump", "pressed": true, "note": "wall run entry"},
+  {"t": 7.3, "action": "jump", "pressed": false},
+  {"t": 9.0, "action": "move_right", "pressed": false},
+  {"t": 10.0, "action": "move_forward", "pressed": false},
+  {"t": 11.0, "action": "fire", "pressed": true, "note": "a few shots"},
+  {"t": 11.1, "action": "fire", "pressed": false},
+  {"t": 11.6, "action": "fire", "pressed": true},
+  {"t": 11.7, "action": "fire", "pressed": false},
+  {"t": 12.2, "action": "fire", "pressed": true},
+  {"t": 12.3, "action": "fire", "pressed": false},
+  {"t": 13.0, "action": "reload", "pressed": true},
+  {"t": 13.1, "action": "reload", "pressed": false},
+  {"t": 16.0, "print": "PLAYTEST ROUTE END hub_route"}
+]

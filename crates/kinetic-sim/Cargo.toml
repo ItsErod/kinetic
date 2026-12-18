@@ -1,0 +1,15 @@
+[package]
+name = "kinetic-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+description = "Deterministic fixed-timestep movement, gunplay, and gauntlet rules for KINETIC."
+
+[dependencies]
+glam.workspace = true
+kinetic-protocol.workspace = true
+
+[lints.rust]
+warnings = "deny"

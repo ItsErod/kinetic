@@ -1,0 +1,173 @@
+//! Settings, keybinds, and personal-best ghost files.
+
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+use kinetic_protocol::{
+    builtin_feel, builtin_weapons, load_map_ron, training_facility, GhostRun, MapDef, Settings,
+    ViewmodelFeel, WeaponDef,
+};
+use kinetic_sim::Simulation;
+
+pub fn asset_root() -> PathBuf {
+    let mut candidates = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("assets"));
+        }
+    }
+    candidates.push(PathBuf::from("assets"));
+    candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets"));
+    for candidate in &candidates {
+        if candidate.join("data/weapons/tactical_smg.ron").is_file() {
+            return candidate.clone();
+        }
+    }
+    PathBuf::from("assets")
+}
+
+pub fn save_dir() -> PathBuf {
+    if let Ok(dir) = std::env::var("KINETIC_SAVE_DIR") {
+        return PathBuf::from(dir);
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            if parent.join("assets").is_dir() {
+                return parent.join("saves");
+            }
+        }
+    }
+    PathBuf::from("saves")
+}
+
+pub fn load_settings(dir: &Path) -> Settings {
+    let path = dir.join("settings.ron");
+    if let Ok(text) = std::fs::read_to_string(&path) {
+        match Settings::from_ron(&text) {
+            Ok(settings) => return settings,
+            Err(err) => eprintln!("KINETIC settings ignored ({err}). Using defaults."),
+        }
+    }
+    Settings::default()
+}
+
+pub fn save_settings(dir: &Path, settings: &Settings) {
+    if let Err(err) = std::fs::create_dir_all(dir) {
+        eprintln!("KINETIC could not create saves: {err}");
+        return;
+    }
+    match settings.to_ron() {
+        Ok(text) => {
+            if let Err(err) = std::fs::write(dir.join("settings.ron"), text) {
+                eprintln!("KINETIC could not write settings: {err}");
+            }
+        }
+        Err(err) => eprintln!("KINETIC could not encode settings: {err}"),
+    }
+}
+
+pub fn ghost_path(dir: &Path, map_id: &str) -> PathBuf {
+    dir.join(format!("ghost_{map_id}.ron"))
+}
+
+pub fn load_ghost(dir: &Path, map_id: &str) -> Option<GhostRun> {
+    let text = std::fs::read_to_string(ghost_path(dir, map_id)).ok()?;
+    ron::from_str(&text).ok()
+}
+
+pub fn save_ghost(dir: &Path, ghost: &GhostRun) {
+    let _ = std::fs::create_dir_all(dir);
+    if let Ok(text) = ron::ser::to_string_pretty(ghost, ron::ser::PrettyConfig::default()) {
+        let _ = std::fs::write(ghost_path(dir, &ghost.map_id), text);
+    }
+}
+
+const WEAPON_FILES: [&str; 4] = [
+    "tactical_smg.ron",
+    "service_carbine.ron",
+    "tactical_pistol.ron",
+    "impulse_grenade.ron",
+];
+
+pub fn load_weapons(root: &Path) -> Vec<WeaponDef> {
+    let dir = root.join("data/weapons");
+    let mut weapons = Vec::new();
+    for file in WEAPON_FILES {
+        let path = dir.join(file);
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            return builtin_weapons();
+        };
+        match WeaponDef::from_ron(&text) {
+            Ok(weapon) => weapons.push(weapon),
+            Err(err) => {
+                eprintln!(
+                    "KINETIC weapon {} failed to parse ({err}). Using builtin set.",
+                    path.display()
+                );
+                return builtin_weapons();
+            }
+        }
+    }
+    weapons
+}
+
+pub fn weapon_stamps(root: &Path) -> Vec<SystemTime> {
+    WEAPON_FILES
+        .iter()
+        .filter_map(|file| {
+            std::fs::metadata(root.join("data/weapons").join(file))
+                .and_then(|meta| meta.modified())
+                .ok()
+        })
+        .collect()
+}
+
+const FEEL_FILE: &str = "data/weapons/viewmodel_feel.ron";
+
+/// First-person animation tunables, falling back to the shipped copy.
+pub fn load_feel(root: &Path) -> ViewmodelFeel {
+    try_load_feel(root).unwrap_or_else(builtin_feel)
+}
+
+pub fn try_load_feel(root: &Path) -> Option<ViewmodelFeel> {
+    let path = root.join(FEEL_FILE);
+    let text = std::fs::read_to_string(&path).ok()?;
+    match ViewmodelFeel::from_ron(&text) {
+        Ok(feel) => Some(feel),
+        Err(err) => {
+            eprintln!("KINETIC viewmodel feel {} ignored ({err}).", path.display());
+            None
+        }
+    }
+}
+
+pub fn feel_stamp(root: &Path) -> Option<SystemTime> {
+    std::fs::metadata(root.join(FEEL_FILE))
+        .and_then(|meta| meta.modified())
+        .ok()
+}
+
+pub fn load_map(root: &Path) -> MapDef {
+    let path = root.join("data/maps/training_facility.ron");
+    if let Ok(text) = std::fs::read_to_string(&path) {
+        match load_map_ron(&text) {
+            Ok(map) => return map,
+            Err(err) => eprintln!("KINETIC map ignored ({err}). Using builtin facility."),
+        }
+    }
+    training_facility()
+}
+
+pub fn boot_sim() -> (PathBuf, PathBuf, Settings, Simulation, MapDef) {
+    let root = asset_root();
+    let saves = save_dir();
+    let settings = load_settings(&saves);
+    if !saves.join("settings.ron").is_file() {
+        save_settings(&saves, &settings);
+    }
+    let map = load_map(&root);
+    let weapons = load_weapons(&root);
+    let mut sim = Simulation::new(map.clone(), weapons, settings.mantle_mode);
+    sim.pb = load_ghost(&saves, &sim.world.map_id);
+    (root, saves, settings, sim, map)
+}

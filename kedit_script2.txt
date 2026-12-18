@@ -1,0 +1,10 @@
+@@FIND
+            shadow_depth_bias: 0.08,
+@@REPLACE
+            shadow_depth_bias: 0.04,
+@@END
+@@FIND
+            shadow_normal_bias: 0.7,
+@@REPLACE
+            shadow_normal_bias: 0.5,
+@@END

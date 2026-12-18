@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kinetic-protocol",
+    "crates/kinetic-sim",
+    "crates/kinetic-client",
+    "crates/kinetic-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+rust-version = "1.97.1"
+
+[workspace.dependencies]
+kinetic-protocol = { path = "crates/kinetic-protocol" }
+kinetic-sim = { path = "crates/kinetic-sim" }
+serde = { version = "1", features = ["derive"] }
+ron = "0.12.3"
+glam = "0.33"
+bevy = { version = "0.20.1", features = ["wav", "jpeg", "hdr"] }
